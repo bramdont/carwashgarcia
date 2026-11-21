@@ -2,6 +2,7 @@
     var rol = User.GetRol();
     var paginaActual = (string?)ViewContext.RouteData.Values["page"];
     var tipoActual = (string?)ViewContext.RouteData.Values["tipo"];
+    var hayOpcionExacta = Menu.Para(rol).Any(i => string.Equals(paginaActual, i.Pagina, StringComparison.OrdinalIgnoreCase) && (i.Tipo is null || i.Tipo == tipoActual));
 }
 <!DOCTYPE html>
 <html class="dark" lang="es">
@@ -49,7 +50,8 @@
                     @foreach (var item in Menu.Para(rol))
                     {
                         // Una opción "/Carpeta/Index" también queda activa en las demás pantallas de su carpeta (Crear, Editar...).
-                        var enCarpeta = item.Pagina.EndsWith("/Index", StringComparison.OrdinalIgnoreCase)
+                        // Salvo que otra opción del menú sea exactamente esta pantalla (p. ej. Solicitudes dentro de la carpeta de Facturas).
+                        var enCarpeta = !hayOpcionExacta && item.Pagina.EndsWith("/Index", StringComparison.OrdinalIgnoreCase)
                             && paginaActual?.StartsWith(item.Pagina[..^"Index".Length], StringComparison.OrdinalIgnoreCase) == true;
                         var activo = (string.Equals(paginaActual, item.Pagina, StringComparison.OrdinalIgnoreCase) || enCarpeta) && (item.Tipo is null || item.Tipo == tipoActual);
                         <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo"

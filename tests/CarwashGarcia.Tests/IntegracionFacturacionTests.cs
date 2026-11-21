@@ -159,9 +159,10 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         var url = r.Ruta();
 
         var html = await cajero.GetStringAsync(url);
-        // El único formulario de la página es el de "Salir" del menú: no hay formularios, campos ni botones de edición.
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<form"));
+        // Solo hay dos formularios: "Salir" del menú y "Solicitar cancelación" (la única transición permitida). Ninguno edita la factura.
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "<form").Count);
         Assert.Contains("/Logout", html);
+        Assert.Contains("handler=Solicitar", html);
         Assert.DoesNotContain("<textarea", html);
         Assert.DoesNotContain("<select", html);
         Assert.DoesNotContain("Editar", html);

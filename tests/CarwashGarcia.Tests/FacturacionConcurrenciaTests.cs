@@ -100,6 +100,48 @@ public sealed class FacturacionConcurrenciaTests : IDisposable
         Assert.All(await verif.Facturas.AsNoTracking().ToListAsync(), f => Assert.Equal(1, f.AperturaId));
     }
 
+    [Theory] // dos administradores resuelven lo mismo a la vez: solo uno gana y las existencias vuelven una sola vez
+    [InlineData(false)] // los dos cancelan directamente
+    [InlineData(true)]  // los dos aprueban la misma solicitud
+    public async Task Dos_administradores_cancelando_la_misma_factura_a_la_vez_solo_la_cancelan_una_vez(bool conSolicitud)
+    {
+        int facturaId, solicitudId = 0;
+        await using (var db = Contexto())
+        {
+            var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 4 }]);
+            var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero);
+            Assert.True(r.Ok);
+            facturaId = id!.Value;
+            if (conSolicitud)
+            {
+                Assert.True((await new CancelacionService(db, _reloj).SolicitarAsync(facturaId, "cajero1", Rol.Cajero)).Ok);
+                solicitudId = await db.SolicitudesCancelacion.Select(s => s.Id).SingleAsync();
+            }
+        }
+
+        var arranque = new TaskCompletionSource();
+        var resultados = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            var svc = new CancelacionService(db, _reloj);
+            return conSolicitud
+                ? await svc.ResolverAsync(solicitudId, aprobar: true, "Motivo", $"admin{i}", Rol.Administrador)
+                : await svc.CancelarDirectamenteAsync(facturaId, "Motivo", $"admin{i}", Rol.Administrador);
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(resultados);
+
+        Assert.Single(rs, r => r.Ok); // exactamente uno gana; el otro recibe un error claro
+        Assert.All(rs.Where(r => !r.Ok), r => Assert.NotEmpty(r.Errores));
+
+        await using var verif = Contexto();
+        Assert.Equal(1, await verif.Cancelaciones.CountAsync());
+        Assert.Equal(EstadoFactura.Cancelada, (await verif.Facturas.AsNoTracking().SingleAsync(f => f.Id == facturaId)).Estado);
+        Assert.Equal(1, await verif.Movimientos.CountAsync(m => m.Origen == OrigenMovimiento.Cancelacion)); // una sola devolución
+        Assert.Equal(ExistenciasIniciales, (await verif.Productos.AsNoTracking().SingleAsync()).Existencias); // 1000 - 4 + 4
+    }
+
     [Fact] // el movimiento manual de un cajero a la vez que se factura tampoco pierde existencias
     public async Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias()
     {

@@ -19,6 +19,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FacturaLavada> FacturaLavadas => Set<FacturaLavada>();
     public DbSet<FacturaProducto> FacturaProductos => Set<FacturaProducto>();
     public DbSet<Secuencia> Secuencias => Set<Secuencia>();
+    public DbSet<SolicitudCancelacion> SolicitudesCancelacion => Set<SolicitudCancelacion>();
+    public DbSet<Cancelacion> Cancelaciones => Set<Cancelacion>();
 
     // Las facturas generadas no se pueden modificar (RNF-05, HU-36, CL-08): ni sus líneas ni sus importes.
     // Solo puede cambiar el estado, y solo hacia la cancelación.
@@ -39,6 +41,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             {
                 case FacturaLavada or FacturaProducto:
                     throw new InvalidOperationException("Las facturas generadas no se pueden modificar.");
+                case Cancelacion:
+                    throw new InvalidOperationException("Las cancelaciones son un registro histórico: no se modifican ni se borran.");
                 case Factura when e.State == EntityState.Deleted:
                     throw new InvalidOperationException("Las facturas generadas no se pueden eliminar.");
                 case Factura f:
@@ -182,6 +186,29 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.PrecioBase).HasPrecision(18, 2);
             e.Property(x => x.Itbis).HasPrecision(18, 2);
             e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<SolicitudCancelacion>(e =>
+        {
+            e.Property(x => x.Solicitante).HasMaxLength(50).IsRequired();
+            e.Property(x => x.ResueltaPor).HasMaxLength(50);
+            e.Property(x => x.Motivo).HasMaxLength(300);
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            // Si dos administradores resuelven la misma solicitud a la vez, solo uno gana.
+            e.Property(x => x.Estado).IsConcurrencyToken();
+            // Una factura no puede tener dos solicitudes pendientes (comillas dobles: valen en SQLite y SQL Server).
+            e.HasIndex(x => x.FacturaId).IsUnique().HasFilter("\"Estado\" = 'Pendiente'");
+            e.HasIndex(x => x.FechaUtc);
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Cancelacion>(e =>
+        {
+            e.Property(x => x.Motivo).HasMaxLength(300).IsRequired();
+            e.Property(x => x.SolicitadaPor).HasMaxLength(50);
+            e.Property(x => x.AutorizadaPor).HasMaxLength(50).IsRequired();
+            e.HasIndex(x => x.FacturaId).IsUnique(); // una factura se cancela una sola vez
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Secuencia>(e =>

@@ -91,6 +91,40 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.ToTable("AuditLogs");
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.Cancelacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AutorizadaPor")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FacturaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SolicitadaPor")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacturaId")
+                        .IsUnique();
+
+                    b.ToTable("Cancelaciones");
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Combinacion", b =>
                 {
                     b.Property<int>("Id")
@@ -438,6 +472,51 @@ namespace CarwashGarcia.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.SolicitudCancelacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Estado")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FacturaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("FechaResolucionUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ResueltaPor")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Solicitante")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacturaId")
+                        .IsUnique()
+                        .HasFilter("\"Estado\" = 'Pendiente'");
+
+                    b.HasIndex("FechaUtc");
+
+                    b.ToTable("SolicitudesCancelacion");
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.TipoLavado", b =>
                 {
                     b.Property<int>("Id")
@@ -525,6 +604,15 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.Cancelacion", b =>
+                {
+                    b.HasOne("CarwashGarcia.Web.Domain.Factura", null)
+                        .WithMany()
+                        .HasForeignKey("FacturaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Combinacion", b =>
                 {
                     b.HasOne("CarwashGarcia.Web.Domain.TipoLavado", null)
@@ -601,6 +689,15 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.HasOne("CarwashGarcia.Web.Domain.Producto", null)
                         .WithMany()
                         .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.SolicitudCancelacion", b =>
+                {
+                    b.HasOne("CarwashGarcia.Web.Domain.Factura", null)
+                        .WithMany()
+                        .HasForeignKey("FacturaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
