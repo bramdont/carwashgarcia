@@ -170,6 +170,37 @@ Para correr en un contenedor (App Service u otro servidor detrás de un proxy), 
 
 Fuera de Development se envía HSTS. HTTPS lo exige el propio App Service (`httpsOnly`).
 
+#### Imagen del contenedor
+
+El `Dockerfile` construye la imagen en dos etapas:
+
+- compila con el SDK de .NET 10 en la plataforma de quien construye;
+- la ejecuta sobre `aspnet:10.0` con un usuario sin privilegios, en el puerto 8080 y con `TZ=America/Santo_Domingo`.
+
+App Service necesita `linux/amd64`:
+
+```bash
+docker build --platform linux/amd64 -t carwashgarcia .
+```
+
+Para probar la imagen en local con SQL Server, copie `.env.example` como `.env`, complete las contraseñas y ejecute:
+
+```bash
+docker compose up --build
+```
+
+La aplicación queda en `http://localhost:8080`: migra la base al arrancar y crea el administrador de `.env`.
+
+Para correr también las pruebas de concurrencia sobre SQL Server, levante solo la base:
+
+```bash
+docker compose up -d sqlserver
+```
+
+```bash
+CG_TEST_SQLSERVER="Server=localhost,1433;User Id=sa;Password=<MSSQL_SA_PASSWORD>;TrustServerCertificate=true" dotnet test
+```
+
 Endpoints de salud, sin sesión:
 
 - `/health`: la aplicación responde. **No consulta la base**, para que la base serverless pueda pausarse; es el que debe usar el health check de App Service.
