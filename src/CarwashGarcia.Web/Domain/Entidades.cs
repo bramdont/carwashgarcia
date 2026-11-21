@@ -136,6 +136,83 @@ public class AperturaCaja
     public EstadoApertura Estado { get; set; } = EstadoApertura.Abierta;
 }
 
+public enum MetodoPago { Efectivo, Tarjeta, Transferencia }
+
+/// <summary>Estado de una factura. La única transición permitida desde Generada es hacia la cancelación (RNF-05).</summary>
+public enum EstadoFactura { Generada, CancelacionSolicitada, Cancelada }
+
+/// <summary>
+/// Factura generada. Es inmutable: precios, ITBIS y valores de pago quedan congelados al generarla (RNF-06) y lo único
+/// que puede cambiar es el estado hacia la cancelación (RNF-05). Pertenece a la apertura de caja vigente (HU-25).
+/// </summary>
+public class Factura
+{
+    public int Id { get; set; }
+    /// <summary>Consecutivo único, sin saltos ni reutilización (RN-16). Se muestra con al menos 8 dígitos.</summary>
+    public int Numero { get; set; }
+    public int AperturaId { get; set; }
+    public DateTime FechaUtc { get; set; }
+    /// <summary>Nombre del cliente, o "Cliente general" si no se identificó (CL-07).</summary>
+    public string Cliente { get; set; } = "";
+    public string CajeroUsuario { get; set; } = "";
+    public string CajeroNombre { get; set; } = "";
+    public bool AplicaItbis { get; set; }
+    public MetodoPago MetodoPago { get; set; }
+    /// <summary>Número de aprobación o últimos dígitos, solo con tarjeta o transferencia.</summary>
+    public string? ReferenciaPago { get; set; }
+    public decimal Subtotal { get; set; }
+    public decimal Itbis { get; set; }
+    public decimal Total { get; set; }
+    public EstadoFactura Estado { get; set; } = EstadoFactura.Generada;
+    public List<FacturaLavada> Lavadas { get; set; } = [];
+    public List<FacturaProducto> Productos { get; set; } = [];
+
+    public string NumeroFormato => Numero.ToString("D8");
+}
+
+/// <summary>Lavada de una factura. Una lavada sin pago asociado está pendiente de pago al lavador (EP-09).</summary>
+public class FacturaLavada
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public int TipoLavadoId { get; set; }
+    public int TipoVehiculoId { get; set; }
+    /// <summary>Nombres tal como estaban al facturar, para que la factura no cambie si se renombra un tipo.</summary>
+    public string Lavado { get; set; } = "";
+    public string Vehiculo { get; set; } = "";
+    public string? Placa { get; set; }
+    public int LavadorId { get; set; }
+    public string LavadorNombre { get; set; } = "";
+    /// <summary>Tarifa congelada al generar la factura.</summary>
+    public decimal PrecioBase { get; set; }
+    public bool ExentoItbis { get; set; }
+    public decimal Itbis { get; set; }
+    /// <summary>Valor de pago al lavador congelado al generar la factura (CL-26).</summary>
+    public decimal ValorPago { get; set; }
+}
+
+public class FacturaProducto
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public int ProductoId { get; set; }
+    public string Producto { get; set; } = "";
+    public int Cantidad { get; set; }
+    /// <summary>Precio base unitario congelado al generar la factura.</summary>
+    public decimal PrecioBase { get; set; }
+    public bool ExentoItbis { get; set; }
+    /// <summary>ITBIS de toda la línea (precio base × cantidad × 18 %).</summary>
+    public decimal Itbis { get; set; }
+}
+
+/// <summary>Contador que da los números consecutivos de factura. Se incrementa dentro de la transacción de facturar.</summary>
+public class Secuencia
+{
+    public const string NombreFactura = "Factura";
+    public string Nombre { get; set; } = "";
+    public int Ultimo { get; set; }
+}
+
 /// <summary>Datos del negocio para la factura. Existe un único registro (Id = 1).</summary>
 public class DatosNegocio
 {

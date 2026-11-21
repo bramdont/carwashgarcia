@@ -1,0 +1,86 @@
+@page "{id:int}"
+@inject FacturaService Facturas
+@{ ViewData["Title"] = "Detalle de factura"; }
+@functions {
+    public Factura? Factura { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Factura = await Facturas.ObtenerAsync(id);
+        return Factura is null ? NotFound() : Page();
+    }
+
+    static string Estado(EstadoFactura e) => e switch
+    {
+        EstadoFactura.Generada => "Generada",
+        EstadoFactura.CancelacionSolicitada => "Cancelación solicitada",
+        _ => "Cancelada",
+    };
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Facturas</a>
+
+<div class="mt-space-sm flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Factura @Factura!.NumeroFormato</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+            @Factura.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · atendió @Factura.CajeroNombre · apertura de caja n.º @Factura.AperturaId
+        </p>
+    </div>
+    <div class="flex flex-wrap gap-space-xs">
+        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="termico" target="_blank" rel="noopener" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir (80 mm)</a>
+        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" target="_blank" rel="noopener" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir (carta)</a>
+    </div>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<div class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+    <dl class="grid grid-cols-1 gap-space-md sm:grid-cols-4">
+        <div><dt class="cg-label">Cliente</dt><dd class="font-body-md text-body-md">@Factura.Cliente</dd></div>
+        <div><dt class="cg-label">Estado</dt><dd class="font-body-md text-body-md">@Estado(Factura.Estado)</dd></div>
+        <div><dt class="cg-label">Método de pago</dt><dd class="font-body-md text-body-md">@Factura.MetodoPago</dd></div>
+        <div><dt class="cg-label">Referencia</dt><dd class="font-data-tabular text-data-tabular">@(Factura.ReferenciaPago ?? "—")</dd></div>
+    </dl>
+
+    <div class="mt-space-lg overflow-x-auto rounded-lg border border-outline-variant/60">
+        <table class="w-full min-w-[640px] text-left">
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Descripción</th><th class="px-space-md">Lavador</th><th class="px-space-md text-right">Cant.</th>
+                    <th class="px-space-md text-right">Precio base</th><th class="px-space-md text-right">ITBIS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Factura.Lavadas)
+                {
+                    <tr class="h-12 border-b border-outline-variant/30 last:border-0">
+                        <td class="px-space-md font-body-md text-body-md">Lavado @l.Lavado — @l.Vehiculo@(string.IsNullOrEmpty(l.Placa) ? "" : " · placa " + l.Placa)@(l.ExentoItbis ? " (exento)" : "")</td>
+                        <td class="px-space-md font-body-md text-body-md">@l.LavadorNombre</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">1</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(l.PrecioBase)</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(l.Itbis)</td>
+                    </tr>
+                }
+                @foreach (var p in Factura.Productos)
+                {
+                    <tr class="h-12 border-b border-outline-variant/30 last:border-0">
+                        <td class="px-space-md font-body-md text-body-md">@p.Producto@(p.ExentoItbis ? " (exento)" : "")</td>
+                        <td class="px-space-md font-body-md text-on-surface-variant">—</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@p.Cantidad</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.PrecioBase)</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.Itbis)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <dl class="ml-auto mt-space-lg flex max-w-xs flex-col gap-space-xs font-data-tabular text-data-tabular">
+        <div class="flex justify-between"><dt>Subtotal</dt><dd>@Dinero.Formato(Factura.Subtotal)</dd></div>
+        <div class="flex justify-between"><dt>ITBIS @(Factura.AplicaItbis ? "(18 %)" : "(no aplicado)")</dt><dd>@Dinero.Formato(Factura.Itbis)</dd></div>
+        <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd>@Dinero.Formato(Factura.Total)</dd></div>
+    </dl>
+</div>
+<p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">Esta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.</p>

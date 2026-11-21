@@ -1,0 +1,143 @@
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using CarwashGarcia.Web.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarwashGarcia.Tests;
+
+/// <summary>
+/// HU-32 / RNF-23: varios usuarios generan facturas al mismo tiempo con el mismo producto y se verifica que no haya
+/// números duplicados ni saltos, ni movimientos perdidos. Usa una base SQLite en archivo con una conexión por usuario,
+/// porque en memoria todos compartirían una sola conexión y no habría concurrencia real.
+/// </summary>
+public sealed class FacturacionConcurrenciaTests : IDisposable
+{
+    private const int ExistenciasIniciales = 1000;
+    private readonly string _ruta = Path.Combine(Path.GetTempPath(), $"cg-concurrencia-{Guid.NewGuid():N}.db");
+    private readonly DbContextOptions<AppDbContext> _opciones;
+    private readonly RelojPrueba _reloj = new();
+    private int _productoId, _lavadorId;
+
+    public FacturacionConcurrenciaTests()
+    {
+        _opciones = new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={_ruta}").Options;
+        using var db = Contexto();
+        db.Database.EnsureCreated();
+        DbSeeder.SembrarCatalogosAsync(db).GetAwaiter().GetResult();
+
+        var lavador = new Usuario { Nombre = "Luis Lavador", NombreUsuario = "lavador1", Rol = Rol.Lavador };
+        lavador.PasswordHash = new PasswordHasher<Usuario>().HashPassword(lavador, "Secreta123");
+        db.Usuarios.Add(lavador);
+        db.Productos.Add(new Producto { Nombre = "Cera", Precio = 100m, Existencias = ExistenciasIniciales });
+        db.Combinaciones.Add(new Combinacion { TipoLavadoId = 1, TipoVehiculoId = 2, Tarifa = 250m, ValorPago = 100m });
+        db.SaveChanges();
+        _productoId = db.Productos.Single().Id;
+        _lavadorId = lavador.Id;
+        Assert.True(new CajaService(db, _reloj).AbrirAsync("0", "cajero1", Rol.Cajero).GetAwaiter().GetResult().Ok);
+    }
+
+    private AppDbContext Contexto() => new(_opciones);
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        foreach (var archivo in new[] { _ruta, _ruta + "-wal", _ruta + "-shm", _ruta + "-journal" })
+            if (File.Exists(archivo)) File.Delete(archivo);
+    }
+
+    [Theory]
+    [InlineData(2, 10)] // dos usuarios, como pide HU-32
+    [InlineData(8, 5)]  // y una carga mayor
+    public async Task Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos(int usuarios, int facturasPorUsuario)
+    {
+        const int cantidadPorFactura = 3;
+        var arranque = new TaskCompletionSource();
+
+        // Cada usuario trabaja con su propia conexión, como dos sesiones del portal; el administrador factura en paralelo con el cajero.
+        var tareas = Enumerable.Range(0, usuarios).Select(u => Task.Run(async () =>
+        {
+            await arranque.Task;
+            var rol = u % 2 == 0 ? Rol.Cajero : Rol.Administrador;
+            var numeros = new List<int>();
+            for (var i = 0; i < facturasPorUsuario; i++)
+            {
+                await using var db = Contexto(); // una petición = un contexto nuevo
+                var borrador = new BorradorFactura("Cliente " + u, true, MetodoPago.Efectivo, null,
+                    [new LavadaFila { LavadoId = 1, VehiculoId = 2, LavadorId = _lavadorId }],
+                    [new ProductoFila { ProductoId = _productoId, Cantidad = cantidadPorFactura }]);
+                var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(borrador, $"usuario{u}", $"Usuario {u}", rol);
+                Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+                numeros.Add(await db.Facturas.Where(f => f.Id == id).Select(f => f.Numero).SingleAsync());
+            }
+            return numeros;
+        })).ToList();
+
+        arranque.SetResult(); // todos arrancan a la vez
+        var recibidos = (await Task.WhenAll(tareas)).SelectMany(n => n).ToList();
+
+        var total = usuarios * facturasPorUsuario;
+        await using var verif = Contexto();
+
+        // Números: ni duplicados ni saltos (RN-16, CL-20).
+        Assert.Equal(total, recibidos.Count);
+        Assert.Equal(Enumerable.Range(1, total), recibidos.OrderBy(n => n));
+        Assert.Equal(Enumerable.Range(1, total), await verif.Facturas.OrderBy(f => f.Numero).Select(f => f.Numero).ToListAsync());
+        Assert.Equal(total, await verif.Secuencias.Where(s => s.Nombre == Secuencia.NombreFactura).Select(s => s.Ultimo).SingleAsync());
+
+        // Existencias y movimientos: no se pierde ninguna salida.
+        var producto = await verif.Productos.AsNoTracking().SingleAsync();
+        Assert.Equal(ExistenciasIniciales - total * cantidadPorFactura, producto.Existencias);
+        var ventas = await verif.Movimientos.AsNoTracking().Where(m => m.Origen == OrigenMovimiento.Venta).ToListAsync();
+        Assert.Equal(total, ventas.Count);
+        Assert.Equal(total * cantidadPorFactura, ventas.Sum(m => m.Cantidad));
+        Assert.Equal(total, ventas.Select(m => m.FacturaId).Distinct().Count()); // cada salida vinculada a su propia factura
+
+        // Cada factura quedó completa, con su lavada y su producto.
+        Assert.Equal(total, await verif.FacturaLavadas.CountAsync());
+        Assert.Equal(total, await verif.FacturaProductos.CountAsync());
+        Assert.All(await verif.Facturas.AsNoTracking().ToListAsync(), f => Assert.Equal(1, f.AperturaId));
+    }
+
+    [Fact] // el movimiento manual de un cajero a la vez que se factura tampoco pierde existencias
+    public async Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias()
+    {
+        var arranque = new TaskCompletionSource();
+        var facturas = Task.Run(async () =>
+        {
+            await arranque.Task;
+            for (var i = 0; i < 10; i++)
+            {
+                await using var db = Contexto();
+                var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 2 }]);
+                var (r, _) = await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero);
+                Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+            }
+        });
+        var entradas = Task.Run(async () =>
+        {
+            await arranque.Task;
+            var aplicadas = 0;
+            for (var i = 0; i < 10; i++)
+            {
+                await using var db = Contexto();
+                var r = await new InventarioService(db, _reloj).RegistrarMovimientoAsync(_productoId, TipoMovimiento.Entrada, "5", "Compra", "cajero2", Rol.Cajero);
+                if (r.Ok) aplicadas++; // si coincidió con una venta, el servicio avisa y no pisa las existencias
+            }
+            return aplicadas;
+        });
+
+        arranque.SetResult();
+        await facturas;
+        var entradasAplicadas = await entradas;
+
+        await using var verif = Contexto();
+        var existencias = (await verif.Productos.AsNoTracking().SingleAsync()).Existencias;
+        var movimientos = await verif.Movimientos.AsNoTracking().ToListAsync();
+        var neto = movimientos.Sum(m => m.Tipo == TipoMovimiento.Entrada ? m.Cantidad : -m.Cantidad);
+        Assert.Equal(ExistenciasIniciales + neto, existencias); // las existencias siempre son la suma de sus movimientos
+        Assert.Equal(10, movimientos.Count(m => m.Origen == OrigenMovimiento.Venta));
+        Assert.Equal(entradasAplicadas, movimientos.Count(m => m.Origen == OrigenMovimiento.Manual));
+    }
+}

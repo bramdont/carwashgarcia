@@ -40,6 +40,8 @@ public static class Menu
         new("Usuarios y roles", "/Usuarios/Index", "manage_accounts", [Rol.Administrador]),
         new("Tarifas y pagos", "/Catalogos/Tarifas", "payments", [Rol.Administrador, Rol.Cajero]),
         new("Caja", "/Caja/Index", "lock_open", [Rol.Administrador, Rol.Cajero]),
+        new("Facturar", "/Facturar/Index", "receipt_long", [Rol.Administrador, Rol.Cajero]),
+        new("Facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero]),
         new("Almacén", "/Almacen/Index", "inventory_2", [Rol.Administrador, Rol.Cajero]),
         new("Tipos de lavado", "/Catalogos/Tipos", "local_car_wash", [Rol.Administrador], Tipo: "lavado"),
         new("Tipos de vehículo", "/Catalogos/Tipos", "directions_car", [Rol.Administrador], Tipo: "vehiculo"),
