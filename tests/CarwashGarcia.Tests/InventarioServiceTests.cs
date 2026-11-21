@@ -317,18 +317,19 @@ public class InventarioServiceTests : IDisposable
         Assert.Empty(await _inv.HistorialAsync(9999));
     }
 
-    [Fact] // HU-22 criterio 2: el movimiento automático muestra la factura vinculada (lo generará EP-05)
+    [Fact] // HU-22 criterio 2: el movimiento automático de una venta muestra la factura vinculada
     public async Task Un_movimiento_de_venta_conserva_la_factura_vinculada()
     {
         var id = await NuevoProducto(existencias: "5");
-        _bd.Db.Movimientos.Add(new MovimientoInventario
-        {
-            ProductoId = id, Tipo = TipoMovimiento.Salida, Cantidad = 2, Origen = OrigenMovimiento.Venta,
-            FacturaId = 77, Usuario = "cajero1", FechaUtc = _bd.Reloj.Ahora.UtcDateTime.AddMinutes(1),
-        });
-        await _bd.Db.SaveChangesAsync();
+        _bd.Reloj.Avanzar(TimeSpan.FromMinutes(1));
+        await Vender(id, 2);
+        var factura = await _bd.Db.Facturas.AsNoTracking().SingleAsync();
+
         var h = await _inv.HistorialAsync(id);
-        Assert.Equal((OrigenMovimiento.Venta, 77), (h[0].Origen, h[0].FacturaId));
+        Assert.Equal(2, h.Count);
+        Assert.Equal((OrigenMovimiento.Venta, TipoMovimiento.Salida, 2, factura.Id, factura.Numero), (h[0].Origen, h[0].Tipo, h[0].Cantidad, h[0].FacturaId, h[0].FacturaNumero));
+        Assert.Equal($"Venta factura {factura.NumeroFormato}", h[0].Motivo);
+        Assert.Null(h[1].FacturaId); // las existencias iniciales no tienen factura
     }
 
     // ---------- HU-23 existencias negativas ----------
@@ -371,16 +372,13 @@ public class InventarioServiceTests : IDisposable
         Assert.Equal(-3, (await _inv.ObtenerAsync(id))!.Existencias);
     }
 
-    /// <summary>Simula lo que hará la facturación: una salida por venta que puede dejar el producto en negativo (CL-01).</summary>
+    /// <summary>Vende de verdad por la facturación: una salida por venta que puede dejar el producto en negativo (CL-01).</summary>
     private async Task Vender(int productoId, int cantidad)
     {
-        var p = await _bd.Db.Productos.SingleAsync(x => x.Id == productoId);
-        p.Existencias -= cantidad;
-        _bd.Db.Movimientos.Add(new MovimientoInventario
-        {
-            ProductoId = productoId, Tipo = TipoMovimiento.Salida, Cantidad = cantidad, Origen = OrigenMovimiento.Venta,
-            FacturaId = 1, Usuario = "cajero1", FechaUtc = _bd.Reloj.Ahora.UtcDateTime,
-        });
-        await _bd.Db.SaveChangesAsync();
+        var caja = new CajaService(_bd.Db, _bd.Reloj);
+        if (await caja.VigenteAsync() is null) Assert.True((await caja.AbrirAsync("0", "cajero1", Rol.Cajero)).Ok);
+        var borrador = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = productoId, Cantidad = cantidad }]);
+        var (r, _) = await new FacturaService(_bd.Db, _bd.Reloj).GenerarAsync(borrador, "cajero1", "Cajero Uno", Rol.Cajero);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
     }
 }

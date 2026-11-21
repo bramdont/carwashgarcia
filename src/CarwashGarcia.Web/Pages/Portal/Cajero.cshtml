@@ -9,8 +9,13 @@
 
 <partial name="/Pages/Almacen/_IndicadorNegativos.cshtml" model="await Inventario.ContarNegativosAsync()" />
 
-<div class="cg-card mt-space-lg flex flex-col items-center gap-space-xs py-space-xl text-center">
-    <span class="material-symbols-outlined text-[40px] text-outline">point_of_sale</span>
-    <p class="font-headline-sm text-headline-sm">Aún no hay operaciones disponibles</p>
-    <p class="font-body-md text-body-md text-on-surface-variant">Las opciones de caja y facturación aparecerán aquí cuando se habiliten.</p>
+<div class="mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
+    @foreach (var item in Menu.Para(Rol.Cajero).Where(i => i.Pagina != "/Portal/Cajero"))
+    {
+        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo" class="cg-card group relative flex items-center gap-space-sm overflow-hidden transition-colors hover:bg-surface-container-high">
+            <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+            <span class="material-symbols-outlined text-primary">@item.Icono</span>
+            <span class="font-headline-sm text-headline-sm">@item.Texto</span>
+        </a>
+    }
 </div>

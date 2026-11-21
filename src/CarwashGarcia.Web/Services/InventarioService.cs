@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarwashGarcia.Web.Services;
 
 /// <summary>Fila del historial de un producto (HU-22).</summary>
-public record MovimientoVista(DateTime FechaUtc, TipoMovimiento Tipo, int Cantidad, string? Motivo, string Usuario, OrigenMovimiento Origen, int? FacturaId);
+public record MovimientoVista(DateTime FechaUtc, TipoMovimiento Tipo, int Cantidad, string? Motivo, string Usuario, OrigenMovimiento Origen, int? FacturaId, int? FacturaNumero = null);
 
 /// <summary>
 /// Almacén e inventario (EP-03). Regla común RN-05: registrar productos y movimientos lo hace el cajero o el administrador;
@@ -36,11 +36,23 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
     public Task<int> ContarNegativosAsync() => db.Productos.CountAsync(p => p.Existencias < 0);
 
     /// <summary>Movimientos del producto, del más reciente al más antiguo (HU-22).</summary>
-    public async Task<List<MovimientoVista>> HistorialAsync(int productoId) =>
-        (await db.Movimientos.AsNoTracking().Where(m => m.ProductoId == productoId).ToListAsync())
-            .OrderByDescending(m => m.FechaUtc).ThenByDescending(m => m.Id)
-            .Select(m => new MovimientoVista(m.FechaUtc, m.Tipo, m.Cantidad, m.Motivo, m.Usuario, m.Origen, m.FacturaId))
+    public async Task<List<MovimientoVista>> HistorialAsync(int productoId)
+    {
+        // Los movimientos automáticos de ventas y cancelaciones traen el número de la factura vinculada (HU-22 criterio 2).
+        var filas = await (from m in db.Movimientos.AsNoTracking()
+                           where m.ProductoId == productoId
+                           join f in db.Facturas.AsNoTracking() on m.FacturaId equals f.Id into facturas
+                           from f in facturas.DefaultIfEmpty()
+                           select new { Movimiento = m, Numero = (int?)f.Numero }).ToListAsync();
+        return filas.OrderByDescending(x => x.Movimiento.FechaUtc).ThenByDescending(x => x.Movimiento.Id)
+            .Select(x => new MovimientoVista(x.Movimiento.FechaUtc, x.Movimiento.Tipo, x.Movimiento.Cantidad, x.Movimiento.Motivo,
+                x.Movimiento.Usuario, x.Movimiento.Origen, x.Movimiento.FacturaId, x.Numero))
             .ToList();
+    }
+
+    /// <summary>Productos que se pueden facturar: solo los activos (HU-21 criterio 1, CL-03).</summary>
+    public Task<List<Producto>> ListarActivosAsync() =>
+        db.Productos.AsNoTracking().Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
 
     // ---------- Registrar producto (HU-18) ----------
     public async Task<Resultado> CrearAsync(string? nombre, string? precio, string? existenciasIniciales, bool exento, string actor, Rol rol)

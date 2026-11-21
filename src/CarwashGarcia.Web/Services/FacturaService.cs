@@ -1,0 +1,299 @@
+using System.Text.Json;
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarwashGarcia.Web.Services;
+
+/// <summary>Línea de lavada del borrador. Los precios no viajan con el borrador: siempre se leen del catálogo.</summary>
+public class LavadaFila
+{
+    public int LavadoId { get; set; }
+    public int VehiculoId { get; set; }
+    public string? Placa { get; set; }
+    public int? LavadorId { get; set; }
+}
+
+public class ProductoFila
+{
+    public int ProductoId { get; set; }
+    public int Cantidad { get; set; } = 1;
+}
+
+public record BorradorFactura(string? Cliente, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
+    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos);
+
+public record LineaLavadaVista(int Indice, string Lavado, string Vehiculo, string? Placa, int? LavadorId, string? Lavador,
+    decimal Precio, bool Exento, decimal Itbis, string? Problema);
+
+public record LineaProductoVista(int Indice, string Producto, int Cantidad, decimal Precio, bool Exento, decimal Itbis,
+    decimal Importe, int Existencias, string? Advertencia, string? Problema);
+
+/// <summary>Lo que ve el cajero mientras arma la factura: líneas con su precio, problemas, avisos y totales.</summary>
+public record VistaFactura(List<LineaLavadaVista> Lavadas, List<LineaProductoVista> Productos,
+    decimal Subtotal, decimal Itbis, decimal Total, List<string> Advertencias);
+
+public record FacturaResumen(int Id, int Numero, DateTime FechaUtc, string Cliente, decimal Total, MetodoPago Metodo, EstadoFactura Estado)
+{
+    public string NumeroFormato => Numero.ToString("D8");
+}
+
+public static class ItbisCalculo
+{
+    /// <summary>ITBIS del 18 % (RN-12).</summary>
+    public const decimal Tasa = 0.18m;
+
+    /// <summary>ITBIS de una línea: 18 % del precio base × cantidad si no es exenta, redondeado a 2 decimales por línea (RN-13, S-19).</summary>
+    public static decimal Linea(decimal precioBase, int cantidad, bool exento, bool aplica) =>
+        aplica && !exento ? decimal.Round(precioBase * cantidad * Tasa, 2, MidpointRounding.AwayFromZero) : 0m;
+}
+
+/// <summary>
+/// Facturación (EP-05). Cajero y administrador facturan sobre la misma apertura de caja y pueden hacerlo a la vez (RN-21, RN-41).
+/// Una factura generada es inmutable: precios, ITBIS y valores de pago quedan congelados (RNF-05, RNF-06).
+/// </summary>
+public class FacturaService(AppDbContext db, TimeProvider clock)
+{
+    public const string SinPermiso = "Su rol no puede facturar.";
+    public const string ClienteGeneral = "Cliente general";
+    public const int MaxCantidad = 10_000;
+    public const int MaxFacturasListadas = 500;
+    private const int MaxIntentos = 3;
+
+    private static bool PuedeFacturar(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
+
+    // ---------- Vista previa mientras se arma la factura (HU-26 a HU-30) ----------
+    public async Task<VistaFactura> PrepararAsync(BorradorFactura b) => (await EvaluarAsync(b)).Vista;
+
+    /// <summary>Por qué una combinación no se puede facturar, o null si está completa (HU-15 criterio 3, CL-05).</summary>
+    public async Task<string?> ProblemaDeCombinacionAsync(int lavadoId, int vehiculoId)
+    {
+        var lavado = await db.TiposLavado.AsNoTracking().FirstOrDefaultAsync(t => t.Id == lavadoId);
+        var vehiculo = await db.TiposVehiculo.AsNoTracking().FirstOrDefaultAsync(t => t.Id == vehiculoId);
+        if (lavado is null || vehiculo is null) return "La combinación no existe.";
+        var c = await db.Combinaciones.AsNoTracking().FirstOrDefaultAsync(x => x.TipoLavadoId == lavadoId && x.TipoVehiculoId == vehiculoId);
+        return FaltaDe(c, lavado.Nombre, vehiculo.Nombre);
+    }
+
+    // ---------- Generar la factura (HU-31, HU-32) ----------
+    /// <summary>
+    /// Valida todo y registra la factura en una sola transacción: numeración consecutiva, factura con sus líneas congeladas,
+    /// descuento de existencias y movimientos de salida. Si algo falla no queda nada registrado (RNF-22).
+    /// </summary>
+    public async Task<(Resultado Resultado, int? FacturaId)> GenerarAsync(BorradorFactura b, string actor, string nombreActor, Rol rol)
+    {
+        var r = new Resultado();
+        if (!PuedeFacturar(rol)) return (r.Error("General", SinPermiso), null);
+
+        var cliente = string.IsNullOrWhiteSpace(b.Cliente) ? ClienteGeneral : b.Cliente.Trim();
+        if (cliente.Length > 100) r.Error("Cliente", "El nombre del cliente no puede pasar de 100 caracteres.");
+        var referencia = string.IsNullOrWhiteSpace(b.Referencia) ? null : b.Referencia.Trim();
+        if (referencia?.Length > 50) r.Error("Referencia", "La referencia no puede pasar de 50 caracteres.");
+        if (!Enum.IsDefined(b.Metodo)) r.Error("Metodo", "Elija un método de pago.");
+        if (b.Lavadas.Count == 0 && b.Productos.Count == 0) // CL-06
+            r.Error("General", "Agregue al menos una lavada o un producto para generar la factura.");
+        if (!r.Ok) return (r, null);
+
+        for (var intento = 1; ; intento++)
+        {
+            db.ChangeTracker.Clear();
+            try
+            {
+                return await IntentarAsync(b, cliente, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, r);
+            }
+            catch (DbUpdateConcurrencyException) when (intento < MaxIntentos)
+            {
+                // Otro usuario movió las existencias del mismo producto entre nuestra lectura y el guardado: se reintenta con los datos nuevos.
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                db.ChangeTracker.Clear();
+                return (r.Error("General", "Las existencias cambiaron mientras se generaba la factura. Intente de nuevo."), null);
+            }
+        }
+    }
+
+    private async Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Resultado r)
+    {
+        // Si se sale sin confirmar, la transacción se revierte completa (también el incremento del contador: sin saltos de número).
+        await using var tx = await db.Database.BeginTransactionAsync();
+
+        // La primera escritura toma el bloqueo: las demás facturas esperan aquí y leen el estado ya actualizado (RNF-22).
+        var numero = await SiguienteNumeroAsync();
+
+        var apertura = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
+        if (apertura is null) return (r.Error("General", CajaService.CajaCerrada), null); // HU-25, CL-19
+
+        var ev = await EvaluarAsync(b);
+        if (ev.Errores.Count > 0)
+        {
+            foreach (var (clave, mensaje) in ev.Errores) r.Error(clave, mensaje);
+            return (r, null);
+        }
+
+        var ahora = clock.GetUtcNow().UtcDateTime;
+        var v = ev.Vista;
+        var factura = new Factura
+        {
+            Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = cliente,
+            CajeroUsuario = actor, CajeroNombre = nombreActor, AplicaItbis = b.AplicaItbis,
+            MetodoPago = b.Metodo, ReferenciaPago = b.Metodo == MetodoPago.Efectivo ? null : referencia,
+            Subtotal = v.Subtotal, Itbis = v.Itbis, Total = v.Total, Estado = EstadoFactura.Generada,
+            Lavadas = ev.Lavadas.Select(l => new FacturaLavada
+            {
+                TipoLavadoId = l.Lavado.Id, TipoVehiculoId = l.Vehiculo.Id, Lavado = l.Lavado.Nombre, Vehiculo = l.Vehiculo.Nombre,
+                Placa = l.Fila.Placa, LavadorId = l.Lavador.Id, LavadorNombre = l.Lavador.Nombre,
+                PrecioBase = l.Tarifa, ExentoItbis = l.Exento, Itbis = l.Itbis, ValorPago = l.ValorPago, // congelados (CL-26)
+            }).ToList(),
+            Productos = ev.Productos.Select(p => new FacturaProducto
+            {
+                ProductoId = p.Producto.Id, Producto = p.Producto.Nombre, Cantidad = p.Fila.Cantidad,
+                PrecioBase = p.Producto.Precio, ExentoItbis = p.Producto.ExentoItbis, Itbis = p.Itbis,
+            }).ToList(),
+        };
+        db.Facturas.Add(factura);
+        await db.SaveChangesAsync();
+
+        // Por cada producto: salida vinculada a la factura y descuento de existencias, aunque queden negativas (CL-01).
+        foreach (var p in ev.Productos)
+        {
+            p.Producto.Existencias -= p.Fila.Cantidad;
+            db.Movimientos.Add(new MovimientoInventario
+            {
+                ProductoId = p.Producto.Id, Tipo = TipoMovimiento.Salida, Cantidad = p.Fila.Cantidad,
+                Motivo = $"Venta factura {factura.NumeroFormato}", Origen = OrigenMovimiento.Venta, FacturaId = factura.Id,
+                Usuario = actor, FechaUtc = ahora,
+            });
+        }
+        db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.Generar", "Factura", factura.Id.ToString(), null,
+            JsonSerializer.Serialize(new { numero = factura.NumeroFormato, apertura = apertura.Id, total = factura.Total, metodo = factura.MetodoPago.ToString() })));
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        r.Avisos.AddRange(v.Advertencias);
+        return (r, factura.Id);
+    }
+
+    /// <summary>Siguiente número de factura (RN-16). Debe llamarse dentro de la transacción: es lo primero que se escribe.</summary>
+    private async Task<int> SiguienteNumeroAsync()
+    {
+        var filas = await db.Secuencias.Where(s => s.Nombre == Secuencia.NombreFactura)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Ultimo, x => x.Ultimo + 1));
+        if (filas == 0)
+        {
+            db.Secuencias.Add(new Secuencia { Nombre = Secuencia.NombreFactura, Ultimo = 1 });
+            await db.SaveChangesAsync();
+            return 1;
+        }
+        return await db.Secuencias.AsNoTracking().Where(s => s.Nombre == Secuencia.NombreFactura).Select(s => s.Ultimo).SingleAsync();
+    }
+
+    // ---------- Evaluación del borrador contra el catálogo ----------
+    private sealed record LavadaEval(LavadaFila Fila, TipoLavado Lavado, TipoVehiculo Vehiculo, Usuario Lavador, decimal Tarifa, decimal ValorPago, bool Exento, decimal Itbis);
+    private sealed record ProductoEval(ProductoFila Fila, Producto Producto, decimal Itbis);
+    private sealed record Evaluacion(VistaFactura Vista, Dictionary<string, string> Errores, List<LavadaEval> Lavadas, List<ProductoEval> Productos);
+
+    private async Task<Evaluacion> EvaluarAsync(BorradorFactura b)
+    {
+        var lavadoIds = b.Lavadas.Select(l => l.LavadoId).Distinct().ToList();
+        var vehiculoIds = b.Lavadas.Select(l => l.VehiculoId).Distinct().ToList();
+        var lavadorIds = b.Lavadas.Where(l => l.LavadorId is not null).Select(l => l.LavadorId!.Value).Distinct().ToList();
+        var productoIds = b.Productos.Select(p => p.ProductoId).Distinct().ToList();
+
+        var lavados = await db.TiposLavado.AsNoTracking().Where(t => lavadoIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id);
+        var vehiculos = await db.TiposVehiculo.AsNoTracking().Where(t => vehiculoIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id);
+        var combinaciones = (await db.Combinaciones.AsNoTracking().Where(c => lavadoIds.Contains(c.TipoLavadoId)).ToListAsync())
+            .ToDictionary(c => (c.TipoLavadoId, c.TipoVehiculoId));
+        var lavadores = await db.Usuarios.AsNoTracking().Where(u => lavadorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id);
+        var productos = await db.Productos.Where(p => productoIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id); // con seguimiento: se les descuenta la existencia
+
+        var errores = new Dictionary<string, string>();
+        var lineasLavada = new List<LineaLavadaVista>();
+        var evalLavadas = new List<LavadaEval>();
+        for (var i = 0; i < b.Lavadas.Count; i++)
+        {
+            var f = b.Lavadas[i];
+            var n = i + 1;
+            lavados.TryGetValue(f.LavadoId, out var lavado);
+            vehiculos.TryGetValue(f.VehiculoId, out var vehiculo);
+            combinaciones.TryGetValue((f.LavadoId, f.VehiculoId), out var combo);
+            Usuario? lavador = f.LavadorId is { } id && lavadores.TryGetValue(id, out var u) ? u : null;
+
+            string? problema = null;
+            if (lavado is null || vehiculo is null) problema = "el tipo de lavado o de vehículo ya no existe";
+            else if (FaltaDe(combo, lavado.Nombre, vehiculo.Nombre) is { } falta) problema = falta; // CL-05
+            else if (f.LavadorId is null) problema = "no tiene lavador asignado"; // CL-04
+            else if (lavador is null || lavador.Rol != Rol.Lavador || !lavador.Activo) problema = "el lavador seleccionado no está activo";
+
+            var tarifa = combo?.Tarifa ?? 0m;
+            var exento = lavado?.ExentoItbis ?? false;
+            var itbis = ItbisCalculo.Linea(tarifa, 1, exento, b.AplicaItbis);
+            lineasLavada.Add(new LineaLavadaVista(n, lavado?.Nombre ?? "(desconocido)", vehiculo?.Nombre ?? "(desconocido)", f.Placa,
+                f.LavadorId, lavador?.Nombre, tarifa, exento, itbis, problema));
+            if (problema is not null) errores[$"Lavada_{n}"] = $"Lavada {n} ({lavado?.Nombre} × {vehiculo?.Nombre}): {problema}.";
+            else evalLavadas.Add(new LavadaEval(f, lavado!, vehiculo!, lavador!, tarifa, combo!.ValorPago!.Value, exento, itbis));
+        }
+
+        // Existencias pedidas por producto en toda la factura, para advertir si no alcanzan (CL-01, CL-02).
+        var pedidas = b.Productos.Where(p => p.Cantidad > 0).GroupBy(p => p.ProductoId).ToDictionary(g => g.Key, g => g.Sum(p => p.Cantidad));
+        var advertencias = new List<string>();
+        var lineasProducto = new List<LineaProductoVista>();
+        var evalProductos = new List<ProductoEval>();
+        for (var i = 0; i < b.Productos.Count; i++)
+        {
+            var f = b.Productos[i];
+            var n = i + 1;
+            productos.TryGetValue(f.ProductoId, out var p);
+            string? problema = null;
+            if (p is null) problema = "el producto ya no existe";
+            else if (!p.Activo) problema = $"«{p.Nombre}» está dado de baja y no se puede facturar"; // CL-03
+            else if (f.Cantidad < 1 || f.Cantidad > MaxCantidad) problema = $"la cantidad debe ser un entero entre 1 y {MaxCantidad:N0}";
+
+            var precio = p?.Precio ?? 0m;
+            var cantidad = Math.Max(f.Cantidad, 0);
+            var exento = p?.ExentoItbis ?? false;
+            var itbis = ItbisCalculo.Linea(precio, cantidad, exento, b.AplicaItbis);
+            string? advertencia = null;
+            if (p is { Activo: true } && problema is null && pedidas.GetValueOrDefault(p.Id) > p.Existencias)
+            {
+                advertencia = $"«{p.Nombre}»: se facturan {pedidas[p.Id]} y hay {p.Existencias} en existencias. Actualice la existencia en el almacén; puede continuar.";
+                if (!advertencias.Contains(advertencia)) advertencias.Add(advertencia);
+            }
+            lineasProducto.Add(new LineaProductoVista(n, p?.Nombre ?? "(desconocido)", f.Cantidad, precio, exento, itbis, precio * cantidad, p?.Existencias ?? 0, advertencia, problema));
+            if (problema is not null) errores[$"Producto_{n}"] = $"Producto {n}: {problema}.";
+            else evalProductos.Add(new ProductoEval(f, p!, itbis));
+        }
+
+        var subtotal = lineasLavada.Sum(l => l.Precio) + lineasProducto.Sum(p => p.Importe);
+        var totalItbis = lineasLavada.Sum(l => l.Itbis) + lineasProducto.Sum(p => p.Itbis);
+        var vista = new VistaFactura(lineasLavada, lineasProducto, subtotal, totalItbis, subtotal + totalItbis, advertencias);
+        return new Evaluacion(vista, errores, evalLavadas, evalProductos);
+    }
+
+    private static string? FaltaDe(Combinacion? c, string lavado, string vehiculo) => (c?.Tarifa, c?.ValorPago) switch
+    {
+        (null, null) => $"la combinación {lavado} × {vehiculo} no tiene tarifa ni valor de pago",
+        (null, _) => $"la combinación {lavado} × {vehiculo} no tiene tarifa",
+        (_, null) => $"la combinación {lavado} × {vehiculo} no tiene valor de pago",
+        _ => null,
+    };
+
+    // ---------- Consulta (HU-33, HU-36) ----------
+    /// <summary>Facturas de la más reciente a la más antigua, con búsqueda por número y por rango de fechas (en hora local).</summary>
+    public async Task<List<FacturaResumen>> ListarAsync(int? numero = null, DateOnly? desde = null, DateOnly? hasta = null)
+    {
+        var q = db.Facturas.AsNoTracking().AsQueryable();
+        if (numero is { } n) q = q.Where(f => f.Numero == n);
+        if (desde is { } d) { var u = ALocalUtc(d); q = q.Where(f => f.FechaUtc >= u); }
+        if (hasta is { } h) { var u = ALocalUtc(h.AddDays(1)); q = q.Where(f => f.FechaUtc < u); }
+        var filas = await q.OrderByDescending(f => f.Numero).Take(MaxFacturasListadas + 1)
+            .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
+        return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado)).ToList();
+    }
+
+    public Task<Factura?> ObtenerAsync(int id) =>
+        db.Facturas.AsNoTracking().Include(f => f.Lavadas).Include(f => f.Productos).FirstOrDefaultAsync(f => f.Id == id);
+
+    private static DateTime ALocalUtc(DateOnly dia) =>
+        DateTime.SpecifyKind(dia.ToDateTime(TimeOnly.MinValue), DateTimeKind.Local).ToUniversalTime();
+}

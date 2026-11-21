@@ -16,10 +16,13 @@
     static string Origen(MovimientoVista m) => m.Origen switch
     {
         OrigenMovimiento.Inicial => "Existencias iniciales",
-        OrigenMovimiento.Venta => m.FacturaId is { } v ? $"Venta · factura {v}" : "Venta",
-        OrigenMovimiento.Cancelacion => m.FacturaId is { } c ? $"Cancelación · factura {c}" : "Cancelación",
+        OrigenMovimiento.Venta => $"Venta{FacturaTexto(m)}",
+        OrigenMovimiento.Cancelacion => $"Cancelación{FacturaTexto(m)}",
         _ => "Manual",
     };
+
+    // Los movimientos automáticos muestran el número de la factura vinculada (HU-22 criterio 2).
+    static string FacturaTexto(MovimientoVista m) => m.FacturaNumero is { } n ? $" · factura {n:D8}" : "";
 }
 
 <a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
@@ -56,7 +59,10 @@
                         <span class="cg-badge border @(entrada ? "border-primary/30 bg-primary/10 text-primary" : "border-tertiary/30 bg-tertiary/10 text-tertiary")">@(entrada ? "Entrada" : "Salida")</span>
                     </td>
                     <td class="px-space-md text-right font-data-tabular text-data-tabular">@(entrada ? "+" : "−")@m.Cantidad.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</td>
-                    <td class="px-space-md font-body-md text-body-md">@Origen(m)</td>
+                    <td class="px-space-md font-body-md text-body-md">
+                        @if (m.FacturaId is { } facturaId) { <a asp-page="/Facturas/Detalle" asp-route-id="@facturaId" class="text-primary underline">@Origen(m)</a> }
+                        else { @Origen(m) }
+                    </td>
                     <td class="px-space-md font-body-md text-body-md text-on-surface-variant">@(m.Motivo ?? "—")</td>
                     <td class="px-space-md font-data-tabular text-data-tabular">@m.Usuario</td>
                 </tr>

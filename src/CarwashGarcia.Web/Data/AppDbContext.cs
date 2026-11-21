@@ -15,6 +15,54 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<MovimientoInventario> Movimientos => Set<MovimientoInventario>();
     public DbSet<AperturaCaja> Aperturas => Set<AperturaCaja>();
+    public DbSet<Factura> Facturas => Set<Factura>();
+    public DbSet<FacturaLavada> FacturaLavadas => Set<FacturaLavada>();
+    public DbSet<FacturaProducto> FacturaProductos => Set<FacturaProducto>();
+    public DbSet<Secuencia> Secuencias => Set<Secuencia>();
+
+    // Las facturas generadas no se pueden modificar (RNF-05, HU-36, CL-08): ni sus líneas ni sus importes.
+    // Solo puede cambiar el estado, y solo hacia la cancelación.
+    private static readonly (EstadoFactura De, EstadoFactura A)[] TransicionesPermitidas =
+    [
+        (EstadoFactura.Generada, EstadoFactura.CancelacionSolicitada),
+        (EstadoFactura.Generada, EstadoFactura.Cancelada),
+        (EstadoFactura.CancelacionSolicitada, EstadoFactura.Cancelada),
+        (EstadoFactura.CancelacionSolicitada, EstadoFactura.Generada), // el administrador rechaza la solicitud
+    ];
+
+    private void VerificarInmutabilidad()
+    {
+        foreach (var e in ChangeTracker.Entries())
+        {
+            if (e.State is not (EntityState.Modified or EntityState.Deleted)) continue;
+            switch (e.Entity)
+            {
+                case FacturaLavada or FacturaProducto:
+                    throw new InvalidOperationException("Las facturas generadas no se pueden modificar.");
+                case Factura when e.State == EntityState.Deleted:
+                    throw new InvalidOperationException("Las facturas generadas no se pueden eliminar.");
+                case Factura f:
+                    foreach (var p in e.Properties.Where(p => p.IsModified && p.Metadata.Name != nameof(Factura.Estado)))
+                        throw new InvalidOperationException($"Las facturas generadas no se pueden modificar ({p.Metadata.Name}).");
+                    var de = (EstadoFactura)e.Property(nameof(Factura.Estado)).OriginalValue!;
+                    if (de != f.Estado && !TransicionesPermitidas.Contains((de, f.Estado)))
+                        throw new InvalidOperationException($"Una factura {de} no puede pasar a {f.Estado}.");
+                    break;
+            }
+        }
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        VerificarInmutabilidad();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        VerificarInmutabilidad();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -82,6 +130,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
             e.HasIndex(x => new { x.ProductoId, x.FechaUtc });
             e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict); // ventas y cancelaciones
         });
 
         b.Entity<AperturaCaja>(e =>
@@ -92,6 +141,54 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             // Garantiza en la base que nunca haya dos aperturas abiertas (CL-35), aunque dos cajeros abran a la vez.
             // Comillas dobles: valen igual en SQLite y en SQL Server.
             e.HasIndex(x => x.Estado).IsUnique().HasFilter("\"Estado\" = 'Abierta'");
+        });
+
+        b.Entity<Factura>(e =>
+        {
+            e.Property(x => x.Cliente).HasMaxLength(100).IsRequired();
+            e.Property(x => x.CajeroUsuario).HasMaxLength(50).IsRequired();
+            e.Property(x => x.CajeroNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.MetodoPago).HasConversion<string>().HasMaxLength(15);
+            e.Property(x => x.ReferenciaPago).HasMaxLength(50);
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(25);
+            e.Property(x => x.Subtotal).HasPrecision(18, 2);
+            e.Property(x => x.Itbis).HasPrecision(18, 2);
+            e.Property(x => x.Total).HasPrecision(18, 2);
+            e.HasIndex(x => x.Numero).IsUnique(); // red de seguridad: nunca dos facturas con el mismo número
+            e.HasIndex(x => x.FechaUtc);
+            e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lavadas).WithOne().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Productos).WithOne().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<FacturaLavada>(e =>
+        {
+            e.Property(x => x.Lavado).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Vehiculo).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Placa).HasMaxLength(15);
+            e.Property(x => x.LavadorNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.PrecioBase).HasPrecision(18, 2);
+            e.Property(x => x.Itbis).HasPrecision(18, 2);
+            e.Property(x => x.ValorPago).HasPrecision(18, 2);
+            e.HasIndex(x => x.LavadorId); // para las lavadas pendientes de pago de cada lavador (EP-09)
+            e.HasOne<TipoLavado>().WithMany().HasForeignKey(x => x.TipoLavadoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<TipoVehiculo>().WithMany().HasForeignKey(x => x.TipoVehiculoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.LavadorId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<FacturaProducto>(e =>
+        {
+            e.Property(x => x.Producto).HasMaxLength(100).IsRequired();
+            e.Property(x => x.PrecioBase).HasPrecision(18, 2);
+            e.Property(x => x.Itbis).HasPrecision(18, 2);
+            e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Secuencia>(e =>
+        {
+            e.HasKey(x => x.Nombre);
+            e.Property(x => x.Nombre).HasMaxLength(30);
+            e.HasData(new Secuencia { Nombre = Secuencia.NombreFactura, Ultimo = 0 });
         });
 
         b.Entity<AuditLog>(e =>

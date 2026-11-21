@@ -35,7 +35,7 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-02 Configuración y catálogos | Implementado |
 | EP-03 Almacén e inventario | Implementado |
 | EP-04 Apertura de caja | Implementado |
-| EP-05 Facturación | Pendiente |
+| EP-05 Facturación | Implementado |
 | EP-06 Cancelación de facturas | Pendiente |
 | EP-07 Cierre de caja | Pendiente |
 | EP-08 Solicitudes y notificaciones | Pendiente |
@@ -44,7 +44,7 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-11 Auditoría (consulta de la bitácora) | Pendiente |
 | EP-12 Plataforma, seguridad y respaldos | Parcial (ver más abajo) |
 
-El estado de cada historia se lleva en Jira (proyecto SCRUM). Algunas historias de EP-01 a EP-04 quedan abiertas a propósito porque un criterio depende de la facturación: aviso de asignación de lavadores, congelar precios y valores de pago en facturas emitidas, bloquear lavadas de combinaciones incompletas, facturar solo productos activos y asociar cada factura a la apertura de caja (HU-25). Los puntos de enlace ya están listos (`UsuarioService.LavadoresActivos()`, `CatalogoService.CombinacionCompletaAsync()`, `InventarioService.DisponibleParaFacturarAsync()`, `CajaService.AperturaParaFacturarAsync()`).
+El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de EP-01 a EP-04 que dependían de la facturación (congelar precios, bloquear combinaciones incompletas, facturar solo productos activos, asociar facturas a la apertura) se completaron con EP-05. Siguen abiertas HU-05 y HU-06, porque su criterio sobre el módulo de pagos a lavadores depende de EP-09; el punto de enlace es `UsuarioService.LavadoresActivos()`, que ya usa la facturación para asignar lavadas.
 
 ### Lo que ya funciona
 
@@ -54,6 +54,8 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Algunas historias 
 - **Catálogos:** tipos de lavado (Sencillo por defecto, Profundo, Especial) y de vehículo (Motor, Carro, Camión, Autobús), tarifas y valores de pago por combinación con aviso de las incompletas, y datos del negocio (logo PNG/JPG hasta 2 MB, dirección y RNC).
 - **Almacén:** productos con precio base y marca de exento de ITBIS, existencias iniciales como movimiento de entrada, entradas y salidas manuales (la salida exige motivo), historial por producto, baja y reactivación, e indicador de productos con existencias negativas en los paneles.
 - **Caja:** apertura con fondo inicial en RD$ (cajero o administrador), una sola apertura abierta a la vez (también garantizado por un índice único en la base) y estado de la caja visible en los paneles. La siguiente apertura se permite cuando se envía el cierre de la actual.
+- **Facturación:** el cajero y el administrador facturan sobre la misma apertura de caja, también al mismo tiempo. Lavadas (tipo de lavado, vehículo, placa y lavador activo) y productos activos, ITBIS del 18 % con redondeo por línea y exenciones, método de pago con referencia, y numeración consecutiva de 8 dígitos sin saltos. Los precios, el ITBIS y los valores de pago de cada línea quedan congelados al generar. Sin caja abierta no se factura. Se puede consultar por número y por fechas, imprimir en 80 mm o en carta, y reimprimir.
+- **Facturas inmutables:** una factura generada no se puede editar ni borrar; solo puede avanzar hacia la cancelación. Lo impone el propio contexto de datos, no solo las pantallas.
 - **Bitácora:** cada cambio sensible se registra con usuario, fecha, valor anterior y valor nuevo (tabla de solo inserción).
 
 ## Tecnología
@@ -115,8 +117,8 @@ Las contraseñas y cadenas de conexión no van en el repositorio: use [user-secr
 src/CarwashGarcia.Web/
   Domain/      Entidades (Usuario, Producto, Combinacion, AuditLog...)
   Data/        AppDbContext, semillas y migraciones
-  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Sesión, Seguridad)
-  Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Shared
+  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Sesión, Seguridad)
+  Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Caja, Facturar, Facturas, Shared
   wwwroot/     Estilos, configuración de Tailwind y logo
 tests/CarwashGarcia.Tests/   Pruebas unitarias y de integración
 ```
@@ -126,9 +128,9 @@ Las reglas de negocio viven en `Services/`; las páginas solo reciben datos, lla
 ## Reglas importantes del negocio
 
 - Las **tarifas son fijas**: sin descuentos, cortesías ni precios especiales. Cualquier vehículo puede recibir cualquier lavado.
-- Una combinación está **completa** cuando tiene tarifa y valor de pago; solo las completas se podrán facturar.
+- Una combinación está **completa** cuando tiene tarifa y valor de pago; solo las completas se pueden facturar.
 - El **valor de pago al lavador** es igual para todos los lavadores y se congela en cada lavada al facturar.
-- Una **factura generada es inmutable**; solo puede pasar a cancelada, con aprobación del administrador.
+- Una **factura generada es inmutable**; solo puede pasar a cancelada, con aprobación del administrador. Numeración, factura, descuento de existencias y movimientos se guardan en una sola transacción con bloqueo: si algo falla no queda nada registrado, y la prueba de concurrencia lo verifica.
 - **Nada se borra físicamente**: usuarios, productos, facturas canceladas, cierres rechazados y pagos revertidos se conservan.
 - Las **existencias pueden quedar negativas** por ventas con aviso al cajero; las salidas manuales no pueden dejarlas negativas.
 - El ITBIS es del **18 %**, se aplica por factura con una casilla y no se calcula sobre lo marcado como exento.
@@ -140,7 +142,7 @@ Estos puntos del documento de requerimientos no se resuelven en el código de la
 - **HTTPS** en todo el tráfico (RNF-12).
 - **Respaldos:** completo semanal con 5 años de retención y diferencial diario, copiados a un disco externo por un script del técnico, con prueba de restauración una vez al año (RNF-15, 21, 24 y 26).
 - **Bloqueo de pantalla** del sistema operativo en el equipo de caja, porque la sesión del cajero no expira (RNF-25).
-- **Impresión** de facturas en impresora térmica de 80 mm y en papel carta (RNF-08), cuando exista la facturación.
+- **Impresión** de facturas en impresora térmica de 80 mm y en papel carta (RNF-08): la factura ya se imprime desde el navegador con los dos formatos; falta probarla en la impresora térmica real.
 
 ## Documentación
 

@@ -17,6 +17,7 @@ builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<InventarioService>();
 builder.Services.AddScoped<CajaService>();
+builder.Services.AddScoped<FacturaService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -58,6 +59,9 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizePage("/Almacen/Editar", Policies.ModificarCatalogo);
     // Caja (EP-04): la abren el cajero y el administrador.
     o.Conventions.AuthorizeFolder("/Caja", Policies.Cajero);
+    // Facturación (EP-05): el cajero y el administrador facturan, consultan e imprimen.
+    o.Conventions.AuthorizeFolder("/Facturar", Policies.Cajero);
+    o.Conventions.AuthorizeFolder("/Facturas", Policies.Cajero);
 });
 
 var app = builder.Build();
