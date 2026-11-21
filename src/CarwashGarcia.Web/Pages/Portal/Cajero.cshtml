@@ -1,0 +1,13 @@
+@page
+@inject InventarioService Inventario
+@{ ViewData["Title"] = "Panel del cajero"; }
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Panel del cajero</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre().</p>
+
+<partial name="/Pages/Almacen/_IndicadorNegativos.cshtml" model="await Inventario.ContarNegativosAsync()" />
+
+<div class="cg-card mt-space-lg flex flex-col items-center gap-space-xs py-space-xl text-center">
+    <span class="material-symbols-outlined text-[40px] text-outline">point_of_sale</span>
+    <p class="font-headline-sm text-headline-sm">Aún no hay operaciones disponibles</p>
+    <p class="font-body-md text-body-md text-on-surface-variant">Las opciones de caja y facturación aparecerán aquí cuando se habiliten.</p>
+</div>

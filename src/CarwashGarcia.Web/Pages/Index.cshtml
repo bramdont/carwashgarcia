@@ -1,0 +1,5 @@
+@page
+@* Entrada única: lleva a cada usuario al portal de su rol (HU-01, criterio 1). *@
+@functions {
+    public IActionResult OnGet() => RedirectToPage(Menu.Inicio(User.GetRol()));
+}

@@ -1,0 +1,88 @@
+@page
+@inject CatalogoService Catalogo
+@{ ViewData["Title"] = "Tarifas y pagos"; }
+@functions {
+    public List<CombinacionVista> Filas { get; private set; } = [];
+    [BindProperty(SupportsGet = true)] public bool Incompletas { get; set; }
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    public async Task OnGetAsync() => await Cargar();
+
+    private async Task Cargar() => Filas = await Catalogo.ListarCombinacionesAsync(Incompletas);
+
+    /// <summary>Registra (HU-11, HU-13: cajero y administrador) o modifica (HU-12, HU-14: solo administrador, CL-28).</summary>
+    public async Task<IActionResult> OnPostGuardarAsync(string campo, int lavadoId, int vehiculoId, string? valor, bool modificar)
+    {
+        var c = campo == nameof(CampoDinero.ValorPago) ? CampoDinero.ValorPago : CampoDinero.Tarifa;
+        var r = modificar
+            ? await Catalogo.ModificarAsync(c, lavadoId, vehiculoId, valor, User.GetUsuario(), User.GetRol())
+            : await Catalogo.RegistrarAsync(c, lavadoId, vehiculoId, valor, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            await Cargar();
+            return Page();
+        }
+        TempData["Mensaje"] = c == CampoDinero.Tarifa ? "Tarifa guardada." : "Valor de pago guardado.";
+        return RedirectToPage(new { Incompletas });
+    }
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Tarifas y pagos</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+    Cada combinación de tipo de lavado y tipo de vehículo tiene una tarifa (precio fijo en RD$, sin impuestos ni descuentos) y un valor de pago al lavador.
+    @(EsAdmin ? "Como administrador también puede modificar los valores ya registrados." : "Usted puede registrar los que faltan; solo el administrador puede modificarlos.")
+</p>
+
+<partial name="_Mensajes" />
+
+<form method="get" class="mt-space-lg">
+    <label class="flex items-center gap-space-xs font-body-md text-body-md">
+        <input type="checkbox" name="Incompletas" value="true" checked="@Incompletas" onchange="this.form.submit()" class="h-4 w-4 accent-primary-container" />
+        Mostrar solo combinaciones incompletas
+    </label>
+</form>
+
+<div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[760px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Tipo de lavado</th>
+                <th class="px-space-md">Tipo de vehículo</th>
+                <th class="px-space-md">Tarifa (RD$)</th>
+                <th class="px-space-md">Pago al lavador (RD$)</th>
+                <th class="px-space-md">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Filas)
+            {
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-body-md text-body-md font-medium">@f.Lavado</td>
+                    <td class="px-space-md font-body-md text-body-md">@f.Vehiculo</td>
+                    <td class="px-space-md"><partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.Tarifa), f, f.Tarifa, EsAdmin, Incompletas)" /></td>
+                    <td class="px-space-md"><partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.ValorPago), f, f.ValorPago, EsAdmin, Incompletas)" /></td>
+                    <td class="px-space-md">
+                        @if (f.Completa)
+                        {
+                            <span class="cg-badge border border-primary/30 bg-primary/10 text-primary"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>Completa</span>
+                        }
+                        else
+                        {
+                            <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Falta: @f.Falta.ToLowerInvariant()</span>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Filas.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="px-space-md py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">@(Incompletas ? "task_alt" : "table_rows")</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@(Incompletas ? "Todas las combinaciones están completas." : "No hay combinaciones: cree tipos de lavado y de vehículo primero.")</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

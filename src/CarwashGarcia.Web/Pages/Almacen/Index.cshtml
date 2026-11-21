@@ -1,0 +1,114 @@
+@page
+@inject InventarioService Inventario
+@{ ViewData["Title"] = "Almacén"; }
+@functions {
+    public List<Producto> Productos { get; private set; } = [];
+    public int CantidadNegativos { get; private set; }
+    [BindProperty(SupportsGet = true)] public bool Negativos { get; set; }
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    public async Task OnGetAsync() => await Cargar();
+
+    private async Task Cargar()
+    {
+        Productos = await Inventario.ListarAsync(Negativos);
+        CantidadNegativos = await Inventario.ContarNegativosAsync();
+    }
+
+    /// <summary>Baja y reactivación: solo el administrador (HU-21); el servicio lo vuelve a verificar.</summary>
+    public async Task<IActionResult> OnPostEstadoAsync(int id, bool activo)
+    {
+        var r = activo
+            ? await Inventario.ReactivarAsync(id, User.GetUsuario(), User.GetRol())
+            : await Inventario.DarDeBajaAsync(id, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            await Cargar();
+            return Page();
+        }
+        TempData["Mensaje"] = activo ? "Producto reactivado." : "Producto dado de baja. Ya no aparecerá para facturar, pero conserva su historial.";
+        return RedirectToPage(new { Negativos });
+    }
+}
+
+<div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Almacén</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Productos que se venden en las facturas, con su precio base (RD$, sin impuestos) y sus existencias.</p>
+    </div>
+    <a asp-page="Crear" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">add</span> Nuevo producto</a>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<partial name="_IndicadorNegativos" model="CantidadNegativos" />
+
+<form method="get" class="mt-space-md">
+    <label class="flex items-center gap-space-xs font-body-md text-body-md">
+        <input type="checkbox" name="Negativos" value="true" checked="@Negativos" onchange="this.form.submit()" class="h-4 w-4 accent-primary-container" />
+        Mostrar solo productos con existencias negativas
+    </label>
+</form>
+
+<div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[860px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Producto</th>
+                <th class="px-space-md text-right">Precio base</th>
+                <th class="px-space-md text-right">Existencias</th>
+                <th class="px-space-md">ITBIS</th>
+                <th class="px-space-md">Estado</th>
+                <th class="px-space-md text-right">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Productos)
+            {
+                var negativo = p.Existencias < 0;
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 @(negativo ? "bg-error-container/20" : "hover:bg-surface-container") @(p.Activo ? "" : "opacity-70")">
+                    <td class="px-space-md font-body-md text-body-md font-medium">@p.Nombre</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.Precio)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular @(negativo ? "font-semibold text-error" : "")">
+                        @if (negativo) { <span class="material-symbols-outlined align-middle text-[16px]" title="Existencias negativas">warning</span> }
+                        @p.Existencias.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
+                    </td>
+                    <td class="px-space-md font-body-md text-body-md">@(p.ExentoItbis ? "Exento" : "Gravado")</td>
+                    <td class="px-space-md">
+                        @if (p.Activo)
+                        {
+                            <span class="cg-badge border border-primary/30 bg-primary/10 text-primary"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>Activo</span>
+                        }
+                        else
+                        {
+                            <span class="cg-badge border border-outline-variant bg-surface-container-high text-on-surface-variant">Dado de baja</span>
+                        }
+                    </td>
+                    <td class="px-space-md">
+                        <div class="flex flex-wrap items-center justify-end gap-space-xs">
+                            <a asp-page="Movimiento" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Movimiento</a>
+                            <a asp-page="Historial" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Historial</a>
+                            @if (EsAdmin)
+                            {
+                                <a asp-page="Editar" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Editar</a>
+                                <form method="post" asp-page-handler="Estado" asp-route-id="@p.Id" asp-route-activo="@(!p.Activo)" asp-route-negativos="@Negativos">
+                                    <button type="submit" class="@(p.Activo ? "cg-btn-danger" : "cg-btn-secondary") !px-3 !py-1.5">@(p.Activo ? "Dar de baja" : "Reactivar")</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (Productos.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="px-space-md py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">@(Negativos ? "task_alt" : "inventory_2")</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@(Negativos ? "Ningún producto tiene existencias negativas." : "Aún no hay productos registrados.")</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

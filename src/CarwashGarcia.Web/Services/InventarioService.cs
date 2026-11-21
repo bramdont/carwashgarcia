@@ -1,0 +1,180 @@
+using System.Globalization;
+using System.Text.Json;
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarwashGarcia.Web.Services;
+
+/// <summary>Fila del historial de un producto (HU-22).</summary>
+public record MovimientoVista(DateTime FechaUtc, TipoMovimiento Tipo, int Cantidad, string? Motivo, string Usuario, OrigenMovimiento Origen, int? FacturaId);
+
+/// <summary>
+/// Almacén e inventario (EP-03). Regla común RN-05: registrar productos y movimientos lo hace el cajero o el administrador;
+/// modificar precio o exención y dar de baja o reactivar es exclusivo del administrador.
+/// </summary>
+public class InventarioService(AppDbContext db, TimeProvider clock)
+{
+    public const int MaxCantidad = 1_000_000;
+    public const string MotivoInicial = "Existencias iniciales";
+    public const string SoloAdministrador = "Solo el administrador puede realizar esta operación.";
+    public const string SinPermisoRegistrar = "Su rol no puede registrar productos ni movimientos.";
+
+    private static bool EsAdmin(Rol rol) => rol == Rol.Administrador;
+    private static bool PuedeRegistrar(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
+
+    // ---------- Consulta (HU-17, HU-23) ----------
+    public Task<List<Producto>> ListarAsync(bool soloNegativos = false) =>
+        db.Productos.AsNoTracking().Where(p => !soloNegativos || p.Existencias < 0).OrderBy(p => p.Nombre).ToListAsync();
+
+    public Task<Producto?> ObtenerAsync(int id) => db.Productos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+
+    /// <summary>Productos con existencias negativas, con su existencia actual, de los más negativos a los menos (HU-23).</summary>
+    public Task<List<Producto>> NegativosAsync() =>
+        db.Productos.AsNoTracking().Where(p => p.Existencias < 0).OrderBy(p => p.Existencias).ThenBy(p => p.Nombre).ToListAsync();
+
+    public Task<int> ContarNegativosAsync() => db.Productos.CountAsync(p => p.Existencias < 0);
+
+    /// <summary>Movimientos del producto, del más reciente al más antiguo (HU-22).</summary>
+    public async Task<List<MovimientoVista>> HistorialAsync(int productoId) =>
+        (await db.Movimientos.AsNoTracking().Where(m => m.ProductoId == productoId).ToListAsync())
+            .OrderByDescending(m => m.FechaUtc).ThenByDescending(m => m.Id)
+            .Select(m => new MovimientoVista(m.FechaUtc, m.Tipo, m.Cantidad, m.Motivo, m.Usuario, m.Origen, m.FacturaId))
+            .ToList();
+
+    // ---------- Registrar producto (HU-18) ----------
+    public async Task<Resultado> CrearAsync(string? nombre, string? precio, string? existenciasIniciales, bool exento, string actor, Rol rol)
+    {
+        var r = new Resultado();
+        if (!PuedeRegistrar(rol)) return r.Error("General", SinPermisoRegistrar);
+
+        var n = (nombre ?? "").Trim();
+        if (n.Length == 0) r.Error("Nombre", "El nombre del producto es obligatorio.");
+        else if (n.Length > 100) r.Error("Nombre", "El nombre no puede pasar de 100 caracteres.");
+        else if (await db.Productos.AnyAsync(p => p.Nombre.ToLower() == n.ToLower())) r.Error("Nombre", "Ya existe un producto con ese nombre.");
+
+        if (!Dinero.TryParse(precio, out var monto)) r.Error("Precio", MensajePrecio);
+
+        var inicial = 0;
+        if (!string.IsNullOrWhiteSpace(existenciasIniciales) && !TryCantidad(existenciasIniciales, permitirCero: true, out inicial))
+            r.Error("Existencias", MensajeCantidad(permitirCero: true));
+        if (!r.Ok) return r;
+
+        var ahora = clock.GetUtcNow().UtcDateTime;
+        var producto = new Producto { Nombre = n, Precio = monto, Existencias = inicial, ExentoItbis = exento };
+        await using var tx = await db.Database.BeginTransactionAsync();
+        try
+        {
+            db.Productos.Add(producto);
+            await db.SaveChangesAsync();
+            // Las existencias iniciales generan un movimiento de entrada (HU-18 criterio 4).
+            if (inicial > 0)
+                db.Movimientos.Add(new MovimientoInventario
+                {
+                    ProductoId = producto.Id, Tipo = TipoMovimiento.Entrada, Cantidad = inicial, Motivo = MotivoInicial,
+                    Origen = OrigenMovimiento.Inicial, Usuario = actor, FechaUtc = ahora,
+                });
+            db.AuditLogs.Add(Bitacora(actor, "Producto.Crear", producto.Id.ToString(), null, Snapshot(producto)));
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return r.Error("Nombre", "Ya existe un producto con ese nombre.");
+        }
+        return r;
+    }
+
+    // ---------- Modificar precio y exención (HU-20) ----------
+    public async Task<Resultado> ModificarAsync(int id, string? precio, bool exento, string actor, Rol rol)
+    {
+        var r = new Resultado();
+        if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
+        var producto = await db.Productos.FirstOrDefaultAsync(p => p.Id == id);
+        if (producto is null) return r.Error("General", "El producto no existe.");
+        if (!Dinero.TryParse(precio, out var monto)) return r.Error("Precio", MensajePrecio);
+
+        var anterior = Snapshot(producto);
+        producto.Precio = monto;
+        producto.ExentoItbis = exento;
+        var nuevo = Snapshot(producto);
+        if (anterior == nuevo) return r;
+
+        // Solo cambia el catálogo: las facturas ya emitidas guardan su propio precio (HU-20 criterio 2).
+        db.AuditLogs.Add(Bitacora(actor, "Producto.Modificar", id.ToString(), anterior, nuevo));
+        await db.SaveChangesAsync();
+        return r;
+    }
+
+    // ---------- Baja y reactivación (HU-21) ----------
+    public Task<Resultado> DarDeBajaAsync(int id, string actor, Rol rol) => CambiarEstadoAsync(id, activo: false, actor, rol);
+    public Task<Resultado> ReactivarAsync(int id, string actor, Rol rol) => CambiarEstadoAsync(id, activo: true, actor, rol);
+
+    private async Task<Resultado> CambiarEstadoAsync(int id, bool activo, string actor, Rol rol)
+    {
+        var r = new Resultado();
+        if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
+        var producto = await db.Productos.FirstOrDefaultAsync(p => p.Id == id);
+        if (producto is null) return r.Error("General", "El producto no existe.");
+        if (producto.Activo == activo) return r.Error("General", activo ? "El producto ya está activo." : "El producto ya está dado de baja.");
+
+        producto.Activo = activo;
+        db.AuditLogs.Add(Bitacora(actor, activo ? "Producto.Reactivar" : "Producto.Baja", id.ToString(),
+            JsonSerializer.Serialize(new { activo = !activo }), JsonSerializer.Serialize(new { activo })));
+        await db.SaveChangesAsync();
+        return r;
+    }
+
+    /// <summary>Facturación solo puede vender productos activos (HU-21 criterio 1, CL-03).</summary>
+    public Task<bool> DisponibleParaFacturarAsync(int id) => db.Productos.AnyAsync(p => p.Id == id && p.Activo);
+
+    // ---------- Movimientos manuales (HU-19) ----------
+    public async Task<Resultado> RegistrarMovimientoAsync(int productoId, TipoMovimiento tipo, string? cantidad, string? motivo, string actor, Rol rol)
+    {
+        var r = new Resultado();
+        if (!PuedeRegistrar(rol)) return r.Error("General", SinPermisoRegistrar);
+        var producto = await db.Productos.FirstOrDefaultAsync(p => p.Id == productoId);
+        if (producto is null) return r.Error("General", "El producto no existe.");
+
+        var m = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim();
+        if (m?.Length > 200) r.Error("Motivo", "El motivo no puede pasar de 200 caracteres.");
+        if (tipo == TipoMovimiento.Salida && m is null) r.Error("Motivo", "El motivo es obligatorio en las salidas."); // CL-29
+        if (!TryCantidad(cantidad, permitirCero: false, out var unidades)) r.Error("Cantidad", MensajeCantidad(permitirCero: false));
+        else if (tipo == TipoMovimiento.Salida && unidades > Math.Max(producto.Existencias, 0))
+            r.Error("Cantidad", $"La salida ({unidades}) supera las existencias disponibles ({producto.Existencias}).");
+        if (!r.Ok) return r;
+
+        var anterior = producto.Existencias;
+        producto.Existencias += tipo == TipoMovimiento.Entrada ? unidades : -unidades;
+        db.Movimientos.Add(new MovimientoInventario
+        {
+            ProductoId = productoId, Tipo = tipo, Cantidad = unidades, Motivo = m, Origen = OrigenMovimiento.Manual,
+            Usuario = actor, FechaUtc = clock.GetUtcNow().UtcDateTime,
+        });
+        db.AuditLogs.Add(Bitacora(actor, "Movimiento.Registrar", productoId.ToString(),
+            JsonSerializer.Serialize(new { producto = producto.Nombre, existencias = anterior }),
+            JsonSerializer.Serialize(new { producto = producto.Nombre, tipo = tipo.ToString(), cantidad = unidades, motivo = m, existencias = producto.Existencias })));
+        try { await db.SaveChangesAsync(); }
+        catch (DbUpdateConcurrencyException) { r.Error("General", "Las existencias del producto cambiaron mientras registraba el movimiento; revise e intente de nuevo."); }
+        return r;
+    }
+
+    // ---------- Soporte ----------
+    private const string MensajePrecio = "Escriba un precio mayor que cero, de hasta RD$ 9,999,999.99 y con máximo 2 decimales.";
+
+    private static string MensajeCantidad(bool permitirCero) =>
+        $"Escriba un número entero {(permitirCero ? "mayor o igual a cero" : "mayor que cero")} y de hasta {MaxCantidad:N0}.";
+
+    private static bool TryCantidad(string? texto, bool permitirCero, out int valor)
+    {
+        valor = 0;
+        return int.TryParse((texto ?? "").Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out valor)
+               && valor <= MaxCantidad && (permitirCero || valor > 0);
+    }
+
+    private static string Snapshot(Producto p) =>
+        JsonSerializer.Serialize(new { nombre = p.Nombre, precio = p.Precio, exentoItbis = p.ExentoItbis, existencias = p.Existencias });
+
+    private AuditLog Bitacora(string actor, string accion, string entidadId, string? anterior, string? nuevo) =>
+        AuditLog.Nuevo(clock.GetUtcNow().UtcDateTime, actor, accion, accion.Split('.')[0], entidadId, anterior, nuevo);
+}

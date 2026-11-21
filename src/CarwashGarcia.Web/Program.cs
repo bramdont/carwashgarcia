@@ -1,0 +1,85 @@
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using CarwashGarcia.Web.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddScoped<ConfiguracionService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddScoped<CatalogoService>();
+builder.Services.AddScoped<InventarioService>();
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.LoginPath = "/Login";
+        o.AccessDeniedPath = "/AccesoDenegado";
+        o.Cookie.Name = "cg.auth";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        // La expiración real por inactividad la decide SesionValidator según el rol (HU-08);
+        // la cookie dura lo bastante para que el cajero no expire nunca por inactividad.
+        o.SlidingExpiration = true;
+        o.ExpireTimeSpan = TimeSpan.FromDays(365);
+        o.Events.OnValidatePrincipal = SesionValidator.ValidarAsync;
+        o.Events.OnRedirectToLogin = c =>
+        {
+            var url = c.HttpContext.Items.ContainsKey(SesionValidator.ItemExpirada) ? c.RedirectUri + "&expirada=1" : c.RedirectUri;
+            c.Response.Redirect(url);
+            return Task.CompletedTask;
+        };
+    });
+builder.Services.AddAuthorization(Policies.Configurar);
+
+builder.Services.AddRazorPages(o =>
+{
+    o.Conventions.AllowAnonymousToPage("/Login");
+    o.Conventions.AllowAnonymousToPage("/Error");
+    o.Conventions.AuthorizeFolder("/Usuarios", Policies.Administrador);
+    o.Conventions.AuthorizePage("/Portal/Administrador", Policies.Administrador);
+    o.Conventions.AuthorizePage("/Portal/Cajero", Policies.Cajero);
+    o.Conventions.AuthorizePage("/Portal/Lavador", Policies.Lavador);
+    // RN-05: registrar tarifas y valores lo hace el cajero o el administrador; el resto del catálogo es del administrador.
+    o.Conventions.AuthorizePage("/Catalogos/Tarifas", Policies.RegistrarCatalogo);
+    o.Conventions.AuthorizePage("/Catalogos/Tipos", Policies.ModificarCatalogo);
+    o.Conventions.AuthorizePage("/Catalogos/Negocio", Policies.ModificarCatalogo);
+    // Almacén (EP-03): consultar y registrar es del cajero y el administrador; modificar precio y exención es solo del administrador.
+    o.Conventions.AuthorizeFolder("/Almacen", Policies.Cajero);
+    o.Conventions.AuthorizePage("/Almacen/Editar", Policies.ModificarCatalogo);
+});
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (app.Configuration.GetValue<bool>("Database:AutoMigrate")) await db.Database.MigrateAsync();
+    else if (app.Configuration.GetValue<bool>("Database:EnsureCreated")) await db.Database.EnsureCreatedAsync(); // solo pruebas
+    await DbSeeder.SembrarAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>(), app.Configuration);
+}
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error");
+}
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapRazorPages();
+// Logo del negocio para las facturas: lo ve cualquier usuario con sesión (política por defecto).
+app.MapGet("/negocio/logo", async (CatalogoService catalogo) =>
+    await catalogo.ObtenerLogoAsync() is { } logo ? Results.File(logo.Bytes, logo.ContentType) : Results.NotFound());
+
+app.Run();
+
+public partial class Program;
