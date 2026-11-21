@@ -61,14 +61,14 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 
 ## Tecnología
 
-- **ASP.NET Core 8**, Razor Pages (C#), autenticación por cookie y autorización por políticas.
-- **Entity Framework Core 8** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
+- **ASP.NET Core 10** (LTS), Razor Pages (C#), autenticación por cookie y autorización por políticas.
+- **Entity Framework Core 10** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
 - **Tailwind CSS** (CDN) con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio).
 - **xUnit** con `WebApplicationFactory` y SQLite en memoria para las pruebas.
 
 ## Cómo ejecutarlo
 
-Requisito: [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requisito: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (la versión mínima está en `global.json`).
 
 ```bash
 # Ejecutar. En Development aplica las migraciones y crea el administrador inicial
