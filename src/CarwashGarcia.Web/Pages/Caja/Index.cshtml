@@ -1,0 +1,74 @@
+@page
+@inject CajaService Caja
+@{ ViewData["Title"] = "Caja"; }
+@functions {
+    public AperturaCaja? Vigente { get; private set; }
+    [BindProperty] public string? Fondo { get; set; }
+
+    public async Task OnGetAsync() => Vigente = await Caja.VigenteAsync();
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var r = await Caja.AbrirAsync(Fondo, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            Vigente = await Caja.VigenteAsync();
+            return Page();
+        }
+        TempData["Mensaje"] = "Caja abierta. Ya se puede facturar.";
+        return RedirectToPage();
+    }
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Caja</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+    Toda factura pertenece a una apertura de caja. Solo puede haber una abierta a la vez, y la siguiente se abre cuando se envía el cierre de la actual.
+</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+@if (Vigente is { } a)
+{
+    <div class="cg-card relative mt-space-lg max-w-2xl overflow-hidden !p-space-lg">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+        <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-primary">lock_open</span>
+            <h2 class="font-headline-sm text-headline-sm">Caja abierta</h2>
+            <span class="cg-badge ml-auto border border-primary/30 bg-primary/10 text-primary"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>Abierta</span>
+        </div>
+        <dl class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-3">
+            <div>
+                <dt class="cg-label">Abierta el</dt>
+                <dd class="font-data-tabular text-data-tabular">@a.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            </div>
+            <div>
+                <dt class="cg-label">Abierta por</dt>
+                <dd class="font-data-tabular text-data-tabular">@a.Usuario</dd>
+            </div>
+            <div>
+                <dt class="cg-label">Fondo inicial</dt>
+                <dd class="font-data-tabular text-data-tabular">@Dinero.Formato(a.FondoInicial)</dd>
+            </div>
+        </dl>
+        <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">El cajero y el administrador facturan sobre esta misma apertura.</p>
+    </div>
+}
+else
+{
+    <form method="post" class="cg-card relative mt-space-lg max-w-2xl overflow-hidden !p-space-lg" novalidate>
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-tertiary"></div>
+        <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-tertiary">lock</span>
+            <h2 class="font-headline-sm text-headline-sm">La caja está cerrada</h2>
+        </div>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@CajaService.CajaCerrada Ingrese el efectivo con el que empieza la caja.</p>
+        <div class="mt-space-md flex flex-col gap-space-md sm:flex-row sm:items-end">
+            <div class="sm:w-64">
+                <label for="Fondo" class="cg-label">Fondo inicial (RD$) *</label>
+                <input id="Fondo" name="Fondo" value="@Fondo" inputmode="decimal" placeholder="0.00" class="cg-input font-data-tabular" autocomplete="off" />
+            </div>
+            <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">lock_open</span> Abrir caja</button>
+        </div>
+    </form>
+}

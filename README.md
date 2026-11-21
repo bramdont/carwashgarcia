@@ -34,7 +34,7 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-01 Usuarios, roles y acceso | Implementado |
 | EP-02 Configuración y catálogos | Implementado |
 | EP-03 Almacén e inventario | Implementado |
-| EP-04 Apertura de caja | Pendiente |
+| EP-04 Apertura de caja | Implementado |
 | EP-05 Facturación | Pendiente |
 | EP-06 Cancelación de facturas | Pendiente |
 | EP-07 Cierre de caja | Pendiente |
@@ -44,7 +44,7 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-11 Auditoría (consulta de la bitácora) | Pendiente |
 | EP-12 Plataforma, seguridad y respaldos | Parcial (ver más abajo) |
 
-El estado de cada historia se lleva en Jira (proyecto SCRUM). Algunas historias de EP-01 a EP-03 quedan abiertas a propósito porque un criterio depende de la facturación: aviso de asignación de lavadores, congelar precios y valores de pago en facturas emitidas, bloquear lavadas de combinaciones incompletas, y facturar solo productos activos. Los puntos de enlace ya están listos (`UsuarioService.LavadoresActivos()`, `CatalogoService.CombinacionCompletaAsync()`, `InventarioService.DisponibleParaFacturarAsync()`).
+El estado de cada historia se lleva en Jira (proyecto SCRUM). Algunas historias de EP-01 a EP-04 quedan abiertas a propósito porque un criterio depende de la facturación: aviso de asignación de lavadores, congelar precios y valores de pago en facturas emitidas, bloquear lavadas de combinaciones incompletas, facturar solo productos activos y asociar cada factura a la apertura de caja (HU-25). Los puntos de enlace ya están listos (`UsuarioService.LavadoresActivos()`, `CatalogoService.CombinacionCompletaAsync()`, `InventarioService.DisponibleParaFacturarAsync()`, `CajaService.AperturaParaFacturarAsync()`).
 
 ### Lo que ya funciona
 
@@ -53,6 +53,7 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Algunas historias 
 - **Usuarios:** alta, edición, cambio de rol, restablecimiento de contraseña, desactivación y reactivación (borrado lógico). No se puede desactivar al último administrador ni a uno mismo.
 - **Catálogos:** tipos de lavado (Sencillo por defecto, Profundo, Especial) y de vehículo (Motor, Carro, Camión, Autobús), tarifas y valores de pago por combinación con aviso de las incompletas, y datos del negocio (logo PNG/JPG hasta 2 MB, dirección y RNC).
 - **Almacén:** productos con precio base y marca de exento de ITBIS, existencias iniciales como movimiento de entrada, entradas y salidas manuales (la salida exige motivo), historial por producto, baja y reactivación, e indicador de productos con existencias negativas en los paneles.
+- **Caja:** apertura con fondo inicial en RD$ (cajero o administrador), una sola apertura abierta a la vez (también garantizado por un índice único en la base) y estado de la caja visible en los paneles. La siguiente apertura se permite cuando se envía el cierre de la actual.
 - **Bitácora:** cada cambio sensible se registra con usuario, fecha, valor anterior y valor nuevo (tabla de solo inserción).
 
 ## Tecnología

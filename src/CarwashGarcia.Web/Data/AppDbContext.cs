@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<DatosNegocio> DatosNegocio => Set<DatosNegocio>();
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<MovimientoInventario> Movimientos => Set<MovimientoInventario>();
+    public DbSet<AperturaCaja> Aperturas => Set<AperturaCaja>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -81,6 +82,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
             e.HasIndex(x => new { x.ProductoId, x.FechaUtc });
             e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<AperturaCaja>(e =>
+        {
+            e.Property(x => x.FondoInicial).HasPrecision(18, 2);
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            // Garantiza en la base que nunca haya dos aperturas abiertas (CL-35), aunque dos cajeros abran a la vez.
+            // Comillas dobles: valen igual en SQLite y en SQL Server.
+            e.HasIndex(x => x.Estado).IsUnique().HasFilter("\"Estado\" = 'Abierta'");
         });
 
         b.Entity<AuditLog>(e =>

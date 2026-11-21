@@ -111,6 +111,31 @@ public class MovimientoInventario
     public DateTime FechaUtc { get; set; }
 }
 
+/// <summary>Estado de una apertura de caja. Solo una apertura puede estar Abierta a la vez (RN-26).</summary>
+public enum EstadoApertura
+{
+    Abierta,
+    /// <summary>El cajero ya envió el cierre; permite abrir la apertura siguiente. Lo pone EP-07.</summary>
+    CierreEnviado,
+    /// <summary>El administrador aprobó el cierre. Lo pone EP-07.</summary>
+    Cerrada
+}
+
+/// <summary>
+/// Apertura de caja con el fondo inicial de efectivo. Agrupa las facturas hasta su cierre aprobado (S-23)
+/// y puede abarcar varios días.
+/// </summary>
+public class AperturaCaja
+{
+    public int Id { get; set; }
+    public DateTime FechaUtc { get; set; }
+    /// <summary>Nombre de usuario de quien abrió la caja.</summary>
+    public string Usuario { get; set; } = "";
+    /// <summary>Efectivo con el que empieza la caja, en RD$.</summary>
+    public decimal FondoInicial { get; set; }
+    public EstadoApertura Estado { get; set; } = EstadoApertura.Abierta;
+}
+
 /// <summary>Datos del negocio para la factura. Existe un único registro (Id = 1).</summary>
 public class DatosNegocio
 {
