@@ -291,6 +291,17 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado)).ToList();
     }
 
+    /// <summary>
+    /// Lavadas de facturas que no están canceladas. Es la base de los pendientes de pago (EP-09, RF-59) y del historial
+    /// del lavador (EP-10, que oculta las canceladas; el administrador las sigue viendo con la consulta sin este filtro).
+    /// </summary>
+    public IQueryable<FacturaLavada> LavadasVigentes() =>
+        db.FacturaLavadas.Where(l => db.Facturas.Any(f => f.Id == l.FacturaId && f.Estado != EstadoFactura.Cancelada));
+
+    /// <summary>Facturas que entran en el cierre de una apertura: las canceladas quedan excluidas (EP-07, RF-60).</summary>
+    public IQueryable<Factura> FacturasDelCierre(int aperturaId) =>
+        db.Facturas.Where(f => f.AperturaId == aperturaId && f.Estado != EstadoFactura.Cancelada);
+
     public Task<Factura?> ObtenerAsync(int id) =>
         db.Facturas.AsNoTracking().Include(f => f.Lavadas).Include(f => f.Productos).FirstOrDefaultAsync(f => f.Id == id);
 

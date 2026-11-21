@@ -205,6 +205,39 @@ public class FacturaProducto
     public decimal Itbis { get; set; }
 }
 
+public enum EstadoSolicitud { Pendiente, Aprobada, Rechazada }
+
+/// <summary>
+/// Solicitud del cajero para cancelar una factura (RF-55). Llega al administrador, que la aprueba o la rechaza (RF-116).
+/// Mientras está pendiente la factura figura como Cancelación solicitada; si se rechaza vuelve a Generada (RF-119, CL-14).
+/// </summary>
+public class SolicitudCancelacion
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public string Solicitante { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    public EstadoSolicitud Estado { get; set; } = EstadoSolicitud.Pendiente;
+    public string? ResueltaPor { get; set; }
+    public DateTime? FechaResolucionUtc { get; set; }
+    /// <summary>Motivo de la resolución: obligatorio al aprobar, opcional al rechazar.</summary>
+    public string? Motivo { get; set; }
+}
+
+/// <summary>
+/// Cancelación de una factura: quién la solicitó (nulo si la hizo el administrador directamente), quién la autorizó y por qué (RF-61).
+/// Es un registro histórico: no se modifica ni se borra. La factura cancelada se conserva y su número no se reutiliza.
+/// </summary>
+public class Cancelacion
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public string Motivo { get; set; } = "";
+    public string? SolicitadaPor { get; set; }
+    public string AutorizadaPor { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+}
+
 /// <summary>Contador que da los números consecutivos de factura. Se incrementa dentro de la transacción de facturar.</summary>
 public class Secuencia
 {

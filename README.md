@@ -36,7 +36,7 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-03 Almacén e inventario | Implementado |
 | EP-04 Apertura de caja | Implementado |
 | EP-05 Facturación | Implementado |
-| EP-06 Cancelación de facturas | Pendiente |
+| EP-06 Cancelación de facturas | Parcial (ver abajo) |
 | EP-07 Cierre de caja | Pendiente |
 | EP-08 Solicitudes y notificaciones | Pendiente |
 | EP-09 Pago a lavadores | Pendiente |
@@ -44,7 +44,7 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-11 Auditoría (consulta de la bitácora) | Pendiente |
 | EP-12 Plataforma, seguridad y respaldos | Parcial (ver más abajo) |
 
-El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de EP-01 a EP-04 que dependían de la facturación (congelar precios, bloquear combinaciones incompletas, facturar solo productos activos, asociar facturas a la apertura) se completaron con EP-05. Siguen abiertas HU-05 y HU-06, porque su criterio sobre el módulo de pagos a lavadores depende de EP-09; el punto de enlace es `UsuarioService.LavadoresActivos()`, que ya usa la facturación para asignar lavadas.
+El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de EP-01 a EP-04 que dependían de la facturación (congelar precios, bloquear combinaciones incompletas, facturar solo productos activos, asociar facturas a la apertura) se completaron con EP-05. Siguen abiertas HU-05 y HU-06, porque su criterio sobre el módulo de pagos a lavadores depende de EP-09, y de EP-06 las historias HU-41 (lavadas ya pagadas, EP-09) y HU-42 (parte del efecto depende del historial del lavador, EP-10); el punto de enlace es `UsuarioService.LavadoresActivos()`, que ya usa la facturación para asignar lavadas.
 
 ### Lo que ya funciona
 
@@ -56,6 +56,7 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 - **Caja:** apertura con fondo inicial en RD$ (cajero o administrador), una sola apertura abierta a la vez (también garantizado por un índice único en la base) y estado de la caja visible en los paneles. La siguiente apertura se permite cuando se envía el cierre de la actual.
 - **Facturación:** el cajero y el administrador facturan sobre la misma apertura de caja, también al mismo tiempo. Lavadas (tipo de lavado, vehículo, placa y lavador activo) y productos activos, ITBIS del 18 % con redondeo por línea y exenciones, método de pago con referencia, y numeración consecutiva de 8 dígitos sin saltos. Los precios, el ITBIS y los valores de pago de cada línea quedan congelados al generar. Sin caja abierta no se factura. Se puede consultar por número y por fechas, imprimir en 80 mm o en carta, y reimprimir.
 - **Facturas inmutables:** una factura generada no se puede editar ni borrar; solo puede avanzar hacia la cancelación. Lo impone el propio contexto de datos, no solo las pantallas.
+- **Cancelación de facturas:** el cajero solicita y el administrador aprueba (con motivo obligatorio) o rechaza; el administrador también cancela directamente. Mientras está pendiente la factura figura como "Cancelación solicitada" y, si se rechaza, vuelve a "Generada". Al cancelar se regresan los productos al almacén con un movimiento de entrada por cada uno, la factura queda fuera del cierre y de los pagos pendientes, y se conservan el motivo, quién solicitó y quién autorizó. No se cancela una factura de un cierre pendiente o aprobado. Los administradores ven un aviso con las solicitudes pendientes en su panel.
 - **Bitácora:** cada cambio sensible se registra con usuario, fecha, valor anterior y valor nuevo (tabla de solo inserción).
 
 ## Tecnología
@@ -117,7 +118,7 @@ Las contraseñas y cadenas de conexión no van en el repositorio: use [user-secr
 src/CarwashGarcia.Web/
   Domain/      Entidades (Usuario, Producto, Combinacion, AuditLog...)
   Data/        AppDbContext, semillas y migraciones
-  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Sesión, Seguridad)
+  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Cancelacion, Sesión, Seguridad)
   Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Caja, Facturar, Facturas, Shared
   wwwroot/     Estilos, configuración de Tailwind y logo
 tests/CarwashGarcia.Tests/   Pruebas unitarias y de integración
@@ -130,7 +131,7 @@ Las reglas de negocio viven en `Services/`; las páginas solo reciben datos, lla
 - Las **tarifas son fijas**: sin descuentos, cortesías ni precios especiales. Cualquier vehículo puede recibir cualquier lavado.
 - Una combinación está **completa** cuando tiene tarifa y valor de pago; solo las completas se pueden facturar.
 - El **valor de pago al lavador** es igual para todos los lavadores y se congela en cada lavada al facturar.
-- Una **factura generada es inmutable**; solo puede pasar a cancelada, con aprobación del administrador. Numeración, factura, descuento de existencias y movimientos se guardan en una sola transacción con bloqueo: si algo falla no queda nada registrado, y la prueba de concurrencia lo verifica.
+- Una **factura generada es inmutable**; solo puede pasar a cancelada, con aprobación del administrador. Una cancelación aplica todos sus efectos en una sola transacción, y dos administradores resolviendo lo mismo a la vez no devuelven las existencias dos veces. Numeración, factura, descuento de existencias y movimientos se guardan en una sola transacción con bloqueo: si algo falla no queda nada registrado, y la prueba de concurrencia lo verifica.
 - **Nada se borra físicamente**: usuarios, productos, facturas canceladas, cierres rechazados y pagos revertidos se conservan.
 - Las **existencias pueden quedar negativas** por ventas con aviso al cajero; las salidas manuales no pueden dejarlas negativas.
 - El ITBIS es del **18 %**, se aplica por factura con una casilla y no se calcula sobre lo marcado como exento.
