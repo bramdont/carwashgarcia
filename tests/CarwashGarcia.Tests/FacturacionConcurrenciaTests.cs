@@ -9,22 +9,21 @@ namespace CarwashGarcia.Tests;
 
 /// <summary>
 /// HU-32 / RNF-23: varios usuarios generan facturas al mismo tiempo con el mismo producto y se verifica que no haya
-/// números duplicados ni saltos, ni movimientos perdidos. Usa una base SQLite en archivo con una conexión por usuario,
-/// porque en memoria todos compartirían una sola conexión y no habría concurrencia real.
+/// números duplicados ni saltos, ni movimientos perdidos. Los escenarios se ejecutan sobre cada motor: SQLite (siempre)
+/// y SQL Server (cuando hay uno disponible, ver <see cref="SqlServerPrueba"/>). Cada usuario usa su propia conexión.
 /// </summary>
-public sealed class FacturacionConcurrenciaTests : IDisposable
+public abstract class EscenariosConcurrencia : IDisposable
 {
-    private const int ExistenciasIniciales = 1000;
-    private readonly string _ruta = Path.Combine(Path.GetTempPath(), $"cg-concurrencia-{Guid.NewGuid():N}.db");
-    private readonly DbContextOptions<AppDbContext> _opciones;
+    protected const int ExistenciasIniciales = 1000;
+    private readonly Func<AppDbContext> _crearContexto;
     private readonly RelojPrueba _reloj = new();
-    private int _productoId, _lavadorId;
+    private readonly int _productoId, _lavadorId;
 
-    public FacturacionConcurrenciaTests()
+    protected EscenariosConcurrencia(Func<AppDbContext> crearContexto, Action<AppDbContext> crearEsquema)
     {
-        _opciones = new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={_ruta}").Options;
+        _crearContexto = crearContexto;
         using var db = Contexto();
-        db.Database.EnsureCreated();
+        crearEsquema(db);
         DbSeeder.SembrarCatalogosAsync(db).GetAwaiter().GetResult();
 
         var lavador = new Usuario { Nombre = "Luis Lavador", NombreUsuario = "lavador1", Rol = Rol.Lavador };
@@ -38,19 +37,11 @@ public sealed class FacturacionConcurrenciaTests : IDisposable
         Assert.True(new CajaService(db, _reloj).AbrirAsync("0", "cajero1", Rol.Cajero).GetAwaiter().GetResult().Ok);
     }
 
-    private AppDbContext Contexto() => new(_opciones);
+    private AppDbContext Contexto() => _crearContexto();
 
-    public void Dispose()
-    {
-        SqliteConnection.ClearAllPools();
-        foreach (var archivo in new[] { _ruta, _ruta + "-wal", _ruta + "-shm", _ruta + "-journal" })
-            if (File.Exists(archivo)) File.Delete(archivo);
-    }
+    public abstract void Dispose();
 
-    [Theory]
-    [InlineData(2, 10)] // dos usuarios, como pide HU-32
-    [InlineData(8, 5)]  // y una carga mayor
-    public async Task Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos(int usuarios, int facturasPorUsuario)
+    protected async Task FacturasSimultaneasAsync(int usuarios, int facturasPorUsuario)
     {
         const int cantidadPorFactura = 3;
         var arranque = new TaskCompletionSource();
@@ -100,10 +91,8 @@ public sealed class FacturacionConcurrenciaTests : IDisposable
         Assert.All(await verif.Facturas.AsNoTracking().ToListAsync(), f => Assert.Equal(1, f.AperturaId));
     }
 
-    [Theory] // dos administradores resuelven lo mismo a la vez: solo uno gana y las existencias vuelven una sola vez
-    [InlineData(false)] // los dos cancelan directamente
-    [InlineData(true)]  // los dos aprueban la misma solicitud
-    public async Task Dos_administradores_cancelando_la_misma_factura_a_la_vez_solo_la_cancelan_una_vez(bool conSolicitud)
+    /// <summary>Dos administradores resuelven lo mismo a la vez: solo uno gana y las existencias vuelven una sola vez.</summary>
+    protected async Task DosAdministradoresCancelanAsync(bool conSolicitud)
     {
         int facturaId, solicitudId = 0;
         await using (var db = Contexto())
@@ -142,8 +131,8 @@ public sealed class FacturacionConcurrenciaTests : IDisposable
         Assert.Equal(ExistenciasIniciales, (await verif.Productos.AsNoTracking().SingleAsync()).Existencias); // 1000 - 4 + 4
     }
 
-    [Fact] // el movimiento manual de un cajero a la vez que se factura tampoco pierde existencias
-    public async Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias()
+    /// <summary>El movimiento manual de un cajero a la vez que se factura tampoco pierde existencias.</summary>
+    protected async Task MovimientoManualMientrasSeFacturaAsync()
     {
         var arranque = new TaskCompletionSource();
         var facturas = Task.Run(async () =>
@@ -182,4 +171,73 @@ public sealed class FacturacionConcurrenciaTests : IDisposable
         Assert.Equal(10, movimientos.Count(m => m.Origen == OrigenMovimiento.Venta));
         Assert.Equal(entradasAplicadas, movimientos.Count(m => m.Origen == OrigenMovimiento.Manual));
     }
+}
+
+/// <summary>Escenarios de concurrencia sobre SQLite en archivo (en memoria todos compartirían una sola conexión).</summary>
+public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
+{
+    private readonly string _ruta;
+
+    public FacturacionConcurrenciaTests() : this(Path.Combine(Path.GetTempPath(), $"cg-concurrencia-{Guid.NewGuid():N}.db")) { }
+
+    private FacturacionConcurrenciaTests(string ruta)
+        : base(() => new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={ruta}").Options),
+               db => db.Database.EnsureCreated()) => _ruta = ruta;
+
+    public override void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        foreach (var archivo in new[] { _ruta, _ruta + "-wal", _ruta + "-shm", _ruta + "-journal" })
+            if (File.Exists(archivo)) File.Delete(archivo);
+    }
+
+    [Theory]
+    [InlineData(2, 10)] // dos usuarios, como pide HU-32
+    [InlineData(8, 5)]  // y una carga mayor
+    public Task Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos(int usuarios, int facturasPorUsuario) =>
+        FacturasSimultaneasAsync(usuarios, facturasPorUsuario);
+
+    [Theory]
+    [InlineData(false)] // los dos cancelan directamente
+    [InlineData(true)]  // los dos aprueban la misma solicitud
+    public Task Dos_administradores_cancelando_la_misma_factura_a_la_vez_solo_la_cancelan_una_vez(bool conSolicitud) =>
+        DosAdministradoresCancelanAsync(conSolicitud);
+
+    [Fact]
+    public Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias() => MovimientoManualMientrasSeFacturaAsync();
+}
+
+/// <summary>
+/// Los mismos escenarios sobre SQL Server, con las migraciones reales de SqlServerAppDbContext y la estrategia de reintentos
+/// de producción. Cada instancia crea una base propia y la borra al terminar. Se omiten si no hay un SQL Server de pruebas.
+/// </summary>
+public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrencia
+{
+    private readonly DbContextOptions<SqlServerAppDbContext> _opciones;
+
+    public FacturacionConcurrenciaSqlServerTests() : this(SqlServerPrueba.OpcionesBaseNueva()) { }
+
+    private FacturacionConcurrenciaSqlServerTests(DbContextOptions<SqlServerAppDbContext> opciones)
+        : base(() => new SqlServerAppDbContext(opciones), db => db.Database.Migrate()) => _opciones = opciones;
+
+    public override void Dispose()
+    {
+        using var db = new SqlServerAppDbContext(_opciones);
+        db.Database.EnsureDeleted();
+    }
+
+    [SqlServerTheory]
+    [InlineData(2, 10)]
+    [InlineData(8, 5)]
+    public Task Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos(int usuarios, int facturasPorUsuario) =>
+        FacturasSimultaneasAsync(usuarios, facturasPorUsuario);
+
+    [SqlServerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task Dos_administradores_cancelando_la_misma_factura_a_la_vez_solo_la_cancelan_una_vez(bool conSolicitud) =>
+        DosAdministradoresCancelanAsync(conSolicitud);
+
+    [SqlServerFact]
+    public Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias() => MovimientoManualMientrasSeFacturaAsync();
 }

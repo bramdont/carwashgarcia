@@ -3,8 +3,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarwashGarcia.Web.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext : DbContext
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    /// <summary>Para los contextos por proveedor (ver <see cref="SqlServerAppDbContext"/>), que comparten este modelo.</summary>
+    protected AppDbContext(DbContextOptions options) : base(options) { }
+
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Configuracion> Configuraciones => Set<Configuracion>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

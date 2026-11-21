@@ -53,17 +53,20 @@ public partial class UsuarioService(AppDbContext db, IPasswordHasher<Usuario> ha
             r.Error("NombreUsuario", "Ese nombre de usuario ya existe.");
         if (!r.Ok) return r;
 
-        var u = new Usuario { Nombre = nombre!.Trim(), NombreUsuario = usuarioNorm!, Rol = rol!.Value, Activo = true };
-        u.PasswordHash = hasher.HashPassword(u, contrasena!);
-        db.Usuarios.Add(u);
-        // Se guarda primero para tener el Id y registrar la bitácora en la misma transacción.
-        await using var tx = await db.Database.BeginTransactionAsync();
+        var hash = hasher.HashPassword(new Usuario { NombreUsuario = usuarioNorm! }, contrasena!);
         try
         {
-            await db.SaveChangesAsync();
-            Auditar(actor, "Usuario.Crear", u.Id, null, Snapshot(u));
-            await db.SaveChangesAsync();
-            await tx.CommitAsync();
+            await db.EnTransaccionAsync(async tx =>
+            {
+                var u = new Usuario { Nombre = nombre!.Trim(), NombreUsuario = usuarioNorm!, Rol = rol!.Value, Activo = true, PasswordHash = hash };
+                db.Usuarios.Add(u);
+                // Se guarda primero para tener el Id y registrar la bitácora en la misma transacción.
+                await db.SaveChangesAsync();
+                Auditar(actor, "Usuario.Crear", u.Id, null, Snapshot(u));
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return true;
+            });
         }
         catch (DbUpdateException)
         {

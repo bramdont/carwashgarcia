@@ -47,16 +47,19 @@ public class CajaService(AppDbContext db, TimeProvider clock)
         var vigente = await VigenteAsync();
         if (vigente is not null) return r.Error("General", YaAbierta(vigente));
 
-        var apertura = new AperturaCaja { FechaUtc = clock.GetUtcNow().UtcDateTime, Usuario = actor, FondoInicial = fondo };
-        await using var tx = await db.Database.BeginTransactionAsync();
         try
         {
-            db.Aperturas.Add(apertura);
-            await db.SaveChangesAsync();
-            db.AuditLogs.Add(AuditLog.Nuevo(apertura.FechaUtc, actor, "Caja.Abrir", "Caja", apertura.Id.ToString(), null,
-                JsonSerializer.Serialize(new { fondoInicial = fondo, usuario = actor })));
-            await db.SaveChangesAsync();
-            await tx.CommitAsync();
+            await db.EnTransaccionAsync(async tx =>
+            {
+                var apertura = new AperturaCaja { FechaUtc = clock.GetUtcNow().UtcDateTime, Usuario = actor, FondoInicial = fondo };
+                db.Aperturas.Add(apertura);
+                await db.SaveChangesAsync();
+                db.AuditLogs.Add(AuditLog.Nuevo(apertura.FechaUtc, actor, "Caja.Abrir", "Caja", apertura.Id.ToString(), null,
+                    JsonSerializer.Serialize(new { fondoInicial = fondo, usuario = actor })));
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return true;
+            });
         }
         catch (DbUpdateException)
         {
