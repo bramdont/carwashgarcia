@@ -7,8 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+// Para ejecutar localmente contra la base de preproducción (perfil "Preproduccion-Azure"): en Staging también se leen
+// los user-secrets. En el contenedor no hay archivo de secretos y esto no tiene efecto.
+if (builder.Environment.IsStaging()) builder.Configuration.AddUserSecrets<Program>(optional: true);
+
+builder.Services.AddBaseDeDatos(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<ConfiguracionService>();
@@ -74,7 +77,11 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (app.Configuration.GetValue<bool>("Database:AutoMigrate")) await db.Database.MigrateAsync();
     else if (app.Configuration.GetValue<bool>("Database:EnsureCreated")) await db.Database.EnsureCreatedAsync(); // solo pruebas
-    await DbSeeder.SembrarAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>(), app.Configuration);
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>();
+    await DbSeeder.SembrarAsync(db, hasher, app.Configuration);
+    // Datos de demostración: solo con Seed:Demo:Habilitado=true (preproducción) y nunca en Production.
+    await DbSeeder.SembrarDemoAsync(db, hasher, app.Configuration, app.Environment, app.Logger,
+        scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime);
 }
 
 if (!app.Environment.IsDevelopment())

@@ -2,6 +2,7 @@ using System.Text.Json;
 using CarwashGarcia.Web.Data;
 using CarwashGarcia.Web.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CarwashGarcia.Web.Services;
 
@@ -113,10 +114,12 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         }
     }
 
-    private async Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Resultado r)
+    // Si se sale sin confirmar, la transacción se revierte completa (también el incremento del contador: sin saltos de número).
+    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Resultado r) =>
+        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, cliente, referencia, actor, nombreActor, r));
+
+    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Resultado r)
     {
-        // Si se sale sin confirmar, la transacción se revierte completa (también el incremento del contador: sin saltos de número).
-        await using var tx = await db.Database.BeginTransactionAsync();
 
         // La primera escritura toma el bloqueo: las demás facturas esperan aquí y leen el estado ya actualizado (RNF-22).
         var numero = await SiguienteNumeroAsync();

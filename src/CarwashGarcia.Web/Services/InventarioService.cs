@@ -73,22 +73,25 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
         if (!r.Ok) return r;
 
         var ahora = clock.GetUtcNow().UtcDateTime;
-        var producto = new Producto { Nombre = n, Precio = monto, Existencias = inicial, ExentoItbis = exento };
-        await using var tx = await db.Database.BeginTransactionAsync();
         try
         {
-            db.Productos.Add(producto);
-            await db.SaveChangesAsync();
-            // Las existencias iniciales generan un movimiento de entrada (HU-18 criterio 4).
-            if (inicial > 0)
-                db.Movimientos.Add(new MovimientoInventario
-                {
-                    ProductoId = producto.Id, Tipo = TipoMovimiento.Entrada, Cantidad = inicial, Motivo = MotivoInicial,
-                    Origen = OrigenMovimiento.Inicial, Usuario = actor, FechaUtc = ahora,
-                });
-            db.AuditLogs.Add(Bitacora(actor, "Producto.Crear", producto.Id.ToString(), null, Snapshot(producto)));
-            await db.SaveChangesAsync();
-            await tx.CommitAsync();
+            await db.EnTransaccionAsync(async tx =>
+            {
+                var producto = new Producto { Nombre = n, Precio = monto, Existencias = inicial, ExentoItbis = exento };
+                db.Productos.Add(producto);
+                await db.SaveChangesAsync();
+                // Las existencias iniciales generan un movimiento de entrada (HU-18 criterio 4).
+                if (inicial > 0)
+                    db.Movimientos.Add(new MovimientoInventario
+                    {
+                        ProductoId = producto.Id, Tipo = TipoMovimiento.Entrada, Cantidad = inicial, Motivo = MotivoInicial,
+                        Origen = OrigenMovimiento.Inicial, Usuario = actor, FechaUtc = ahora,
+                    });
+                db.AuditLogs.Add(Bitacora(actor, "Producto.Crear", producto.Id.ToString(), null, Snapshot(producto)));
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return true;
+            });
         }
         catch (DbUpdateException)
         {

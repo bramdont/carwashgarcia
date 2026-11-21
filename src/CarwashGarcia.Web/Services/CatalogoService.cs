@@ -72,8 +72,8 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
             r.Error("Nombre", "Ya existe un tipo de lavado con ese nombre.");
         if (!r.Ok) return r;
 
-        var tipo = new TipoLavado { Nombre = n!, ExentoItbis = exento };
-        if (!await GuardarNuevoAsync(r, tipo, "TipoLavado.Crear", t => t.Id.ToString(), actor, SnapshotLavado(tipo))) return r;
+        var tipo = await GuardarNuevoAsync(r, () => new TipoLavado { Nombre = n!, ExentoItbis = exento }, "TipoLavado.Crear", t => t.Id.ToString(), actor, SnapshotLavado);
+        if (tipo is null) return r;
         r.Avisos.AddRange((await ListarCombinacionesAsync()).Where(c => c.LavadoId == tipo.Id && !c.Completa).Select(Aviso)); // HU-09 criterio 4
         return r;
     }
@@ -107,8 +107,8 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
             r.Error("Nombre", "Ya existe un tipo de vehículo con ese nombre.");
         if (!r.Ok) return r;
 
-        var tipo = new TipoVehiculo { Nombre = n! };
-        if (!await GuardarNuevoAsync(r, tipo, "TipoVehiculo.Crear", t => t.Id.ToString(), actor, SnapshotVehiculo(tipo))) return r;
+        var tipo = await GuardarNuevoAsync(r, () => new TipoVehiculo { Nombre = n! }, "TipoVehiculo.Crear", t => t.Id.ToString(), actor, SnapshotVehiculo);
+        if (tipo is null) return r;
         r.Avisos.AddRange((await ListarCombinacionesAsync()).Where(c => c.VehiculoId == tipo.Id && !c.Completa).Select(Aviso)); // HU-10 criterio 3
         return r;
     }
@@ -270,23 +270,29 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     private AuditLog Bitacora(string actor, string accion, string entidadId, string? anterior, string? nuevo) =>
         AuditLog.Nuevo(clock.GetUtcNow().UtcDateTime, actor, accion, accion.Split('.')[0], entidadId, anterior, nuevo);
 
-    /// <summary>Inserta la entidad y su registro de bitácora en una sola transacción (el Id se conoce tras el primer guardado).</summary>
-    private async Task<bool> GuardarNuevoAsync<T>(Resultado r, T entidad, string accion, Func<T, string> id, string actor, string snapshot) where T : class
+    /// <summary>
+    /// Inserta la entidad y su registro de bitácora en una sola transacción (el Id se conoce tras el primer guardado).
+    /// La entidad se crea dentro de la transacción para que un reintento por fallo transitorio empiece de cero.
+    /// </summary>
+    private async Task<T?> GuardarNuevoAsync<T>(Resultado r, Func<T> crear, string accion, Func<T, string> id, string actor, Func<T, string> snapshot) where T : class
     {
-        await using var tx = await db.Database.BeginTransactionAsync();
         try
         {
-            db.Add(entidad);
-            await db.SaveChangesAsync();
-            db.AuditLogs.Add(Bitacora(actor, accion, id(entidad), null, snapshot));
-            await db.SaveChangesAsync();
-            await tx.CommitAsync();
-            return true;
+            return await db.EnTransaccionAsync(async tx =>
+            {
+                var entidad = crear();
+                db.Add(entidad);
+                await db.SaveChangesAsync();
+                db.AuditLogs.Add(Bitacora(actor, accion, id(entidad), null, snapshot(entidad)));
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return entidad;
+            });
         }
         catch (DbUpdateException)
         {
             r.Error("Nombre", "Ya existe un tipo con ese nombre.");
-            return false;
+            return null;
         }
     }
 

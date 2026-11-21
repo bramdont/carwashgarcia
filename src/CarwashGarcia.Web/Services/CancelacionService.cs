@@ -2,6 +2,7 @@ using System.Text.Json;
 using CarwashGarcia.Web.Data;
 using CarwashGarcia.Web.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CarwashGarcia.Web.Services;
 
@@ -45,13 +46,12 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     public Task<int> ContarPendientesAsync() => db.SolicitudesCancelacion.CountAsync(s => s.Estado == EstadoSolicitud.Pendiente);
 
     // ---------- Solicitar (HU-37) ----------
-    public Task<Resultado> SolicitarAsync(int facturaId, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> SolicitarAsync(int facturaId, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol == Rol.Administrador) return r.Error("General", SoloCajero);
         if (rol != Rol.Cajero) return r.Error("General", SinPermisoSolicitar);
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var f = await db.Facturas.FirstOrDefaultAsync(x => x.Id == facturaId);
         if (f is null) return r.Error("General", "La factura no existe.");
         if (EstadoInvalido(f) is { } estado) return r.Error("General", estado);
@@ -68,14 +68,13 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     });
 
     // ---------- Aprobar o rechazar (HU-38) ----------
-    public Task<Resultado> ResolverAsync(int solicitudId, bool aprobar, string? motivo, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> ResolverAsync(int solicitudId, bool aprobar, string? motivo, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
         var texto = LimpiarMotivo(motivo, obligatorio: aprobar, r);
         if (!r.Ok) return r;
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var s = await db.SolicitudesCancelacion.FirstOrDefaultAsync(x => x.Id == solicitudId);
         if (s is null) return r.Error("General", "La solicitud no existe.");
         if (s.Estado != EstadoSolicitud.Pendiente) return r.Error("General", "La solicitud ya fue resuelta.");
@@ -108,14 +107,13 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     });
 
     // ---------- Cancelar directamente (HU-39) ----------
-    public Task<Resultado> CancelarDirectamenteAsync(int facturaId, string? motivo, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> CancelarDirectamenteAsync(int facturaId, string? motivo, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
         var texto = LimpiarMotivo(motivo, obligatorio: true, r);
         if (!r.Ok) return r;
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var f = await db.Facturas.Include(x => x.Productos).FirstOrDefaultAsync(x => x.Id == facturaId);
         if (f is null) return r.Error("General", "La factura no existe.");
         if (f.Estado == EstadoFactura.CancelacionSolicitada)
@@ -191,13 +189,16 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
         };
     }
 
-    /// <summary>Reintenta si otro usuario movió las mismas existencias; si dos resuelven lo mismo a la vez, gana uno solo.</summary>
-    private async Task<Resultado> ConReintentosAsync(Func<Task<Resultado>> operacion)
+    /// <summary>
+    /// Ejecuta la operación en una transacción. Reintenta si otro usuario movió las mismas existencias; si dos resuelven lo
+    /// mismo a la vez, gana uno solo.
+    /// </summary>
+    private async Task<Resultado> ConReintentosAsync(Func<IDbContextTransaction, Task<Resultado>> operacion)
     {
         for (var intento = 1; ; intento++)
         {
             db.ChangeTracker.Clear();
-            try { return await operacion(); }
+            try { return await db.EnTransaccionAsync(operacion); }
             catch (DbUpdateConcurrencyException) when (intento < MaxIntentos) { }
             catch (DbUpdateException)
             {

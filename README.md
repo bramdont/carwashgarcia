@@ -62,7 +62,7 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 ## Tecnología
 
 - **ASP.NET Core 8**, Razor Pages (C#), autenticación por cookie y autorización por políticas.
-- **Entity Framework Core 8** con **SQLite** por ahora; la migración a SQL Server queda pendiente (RNF-20 pide poder mover el sistema a la nube sin cambiar código).
+- **Entity Framework Core 8** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
 - **Tailwind CSS** (CDN) con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio).
 - **xUnit** con `WebApplicationFactory` y SQLite en memoria para las pruebas.
 
@@ -92,12 +92,56 @@ dotnet test
 
 ### Base de datos
 
-La base es el archivo `carwashgarcia.db`, que se crea en la carpeta de ejecución (está en `.gitignore`). Las migraciones están en `src/CarwashGarcia.Web/Data/Migrations`. Para crear una nueva tras cambiar el modelo:
+El proveedor lo decide `Database:Provider` (`Sqlite` por defecto, o `SqlServer`) junto con `ConnectionStrings:Default`. Cambiar de base es solo configuración (RNF-20).
+
+| Entorno | Proveedor | Base | Migraciones |
+|---|---|---|---|
+| Development | SQLite | archivo `carwashgarcia.db` en la carpeta de ejecución (está en `.gitignore`) | se aplican al arrancar |
+| Staging (preproducción) | SQL Server | Azure SQL `sqldb-carwashgarcia` en `sql-carwashgarcia-pre` | con el bundle de migraciones, antes de desplegar |
+
+Cada motor tiene sus propias migraciones, porque las de SQLite no sirven en SQL Server:
+
+- SQLite: `src/CarwashGarcia.Web/Data/Migrations` (contexto `AppDbContext`).
+- SQL Server: `src/CarwashGarcia.Web/Data/Migrations/SqlServer` (contexto `SqlServerAppDbContext`, que comparte el mismo modelo).
+
+Tras cambiar el modelo, cree la migración **en los dos**:
 
 ```bash
 dotnet tool restore
-dotnet tool run dotnet-ef migrations add NombreDeLaMigracion --project src/CarwashGarcia.Web --output-dir Data/Migrations
+dotnet tool run dotnet-ef migrations add NombreDeLaMigracion --context AppDbContext --project src/CarwashGarcia.Web --output-dir Data/Migrations
+dotnet tool run dotnet-ef migrations add NombreDeLaMigracion --context SqlServerAppDbContext --project src/CarwashGarcia.Web --output-dir Data/Migrations/SqlServer --namespace CarwashGarcia.Web.Data.Migrations.SqlServer
 ```
+
+Las transacciones de los servicios se abren con `db.EnTransaccionAsync(...)` (en `Data/BaseDatos.cs`), que las hace compatibles con los reintentos ante fallos transitorios de Azure SQL. No use `BeginTransactionAsync` directamente.
+
+### Preproducción (Azure SQL)
+
+La base de preproducción usa autenticación de Microsoft Entra: la cadena (en `appsettings.Staging.json`) no lleva contraseña y, en su equipo, se autentica con la sesión de Azure CLI. Su IP debe estar permitida en el firewall del servidor.
+
+```bash
+az login
+```
+
+Aplicar las migraciones de SQL Server (igual que lo hará el pipeline):
+
+```bash
+dotnet tool run dotnet-ef migrations bundle --context SqlServerAppDbContext --project src/CarwashGarcia.Web -o efbundle --force
+./efbundle --connection "Server=tcp:sql-carwashgarcia-pre.database.windows.net,1433;Database=sqldb-carwashgarcia;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;"
+```
+
+Ejecutar la aplicación contra la preproducción (perfil `Preproduccion-Azure` o):
+
+```bash
+ASPNETCORE_ENVIRONMENT=Staging dotnet run --project src/CarwashGarcia.Web --urls http://localhost:5256
+```
+
+En Staging se activa `Seed:Demo:Habilitado`, que al arrancar carga, solo si faltan, las tarifas y valores de pago de todas las combinaciones, cinco productos con existencias, los datos del negocio y los usuarios `cajero.demo`, `lavador.demo1` y `lavador.demo2`. Su contraseña viene de `Seed:Demo:Contrasena` (user-secrets en su equipo, Key Vault en Azure); nunca se cargan datos de demostración en Production.
+
+```bash
+dotnet user-secrets set "Seed:Demo:Contrasena" "una-contraseña-de-8+" --project src/CarwashGarcia.Web
+```
+
+Las pruebas de concurrencia también corren sobre SQL Server si la variable `CG_TEST_SQLSERVER` trae la cadena de un SQL Server **local o de CI** (por ejemplo, el contenedor `mcr.microsoft.com/mssql/server:2022-latest`); crean y borran bases propias y no aceptan Azure SQL.
 
 ### Configuración
 
