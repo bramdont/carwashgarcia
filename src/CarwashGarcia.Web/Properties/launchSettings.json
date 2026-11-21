@@ -31,7 +31,8 @@
       "launchBrowser": true,
       "applicationUrl": "http://localhost:5256",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Staging"
+        "ASPNETCORE_ENVIRONMENT": "Staging",
+        "Cookies__SoloHttps": "false"
       }
     }
   }

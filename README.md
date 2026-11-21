@@ -156,12 +156,32 @@ Los parámetros operativos se guardan en la tabla `Configuracion` y se cambian d
 
 Las contraseñas y cadenas de conexión no van en el repositorio: use [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) o variables de entorno.
 
+### Ejecución en contenedor y detrás de un proxy
+
+Para correr en un contenedor (App Service u otro servidor detrás de un proxy), la aplicación se ajusta con estas claves de configuración, definidas en `Plataforma.cs`. Como variables de entorno, el `:` se escribe `__`, por ejemplo `DataProtection__Ruta`.
+
+| Clave | Por defecto | Para qué |
+|---|---|---|
+| `DataProtection:Ruta` | (vacía: llaves solo en memoria o en el perfil del usuario) | Carpeta persistente para las llaves que cifran las cookies. En App Service: `/home/ASP.NET/DataProtection-Keys` con `WEBSITES_ENABLE_APP_SERVICE_STORAGE=true`. Sin ella, cada reinicio cierra todas las sesiones. |
+| `ProxyInverso:Habilitado` | `false` (`true` en Staging) | Confía en `X-Forwarded-Proto` y `X-Forwarded-For` del proxy que termina el TLS. Actívela solo si a la aplicación únicamente se llega a través de ese proxy. |
+| `Cookies:SoloHttps` | `true` (`false` en Development) | Marca las cookies de sesión y antiforgery como `Secure` (RNF-12). |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | (vacía: sin telemetría) | Envía peticiones, dependencias y logs a Application Insights (OpenTelemetry). |
+| `TZ` (variable del sistema) | la del servidor | Las horas se muestran con la zona del servidor. En un contenedor use `TZ=America/Santo_Domingo`; si es UTC, la aplicación lo advierte en el log al arrancar. |
+
+Fuera de Development se envía HSTS. HTTPS lo exige el propio App Service (`httpsOnly`).
+
+Endpoints de salud, sin sesión:
+
+- `/health`: la aplicación responde. **No consulta la base**, para que la base serverless pueda pausarse; es el que debe usar el health check de App Service.
+- `/health/db`: además comprueba la conexión a la base; lo usa el pipeline después de desplegar.
+
 ## Estructura del proyecto
 
 ```
 src/CarwashGarcia.Web/
   Domain/      Entidades (Usuario, Producto, Combinacion, AuditLog...)
-  Data/        AppDbContext, semillas y migraciones
+  Data/        AppDbContext, proveedor de base, semillas y migraciones (SQLite y SQL Server)
+  Plataforma.cs  Ajustes para contenedor: llaves, proxy, cookies, salud y telemetría
   Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Cancelacion, Sesión, Seguridad)
   Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Caja, Facturar, Facturas, Shared
   wwwroot/     Estilos, configuración de Tailwind y logo
@@ -184,7 +204,7 @@ Las reglas de negocio viven en `Services/`; las páginas solo reciben datos, lla
 
 Estos puntos del documento de requerimientos no se resuelven en el código de la aplicación y quedan para el despliegue:
 
-- **HTTPS** en todo el tráfico (RNF-12).
+- **HTTPS** en todo el tráfico (RNF-12): la aplicación ya marca las cookies como `Secure`, envía HSTS y entiende el proxy (ver "Ejecución en contenedor"); falta configurar `httpsOnly` en App Service al desplegar.
 - **Respaldos:** completo semanal con 5 años de retención y diferencial diario, copiados a un disco externo por un script del técnico, con prueba de restauración una vez al año (RNF-15, 21, 24 y 26).
 - **Bloqueo de pantalla** del sistema operativo en el equipo de caja, porque la sesión del cajero no expira (RNF-25).
 - **Impresión** de facturas en impresora térmica de 80 mm y en papel carta (RNF-08): la factura ya se imprime desde el navegador con los dos formatos; falta probarla en la impresora térmica real.

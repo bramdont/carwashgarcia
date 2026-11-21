@@ -67,6 +67,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("Database:EnsureCreated", "true");
+        builder.UseSetting("Cookies:SoloHttps", "false"); // el TestServer va por HTTP (ver PlataformaTests para HTTPS)
         builder.ConfigureServices(s =>
         {
             _conn.Open();
