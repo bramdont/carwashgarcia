@@ -70,7 +70,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         builder.ConfigureServices(s =>
         {
             _conn.Open();
+            // Desde EF Core 9 la configuración de Program se registra aparte y se sumaría a la de la prueba: se quitan las dos.
             s.RemoveAll<DbContextOptions<AppDbContext>>();
+            s.RemoveAll<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptionsConfiguration<AppDbContext>>();
             s.RemoveAll<TimeProvider>();
             s.AddDbContext<AppDbContext>(o => o.UseSqlite(_conn));
             s.AddSingleton<TimeProvider>(Reloj);
