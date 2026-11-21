@@ -1,3 +1,4 @@
+using CarwashGarcia.Web;
 using CarwashGarcia.Web.Data;
 using CarwashGarcia.Web.Domain;
 using CarwashGarcia.Web.Services;
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsStaging()) builder.Configuration.AddUserSecrets<Program>(optional: true);
 
 builder.Services.AddBaseDeDatos(builder.Configuration);
+builder.AddPlataforma();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<ConfiguracionService>();
@@ -32,6 +34,7 @@ builder.Services
         o.Cookie.Name = "cg.auth";
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Lax;
+        o.Cookie.SecurePolicy = Plataforma.CookiesSoloHttps(builder.Configuration) ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest; // RNF-12
         // La expiración real por inactividad la decide SesionValidator según el rol (HU-08);
         // la cookie dura lo bastante para que el cajero no expire nunca por inactividad.
         o.SlidingExpiration = true;
@@ -71,6 +74,8 @@ builder.Services.AddRazorPages(o =>
 });
 
 var app = builder.Build();
+app.UsePlataforma();
+app.RegistrarZonaHoraria();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -93,6 +98,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
+app.MapSalud();
 // Logo del negocio para las facturas: lo ve cualquier usuario con sesión (política por defecto).
 app.MapGet("/negocio/logo", async (CatalogoService catalogo) =>
     await catalogo.ObtenerLogoAsync() is { } logo ? Results.File(logo.Bytes, logo.ContentType) : Results.NotFound());
