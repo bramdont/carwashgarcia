@@ -1,0 +1,83 @@
+﻿@{
+    var rol = User.GetRol();
+    var paginaActual = (string?)ViewContext.RouteData.Values["page"];
+    var tipoActual = (string?)ViewContext.RouteData.Values["tipo"];
+}
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head><partial name="_Head" /></head>
+<body class="min-h-screen bg-background">
+    <header class="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between bg-surface/80 px-margin-mobile backdrop-blur-xl md:px-margin">
+        <div class="flex items-center gap-space-sm">
+            <button id="menu-abrir" type="button" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false"
+                    class="rounded-full p-space-xs text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <a asp-page="@Menu.Inicio(rol)" class="flex items-center gap-space-sm">
+                <img src="~/img-logo.png" alt="Carwash García" class="h-8 w-auto object-contain" />
+                <span class="hidden font-headline-sm text-headline-sm tracking-tight sm:inline">Carwash García</span>
+            </a>
+        </div>
+        <div class="flex items-center gap-space-md">
+            <div class="flex flex-col text-right leading-tight">
+                <span class="font-label-lg text-label-lg font-semibold">@User.GetNombre()</span>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">@rol</span>
+            </div>
+            <form method="post" asp-page="/Logout">
+                <button type="submit" title="Cerrar sesión" class="cg-btn-secondary !px-3">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    <span class="hidden sm:inline">Salir</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div id="menu-lateral" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Menú principal">
+        <div id="menu-cerrar-fondo" class="absolute inset-0 bg-surface-container-lowest/80 backdrop-blur-sm"></div>
+        <aside class="absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto border-r border-outline-variant/60 bg-surface-container-lowest">
+            <div>
+                <div class="flex h-16 items-center justify-between px-space-md">
+                    <div class="flex flex-col leading-tight">
+                        <span class="font-headline-sm text-headline-sm tracking-tight">Carwash García</span>
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">Menú</span>
+                    </div>
+                    <button id="menu-cerrar" type="button" aria-label="Cerrar menú" class="rounded-full p-space-xs text-on-surface-variant hover:bg-surface-container-high">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <nav class="flex flex-col gap-space-xs px-space-sm pt-space-sm">
+                    @foreach (var item in Menu.Para(rol))
+                    {
+                        // Una opción "/Carpeta/Index" también queda activa en las demás pantallas de su carpeta (Crear, Editar...).
+                        var enCarpeta = item.Pagina.EndsWith("/Index", StringComparison.OrdinalIgnoreCase)
+                            && paginaActual?.StartsWith(item.Pagina[..^"Index".Length], StringComparison.OrdinalIgnoreCase) == true;
+                        var activo = (string.Equals(paginaActual, item.Pagina, StringComparison.OrdinalIgnoreCase) || enCarpeta) && (item.Tipo is null || item.Tipo == tipoActual);
+                        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo"
+                           class="flex items-center gap-space-sm rounded-lg px-space-md py-space-sm transition-all @(activo ? "bg-primary-container text-on-primary-container font-headline-sm" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")">
+                            <span class="material-symbols-outlined @(activo ? "" : "text-outline")">@item.Icono</span>
+                            <span class="font-body-md text-body-md">@item.Texto</span>
+                        </a>
+                    }
+                </nav>
+            </div>
+            <div class="p-space-md font-label-sm text-label-sm text-outline">Sesión: <span class="font-data-tabular text-data-tabular text-primary">@@@User.GetUsuario()</span></div>
+        </aside>
+    </div>
+
+    <main class="mx-auto w-full max-w-6xl px-margin-mobile pb-space-2xl pt-24 md:px-margin">
+        @RenderBody()
+    </main>
+
+    <script>
+        (function () {
+            var menu = document.getElementById('menu-lateral'), abrir = document.getElementById('menu-abrir');
+            function cambiar(mostrar) { menu.classList.toggle('hidden', !mostrar); abrir.setAttribute('aria-expanded', mostrar); }
+            abrir.addEventListener('click', function () { cambiar(true); });
+            document.getElementById('menu-cerrar').addEventListener('click', function () { cambiar(false); });
+            document.getElementById('menu-cerrar-fondo').addEventListener('click', function () { cambiar(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cambiar(false); });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,18 @@
+@model CeldaDinero
+@* Celda de tarifa o de valor de pago: registra si falta, modifica si el rol puede, o solo muestra el monto. *@
+@if (Model.Valor is not null && !Model.Modificable)
+{
+    <span class="font-data-tabular text-data-tabular">@Dinero.Formato(Model.Valor.Value)</span>
+}
+else
+{
+    <form method="post" asp-page="/Catalogos/Tarifas" asp-page-handler="Guardar" asp-route-incompletas="@Model.Incompletas" class="flex items-center gap-space-xs" novalidate>
+        <input type="hidden" name="campo" value="@Model.Campo" />
+        <input type="hidden" name="lavadoId" value="@Model.Fila.LavadoId" />
+        <input type="hidden" name="vehiculoId" value="@Model.Fila.VehiculoId" />
+        <input type="hidden" name="modificar" value="@(Model.Valor is not null ? "true" : "false")" />
+        <input name="valor" value="@(Model.Valor?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" placeholder="0.00" inputmode="decimal"
+               class="cg-input !w-28 font-data-tabular" aria-label="@Model.Campo de @Model.Fila.Lavado × @Model.Fila.Vehiculo" />
+        <button type="submit" class="@(Model.Valor is null ? "cg-btn-primary" : "cg-btn-secondary") !px-3 !py-1.5">@(Model.Valor is null ? "Registrar" : "Guardar")</button>
+    </form>
+}

@@ -1,0 +1,75 @@
+@page "{id:int}"
+@inject InventarioService Inventario
+@{ ViewData["Title"] = "Historial de movimientos"; }
+@functions {
+    public Producto? Producto { get; private set; }
+    public List<MovimientoVista> Movimientos { get; private set; } = [];
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        if (Producto is null) return NotFound();
+        Movimientos = await Inventario.HistorialAsync(id);
+        return Page();
+    }
+
+    static string Origen(MovimientoVista m) => m.Origen switch
+    {
+        OrigenMovimiento.Inicial => "Existencias iniciales",
+        OrigenMovimiento.Venta => m.FacturaId is { } v ? $"Venta · factura {v}" : "Venta",
+        OrigenMovimiento.Cancelacion => m.FacturaId is { } c ? $"Cancelación · factura {c}" : "Cancelación",
+        _ => "Manual",
+    };
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
+<div class="mt-space-sm flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Historial de «@Producto!.Nombre»</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+            Existencias actuales:
+            <span class="font-data-tabular text-data-tabular @(Producto.Existencias < 0 ? "font-semibold text-error" : "text-on-surface")">@Producto.Existencias.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+        </p>
+    </div>
+    <a asp-page="Movimiento" asp-route-id="@Producto.Id" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">swap_vert</span> Registrar movimiento</a>
+</div>
+
+<div class="mt-space-lg overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[720px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Fecha y hora</th>
+                <th class="px-space-md">Tipo</th>
+                <th class="px-space-md text-right">Cantidad</th>
+                <th class="px-space-md">Origen</th>
+                <th class="px-space-md">Motivo</th>
+                <th class="px-space-md">Usuario</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Movimientos)
+            {
+                var entrada = m.Tipo == TipoMovimiento.Entrada;
+                <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular">@m.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md">
+                        <span class="cg-badge border @(entrada ? "border-primary/30 bg-primary/10 text-primary" : "border-tertiary/30 bg-tertiary/10 text-tertiary")">@(entrada ? "Entrada" : "Salida")</span>
+                    </td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@(entrada ? "+" : "−")@m.Cantidad.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td class="px-space-md font-body-md text-body-md">@Origen(m)</td>
+                    <td class="px-space-md font-body-md text-body-md text-on-surface-variant">@(m.Motivo ?? "—")</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@m.Usuario</td>
+                </tr>
+            }
+            @if (Movimientos.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="px-space-md py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">history</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Este producto aún no tiene movimientos.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,2 +1,148 @@
-# carwashgarcia
-Proyecto para administrar un carwash trabajado como proyecto final de programacion
+# Carwash García
+
+Portal web para administrar el carwash García: caja, facturación, almacén, pago a lavadores y auditoría. Proyecto final de Programación, desarrollado de forma incremental a partir del [documento de requerimientos](Documentacion/Requerimientos/requerimientos_sistema.md) (versión 12) y de las [historias de usuario](Documentacion/HistoriasUsuario/historias_usuario.md) (12 épicos, 75 historias).
+
+## ¿Qué hace el sistema?
+
+Con el portal el negocio puede:
+
+- **Abrir la caja** con un fondo inicial y **cerrarla** con cuadre de efectivo, totales por método de pago y aprobación del administrador.
+- **Facturar** lavadas (tipo de lavado × tipo de vehículo, con su lavador) y productos del almacén, con o sin ITBIS (18 %), un método de pago por factura (efectivo, tarjeta o transferencia), numeración consecutiva, impresión y reimpresión.
+- **Cancelar facturas** con motivo y aprobación del administrador, revirtiendo inventario y descuentos a lavadores.
+- **Controlar el almacén**: productos, precios, existencias y movimientos de entrada y salida con motivo.
+- **Pagar a los lavadores** por periodo (con descuentos y reintegros pendientes) y permitirles consultar su historial de lavadas y pagos.
+- **Auditar** los cambios sensibles en una bitácora que no se puede modificar ni borrar.
+
+Todo en pesos dominicanos (RD$). Los datos fiscales (NCF / e-CF) quedan fuera de alcance por ahora: la factura del sistema no es un comprobante fiscal.
+
+## Roles
+
+Cada usuario tiene **un único rol**. El administrador tiene los permisos del cajero más los propios, pero no los del lavador.
+
+| Rol | Puede | No puede |
+|---|---|---|
+| **Administrador** | Todo lo del cajero. Gestionar usuarios (crear, editar, reactivar, restablecer contraseña, desactivar). Crear y modificar tipos de lavado y de vehículo; modificar tarifas, valores de pago, precios y exenciones de ITBIS; dar de baja y reactivar productos. Aprobar cancelaciones y cierres, pagar y revertir pagos, ver la bitácora. | Tener lavadas asignadas ni historial de lavador. |
+| **Cajero** | Abrir y cerrar caja, facturar, imprimir y reimprimir, solicitar cancelaciones. Consultar el almacén, registrar productos y movimientos. Registrar tarifas y valores de pago que aún no existen. | Crear tipos, modificar lo ya registrado, dar de baja productos, cancelar sin aprobación, acceder a usuarios, pagos o bitácora. |
+| **Lavador** | Ver su propio historial de lavadas y sus pagos (los montos solo si el administrador lo permite). | Cualquier otra cosa: solo ve su información. |
+
+La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el administrador; **modificar** es exclusivo del administrador.
+
+## Estado del desarrollo
+
+| Épico | Estado |
+|---|---|
+| EP-01 Usuarios, roles y acceso | Implementado |
+| EP-02 Configuración y catálogos | Implementado |
+| EP-03 Almacén e inventario | Implementado |
+| EP-04 Apertura de caja | Pendiente |
+| EP-05 Facturación | Pendiente |
+| EP-06 Cancelación de facturas | Pendiente |
+| EP-07 Cierre de caja | Pendiente |
+| EP-08 Solicitudes y notificaciones | Pendiente |
+| EP-09 Pago a lavadores | Pendiente |
+| EP-10 Portal del lavador y consultas | Pendiente |
+| EP-11 Auditoría (consulta de la bitácora) | Pendiente |
+| EP-12 Plataforma, seguridad y respaldos | Parcial (ver más abajo) |
+
+El estado de cada historia se lleva en Jira (proyecto SCRUM). Algunas historias de EP-01 a EP-03 quedan abiertas a propósito porque un criterio depende de la facturación: aviso de asignación de lavadores, congelar precios y valores de pago en facturas emitidas, bloquear lavadas de combinaciones incompletas, y facturar solo productos activos. Los puntos de enlace ya están listos (`UsuarioService.LavadoresActivos()`, `CatalogoService.CombinacionCompletaAsync()`, `InventarioService.DisponibleParaFacturarAsync()`).
+
+### Lo que ya funciona
+
+- **Acceso:** inicio de sesión con usuario y contraseña (hash con sal), bloqueo de 1 hora tras 10 intentos fallidos, mensaje de error genérico, cierre de sesión, y menú de hamburguesa según el rol.
+- **Sesión:** expira por inactividad a los 30 min para el administrador y a los 15 min para el lavador; la del cajero no expira. Una cuenta desactivada o con otro rol pierde la sesión de inmediato.
+- **Usuarios:** alta, edición, cambio de rol, restablecimiento de contraseña, desactivación y reactivación (borrado lógico). No se puede desactivar al último administrador ni a uno mismo.
+- **Catálogos:** tipos de lavado (Sencillo por defecto, Profundo, Especial) y de vehículo (Motor, Carro, Camión, Autobús), tarifas y valores de pago por combinación con aviso de las incompletas, y datos del negocio (logo PNG/JPG hasta 2 MB, dirección y RNC).
+- **Almacén:** productos con precio base y marca de exento de ITBIS, existencias iniciales como movimiento de entrada, entradas y salidas manuales (la salida exige motivo), historial por producto, baja y reactivación, e indicador de productos con existencias negativas en los paneles.
+- **Bitácora:** cada cambio sensible se registra con usuario, fecha, valor anterior y valor nuevo (tabla de solo inserción).
+
+## Tecnología
+
+- **ASP.NET Core 8**, Razor Pages (C#), autenticación por cookie y autorización por políticas.
+- **Entity Framework Core 8** con **SQLite** por ahora; la migración a SQL Server queda pendiente (RNF-20 pide poder mover el sistema a la nube sin cambiar código).
+- **Tailwind CSS** (CDN) con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio).
+- **xUnit** con `WebApplicationFactory` y SQLite en memoria para las pruebas.
+
+## Cómo ejecutarlo
+
+Requisito: [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+```bash
+# Ejecutar. En Development aplica las migraciones y crea el administrador inicial
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/CarwashGarcia.Web --urls http://localhost:5080
+```
+
+El administrador inicial no está en el repositorio: se crea al arrancar con la sección `Seed:Admin` de la configuración. Defínala una vez con user-secrets (cambie los valores por los suyos) y abra `http://localhost:5080`:
+
+```bash
+dotnet user-secrets set "Seed:Admin:Nombre" "Su Nombre" --project src/CarwashGarcia.Web
+dotnet user-secrets set "Seed:Admin:Usuario" "admin" --project src/CarwashGarcia.Web
+dotnet user-secrets set "Seed:Admin:Contrasena" "una-contraseña-de-8+" --project src/CarwashGarcia.Web
+```
+
+En otro entorno use las variables `Seed__Admin__Usuario` y `Seed__Admin__Contrasena`, y active `Database__AutoMigrate=true` para aplicar las migraciones al arrancar (en Development ya viene activo).
+
+```bash
+# Pruebas (base SQLite en memoria)
+dotnet test
+```
+
+### Base de datos
+
+La base es el archivo `carwashgarcia.db`, que se crea en la carpeta de ejecución (está en `.gitignore`). Las migraciones están en `src/CarwashGarcia.Web/Data/Migrations`. Para crear una nueva tras cambiar el modelo:
+
+```bash
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add NombreDeLaMigracion --project src/CarwashGarcia.Web --output-dir Data/Migrations
+```
+
+### Configuración
+
+Los parámetros operativos se guardan en la tabla `Configuracion` y se cambian directamente en la base, sin tocar el código (RNF-19):
+
+| Clave | Valor inicial | Significado |
+|---|---|---|
+| `Login.MaxIntentos` | 10 | Intentos fallidos antes de bloquear la cuenta |
+| `Login.BloqueoMinutos` | 60 | Duración del bloqueo |
+| `Sesion.Administrador.Minutos` | 30 | Inactividad que cierra la sesión del administrador |
+| `Sesion.Lavador.Minutos` | 15 | Inactividad que cierra la sesión del lavador |
+
+Las contraseñas y cadenas de conexión no van en el repositorio: use [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) o variables de entorno.
+
+## Estructura del proyecto
+
+```
+src/CarwashGarcia.Web/
+  Domain/      Entidades (Usuario, Producto, Combinacion, AuditLog...)
+  Data/        AppDbContext, semillas y migraciones
+  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Sesión, Seguridad)
+  Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Shared
+  wwwroot/     Estilos, configuración de Tailwind y logo
+tests/CarwashGarcia.Tests/   Pruebas unitarias y de integración
+```
+
+Las reglas de negocio viven en `Services/`; las páginas solo reciben datos, llaman al servicio y muestran el resultado. Los servicios de catálogos y de almacén verifican el rol por su cuenta, además de la autorización por URL, para que un POST directo no se salte los permisos.
+
+## Reglas importantes del negocio
+
+- Las **tarifas son fijas**: sin descuentos, cortesías ni precios especiales. Cualquier vehículo puede recibir cualquier lavado.
+- Una combinación está **completa** cuando tiene tarifa y valor de pago; solo las completas se podrán facturar.
+- El **valor de pago al lavador** es igual para todos los lavadores y se congela en cada lavada al facturar.
+- Una **factura generada es inmutable**; solo puede pasar a cancelada, con aprobación del administrador.
+- **Nada se borra físicamente**: usuarios, productos, facturas canceladas, cierres rechazados y pagos revertidos se conservan.
+- Las **existencias pueden quedar negativas** por ventas con aviso al cajero; las salidas manuales no pueden dejarlas negativas.
+- El ITBIS es del **18 %**, se aplica por factura con una casilla y no se calcula sobre lo marcado como exento.
+
+## Requisitos de plataforma pendientes (EP-12)
+
+Estos puntos del documento de requerimientos no se resuelven en el código de la aplicación y quedan para el despliegue:
+
+- **HTTPS** en todo el tráfico (RNF-12).
+- **Respaldos:** completo semanal con 5 años de retención y diferencial diario, copiados a un disco externo por un script del técnico, con prueba de restauración una vez al año (RNF-15, 21, 24 y 26).
+- **Bloqueo de pantalla** del sistema operativo en el equipo de caja, porque la sesión del cajero no expira (RNF-25).
+- **Impresión** de facturas en impresora térmica de 80 mm y en papel carta (RNF-08), cuando exista la facturación.
+
+## Documentación
+
+- [Descripción original del cliente](Documentacion/Cliente/sistema_carwash.md)
+- [Requerimientos del sistema](Documentacion/Requerimientos/requerimientos_sistema.md) y [observaciones del análisis](Documentacion/Requerimientos/observaciones_analisis.md)
+- [Historias de usuario](Documentacion/HistoriasUsuario/historias_usuario.md)

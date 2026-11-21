@@ -1,0 +1,61 @@
+@page
+@inject UsuarioService Usuarios
+@{ ViewData["Title"] = "Crear usuario"; }
+@functions {
+    [BindProperty] public string? Nombre { get; set; }
+    [BindProperty] public string? NombreUsuario { get; set; }
+    [BindProperty] public string? Contrasena { get; set; }
+    [BindProperty] public Rol? Rol { get; set; }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var r = await Usuarios.CrearAsync(Nombre, NombreUsuario, Contrasena, Rol, User.GetUsuario());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return Page();
+        }
+        TempData["Mensaje"] = $"Cuenta @{AuthService.NormalizarUsuario(NombreUsuario)} creada.";
+        return RedirectToPage("Index");
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Volver a usuarios
+</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Crear usuario</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">La cuenta se crea activa y con un único rol.</p>
+
+<form method="post" class="cg-card relative mt-space-lg max-w-2xl overflow-hidden !p-space-lg" novalidate>
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+    <div class="flex flex-col gap-space-md">
+        <div asp-validation-summary="ModelOnly" class="cg-alert-error"></div>
+        <div>
+            <label for="Nombre" class="cg-label">Nombre completo *</label>
+            <input id="Nombre" name="Nombre" value="@Nombre" class="cg-input" maxlength="100" autocomplete="off" />
+            <span asp-validation-for="Nombre" class="cg-error"></span>
+        </div>
+        <div>
+            <label for="NombreUsuario" class="cg-label">Nombre de usuario único *</label>
+            <input id="NombreUsuario" name="NombreUsuario" value="@NombreUsuario" class="cg-input font-data-tabular" maxlength="50" autocomplete="off" />
+            <span asp-validation-for="NombreUsuario" class="cg-error"></span>
+        </div>
+        <div>
+            <label for="Contrasena" class="cg-label">Contraseña *</label>
+            <input id="Contrasena" name="Contrasena" type="password" class="cg-input" autocomplete="new-password" />
+            <span class="mt-1 block font-body-sm text-body-sm text-outline">Mínimo @UsuarioService.LongitudMinimaContrasena caracteres.</span>
+            <span asp-validation-for="Contrasena" class="cg-error"></span>
+        </div>
+        <div>
+            <span class="cg-label">Rol *</span>
+            <partial name="_CampoRol" model="Rol" />
+            <span asp-validation-for="Rol" class="cg-error"></span>
+        </div>
+        <div class="flex justify-end gap-space-sm pt-space-sm">
+            <a asp-page="Index" class="cg-btn-secondary">Cancelar</a>
+            <button type="submit" class="cg-btn-primary">
+                <span class="material-symbols-outlined text-[18px]">save</span> Guardar usuario
+            </button>
+        </div>
+    </div>
+</form>

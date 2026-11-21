@@ -1,0 +1,11 @@
+@page
+@{ ViewData["Title"] = "Acceso denegado"; }
+@functions {
+    public void OnGet() => Response.StatusCode = StatusCodes.Status403Forbidden;
+}
+<div class="mx-auto mt-space-2xl max-w-lg text-center">
+    <span class="material-symbols-outlined text-[48px] text-tertiary">lock</span>
+    <h1 class="mt-space-sm font-headline-lg text-headline-lg">Acceso denegado</h1>
+    <p class="mt-space-sm font-body-md text-body-md text-on-surface-variant">Su rol no tiene permiso para ver esta página.</p>
+    <a asp-page="/Index" class="cg-btn-primary mt-space-lg">Volver a mi portal</a>
+</div>
