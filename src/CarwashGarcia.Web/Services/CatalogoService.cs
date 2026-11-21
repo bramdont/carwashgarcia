@@ -29,8 +29,11 @@ public static class Dinero
 {
     public const decimal Maximo = 9_999_999.99m;
 
-    /// <summary>Acepta "150", "150.50" y "150,50". Devuelve false si no es un monto positivo con a lo sumo 2 decimales.</summary>
-    public static bool TryParse(string? texto, out decimal valor)
+    /// <summary>
+    /// Acepta "150", "150.50" y "150,50". Devuelve false si no es un monto positivo (o cero, si se permite)
+    /// con a lo sumo 2 decimales.
+    /// </summary>
+    public static bool TryParse(string? texto, out decimal valor, bool permitirCero = false)
     {
         valor = 0;
         var t = (texto ?? "").Trim().Replace(" ", "");
@@ -38,7 +41,7 @@ public static class Dinero
         if (t.Contains(',') && !t.Contains('.')) t = t.Replace(',', '.');
         else t = t.Replace(",", ""); // coma como separador de miles
         return decimal.TryParse(t, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor)
-               && valor > 0 && valor <= Maximo && decimal.Round(valor, 2) == valor;
+               && (permitirCero ? valor >= 0 : valor > 0) && valor <= Maximo && decimal.Round(valor, 2) == valor;
     }
 
     public static string Formato(decimal v) => "RD$ " + v.ToString("N2", CultureInfo.InvariantCulture);

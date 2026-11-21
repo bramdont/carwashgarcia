@@ -16,6 +16,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<InventarioService>();
+builder.Services.AddScoped<CajaService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -55,6 +56,8 @@ builder.Services.AddRazorPages(o =>
     // Almacén (EP-03): consultar y registrar es del cajero y el administrador; modificar precio y exención es solo del administrador.
     o.Conventions.AuthorizeFolder("/Almacen", Policies.Cajero);
     o.Conventions.AuthorizePage("/Almacen/Editar", Policies.ModificarCatalogo);
+    // Caja (EP-04): la abren el cajero y el administrador.
+    o.Conventions.AuthorizeFolder("/Caja", Policies.Cajero);
 });
 
 var app = builder.Build();
