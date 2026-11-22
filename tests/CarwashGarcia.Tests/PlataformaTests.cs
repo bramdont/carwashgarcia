@@ -52,6 +52,18 @@ public class PlataformaTests
     }
 
     [Fact]
+    public async Task Version_publica_el_commit_de_la_imagen_sin_sesion()
+    {
+        using var f = new AppFactory().WithWebHostBuilder(b => b.UseSetting("APP_VERSION", "abc1234"));
+        var r = await Cliente(f).GetAsync(Plataforma.RutaVersion);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Equal("abc1234", await r.Content.ReadAsStringAsync());
+
+        using var sin = new AppFactory();
+        Assert.Equal("desconocida", await sin.NuevoCliente().GetStringAsync(Plataforma.RutaVersion));
+    }
+
+    [Fact]
     public async Task Si_la_base_no_responde_health_db_falla_pero_health_sigue_bien()
     {
         // /health no debe tocar la base: App Service lo consulta cada minuto y no dejaría pausarse a la base serverless.

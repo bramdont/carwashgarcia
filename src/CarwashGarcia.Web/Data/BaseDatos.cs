@@ -31,6 +31,13 @@ public static class BaseDatos
     }
 
     /// <summary>
+    /// Pausa breve y aleatoria antes de reintentar tras un conflicto de concurrencia. Sin ella, los escritores que chocaron
+    /// reintentan al mismo tiempo y vuelven a chocar; con SQL Server (a diferencia de SQLite, que serializa a los escritores)
+    /// eso agotaba los reintentos cuando varios usuarios movían el mismo producto a la vez.
+    /// </summary>
+    public static Task EsperarReintentoAsync(int intento) => Task.Delay(Random.Shared.Next(10, 40) * intento);
+
+    /// <summary>
     /// Ejecuta <paramref name="trabajo"/> dentro de una transacción y bajo la estrategia de ejecución del proveedor.
     /// Con SQL Server un fallo transitorio repite el bloque completo: antes de cada reintento se limpia el seguimiento,
     /// así que el trabajo debe crear o cargar dentro de sí todo lo que guarda. Con SQLite no hay reintentos.

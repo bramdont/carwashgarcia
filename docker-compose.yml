@@ -30,6 +30,8 @@ services:
   web:
     build:
       context: .
+      args:
+        GIT_SHA: local # lo que publica /version
     image: carwashgarcia:local
     platform: linux/amd64
     depends_on:

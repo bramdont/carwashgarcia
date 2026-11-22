@@ -65,8 +65,12 @@ public static class Plataforma
         return app;
     }
 
+    /// <summary>Versión desplegada: el SHA del commit con el que se construyó la imagen (variable APP_VERSION). Lo usa el pipeline para saber cuándo la nueva versión ya está en marcha.</summary>
+    public const string RutaVersion = "/version";
+
     public static WebApplication MapSalud(this WebApplication app)
     {
+        app.MapGet(RutaVersion, (IConfiguration config) => Results.Text(config["APP_VERSION"] ?? "desconocida")).AllowAnonymous();
         app.MapHealthChecks(RutaSalud, new() { Predicate = c => !c.Tags.Contains(EtiquetaBaseDatos) }).AllowAnonymous();
         app.MapHealthChecks(RutaSaludBaseDatos, new() { Predicate = c => c.Tags.Contains(EtiquetaBaseDatos) }).AllowAnonymous();
         return app;
