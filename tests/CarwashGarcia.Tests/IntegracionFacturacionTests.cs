@@ -348,6 +348,10 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Contains("class=\"item\"", termico);               // descripción a lo ancho y, debajo, cantidad × precio e importe
         Assert.Contains(" × RD$ ", termico);
         Assert.DoesNotContain("<th class=\"der\">Cant.</th>", termico); // sin la tabla de tres columnas, que no cabe en 48 mm
+        // Legibilidad en la térmica (RawBT la imprime como imagen en blanco y negro): negro puro, negrita y tamaño suficiente
+        Assert.Contains("color: #000;", termico);
+        Assert.Contains("font-size: 13px; font-weight: 700;", termico);
+        Assert.DoesNotContain("#999", termico);
 
         var carta = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=carta");
         Assert.Contains("<th class=\"der\">Cant.</th>", carta);   // la carta conserva la tabla
