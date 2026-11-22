@@ -112,14 +112,14 @@ jobs:
           build-args: GIT_SHA=${{ steps.meta.outputs.etiqueta }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Trivy 0.76.2 fijado por digest: la acción aquasecurity/trivy-action dejó de resolver sus etiquetas de versión,
+      # y un digest garantiza que se ejecuta exactamente la imagen que se probó.
       - name: Escanear con Trivy (falla con vulnerabilidades críticas con corrección disponible)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ env.IMAGEN }}:escaneo
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          vuln-type: os,library
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            image --severity CRITICAL --ignore-unfixed --exit-code 1 --scanners vuln \
+            "${{ env.IMAGEN }}:escaneo"
       - name: Comprobar el usuario sin privilegios y la zona horaria de la imagen
         run: |
           docker run --rm --entrypoint sh ${{ env.IMAGEN }}:escaneo -c 'test "$(id -u)" != "0" && echo "usuario: $(id -u)" && echo "TZ=$TZ" && test "$(date +%z)" = "-0400" && echo "hora: $(date)"'
