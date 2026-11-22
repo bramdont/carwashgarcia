@@ -92,9 +92,10 @@ jobs:
           # El commit de la rama del PR, no el merge: así el SHA de la imagen es el que se ve en el PR.
           ref: ${{ github.event.pull_request.head.sha }}
       - id: meta
-        run: echo "etiqueta=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        # GITHUB_SHA es una variable reservada (en un PR vale el commit de fusión), por eso se usa otro nombre.
+        run: echo "etiqueta=sha-${COMMIT_PR::12}" >> "$GITHUB_OUTPUT"
         env:
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMIT_PR: ${{ github.event.pull_request.head.sha }}
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
