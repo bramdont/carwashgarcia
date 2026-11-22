@@ -148,7 +148,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Contains("AP-778", detalle);
         Assert.Contains("RD$ 531.00", detalle);
         Assert.Contains("Lavado Sencillo — Carro · placa A1234", detalle);
-        Assert.Contains("Imprimir (80 mm)", detalle);
+        Assert.Contains("Imprimir (58 mm)", detalle);
     }
 
     [Fact] // HU-36 criterio 1: no hay opción de editar y el servidor tampoco la ofrece
@@ -298,7 +298,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
 
     // ---------- HU-34 y HU-35 imprimir y reimprimir ----------
     [Fact]
-    public async Task La_factura_se_imprime_en_80_mm_y_en_carta_con_los_datos_del_negocio_y_la_leyenda_fiscal()
+    public async Task La_factura_se_imprime_en_58_mm_y_en_carta_con_los_datos_del_negocio_y_la_leyenda_fiscal()
     {
         Servicio(db =>
         {
@@ -312,7 +312,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         await Post(cajero, "Generar", Borrador(NuevoLavador(), producto, itbis: true, metodo: "Tarjeta", referencia: "9988", cliente: "Ana Pérez").ToArray());
         var f = UltimaFactura();
 
-        foreach (var (formato, medida) in new[] { ("termico", "80mm auto"), ("carta", "letter") })
+        foreach (var (formato, medida) in new[] { ("termico", "58mm auto"), ("carta", "letter") })
         {
             var html = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato={formato}");
             Assert.Contains(medida, html);                                   // tamaño de página de impresión
@@ -329,7 +329,29 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
             Assert.Contains("Este documento no es un comprobante fiscal.", html); // criterio 4
             Assert.DoesNotContain("COPIA", html.ToUpperInvariant());          // HU-35 criterio 2: sin marca de copia
         }
-        Assert.Contains("80mm auto", await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}")); // por defecto, térmico
+        Assert.Contains("58mm auto", await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}")); // por defecto, térmico
+    }
+
+    [Fact] // La impresora térmica usa papel de 58 mm: la hoja mide 58 mm y los renglones no usan la tabla de tres columnas
+    public async Task La_factura_termica_se_adapta_al_papel_de_58_mm()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var producto = NuevoProducto(Unico("Ambientador"));
+        await Post(cajero, "Generar", Borrador(NuevoLavador(), producto, cliente: "Ana Pérez").ToArray());
+        var f = UltimaFactura();
+
+        var termico = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=termico");
+        Assert.Contains("width: 58mm", termico);                  // la hoja en pantalla y al imprimir
+        Assert.Contains("size: 58mm auto", termico);              // tamaño de página: ancho del rollo, alto según el contenido
+        Assert.DoesNotContain("80mm", termico);
+        Assert.Contains("Térmico 58 mm", termico);
+        Assert.Contains("class=\"item\"", termico);               // descripción a lo ancho y, debajo, cantidad × precio e importe
+        Assert.Contains(" × RD$ ", termico);
+        Assert.DoesNotContain("<th class=\"der\">Cant.</th>", termico); // sin la tabla de tres columnas, que no cabe en 48 mm
+
+        var carta = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=carta");
+        Assert.Contains("<th class=\"der\">Cant.</th>", carta);   // la carta conserva la tabla
+        Assert.DoesNotContain("58mm", carta);
     }
 
     [Fact] // HU-35 criterio 1 y 3

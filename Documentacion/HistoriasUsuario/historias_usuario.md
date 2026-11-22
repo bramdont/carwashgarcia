@@ -507,14 +507,14 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 ### HU-34 Imprimir factura en formato térmico o carta
 
-**Como** cajero, **quiero** imprimir la factura en impresora térmica de 80 mm o en papel carta, **para** entregar el comprobante al cliente.
+**Como** cajero, **quiero** imprimir la factura en impresora térmica de 58 mm o en papel carta, **para** entregar el comprobante al cliente.
 
 **Prioridad:** Alta · **Trazabilidad:** RF-51, RF-113, RNF-08, RN-47
 
 **Criterios de aceptación:**
 
 1. La factura incluye logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago.
-2. Se imprime correctamente en 80 mm y en carta.
+2. Se imprime correctamente en 58 mm y en carta.
 3. Los montos se muestran en RD$.
 4. La factura indica que no es un comprobante fiscal (NCF/e-CF fuera de alcance).
 
