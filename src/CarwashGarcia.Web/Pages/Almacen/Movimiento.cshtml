@@ -1,0 +1,68 @@
+@page "{id:int}"
+@inject InventarioService Inventario
+@{ ViewData["Title"] = "Registrar movimiento"; }
+@functions {
+    public Producto? Producto { get; private set; }
+    [BindProperty] public string Tipo { get; set; } = nameof(TipoMovimiento.Entrada);
+    [BindProperty] public string? Cantidad { get; set; }
+    [BindProperty] public string? Motivo { get; set; }
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        return Producto is null ? NotFound() : Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        if (Producto is null) return NotFound();
+        var tipo = Tipo == nameof(TipoMovimiento.Salida) ? TipoMovimiento.Salida : TipoMovimiento.Entrada;
+        var r = await Inventario.RegistrarMovimientoAsync(id, tipo, Cantidad, Motivo, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return Page();
+        }
+        TempData["Mensaje"] = $"{(tipo == TipoMovimiento.Entrada ? "Entrada" : "Salida")} de {Cantidad!.Trim()} registrada en «{Producto.Nombre}».";
+        return RedirectToPage("Index");
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Registrar movimiento</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+    «@Producto!.Nombre» · existencias actuales:
+    <span class="font-data-tabular text-data-tabular @(Producto.Existencias < 0 ? "font-semibold text-error" : "text-on-surface")">@Producto.Existencias.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+</p>
+
+<div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
+
+<form method="post" class="cg-card relative mt-space-lg max-w-xl overflow-hidden !p-space-lg" novalidate>
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+    <div class="flex flex-col gap-space-md">
+        <fieldset>
+            <legend class="cg-label">Tipo de movimiento</legend>
+            <div class="flex gap-space-md">
+                <label class="flex items-center gap-space-xs font-body-md text-body-md">
+                    <input type="radio" name="Tipo" value="Entrada" checked="@(Tipo != nameof(TipoMovimiento.Salida))" class="h-4 w-4 accent-primary-container" /> Entrada
+                </label>
+                <label class="flex items-center gap-space-xs font-body-md text-body-md">
+                    <input type="radio" name="Tipo" value="Salida" checked="@(Tipo == nameof(TipoMovimiento.Salida))" class="h-4 w-4 accent-primary-container" /> Salida
+                </label>
+            </div>
+        </fieldset>
+        <div>
+            <label for="Cantidad" class="cg-label">Cantidad *</label>
+            <input id="Cantidad" name="Cantidad" value="@Cantidad" inputmode="numeric" class="cg-input font-data-tabular sm:w-40" autocomplete="off" />
+        </div>
+        <div>
+            <label for="Motivo" class="cg-label">Motivo <span class="text-outline">(obligatorio en las salidas)</span></label>
+            <input id="Motivo" name="Motivo" value="@Motivo" maxlength="200" class="cg-input" autocomplete="off" />
+        </div>
+        <div class="flex justify-end gap-space-sm pt-space-sm">
+            <a asp-page="Index" class="cg-btn-secondary">Cancelar</a>
+            <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">save</span> Registrar</button>
+        </div>
+    </div>
+</form>

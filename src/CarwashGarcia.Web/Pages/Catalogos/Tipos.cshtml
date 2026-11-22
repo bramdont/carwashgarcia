@@ -1,0 +1,108 @@
+@page "{tipo:regex(^(lavado|vehiculo)$)}"
+@inject CatalogoService Catalogo
+@functions {
+    /// <summary>"lavado" o "vehiculo": la misma pantalla gestiona ambos catálogos (HU-09 y HU-10).</summary>
+    [BindProperty(SupportsGet = true)] public string Tipo { get; set; } = "lavado";
+    [BindProperty] public string? Nombre { get; set; }
+    [BindProperty] public bool Exento { get; set; }
+    public List<TipoLavado> Lavados { get; private set; } = [];
+    public List<TipoVehiculo> Vehiculos { get; private set; } = [];
+    bool EsLavado => Tipo == "lavado";
+    string Titulo => EsLavado ? "Tipos de lavado" : "Tipos de vehículo";
+
+    public async Task OnGetAsync() => await Cargar();
+
+    private async Task Cargar()
+    {
+        if (EsLavado) Lavados = await Catalogo.ListarLavadosAsync();
+        else Vehiculos = await Catalogo.ListarVehiculosAsync();
+    }
+
+    public async Task<IActionResult> OnPostCrearAsync()
+    {
+        var rol = User.GetRol();
+        var r = EsLavado
+            ? await Catalogo.CrearTipoLavadoAsync(Nombre, Exento, User.GetUsuario(), rol)
+            : await Catalogo.CrearTipoVehiculoAsync(Nombre, User.GetUsuario(), rol);
+        if (!r.Ok) return await Rechazar(r);
+
+        TempData["Mensaje"] = $"{(EsLavado ? "Tipo de lavado" : "Tipo de vehículo")} «{Nombre!.Trim()}» creado.";
+        TempData["Avisos"] = string.Join('\n', r.Avisos);
+        return RedirectToPage(new { tipo = Tipo });
+    }
+
+    public async Task<IActionResult> OnPostEditarAsync(int id, string? nombreEdit, bool exentoEdit)
+    {
+        var rol = User.GetRol();
+        var r = EsLavado
+            ? await Catalogo.EditarTipoLavadoAsync(id, nombreEdit, exentoEdit, User.GetUsuario(), rol)
+            : await Catalogo.EditarTipoVehiculoAsync(id, nombreEdit, User.GetUsuario(), rol);
+        if (!r.Ok) return await Rechazar(r);
+
+        TempData["Mensaje"] = "Cambios guardados.";
+        return RedirectToPage(new { tipo = Tipo });
+    }
+
+    private async Task<IActionResult> Rechazar(Resultado r)
+    {
+        ModelState.AddErrores(r);
+        await Cargar();
+        return Page();
+    }
+}
+@{ ViewData["Title"] = Titulo; }
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">@Titulo</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+    @(EsLavado ? "Cree y modifique los servicios de lavado; puede marcar los que están exentos de ITBIS." : "Cree y modifique los tipos de vehículo sobre los que se cobra.")
+    Cada tipo nuevo genera combinaciones que necesitan tarifa y valor de pago.
+</p>
+
+<partial name="_Mensajes" />
+
+<form method="post" asp-page-handler="Crear" asp-route-tipo="@Tipo" class="cg-card relative mt-space-lg overflow-hidden" novalidate>
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+    <h2 class="font-headline-sm text-headline-sm">Crear @(EsLavado ? "tipo de lavado" : "tipo de vehículo")</h2>
+    <div class="mt-space-md flex flex-col gap-space-md sm:flex-row sm:items-end">
+        <div class="sm:w-80">
+            <label for="Nombre" class="cg-label">Nombre *</label>
+            <input id="Nombre" name="Nombre" value="@Nombre" class="cg-input" maxlength="50" autocomplete="off" />
+        </div>
+        @if (EsLavado)
+        {
+            <label class="flex items-center gap-space-xs pb-2 font-body-md text-body-md">
+                <input type="checkbox" name="Exento" value="true" checked="@Exento" class="h-4 w-4 accent-primary-container" /> Exento de ITBIS
+            </label>
+        }
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">add</span> Crear</button>
+    </div>
+</form>
+
+<div class="mt-space-lg flex flex-col gap-space-sm">
+    @if (EsLavado)
+    {
+        @foreach (var t in Lavados)
+        {
+            <form method="post" asp-page-handler="Editar" asp-route-tipo="@Tipo" asp-route-id="@t.Id" class="cg-card flex flex-col gap-space-sm sm:flex-row sm:items-center" novalidate>
+                <input name="nombreEdit" value="@t.Nombre" class="cg-input sm:w-72" maxlength="50" aria-label="Nombre" />
+                <label class="flex items-center gap-space-xs font-body-md text-body-md">
+                    <input type="checkbox" name="exentoEdit" value="true" checked="@t.ExentoItbis" class="h-4 w-4 accent-primary-container" /> Exento de ITBIS
+                </label>
+                @if (t.PorDefecto) { <span class="cg-badge border border-secondary/30 bg-secondary/10 text-secondary">Por defecto</span> }
+                <button type="submit" class="cg-btn-secondary sm:ml-auto"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+            </form>
+        }
+        @if (Lavados.Count == 0) { <p class="cg-card text-center text-on-surface-variant">Aún no hay tipos de lavado.</p> }
+    }
+    else
+    {
+        @foreach (var t in Vehiculos)
+        {
+            <form method="post" asp-page-handler="Editar" asp-route-tipo="@Tipo" asp-route-id="@t.Id" class="cg-card flex flex-col gap-space-sm sm:flex-row sm:items-center" novalidate>
+                <input name="nombreEdit" value="@t.Nombre" class="cg-input sm:w-72" maxlength="50" aria-label="Nombre" />
+                <button type="submit" class="cg-btn-secondary sm:ml-auto"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+            </form>
+        }
+        @if (Vehiculos.Count == 0) { <p class="cg-card text-center text-on-surface-variant">Aún no hay tipos de vehículo.</p> }
+    }
+</div>

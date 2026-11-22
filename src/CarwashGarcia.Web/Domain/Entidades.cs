@@ -1,0 +1,258 @@
+namespace CarwashGarcia.Web.Domain;
+
+public enum Rol
+{
+    Administrador,
+    Cajero,
+    Lavador
+}
+
+/// <summary>Cuenta de usuario. Un único rol por cuenta; el borrado es lógico (Activo = false).</summary>
+public class Usuario
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    /// <summary>Nombre de usuario único, almacenado en minúsculas.</summary>
+    public string NombreUsuario { get; set; } = "";
+    /// <summary>Hash con sal (ASP.NET Core Identity PasswordHasher). Nunca texto plano.</summary>
+    public string PasswordHash { get; set; } = "";
+    public Rol Rol { get; set; }
+    public bool Activo { get; set; } = true;
+    public int IntentosFallidos { get; set; }
+    public DateTime? BloqueadoHasta { get; set; }
+}
+
+/// <summary>Parámetros del sistema que se cambian directamente en base de datos (RNF-19).</summary>
+public class Configuracion
+{
+    public string Clave { get; set; } = "";
+    public string Valor { get; set; } = "";
+}
+
+/// <summary>Registro de bitácora de solo inserción (RNF-16). La consulta pertenece a EP-11.</summary>
+public class AuditLog
+{
+    public long Id { get; set; }
+    public DateTime FechaUtc { get; set; }
+    public string Usuario { get; set; } = "";
+    public string Accion { get; set; } = "";
+    public string Entidad { get; set; } = "";
+    public string EntidadId { get; set; } = "";
+    public string? ValorAnterior { get; set; }
+    public string? ValorNuevo { get; set; }
+
+    public static AuditLog Nuevo(DateTime fechaUtc, string actor, string accion, string entidad, string entidadId, string? anterior, string? nuevo) =>
+        new() { FechaUtc = fechaUtc, Usuario = actor, Accion = accion, Entidad = entidad, EntidadId = entidadId, ValorAnterior = anterior, ValorNuevo = nuevo };
+}
+
+/// <summary>Tipo de lavado (Sencillo, Profundo, Especial...). Se puede marcar como exento de ITBIS.</summary>
+public class TipoLavado
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    public bool ExentoItbis { get; set; }
+    /// <summary>El tipo que se propone por defecto al facturar (Sencillo).</summary>
+    public bool PorDefecto { get; set; }
+}
+
+public class TipoVehiculo
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+}
+
+/// <summary>
+/// Una combinación tipo de lavado × tipo de vehículo. Tiene a lo sumo una tarifa y un valor de pago (RN-02, RN-33).
+/// Una combinación está completa cuando tiene ambos. Cualquier vehículo puede recibir cualquier lavado (RN-03).
+/// </summary>
+public class Combinacion
+{
+    public int Id { get; set; }
+    public int TipoLavadoId { get; set; }
+    public int TipoVehiculoId { get; set; }
+    /// <summary>Precio fijo en RD$, sin impuestos ni descuentos.</summary>
+    public decimal? Tarifa { get; set; }
+    /// <summary>Lo que gana el lavador por esta lavada, en RD$; igual para todos los lavadores.</summary>
+    public decimal? ValorPago { get; set; }
+}
+
+/// <summary>
+/// Producto del almacén que se vende en las facturas. Las existencias se mantienen al día con cada movimiento (RN-44)
+/// y pueden quedar negativas por ventas (CL-01). La baja es lógica y reversible (RN-43).
+/// </summary>
+public class Producto
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    /// <summary>Precio base en RD$, sin impuestos (RN-15).</summary>
+    public decimal Precio { get; set; }
+    public int Existencias { get; set; }
+    public bool ExentoItbis { get; set; }
+    public bool Activo { get; set; } = true;
+}
+
+public enum TipoMovimiento { Entrada, Salida }
+
+/// <summary>De dónde viene un movimiento. Venta y Cancelacion los generará la facturación (EP-05 y EP-06).</summary>
+public enum OrigenMovimiento { Manual, Inicial, Venta, Cancelacion }
+
+/// <summary>Entrada o salida de existencias de un producto. Solo se inserta; nunca se modifica ni se borra.</summary>
+public class MovimientoInventario
+{
+    public long Id { get; set; }
+    public int ProductoId { get; set; }
+    public TipoMovimiento Tipo { get; set; }
+    public int Cantidad { get; set; }
+    public string? Motivo { get; set; }
+    public OrigenMovimiento Origen { get; set; }
+    /// <summary>Factura vinculada en los movimientos automáticos de ventas y cancelaciones (HU-22 criterio 2).</summary>
+    public int? FacturaId { get; set; }
+    public string Usuario { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+}
+
+/// <summary>Estado de una apertura de caja. Solo una apertura puede estar Abierta a la vez (RN-26).</summary>
+public enum EstadoApertura
+{
+    Abierta,
+    /// <summary>El cajero ya envió el cierre; permite abrir la apertura siguiente. Lo pone EP-07.</summary>
+    CierreEnviado,
+    /// <summary>El administrador aprobó el cierre. Lo pone EP-07.</summary>
+    Cerrada
+}
+
+/// <summary>
+/// Apertura de caja con el fondo inicial de efectivo. Agrupa las facturas hasta su cierre aprobado (S-23)
+/// y puede abarcar varios días.
+/// </summary>
+public class AperturaCaja
+{
+    public int Id { get; set; }
+    public DateTime FechaUtc { get; set; }
+    /// <summary>Nombre de usuario de quien abrió la caja.</summary>
+    public string Usuario { get; set; } = "";
+    /// <summary>Efectivo con el que empieza la caja, en RD$.</summary>
+    public decimal FondoInicial { get; set; }
+    public EstadoApertura Estado { get; set; } = EstadoApertura.Abierta;
+}
+
+public enum MetodoPago { Efectivo, Tarjeta, Transferencia }
+
+/// <summary>Estado de una factura. La única transición permitida desde Generada es hacia la cancelación (RNF-05).</summary>
+public enum EstadoFactura { Generada, CancelacionSolicitada, Cancelada }
+
+/// <summary>
+/// Factura generada. Es inmutable: precios, ITBIS y valores de pago quedan congelados al generarla (RNF-06) y lo único
+/// que puede cambiar es el estado hacia la cancelación (RNF-05). Pertenece a la apertura de caja vigente (HU-25).
+/// </summary>
+public class Factura
+{
+    public int Id { get; set; }
+    /// <summary>Consecutivo único, sin saltos ni reutilización (RN-16). Se muestra con al menos 8 dígitos.</summary>
+    public int Numero { get; set; }
+    public int AperturaId { get; set; }
+    public DateTime FechaUtc { get; set; }
+    /// <summary>Nombre del cliente, o "Cliente general" si no se identificó (CL-07).</summary>
+    public string Cliente { get; set; } = "";
+    public string CajeroUsuario { get; set; } = "";
+    public string CajeroNombre { get; set; } = "";
+    public bool AplicaItbis { get; set; }
+    public MetodoPago MetodoPago { get; set; }
+    /// <summary>Número de aprobación o últimos dígitos, solo con tarjeta o transferencia.</summary>
+    public string? ReferenciaPago { get; set; }
+    public decimal Subtotal { get; set; }
+    public decimal Itbis { get; set; }
+    public decimal Total { get; set; }
+    public EstadoFactura Estado { get; set; } = EstadoFactura.Generada;
+    public List<FacturaLavada> Lavadas { get; set; } = [];
+    public List<FacturaProducto> Productos { get; set; } = [];
+
+    public string NumeroFormato => Numero.ToString("D8");
+}
+
+/// <summary>Lavada de una factura. Una lavada sin pago asociado está pendiente de pago al lavador (EP-09).</summary>
+public class FacturaLavada
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public int TipoLavadoId { get; set; }
+    public int TipoVehiculoId { get; set; }
+    /// <summary>Nombres tal como estaban al facturar, para que la factura no cambie si se renombra un tipo.</summary>
+    public string Lavado { get; set; } = "";
+    public string Vehiculo { get; set; } = "";
+    public string? Placa { get; set; }
+    public int LavadorId { get; set; }
+    public string LavadorNombre { get; set; } = "";
+    /// <summary>Tarifa congelada al generar la factura.</summary>
+    public decimal PrecioBase { get; set; }
+    public bool ExentoItbis { get; set; }
+    public decimal Itbis { get; set; }
+    /// <summary>Valor de pago al lavador congelado al generar la factura (CL-26).</summary>
+    public decimal ValorPago { get; set; }
+}
+
+public class FacturaProducto
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public int ProductoId { get; set; }
+    public string Producto { get; set; } = "";
+    public int Cantidad { get; set; }
+    /// <summary>Precio base unitario congelado al generar la factura.</summary>
+    public decimal PrecioBase { get; set; }
+    public bool ExentoItbis { get; set; }
+    /// <summary>ITBIS de toda la línea (precio base × cantidad × 18 %).</summary>
+    public decimal Itbis { get; set; }
+}
+
+public enum EstadoSolicitud { Pendiente, Aprobada, Rechazada }
+
+/// <summary>
+/// Solicitud del cajero para cancelar una factura (RF-55). Llega al administrador, que la aprueba o la rechaza (RF-116).
+/// Mientras está pendiente la factura figura como Cancelación solicitada; si se rechaza vuelve a Generada (RF-119, CL-14).
+/// </summary>
+public class SolicitudCancelacion
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public string Solicitante { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    public EstadoSolicitud Estado { get; set; } = EstadoSolicitud.Pendiente;
+    public string? ResueltaPor { get; set; }
+    public DateTime? FechaResolucionUtc { get; set; }
+    /// <summary>Motivo de la resolución: obligatorio al aprobar, opcional al rechazar.</summary>
+    public string? Motivo { get; set; }
+}
+
+/// <summary>
+/// Cancelación de una factura: quién la solicitó (nulo si la hizo el administrador directamente), quién la autorizó y por qué (RF-61).
+/// Es un registro histórico: no se modifica ni se borra. La factura cancelada se conserva y su número no se reutiliza.
+/// </summary>
+public class Cancelacion
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public string Motivo { get; set; } = "";
+    public string? SolicitadaPor { get; set; }
+    public string AutorizadaPor { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+}
+
+/// <summary>Contador que da los números consecutivos de factura. Se incrementa dentro de la transacción de facturar.</summary>
+public class Secuencia
+{
+    public const string NombreFactura = "Factura";
+    public string Nombre { get; set; } = "";
+    public int Ultimo { get; set; }
+}
+
+/// <summary>Datos del negocio para la factura. Existe un único registro (Id = 1).</summary>
+public class DatosNegocio
+{
+    public const int IdUnico = 1;
+    public int Id { get; set; } = IdUnico;
+    public string? Direccion { get; set; }
+    public string? Rnc { get; set; }
+    public byte[]? Logo { get; set; }
+    public string? LogoContentType { get; set; }
+}

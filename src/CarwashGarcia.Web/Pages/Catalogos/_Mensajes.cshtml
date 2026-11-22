@@ -1,0 +1,16 @@
+@* Aviso de éxito (TempData["Mensaje"]), avisos de configuración incompleta (TempData["Avisos"]) y errores de validación. *@
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="cg-alert-ok mt-space-md" role="status">@mensaje</div>
+}
+@if (TempData["Avisos"] is string avisos && avisos.Length > 0)
+{
+    <div class="mt-space-md rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm text-tertiary" role="status">
+        <p class="flex items-center gap-space-xs font-label-lg text-label-lg"><span class="material-symbols-outlined text-[18px]">warning</span> Combinaciones que quedaron sin tarifa o sin valor de pago:</p>
+        <ul class="mt-space-xs list-disc pl-6 font-body-md text-body-md">
+            @foreach (var linea in avisos.Split('\n')) { <li>@linea</li> }
+        </ul>
+        <a asp-page="/Catalogos/Tarifas" class="mt-space-xs inline-block font-label-lg text-label-lg underline">Completar en Tarifas y pagos</a>
+    </div>
+}
+<div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>

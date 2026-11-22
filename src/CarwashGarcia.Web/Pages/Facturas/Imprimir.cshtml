@@ -1,0 +1,116 @@
+@page "{id:int}"
+@inject FacturaService Facturas
+@inject CatalogoService Catalogo
+@{ Layout = null; }
+@functions {
+    public Factura? Factura { get; private set; }
+    public DatosNegocio Negocio { get; private set; } = new();
+    /// <summary>"termico" (rollo de 80 mm) o "carta". Es la misma factura para imprimir y reimprimir, sin marca de copia (HU-35).</summary>
+    [BindProperty(SupportsGet = true)] public string? Formato { get; set; }
+    public bool Termico => !string.Equals(Formato, "carta", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Factura = await Facturas.ObtenerAsync(id);
+        if (Factura is null) return NotFound();
+        Negocio = await Catalogo.ObtenerNegocioAsync();
+        return Page();
+    }
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Factura @Factura!.NumeroFormato · Carwash García</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #e5e7eb; color: #111; font-family: @(Termico ? "Courier New, ui-monospace, monospace" : "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"); font-size: @(Termico ? "11.5px" : "13px"); }
+        .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px; background: #111827; font-family: system-ui, sans-serif; }
+        .barra a, .barra button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid #4b5563; background: #1f2937; color: #f9fafb; text-decoration: none; cursor: pointer; }
+        .barra .activo { background: #059669; border-color: #059669; }
+        .hoja { background: #fff; margin: 14px auto; padding: @(Termico ? "4mm" : "16mm"); width: @(Termico ? "80mm" : "210mm"); max-width: 100%; }
+        .centro { text-align: center; }
+        .logo { max-height: @(Termico ? "18mm" : "24mm"); max-width: 60%; object-fit: contain; }
+        h1 { font-size: @(Termico ? "14px" : "20px"); margin: 4px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 2px 0; vertical-align: top; text-align: left; }
+        th { border-bottom: 1px dashed #000; font-weight: 700; }
+        .der { text-align: right; white-space: nowrap; }
+        .linea { border-top: 1px dashed #000; margin: 6px 0; }
+        .total td { font-weight: 700; font-size: @(Termico ? "13px" : "16px"); }
+        .pie { margin-top: 8px; font-size: @(Termico ? "10px" : "11px"); text-align: center; }
+        .cancelada { margin: 6px 0; padding: 4px; border: 2px solid #b91c1c; color: #b91c1c; font-weight: 700; text-align: center; }
+        @@page { size: @(Termico ? "80mm auto" : "letter"); margin: @(Termico ? "0" : "12mm"); }
+        @@media print { body { background: #fff; } .barra { display: none; } .hoja { margin: 0; width: auto; padding: @(Termico ? "3mm" : "0"); } }
+    </style>
+</head>
+<body>
+    <div class="barra">
+        <button type="button" onclick="window.print()">Imprimir</button>
+        <a asp-page="Imprimir" asp-route-id="@Factura!.Id" asp-route-formato="termico" class="@(Termico ? "activo" : "")">Térmico 80 mm</a>
+        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" class="@(Termico ? "" : "activo")">Carta</a>
+        <a asp-page="Detalle" asp-route-id="@Factura.Id">Volver</a>
+    </div>
+
+    <div class="hoja">
+        <div class="centro">
+            @if (Negocio.Logo is { Length: > 0 }) { <img class="logo" src="/negocio/logo" alt="Logo" /> }
+            <h1>Carwash García</h1>
+            @if (!string.IsNullOrWhiteSpace(Negocio.Direccion)) { <div>@Negocio.Direccion</div> }
+            @if (!string.IsNullOrWhiteSpace(Negocio.Rnc)) { <div>RNC: @Negocio.Rnc</div> }
+        </div>
+        <div class="linea"></div>
+        <table>
+            <tr><td>Factura n.º</td><td class="der"><strong>@Factura.NumeroFormato</strong></td></tr>
+            <tr><td>Fecha y hora</td><td class="der">@Factura.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
+            <tr><td>Cliente</td><td class="der">@Factura.Cliente</td></tr>
+            <tr><td>Cajero</td><td class="der">@Factura.CajeroNombre</td></tr>
+        </table>
+        @if (Factura.Estado != EstadoFactura.Generada)
+        {
+            <div class="cancelada">@(Factura.Estado == EstadoFactura.Cancelada ? "FACTURA CANCELADA" : "CANCELACIÓN SOLICITADA")</div>
+        }
+        <div class="linea"></div>
+        <table>
+            <thead><tr><th>Descripción</th><th class="der">Cant.</th><th class="der">Importe</th></tr></thead>
+            <tbody>
+                @foreach (var l in Factura.Lavadas)
+                {
+                    <tr>
+                        <td>Lavado @l.Lavado — @l.Vehiculo@(string.IsNullOrEmpty(l.Placa) ? "" : " (" + l.Placa + ")")@(l.ExentoItbis ? " (E)" : "")</td>
+                        <td class="der">1</td>
+                        <td class="der">@Dinero.Formato(l.PrecioBase)</td>
+                    </tr>
+                }
+                @foreach (var p in Factura.Productos)
+                {
+                    <tr>
+                        <td>@p.Producto@(p.ExentoItbis ? " (E)" : "")</td>
+                        <td class="der">@p.Cantidad</td>
+                        <td class="der">@Dinero.Formato(p.PrecioBase * p.Cantidad)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="linea"></div>
+        <table>
+            <tr><td>Subtotal</td><td class="der">@Dinero.Formato(Factura.Subtotal)</td></tr>
+            <tr><td>ITBIS @(Factura.AplicaItbis ? "(18 %)" : "(no aplicado)")</td><td class="der">@Dinero.Formato(Factura.Itbis)</td></tr>
+            <tr class="total"><td>TOTAL</td><td class="der">@Dinero.Formato(Factura.Total)</td></tr>
+        </table>
+        <div class="linea"></div>
+        <table>
+            <tr><td>Método de pago</td><td class="der">@Factura.MetodoPago</td></tr>
+            @if (!string.IsNullOrWhiteSpace(Factura.ReferenciaPago)) { <tr><td>Referencia</td><td class="der">@Factura.ReferenciaPago</td></tr> }
+        </table>
+        <div class="linea"></div>
+        <div class="pie">
+            @if (Factura.Lavadas.Any(l => l.ExentoItbis) || Factura.Productos.Any(p => p.ExentoItbis)) { <div>(E) = exento de ITBIS</div> }
+            <div>Montos en pesos dominicanos (RD$).</div>
+            <div><strong>Este documento no es un comprobante fiscal.</strong></div>
+            <div>¡Gracias por su visita!</div>
+        </div>
+    </div>
+</body>
+</html>

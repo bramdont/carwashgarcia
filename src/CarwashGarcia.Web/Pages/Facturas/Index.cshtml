@@ -1,0 +1,115 @@
+@page
+@inject FacturaService Facturas
+@{ ViewData["Title"] = "Facturas"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public string? Numero { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    public List<FacturaResumen> Filas { get; private set; } = [];
+    public bool Truncado { get; private set; }
+
+    public async Task OnGetAsync()
+    {
+        int? numero = null;
+        if (!string.IsNullOrWhiteSpace(Numero))
+        {
+            if (!int.TryParse(Numero.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n))
+            {
+                ModelState.AddModelError("", "El número de factura solo lleva dígitos.");
+                return;
+            }
+            numero = n;
+        }
+        if (Desde is { } d && Hasta is { } h && d > h)
+        {
+            ModelState.AddModelError("", "La fecha inicial no puede ser posterior a la final.");
+            return;
+        }
+        Filas = await Facturas.ListarAsync(numero, Desde, Hasta);
+        Truncado = Filas.Count > FacturaService.MaxFacturasListadas;
+        if (Truncado) Filas.RemoveAt(Filas.Count - 1);
+    }
+
+    static (string Texto, string Clase) Estado(EstadoFactura e) => e switch
+    {
+        EstadoFactura.Generada => ("Generada", "border-primary/30 bg-primary/10 text-primary"),
+        EstadoFactura.CancelacionSolicitada => ("Cancelación solicitada", "border-tertiary/30 bg-tertiary/10 text-tertiary"),
+        _ => ("Cancelada", "border-error/30 bg-error-container/30 text-error"),
+    };
+}
+
+<div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Facturas</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Consulte las facturas generadas, imprímalas o reimprímalas. Una factura generada no se puede editar.</p>
+    </div>
+    <a asp-page="/Facturar/Index" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Nueva factura</a>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-4 sm:items-end">
+    <div>
+        <label for="Numero" class="cg-label">Número</label>
+        <input id="Numero" name="Numero" value="@Numero" inputmode="numeric" placeholder="00000001" class="cg-input font-data-tabular" autocomplete="off" />
+    </div>
+    <div>
+        <label for="Desde" class="cg-label">Desde</label>
+        <input id="Desde" name="Desde" type="date" value="@Desde?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div>
+        <label for="Hasta" class="cg-label">Hasta</label>
+        <input id="Hasta" name="Hasta" type="date" value="@Hasta?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div class="flex gap-space-xs">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Buscar</button>
+        <a asp-page="Index" class="cg-btn-secondary">Limpiar</a>
+    </div>
+</form>
+
+<div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[820px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Número</th>
+                <th class="px-space-md">Fecha</th>
+                <th class="px-space-md">Cliente</th>
+                <th class="px-space-md text-right">Total</th>
+                <th class="px-space-md">Pago</th>
+                <th class="px-space-md">Estado</th>
+                <th class="px-space-md"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Filas)
+            {
+                var (texto, clase) = Estado(f.Estado);
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">@f.NumeroFormato</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@f.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md font-body-md text-body-md">@f.Cliente</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(f.Total)</td>
+                    <td class="px-space-md font-body-md text-body-md">@f.Metodo</td>
+                    <td class="px-space-md"><span class="cg-badge border @clase">@texto</span></td>
+                    <td class="px-space-md text-right">
+                        <a asp-page="Detalle" asp-route-id="@f.Id" class="cg-btn-secondary !px-3 !py-1.5">Ver</a>
+                        <a asp-page="Imprimir" asp-route-id="@f.Id" target="_blank" rel="noopener" class="cg-btn-secondary !px-3 !py-1.5">Imprimir</a>
+                    </td>
+                </tr>
+            }
+            @if (Filas.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="px-space-md py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">description</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">No hay facturas que coincidan.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Truncado)
+{
+    <p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">Se muestran las @FacturaService.MaxFacturasListadas facturas más recientes de la búsqueda; afine el número o las fechas para ver otras.</p>
+}

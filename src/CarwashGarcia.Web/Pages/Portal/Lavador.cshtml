@@ -1,0 +1,23 @@
+@page
+@{ ViewData["Title"] = "Mi información"; }
+@* El lavador solo ve su propia información (HU-07, criterio 4): los datos salen de su sesión, no de un parámetro. *@
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Mi información</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre().</p>
+
+<div class="cg-card relative mt-space-lg max-w-md overflow-hidden">
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary-fixed"></div>
+    <dl class="flex flex-col gap-space-sm">
+        <div>
+            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Nombre</dt>
+            <dd class="font-body-lg text-body-lg">@User.GetNombre()</dd>
+        </div>
+        <div>
+            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Usuario</dt>
+            <dd class="font-data-tabular text-data-tabular text-primary">@@@User.GetUsuario()</dd>
+        </div>
+        <div>
+            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Rol</dt>
+            <dd class="font-body-lg text-body-lg">@User.GetRol()</dd>
+        </div>
+    </dl>
+</div>

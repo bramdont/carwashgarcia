@@ -1,0 +1,21 @@
+@page
+@inject InventarioService Inventario
+@inject CajaService Caja
+@{ ViewData["Title"] = "Panel del cajero"; }
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Panel del cajero</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre().</p>
+
+<partial name="/Pages/Caja/_EstadoCaja.cshtml" model="new EstadoCaja(await Caja.VigenteAsync())" />
+
+<partial name="/Pages/Almacen/_IndicadorNegativos.cshtml" model="await Inventario.ContarNegativosAsync()" />
+
+<div class="mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
+    @foreach (var item in Menu.Para(Rol.Cajero).Where(i => i.Pagina != "/Portal/Cajero"))
+    {
+        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo" class="cg-card group relative flex items-center gap-space-sm overflow-hidden transition-colors hover:bg-surface-container-high">
+            <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+            <span class="material-symbols-outlined text-primary">@item.Icono</span>
+            <span class="font-headline-sm text-headline-sm">@item.Texto</span>
+        </a>
+    }
+</div>
