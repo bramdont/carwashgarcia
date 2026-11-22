@@ -2,6 +2,7 @@ using System.Text.Json;
 using CarwashGarcia.Web.Data;
 using CarwashGarcia.Web.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CarwashGarcia.Web.Services;
 
@@ -138,7 +139,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
 
     // ---------- Enviar (HU-44, HU-45) ----------
     /// <summary>Envía el cierre de una apertura abierta o con el cierre rechazado, para que el administrador lo apruebe.</summary>
-    public Task<Resultado> EnviarAsync(int aperturaId, string? conteoFisico, string? comentario, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> EnviarAsync(int aperturaId, string? conteoFisico, string? comentario, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (!PuedeOperar(rol)) return r.Error("General", SinPermiso);
@@ -146,7 +147,6 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         if (!Dinero.TryParse(conteoFisico, out var conteo, permitirCero: true)) r.Error("ConteoFisico", MensajeConteo);
         if (!r.Ok) return r;
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var a = await db.Aperturas.FirstOrDefaultAsync(x => x.Id == aperturaId);
         if (a is null) return r.Error("General", "La apertura no existe.");
         if (a.Estado == EstadoApertura.CierreEnviado) return r.Error("General", "El cierre de esta apertura ya fue enviado y espera la aprobación del administrador.");
@@ -182,7 +182,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
 
     // ---------- Corregir un cierre pendiente (HU-46) ----------
     /// <summary>Corrige lo que ingresó el cajero: fondo inicial, conteo físico y comentario. Los totales no se editan; la diferencia se recalcula.</summary>
-    public Task<Resultado> CorregirAsync(int cierreId, string? fondoInicial, string? conteoFisico, string? comentario, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> CorregirAsync(int cierreId, string? fondoInicial, string? conteoFisico, string? comentario, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (!PuedeOperar(rol)) return r.Error("General", SinPermiso);
@@ -191,7 +191,6 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         if (!Dinero.TryParse(conteoFisico, out var conteo, permitirCero: true)) r.Error("ConteoFisico", MensajeConteo);
         if (!r.Ok) return r;
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var c = await db.Cierres.FirstOrDefaultAsync(x => x.Id == cierreId);
         if (c is null) return r.Error("General", "El cierre no existe.");
         if (c.Estado != EstadoCierre.Pendiente) return r.Error("General", "Solo se puede corregir un cierre pendiente de aprobación.");
@@ -224,12 +223,11 @@ public class CierreService(AppDbContext db, TimeProvider clock)
     /// Aprueba un cierre. Se aprueban en orden (ninguno con uno anterior pendiente o rechazado, CL-39) y uno por día,
     /// salvo los atrasados, que se aprueban el mismo día uno por uno para ponerse al día (CL-15, CL-40).
     /// </summary>
-    public Task<Resultado> AprobarAsync(int cierreId, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> AprobarAsync(int cierreId, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var c = await db.Cierres.FirstOrDefaultAsync(x => x.Id == cierreId);
         if (c is null) return r.Error("General", "El cierre no existe.");
         if (c.Estado != EstadoCierre.Pendiente) return r.Error("General", "Este cierre ya fue resuelto.");
@@ -261,14 +259,13 @@ public class CierreService(AppDbContext db, TimeProvider clock)
     });
 
     /// <summary>Rechaza un cierre: sus facturas quedan libres para cancelarse y el cajero lo rehace desde la misma apertura (CL-18).</summary>
-    public Task<Resultado> RechazarAsync(int cierreId, string? motivo, string actor, Rol rol) => ConReintentosAsync(async () =>
+    public Task<Resultado> RechazarAsync(int cierreId, string? motivo, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
         var texto = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim();
         if (texto?.Length > MaxComentario) return r.Error("Motivo", $"El motivo no puede pasar de {MaxComentario} caracteres.");
 
-        await using var tx = await db.Database.BeginTransactionAsync();
         var c = await db.Cierres.FirstOrDefaultAsync(x => x.Id == cierreId);
         if (c is null) return r.Error("General", "El cierre no existe.");
         if (c.Estado != EstadoCierre.Pendiente) return r.Error("General", "Este cierre ya fue resuelto.");
@@ -328,14 +325,18 @@ public class CierreService(AppDbContext db, TimeProvider clock)
     private Task<bool> HayCancelacionesPendientesAsync(int aperturaId) =>
         db.SolicitudesCancelacion.AnyAsync(s => s.Estado == EstadoSolicitud.Pendiente && db.Facturas.Any(f => f.Id == s.FacturaId && f.AperturaId == aperturaId));
 
-    /// <summary>Reintenta si dos usuarios tocan a la vez el mismo cierre; si el conflicto sigue, avisa que recargue.</summary>
-    private async Task<Resultado> ConReintentosAsync(Func<Task<Resultado>> operacion)
+    /// <summary>
+    /// Ejecuta la operación en una transacción abierta con <see cref="BaseDatos.EnTransaccionAsync{T}"/> (con SQL Server hace falta
+    /// la estrategia de ejecución del proveedor). Reintenta si dos usuarios tocan a la vez el mismo cierre; si el conflicto sigue,
+    /// avisa que recargue. Cada operación carga lo que necesita dentro de sí, porque un fallo transitorio la repite completa.
+    /// </summary>
+    private async Task<Resultado> ConReintentosAsync(Func<IDbContextTransaction, Task<Resultado>> operacion)
     {
         for (var intento = 1; ; intento++)
         {
             db.ChangeTracker.Clear();
-            try { return await operacion(); }
-            catch (DbUpdateConcurrencyException) when (intento < MaxIntentos) { }
+            try { return await db.EnTransaccionAsync(operacion); }
+            catch (DbUpdateConcurrencyException) when (intento < MaxIntentos) { await BaseDatos.EsperarReintentoAsync(intento); }
             catch (DbUpdateException)
             {
                 db.ChangeTracker.Clear();
