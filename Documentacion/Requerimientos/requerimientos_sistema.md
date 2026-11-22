@@ -155,7 +155,7 @@ Cada usuario tiene **un único rol** (P-25).
    b. registra un movimiento de salida por cada producto y descuenta las existencias;
    c. asocia cada lavada a su lavador como pendiente de pago;
    d. congela en la factura el precio base y el ITBIS de cada ítem, y en cada lavada el valor de pago al lavador vigente.
-9. El cajero imprime la factura en formato térmico (80 mm) o carta. Puede reimprimirla después.
+9. El cajero imprime la factura en formato térmico (58 mm) o carta. Puede reimprimirla después.
 
 ### PR-04 Cancelación de factura — §2-Facturación, P-04, P-05, P-06
 1. El cajero selecciona una factura generada y pide cancelarla; el administrador puede hacerlo directamente.
@@ -308,7 +308,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-50 | Al generar la factura, el sistema debe guardar el precio base y el ITBIS de cada ítem vigentes en ese momento. | Sistema | Alta | §2-Config, §2-Almacén |
 | RF-112 | Al generar la factura, el sistema debe guardar en cada lavada el valor de pago al lavador vigente en ese momento. | Sistema | Alta | P-03, M-03 |
 | RF-51 | El cajero debe poder imprimir una factura generada con logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago. | Cajero | Alta | §2-Facturación, P-22 |
-| RF-113 | La factura debe poder imprimirse en formato de impresora térmica (80 mm) y en formato carta. | Cajero | Alta | P-22 |
+| RF-113 | La factura debe poder imprimirse en formato de impresora térmica (58 mm) y en formato carta. | Cajero | Alta | P-22 |
 | RF-114 | El cajero y el administrador deben poder reimprimir una factura generada, sin marca de copia. | Cajero, Administrador | Media | P-13, M-13 |
 | RF-52 | El sistema no debe permitir editar una factura generada. | Sistema | Alta | §2-Facturación |
 
@@ -469,7 +469,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RNF-05 | Las facturas generadas deben ser inmutables; la única transición permitida es a cancelada (pasando por cancelación solicitada cuando la pide el cajero). | Integridad | §2-Facturación |
 | RNF-06 | El sistema debe conservar precios, ITBIS y valores de pago históricos aunque cambien las tarifas, los precios o los valores de pago. | Integridad | §2, P-03 |
 | RNF-07 | Usuarios, productos dados de baja, facturas canceladas, cierres rechazados y pagos revertidos deben conservarse (sin borrado físico). | Trazabilidad | §2, §3 |
-| RNF-08 | Las facturas deben imprimirse correctamente en impresora térmica de 80 mm y en papel carta. | Compatibilidad | P-22 |
+| RNF-08 | Las facturas deben imprimirse correctamente en impresora térmica de 58 mm y en papel carta. | Compatibilidad | P-22 |
 | RNF-09 | El sistema debe construirse de forma incremental: primero una versión sencilla y luego nuevas funciones. | Proceso | §5 |
 | RNF-10 | La numeración de facturas debe ser única y sin saltos causados por fallos al generar, aunque el administrador y el cajero facturen al mismo tiempo. | Integridad / concurrencia | §2-Facturación, P-31 (S-05) |
 | RNF-22 | La asignación del número de factura, el descuento de existencias y el registro de movimientos deben hacerse en una sola transacción de base de datos con bloqueo; si algo falla, no debe quedar nada registrado. | Integridad / concurrencia | M-21 |
