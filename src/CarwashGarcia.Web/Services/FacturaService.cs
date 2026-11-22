@@ -59,7 +59,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     public const string ClienteGeneral = "Cliente general";
     public const int MaxCantidad = 10_000;
     public const int MaxFacturasListadas = 500;
-    private const int MaxIntentos = 3;
+    private const int MaxIntentos = 5;
 
     private static bool PuedeFacturar(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
 
@@ -105,6 +105,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             catch (DbUpdateConcurrencyException) when (intento < MaxIntentos)
             {
                 // Otro usuario movió las existencias del mismo producto entre nuestra lectura y el guardado: se reintenta con los datos nuevos.
+                await BaseDatos.EsperarReintentoAsync(intento);
             }
             catch (DbUpdateConcurrencyException)
             {
