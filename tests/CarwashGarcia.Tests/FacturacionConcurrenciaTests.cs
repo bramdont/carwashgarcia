@@ -132,6 +132,72 @@ public abstract class EscenariosConcurrencia : IDisposable
     }
 
     /// <summary>El movimiento manual de un cajero a la vez que se factura tampoco pierde existencias.</summary>
+    /// <summary>Deja la apertura con una factura de RD$ 100 en efectivo y su cierre enviado (fondo 0, conteo 100: sin diferencia).</summary>
+    private async Task<(int AperturaId, int CierreId)> CierreEnviadoAsync()
+    {
+        await using var db = Contexto();
+        var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 1 }]);
+        Assert.True((await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero)).Resultado.Ok);
+        var aperturaId = await db.Aperturas.Select(a => a.Id).SingleAsync();
+        Assert.True((await new CierreService(db, _reloj).EnviarAsync(aperturaId, "100", null, "cajero1", Rol.Cajero)).Ok);
+        return (aperturaId, await db.Cierres.Select(c => c.Id).SingleAsync());
+    }
+
+    /// <summary>Dos administradores aprueban el mismo cierre a la vez: solo uno gana y la bitácora registra una sola aprobación.</summary>
+    protected async Task DosAdministradoresApruebanElMismoCierreAsync()
+    {
+        var (aperturaId, cierreId) = await CierreEnviadoAsync();
+        var arranque = new TaskCompletionSource();
+        var tareas = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new CierreService(db, _reloj).AprobarAsync(cierreId, $"admin{i}", Rol.Administrador);
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Single(rs, r => r.Ok);
+        Assert.All(rs.Where(r => !r.Ok), r => Assert.NotEmpty(r.Errores));
+        await using var verif = Contexto();
+        Assert.Equal(EstadoCierre.Aprobado, (await verif.Cierres.AsNoTracking().SingleAsync()).Estado);
+        Assert.Equal(EstadoApertura.Cerrada, (await verif.Aperturas.AsNoTracking().SingleAsync(a => a.Id == aperturaId)).Estado);
+        Assert.Equal(1, await verif.AuditLogs.CountAsync(a => a.Accion == "Cierre.Aprobar"));
+    }
+
+    /// <summary>
+    /// El cajero corrige el cierre mientras el administrador lo aprueba. Pase lo que pase, el cierre no queda a medias:
+    /// o se corrigió antes de aprobarse, o la corrección se rechaza; y la diferencia siempre cuadra con sus datos.
+    /// </summary>
+    protected async Task CorreccionMientrasSeApruebaAsync()
+    {
+        var (aperturaId, cierreId) = await CierreEnviadoAsync();
+        var arranque = new TaskCompletionSource();
+        var aprobar = Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new CierreService(db, _reloj).AprobarAsync(cierreId, "admin1", Rol.Administrador);
+        });
+        var corregir = Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new CierreService(db, _reloj).CorregirAsync(cierreId, "0", "90", "Faltan 10", "cajero1", Rol.Cajero);
+        });
+        arranque.SetResult();
+        var (ra, rc) = (await aprobar, await corregir);
+        Assert.True(ra.Ok || rc.Ok); // al menos una de las dos operaciones se aplicó
+
+        await using var verif = Contexto();
+        var c = await verif.Cierres.AsNoTracking().SingleAsync();
+        Assert.Equal(c.ConteoFisico - c.EfectivoEsperado, c.Diferencia);                  // la diferencia siempre cuadra
+        Assert.Equal(c.ConteoFisico == 90m, rc.Ok);                                        // la corrección figura si y solo si se aplicó
+        if (ra.Ok) Assert.Equal(EstadoCierre.Aprobado, c.Estado);
+        var apertura = await verif.Aperturas.AsNoTracking().SingleAsync(a => a.Id == aperturaId);
+        Assert.Equal(c.Estado == EstadoCierre.Aprobado ? EstadoApertura.Cerrada : EstadoApertura.CierreEnviado, apertura.Estado);
+    }
+
     protected async Task MovimientoManualMientrasSeFacturaAsync()
     {
         var arranque = new TaskCompletionSource();
@@ -205,6 +271,12 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
 
     [Fact]
     public Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias() => MovimientoManualMientrasSeFacturaAsync();
+
+    [Fact]
+    public Task Dos_administradores_aprobando_el_mismo_cierre_a_la_vez_solo_lo_aprueba_uno() => DosAdministradoresApruebanElMismoCierreAsync();
+
+    [Fact]
+    public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
 }
 
 /// <summary>
@@ -240,4 +312,10 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias() => MovimientoManualMientrasSeFacturaAsync();
+
+    [SqlServerFact]
+    public Task Dos_administradores_aprobando_el_mismo_cierre_a_la_vez_solo_lo_aprueba_uno() => DosAdministradoresApruebanElMismoCierreAsync();
+
+    [SqlServerFact]
+    public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
 }

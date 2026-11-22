@@ -17,7 +17,7 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.34")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -134,6 +134,99 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                         .IsUnique();
 
                     b.ToTable("Cancelaciones");
+                });
+
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.CierreCaja", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AperturaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cajero")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("ConteoFisico")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Diferencia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("EfectivoEsperado")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Estado")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<DateTime>("FechaEnvioUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaResolucionUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("FondoInicial")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("FueAtrasadoAlAprobar")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("PrimerEnvioUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ResueltoPor")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("TotalEfectivo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalGeneral")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalTarjeta")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalTransferencia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FechaEnvioUtc");
+
+                    b.HasIndex(new[] { "AperturaId" }, "IX_Cierres_AperturaId_Aprobado")
+                        .IsUnique()
+                        .HasFilter("\"Estado\" = 'Aprobado'");
+
+                    b.HasIndex(new[] { "AperturaId" }, "IX_Cierres_AperturaId_Pendiente")
+                        .IsUnique()
+                        .HasFilter("\"Estado\" = 'Pendiente'");
+
+                    b.ToTable("Cierres", (string)null);
                 });
 
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Combinacion", b =>
@@ -640,6 +733,15 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.HasOne("CarwashGarcia.Web.Domain.Factura", null)
                         .WithMany()
                         .HasForeignKey("FacturaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.CierreCaja", b =>
+                {
+                    b.HasOne("CarwashGarcia.Web.Domain.AperturaCaja", null)
+                        .WithMany()
+                        .HasForeignKey("AperturaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
