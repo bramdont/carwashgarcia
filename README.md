@@ -192,6 +192,28 @@ Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto
 2. La Web App descarga la imagen privada de GHCR con el token `ghcr-pull-token` de Key Vault (`read:packages`, **vence el 19/02/2027**; hay que renovarlo antes). El pipeline publica con el `GITHUB_TOKEN` de cada ejecución.
 3. Para que el paquete aparezca en GHCR enlazado al repositorio no hace falta nada más: lo crea la primera ejecución.
 
+### Pipeline de producción (beta, rama `master`)
+
+La rama `master` es la rama productiva (beta). El workflow [`.github/workflows/produccion.yml`](.github/workflows/produccion.yml) es independiente del de preproducción (`release.yml` no cambia) y despliega en **otra suscripción de Azure**, de la que el equipo es Owner:
+
+- Un Pull Request hacia `master` solo ejecuta las pruebas.
+- El merge (push a `master`) ejecuta pruebas → imagen (Trivy y GHCR) → despliegue en `app-carwashgarcia-prod`, con las mismas verificaciones y reversión que preproducción. Su punto de retorno es la imagen `produccion-estable` (la de preproducción es `estable`).
+- Entorno de GitHub `produccion` y secreto del repositorio `AZURE_WEBAPP_PUBLISH_PROFILE_PROD`:
+
+  ```bash
+  az webapp deployment list-publishing-profiles --subscription 4ea934e1-e2d4-44d7-97ba-1fd635c69161 -g rg-carwashgarcia-pre-cac -n app-carwashgarcia-prod --xml | pbcopy
+  ```
+
+| Recurso (suscripción `4ea934e1-…`, grupo `rg-carwashgarcia-pre-cac`) | Nombre | Notas |
+|---|---|---|
+| App Service Plan | `asp-carwashgarcia-prod-bsb` | B1 Linux en **Brazil South** (la política de la suscripción solo permite chilecentral, brazilsouth, francecentral, canadacentral y westus2; en canadacentral la cuota de B1 es 0) |
+| Web App (contenedor) | `app-carwashgarcia-prod` → https://app-carwashgarcia-prod.azurewebsites.net | Identidad administrada, solo HTTPS, TLS 1.2, Always On, health check en `/health`, FTP desactivado, `ASPNETCORE_ENVIRONMENT=Production` (nunca carga datos de demostración) |
+| Azure SQL | `sql-carwashgarcia-pre` / `sqldb-carwashgarcia` | Serverless gratuito, solo Entra. La Web App entra con su identidad (`db_datareader`, `db_datawriter`, `db_ddladmin` para las migraciones al arrancar). Firewall: `webapp-prod-salida-*` y `dev-local*` |
+| Key Vault | `kv-carwashg-pre` | RBAC: la identidad de la Web App tiene *Key Vault Secrets User*. Las credenciales del administrador inicial (`Seed__Admin__*`) son referencias a sus secretos `seed-admin-*` |
+| Application Insights | `appi-carwashgarcia-pre` | Compartido con los recursos que ya existían en la suscripción |
+
+El SQL, el Key Vault y Application Insights ya existían en esa suscripción y se reutilizaron, por eso conservan el sufijo `pre`.
+
 ### Configuración
 
 Los parámetros operativos se guardan en la tabla `Configuracion` y se cambian directamente en la base, sin tocar el código (RNF-19):
