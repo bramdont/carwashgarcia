@@ -187,7 +187,11 @@ Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto
    ```
 
    El perfil da control de despliegue sobre la Web App: no lo comparta y, si se filtra, genere otro con `az webapp deployment list-publishing-profiles` tras restablecerlo en el portal (*Web App → Información general → Restablecer perfil de publicación*).
-2. La Web App descarga la imagen privada de GHCR con el token `ghcr-pull-token` de Key Vault (`read:packages`, **vence el 19/02/2027**; hay que renovarlo antes). El pipeline publica con el `GITHUB_TOKEN` de cada ejecución.
+2. La Web App descarga la imagen privada de GHCR con un token clásico de GitHub con el permiso `read:packages`. El pipeline publica con el `GITHUB_TOKEN` de cada ejecución. El token está en **dos sitios**, y al renovarlo hay que actualizar ambos:
+   - Key Vault, secreto `ghcr-pull-token` (copia de respaldo).
+   - App setting `DOCKER_REGISTRY_SERVER_PASSWORD` de la Web App, **con el valor directo**: probado en la primera ejecución, App Service resuelve las referencias de Key Vault de ese ajuste pero, al descargar la imagen, envía el texto de la referencia y GHCR responde `ImagePullUnauthorizedFailure`.
+   - Para comprobar que un token sirve (debe devolver `200`): `curl -s -o /dev/null -w "%{http_code}" -u "bramdont:<token>" "https://ghcr.io/token?service=ghcr.io&scope=repository:bramdont/carwashgarcia:pull"`.
+   - El token vigente vence a los 90 días de su creación (21/11/2026 + 90 días ≈ 19/02/2027).
 3. Para que el paquete aparezca en GHCR enlazado al repositorio no hace falta nada más: lo crea la primera ejecución.
 
 ### Configuración
