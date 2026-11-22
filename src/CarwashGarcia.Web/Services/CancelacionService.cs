@@ -24,7 +24,7 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     public const string SinPermisoSolicitar = "Su rol no puede solicitar cancelaciones.";
     public const string MotivoObligatorio = "El motivo de la cancelación es obligatorio.";
     public const int MaxMotivo = 300;
-    private const int MaxIntentos = 3;
+    private const int MaxIntentos = 5;
 
     // ---------- Consulta ----------
     public Task<Cancelacion?> ObtenerCancelacionAsync(int facturaId) =>
@@ -199,7 +199,7 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
         {
             db.ChangeTracker.Clear();
             try { return await db.EnTransaccionAsync(operacion); }
-            catch (DbUpdateConcurrencyException) when (intento < MaxIntentos) { }
+            catch (DbUpdateConcurrencyException) when (intento < MaxIntentos) { await BaseDatos.EsperarReintentoAsync(intento); }
             catch (DbUpdateException)
             {
                 db.ChangeTracker.Clear();

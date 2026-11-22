@@ -61,14 +61,14 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 
 ## Tecnología
 
-- **ASP.NET Core 8**, Razor Pages (C#), autenticación por cookie y autorización por políticas.
-- **Entity Framework Core 8** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
+- **ASP.NET Core 10** (LTS), Razor Pages (C#), autenticación por cookie y autorización por políticas.
+- **Entity Framework Core 10** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
 - **Tailwind CSS** (CDN) con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio).
 - **xUnit** con `WebApplicationFactory` y SQLite en memoria para las pruebas.
 
 ## Cómo ejecutarlo
 
-Requisito: [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requisito: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (la versión mínima está en `global.json`).
 
 ```bash
 # Ejecutar. En Development aplica las migraciones y crea el administrador inicial
@@ -97,7 +97,7 @@ El proveedor lo decide `Database:Provider` (`Sqlite` por defecto, o `SqlServer`)
 | Entorno | Proveedor | Base | Migraciones |
 |---|---|---|---|
 | Development | SQLite | archivo `carwashgarcia.db` en la carpeta de ejecución (está en `.gitignore`) | se aplican al arrancar |
-| Staging (preproducción) | SQL Server | Azure SQL `sqldb-carwashgarcia` en `sql-carwashgarcia-pre` | con el bundle de migraciones, antes de desplegar |
+| Staging (preproducción) | SQL Server | Azure SQL `sqldb-carwashgarcia` en `sql-carwashgarcia-pre-westus3` | con el bundle de migraciones, antes de desplegar |
 
 Cada motor tiene sus propias migraciones, porque las de SQLite no sirven en SQL Server:
 
@@ -114,7 +114,28 @@ dotnet tool run dotnet-ef migrations add NombreDeLaMigracion --context SqlServer
 
 Las transacciones de los servicios se abren con `db.EnTransaccionAsync(...)` (en `Data/BaseDatos.cs`), que las hace compatibles con los reintentos ante fallos transitorios de Azure SQL. No use `BeginTransactionAsync` directamente.
 
-### Preproducción (Azure SQL)
+### Preproducción en Azure
+
+Todo está en la suscripción *Azure for Students* `f5b2136e-…`, grupo `rg-carwashgarcia-pre-eus2`. El grupo conserva ese nombre aunque los recursos estén en **westus3**: en esta suscripción, App Service y Azure SQL solo tenían capacidad allí.
+
+| Recurso | Nombre | Notas |
+|---|---|---|
+| App Service Plan | `asp-carwashgarcia-pre-wus3` | B1 Linux, ~12,41 USD/mes |
+| Web App (contenedor) | `app-carwashgarcia-pre` → https://app-carwashgarcia-pre.azurewebsites.net | Identidad administrada, solo HTTPS, TLS 1.2, Always On, health check en `/health`, FTP desactivado |
+| Azure SQL | `sql-carwashgarcia-pre-westus3` / `sqldb-carwashgarcia` | Serverless con oferta gratuita (se pausa al agotarla) y solo autenticación Entra. La Web App entra con su identidad (`db_datareader`, `db_datawriter`) |
+| Key Vault | `kv-carwashgarcia-wus3` | Políticas de acceso: en esta suscripción el rol es Contributor y no permite RBAC. Secretos: `seed-admin-*`, `seed-demo-contrasena` y `ghcr-pull-token` (vence el 19/02/2027) |
+| Application Insights | `appi-carwashgarcia-pre` sobre `log-carwashgarcia-pre` | Ingesta limitada a 0,1 GB/día |
+
+App settings de la Web App:
+
+- `ASPNETCORE_ENVIRONMENT=Staging`, `WEBSITES_PORT=8080`, `TZ=America/Santo_Domingo`.
+- `WEBSITES_ENABLE_APP_SERVICE_STORAGE=true` y `DataProtection__Ruta=/home/ASP.NET/DataProtection-Keys`.
+- `Database__AutoMigrate=false`, la cadena de conexión y la de Application Insights.
+- `Seed__*`, como referencias a Key Vault.
+
+El firewall de SQL permite las IP de salida de la Web App (`webapp-salida-*`) y las del equipo de desarrollo (`dev-local*`).
+
+#### Conectarse desde su equipo
 
 La base de preproducción usa autenticación de Microsoft Entra: la cadena (en `appsettings.Staging.json`) no lleva contraseña y, en su equipo, se autentica con la sesión de Azure CLI. Su IP debe estar permitida en el firewall del servidor.
 
@@ -126,7 +147,7 @@ Aplicar las migraciones de SQL Server (igual que lo hará el pipeline):
 
 ```bash
 dotnet tool run dotnet-ef migrations bundle --context SqlServerAppDbContext --project src/CarwashGarcia.Web -o efbundle --force
-./efbundle --connection "Server=tcp:sql-carwashgarcia-pre.database.windows.net,1433;Database=sqldb-carwashgarcia;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;"
+./efbundle --connection "Server=tcp:sql-carwashgarcia-pre-westus3.database.windows.net,1433;Database=sqldb-carwashgarcia;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;"
 ```
 
 Ejecutar la aplicación contra la preproducción (perfil `Preproduccion-Azure` o):
@@ -143,6 +164,32 @@ dotnet user-secrets set "Seed:Demo:Contrasena" "una-contraseña-de-8+" --project
 
 Las pruebas de concurrencia también corren sobre SQL Server si la variable `CG_TEST_SQLSERVER` trae la cadena de un SQL Server **local o de CI** (por ejemplo, el contenedor `mcr.microsoft.com/mssql/server:2022-latest`); crean y borran bases propias y no aceptan Azure SQL.
 
+### Pipeline de despliegue a preproducción
+
+El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se ejecuta al abrir o actualizar un Pull Request hacia la rama `release` (los PR de forks no se despliegan):
+
+| Etapa | Qué hace | Si falla |
+|---|---|---|
+| `pruebas` | Compila y ejecuta todas las pruebas, también las de concurrencia sobre SQL Server (contenedor `mssql`). Falla si alguna se omite. | No se construye nada |
+| `imagen` | Construye la imagen `linux/amd64` con el SHA del commit, la escanea con Trivy (falla con vulnerabilidades críticas con corrección), comprueba que corre sin root y con la zona horaria correcta, y la publica en `ghcr.io/bramdont/carwashgarcia:sha-<12 caracteres>` | No se despliega |
+| `desplegar` | Despliega la imagen en la Web App y verifica: `/version` igual al SHA, `/health`, `/health/db`, `/Login` (usa las llaves de DataProtection), redirección HTTP→HTTPS y HSTS | Vuelve a la imagen `estable` |
+
+Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto de retorno del siguiente despliegue; el primero no tiene a dónde volver.
+
+**Migraciones.** En esta suscripción no se puede asignar a la identidad del pipeline un rol de Azure, y sin él no puede abrir el firewall de SQL. Por eso la propia aplicación migra la base al arrancar (`Database__AutoMigrate=true` en App Service) y su identidad tiene `db_ddladmin`. Si una migración falla, la aplicación no arranca, la verificación falla y se vuelve a la imagen estable. Por eso las migraciones deben ser compatibles hacia atrás: primero se agrega y después se retira. Con un Owner de la suscripción se puede pasar a un `efbundle` en el pipeline y quitar `db_ddladmin` a la aplicación.
+
+**Configuración necesaria, una sola vez:**
+
+1. Secreto del repositorio `AZURE_WEBAPP_PUBLISH_PROFILE` (*Settings → Secrets and variables → Actions*) con el perfil de publicación de la Web App. Esta orden lo copia al portapapeles sin escribirlo en pantalla:
+
+   ```bash
+   az webapp deployment list-publishing-profiles -g rg-carwashgarcia-pre-eus2 -n app-carwashgarcia-pre --xml | pbcopy
+   ```
+
+   El perfil da control de despliegue sobre la Web App: no lo comparta y, si se filtra, genere otro con `az webapp deployment list-publishing-profiles` tras restablecerlo en el portal (*Web App → Información general → Restablecer perfil de publicación*).
+2. La Web App descarga la imagen privada de GHCR con el token `ghcr-pull-token` de Key Vault (`read:packages`, **vence el 19/02/2027**; hay que renovarlo antes). El pipeline publica con el `GITHUB_TOKEN` de cada ejecución.
+3. Para que el paquete aparezca en GHCR enlazado al repositorio no hace falta nada más: lo crea la primera ejecución.
+
 ### Configuración
 
 Los parámetros operativos se guardan en la tabla `Configuracion` y se cambian directamente en la base, sin tocar el código (RNF-19):
@@ -156,12 +203,63 @@ Los parámetros operativos se guardan en la tabla `Configuracion` y se cambian d
 
 Las contraseñas y cadenas de conexión no van en el repositorio: use [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) o variables de entorno.
 
+### Ejecución en contenedor y detrás de un proxy
+
+Para correr en un contenedor (App Service u otro servidor detrás de un proxy), la aplicación se ajusta con estas claves de configuración, definidas en `Plataforma.cs`. Como variables de entorno, el `:` se escribe `__`, por ejemplo `DataProtection__Ruta`.
+
+| Clave | Por defecto | Para qué |
+|---|---|---|
+| `DataProtection:Ruta` | (vacía: llaves solo en memoria o en el perfil del usuario) | Carpeta persistente para las llaves que cifran las cookies. En App Service: `/home/ASP.NET/DataProtection-Keys` con `WEBSITES_ENABLE_APP_SERVICE_STORAGE=true`. Sin ella, cada reinicio cierra todas las sesiones. |
+| `ProxyInverso:Habilitado` | `false` (`true` en Staging) | Confía en `X-Forwarded-Proto` y `X-Forwarded-For` del proxy que termina el TLS. Actívela solo si a la aplicación únicamente se llega a través de ese proxy. |
+| `Cookies:SoloHttps` | `true` (`false` en Development) | Marca las cookies de sesión y antiforgery como `Secure` (RNF-12). |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | (vacía: sin telemetría) | Envía peticiones, dependencias y logs a Application Insights (OpenTelemetry). |
+| `TZ` (variable del sistema) | la del servidor | Las horas se muestran con la zona del servidor. En un contenedor use `TZ=America/Santo_Domingo`; si es UTC, la aplicación lo advierte en el log al arrancar. |
+
+Fuera de Development se envía HSTS. HTTPS lo exige el propio App Service (`httpsOnly`).
+
+#### Imagen del contenedor
+
+El `Dockerfile` construye la imagen en dos etapas:
+
+- compila con el SDK de .NET 10 en la plataforma de quien construye;
+- la ejecuta sobre `aspnet:10.0` con un usuario sin privilegios, en el puerto 8080 y con `TZ=America/Santo_Domingo`.
+
+App Service necesita `linux/amd64`:
+
+```bash
+docker build --platform linux/amd64 -t carwashgarcia .
+```
+
+Para probar la imagen en local con SQL Server, copie `.env.example` como `.env`, complete las contraseñas y ejecute:
+
+```bash
+docker compose up --build
+```
+
+La aplicación queda en `http://localhost:8080`: migra la base al arrancar y crea el administrador de `.env`.
+
+Para correr también las pruebas de concurrencia sobre SQL Server, levante solo la base:
+
+```bash
+docker compose up -d sqlserver
+```
+
+```bash
+CG_TEST_SQLSERVER="Server=localhost,1433;User Id=sa;Password=<MSSQL_SA_PASSWORD>;TrustServerCertificate=true" dotnet test
+```
+
+Endpoints de salud, sin sesión:
+
+- `/health`: la aplicación responde. **No consulta la base**, para que la base serverless pueda pausarse; es el que debe usar el health check de App Service.
+- `/health/db`: además comprueba la conexión a la base; lo usa el pipeline después de desplegar.
+
 ## Estructura del proyecto
 
 ```
 src/CarwashGarcia.Web/
   Domain/      Entidades (Usuario, Producto, Combinacion, AuditLog...)
-  Data/        AppDbContext, semillas y migraciones
+  Data/        AppDbContext, proveedor de base, semillas y migraciones (SQLite y SQL Server)
+  Plataforma.cs  Ajustes para contenedor: llaves, proxy, cookies, salud y telemetría
   Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Cancelacion, Sesión, Seguridad)
   Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Caja, Facturar, Facturas, Shared
   wwwroot/     Estilos, configuración de Tailwind y logo
@@ -184,7 +282,7 @@ Las reglas de negocio viven en `Services/`; las páginas solo reciben datos, lla
 
 Estos puntos del documento de requerimientos no se resuelven en el código de la aplicación y quedan para el despliegue:
 
-- **HTTPS** en todo el tráfico (RNF-12).
+- **HTTPS** en todo el tráfico (RNF-12): la aplicación ya marca las cookies como `Secure`, envía HSTS y entiende el proxy (ver "Ejecución en contenedor"); falta configurar `httpsOnly` en App Service al desplegar.
 - **Respaldos:** completo semanal con 5 años de retención y diferencial diario, copiados a un disco externo por un script del técnico, con prueba de restauración una vez al año (RNF-15, 21, 24 y 26).
 - **Bloqueo de pantalla** del sistema operativo en el equipo de caja, porque la sesión del cajero no expira (RNF-25).
 - **Impresión** de facturas en impresora térmica de 80 mm y en papel carta (RNF-08): la factura ya se imprime desde el navegador con los dos formatos; falta probarla en la impresora térmica real.
