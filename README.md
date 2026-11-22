@@ -97,7 +97,7 @@ El proveedor lo decide `Database:Provider` (`Sqlite` por defecto, o `SqlServer`)
 | Entorno | Proveedor | Base | Migraciones |
 |---|---|---|---|
 | Development | SQLite | archivo `carwashgarcia.db` en la carpeta de ejecución (está en `.gitignore`) | se aplican al arrancar |
-| Staging (preproducción) | SQL Server | Azure SQL `sqldb-carwashgarcia` en `sql-carwashgarcia-pre` | con el bundle de migraciones, antes de desplegar |
+| Staging (preproducción) | SQL Server | Azure SQL `sqldb-carwashgarcia` en `sql-carwashgarcia-pre-westus3` | con el bundle de migraciones, antes de desplegar |
 
 Cada motor tiene sus propias migraciones, porque las de SQLite no sirven en SQL Server:
 
@@ -114,7 +114,28 @@ dotnet tool run dotnet-ef migrations add NombreDeLaMigracion --context SqlServer
 
 Las transacciones de los servicios se abren con `db.EnTransaccionAsync(...)` (en `Data/BaseDatos.cs`), que las hace compatibles con los reintentos ante fallos transitorios de Azure SQL. No use `BeginTransactionAsync` directamente.
 
-### Preproducción (Azure SQL)
+### Preproducción en Azure
+
+Todo está en la suscripción *Azure for Students* `f5b2136e-…`, grupo `rg-carwashgarcia-pre-eus2`. El grupo conserva ese nombre aunque los recursos estén en **westus3**: en esta suscripción, App Service y Azure SQL solo tenían capacidad allí.
+
+| Recurso | Nombre | Notas |
+|---|---|---|
+| App Service Plan | `asp-carwashgarcia-pre-wus3` | B1 Linux, ~12,41 USD/mes |
+| Web App (contenedor) | `app-carwashgarcia-pre` → https://app-carwashgarcia-pre.azurewebsites.net | Identidad administrada, solo HTTPS, TLS 1.2, Always On, health check en `/health`, FTP desactivado |
+| Azure SQL | `sql-carwashgarcia-pre-westus3` / `sqldb-carwashgarcia` | Serverless con oferta gratuita (se pausa al agotarla) y solo autenticación Entra. La Web App entra con su identidad (`db_datareader`, `db_datawriter`) |
+| Key Vault | `kv-carwashgarcia-wus3` | Políticas de acceso: en esta suscripción el rol es Contributor y no permite RBAC. Secretos: `seed-admin-*`, `seed-demo-contrasena` y `ghcr-pull-token` (vence el 19/02/2027) |
+| Application Insights | `appi-carwashgarcia-pre` sobre `log-carwashgarcia-pre` | Ingesta limitada a 0,1 GB/día |
+
+App settings de la Web App:
+
+- `ASPNETCORE_ENVIRONMENT=Staging`, `WEBSITES_PORT=8080`, `TZ=America/Santo_Domingo`.
+- `WEBSITES_ENABLE_APP_SERVICE_STORAGE=true` y `DataProtection__Ruta=/home/ASP.NET/DataProtection-Keys`.
+- `Database__AutoMigrate=false`, la cadena de conexión y la de Application Insights.
+- `Seed__*`, como referencias a Key Vault.
+
+El firewall de SQL permite las IP de salida de la Web App (`webapp-salida-*`) y las del equipo de desarrollo (`dev-local*`).
+
+#### Conectarse desde su equipo
 
 La base de preproducción usa autenticación de Microsoft Entra: la cadena (en `appsettings.Staging.json`) no lleva contraseña y, en su equipo, se autentica con la sesión de Azure CLI. Su IP debe estar permitida en el firewall del servidor.
 
@@ -126,7 +147,7 @@ Aplicar las migraciones de SQL Server (igual que lo hará el pipeline):
 
 ```bash
 dotnet tool run dotnet-ef migrations bundle --context SqlServerAppDbContext --project src/CarwashGarcia.Web -o efbundle --force
-./efbundle --connection "Server=tcp:sql-carwashgarcia-pre.database.windows.net,1433;Database=sqldb-carwashgarcia;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;"
+./efbundle --connection "Server=tcp:sql-carwashgarcia-pre-westus3.database.windows.net,1433;Database=sqldb-carwashgarcia;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;"
 ```
 
 Ejecutar la aplicación contra la preproducción (perfil `Preproduccion-Azure` o):
