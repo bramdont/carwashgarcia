@@ -330,11 +330,11 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 PR-03, PR-04 (necesaria para RF-55 y RF-114)","High","facturacion","30"
-"39","Story","HU-34 Imprimir factura en formato térmico o carta","*Como* cajero, *quiero* imprimir la factura en impresora térmica de 80 mm o en papel carta, *para* entregar el comprobante al cliente.
+"39","Story","HU-34 Imprimir factura en formato térmico o carta","*Como* cajero, *quiero* imprimir la factura en impresora térmica de 58 mm o en papel carta, *para* entregar el comprobante al cliente.
 
 h3. Criterios de aceptación
 # La factura incluye logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago.
-# Se imprime correctamente en 80 mm y en carta.
+# Se imprime correctamente en 58 mm y en carta.
 # Los montos se muestran en RD$.
 # La factura indica que no es un comprobante fiscal (NCF/e-CF fuera de alcance).
 
