@@ -115,10 +115,54 @@ public class MovimientoInventario
 public enum EstadoApertura
 {
     Abierta,
-    /// <summary>El cajero ya envió el cierre; permite abrir la apertura siguiente. Lo pone EP-07.</summary>
+    /// <summary>El cajero ya envió el cierre y espera la decisión del administrador; permite abrir la apertura siguiente.</summary>
     CierreEnviado,
-    /// <summary>El administrador aprobó el cierre. Lo pone EP-07.</summary>
-    Cerrada
+    /// <summary>El administrador aprobó el cierre: es definitivo y sus facturas ya no se pueden cancelar.</summary>
+    Cerrada,
+    /// <summary>
+    /// El administrador rechazó el cierre. Sus facturas quedan libres para cancelarse y el cajero rehace el cierre de esta
+    /// misma apertura (CL-18). No admite facturas nuevas: esas van a la apertura siguiente (CL-36).
+    /// </summary>
+    CierreRechazado
+}
+
+public enum EstadoCierre { Pendiente, Aprobado, Rechazado }
+
+/// <summary>
+/// Cierre de caja de una apertura (EP-07): corte de todas sus facturas no canceladas, con totales por método de pago,
+/// conteo físico de efectivo y diferencia. Lo hace el cajero y lo aprueba el administrador, uno por uno y en orden.
+/// Una apertura puede tener varios cierres rechazados y como máximo uno pendiente o aprobado.
+/// </summary>
+public class CierreCaja
+{
+    public int Id { get; set; }
+    public int AperturaId { get; set; }
+    /// <summary>Nombre de usuario de quien envió el cierre.</summary>
+    public string Cajero { get; set; } = "";
+    public DateTime FechaEnvioUtc { get; set; }
+    /// <summary>
+    /// Primer envío de esta apertura: de aquí cuenta el atraso aunque el cierre se haya rechazado y reenviado (RN-48).
+    /// </summary>
+    public DateTime PrimerEnvioUtc { get; set; }
+    // Datos que ingresa el cajero (se pueden corregir mientras está pendiente)
+    public decimal FondoInicial { get; set; }
+    public decimal ConteoFisico { get; set; }
+    public string? Comentario { get; set; }
+    // Totales que calcula el sistema al enviar; no se editan a mano (S-41)
+    public decimal TotalGeneral { get; set; }
+    public decimal TotalEfectivo { get; set; }
+    public decimal TotalTarjeta { get; set; }
+    public decimal TotalTransferencia { get; set; }
+    public decimal EfectivoEsperado { get; set; }
+    /// <summary>Conteo físico − efectivo esperado: positiva = sobrante, negativa = faltante.</summary>
+    public decimal Diferencia { get; set; }
+    public EstadoCierre Estado { get; set; } = EstadoCierre.Pendiente;
+    public string? ResueltoPor { get; set; }
+    public DateTime? FechaResolucionUtc { get; set; }
+    /// <summary>Si el cierre ya estaba atrasado al aprobarlo; los atrasados no cuentan para el límite de uno por día (CL-40).</summary>
+    public bool FueAtrasadoAlAprobar { get; set; }
+    /// <summary>Observación opcional del administrador al rechazar.</summary>
+    public string? MotivoRechazo { get; set; }
 }
 
 /// <summary>

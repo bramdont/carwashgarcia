@@ -1,0 +1,57 @@
+@page "{aperturaId:int}"
+@inject CierreService Cierres
+@{ ViewData["Title"] = "Cierre de caja"; }
+@functions {
+    public PanelCierre? Panel { get; private set; }
+    [BindProperty] public string? Conteo { get; set; }
+    [BindProperty] public string? Comentario { get; set; }
+    [BindProperty] public string? Fondo { get; set; }
+    [BindProperty] public string? Motivo { get; set; }
+
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    private async Task<bool> Cargar(int aperturaId)
+    {
+        var panel = await Cierres.PanelAsync(aperturaId, EsAdmin);
+        Panel = panel is null ? null : panel with { FormConteo = Conteo, FormComentario = Comentario, FormFondo = Fondo };
+        return Panel is not null;
+    }
+
+    public async Task<IActionResult> OnGetAsync(int aperturaId) => await Cargar(aperturaId) ? Page() : NotFound();
+
+    /// <summary>Muestra la diferencia sin enviar nada (HU-44).</summary>
+    public async Task<IActionResult> OnPostCalcularAsync(int aperturaId) => await Cargar(aperturaId) ? Page() : NotFound();
+
+    public async Task<IActionResult> OnPostEnviarAsync(int aperturaId) =>
+        await Terminar(aperturaId, await Cierres.EnviarAsync(aperturaId, Conteo, Comentario, User.GetUsuario(), User.GetRol()),
+            "Cierre enviado. Queda pendiente de aprobación y ya se puede abrir la caja siguiente.");
+
+    public async Task<IActionResult> OnPostCorregirAsync(int aperturaId, int cierreId) =>
+        await Terminar(aperturaId, await Cierres.CorregirAsync(cierreId, Fondo, Conteo, Comentario, User.GetUsuario(), User.GetRol()),
+            "Corrección guardada: la diferencia se recalculó.");
+
+    public async Task<IActionResult> OnPostAprobarAsync(int aperturaId, int cierreId) =>
+        await Terminar(aperturaId, await Cierres.AprobarAsync(cierreId, User.GetUsuario(), User.GetRol()), "Cierre aprobado: es definitivo.");
+
+    public async Task<IActionResult> OnPostRechazarAsync(int aperturaId, int cierreId) =>
+        await Terminar(aperturaId, await Cierres.RechazarAsync(cierreId, Motivo, User.GetUsuario(), User.GetRol()),
+            "Cierre rechazado: sus facturas quedan libres y el cajero debe rehacerlo.");
+
+    private async Task<IActionResult> Terminar(int aperturaId, Resultado r, string exito)
+    {
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return await Cargar(aperturaId) ? Page() : NotFound();
+        }
+        TempData["Mensaje"] = exito;
+        return RedirectToPage(new { aperturaId });
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Cierre de caja</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Cierre de la apertura n.º @Panel!.Resumen.AperturaId</h1>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<partial name="_PanelCierre" model="Panel" />

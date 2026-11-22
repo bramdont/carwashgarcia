@@ -2,13 +2,14 @@
 @inject InventarioService Inventario
 @inject CajaService Caja
 @inject CancelacionService Cancelaciones
+@inject CierreService Cierres
 @{ ViewData["Title"] = "Panel de administración"; }
 <h1 class="font-headline-lg text-headline-lg tracking-tight">Panel de administración</h1>
 <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre(). Tiene acceso a las opciones del administrador y del cajero.</p>
 
 <partial name="/Pages/Caja/_EstadoCaja.cshtml" model="new EstadoCaja(await Caja.VigenteAsync())" />
 
-<partial name="/Pages/Facturas/_SolicitudesPendientes.cshtml" model="await Cancelaciones.ContarPendientesAsync()" />
+<partial name="/Pages/Solicitudes/_Pendientes.cshtml" model="await Cancelaciones.ContarPendientesAsync() + await Cierres.ContarPendientesAsync()" />
 
 <partial name="/Pages/Almacen/_IndicadorNegativos.cshtml" model="await Inventario.ContarNegativosAsync()" />
 

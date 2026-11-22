@@ -72,13 +72,13 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         var (cajero, _) = await Sesion(Rol.Cajero);
         var (lavador, _) = await Sesion(Rol.Lavador);
 
-        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/Facturas/Solicitudes")).StatusCode);
-        Assert.StartsWith("/AccesoDenegado", (await cajero.GetAsync("/Facturas/Solicitudes")).Ruta());
-        Assert.StartsWith("/AccesoDenegado", (await lavador.GetAsync("/Facturas/Solicitudes")).Ruta());
-        Assert.StartsWith("/Login", (await _app.NuevoCliente().GetAsync("/Facturas/Solicitudes")).Ruta());
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/Solicitudes")).StatusCode);
+        Assert.StartsWith("/AccesoDenegado", (await cajero.GetAsync("/Solicitudes")).Ruta());
+        Assert.StartsWith("/AccesoDenegado", (await lavador.GetAsync("/Solicitudes")).Ruta());
+        Assert.StartsWith("/Login", (await _app.NuevoCliente().GetAsync("/Solicitudes")).Ruta());
 
-        Assert.Contains("Solicitudes de cancelación", await admin.TextoAsync("/Portal/Administrador"));
-        Assert.DoesNotContain("Solicitudes de cancelación", await cajero.TextoAsync("/Portal/Cajero"));
+        Assert.Contains("Bandeja de solicitudes", await admin.TextoAsync("/Portal/Administrador"));
+        Assert.DoesNotContain("Bandeja de solicitudes", await cajero.TextoAsync("/Portal/Cajero"));
     }
 
     // ---------- HU-37 solicitar ----------
@@ -103,10 +103,10 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         Assert.DoesNotContain("handler=Solicitar", despues); // ya no puede pedirla otra vez
 
         var (admin, _) = await Sesion(Rol.Administrador);
-        var lista = await admin.TextoAsync("/Facturas/Solicitudes");
+        var lista = await admin.TextoAsync("/Solicitudes");
         Assert.Contains(f.NumeroFormato, lista);
         Assert.Contains(usuarioCajero, lista);
-        Assert.Contains("solicitud", await admin.TextoAsync("/Portal/Administrador")); // aviso con el conteo
+        Assert.Contains("su decisión en la bandeja", await admin.TextoAsync("/Portal/Administrador")); // aviso con el conteo
         Assert.Contains("Cancelación solicitada", await admin.TextoAsync("/Facturas")); // y el estado en el listado
     }
 
@@ -166,7 +166,7 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         Assert.Contains("Solicitud rechazada: la factura vuelve a Generada.", html);
         Assert.Contains("Generada", html);
         Assert.DoesNotContain("Factura cancelada", html);
-        Assert.DoesNotContain(f.NumeroFormato, await admin.TextoAsync("/Facturas/Solicitudes"));
+        Assert.DoesNotContain(f.NumeroFormato, await admin.TextoAsync("/Solicitudes"));
     }
 
     // ---------- HU-39 cancelar directamente ----------

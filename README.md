@@ -37,14 +37,14 @@ La regla de catálogos es común (RN-05): **registrar** lo hace el cajero o el a
 | EP-04 Apertura de caja | Implementado |
 | EP-05 Facturación | Implementado |
 | EP-06 Cancelación de facturas | Parcial (ver abajo) |
-| EP-07 Cierre de caja | Pendiente |
+| EP-07 Cierre de caja | Implementado |
 | EP-08 Solicitudes y notificaciones | Pendiente |
 | EP-09 Pago a lavadores | Pendiente |
 | EP-10 Portal del lavador y consultas | Pendiente |
 | EP-11 Auditoría (consulta de la bitácora) | Pendiente |
 | EP-12 Plataforma, seguridad y respaldos | Parcial (ver más abajo) |
 
-El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de EP-01 a EP-04 que dependían de la facturación (congelar precios, bloquear combinaciones incompletas, facturar solo productos activos, asociar facturas a la apertura) se completaron con EP-05. Siguen abiertas HU-05 y HU-06, porque su criterio sobre el módulo de pagos a lavadores depende de EP-09, y de EP-06 las historias HU-41 (lavadas ya pagadas, EP-09) y HU-42 (parte del efecto depende del historial del lavador, EP-10); el punto de enlace es `UsuarioService.LavadoresActivos()`, que ya usa la facturación para asignar lavadas.
+El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de EP-01 a EP-04 que dependían de la facturación (congelar precios, bloquear combinaciones incompletas, facturar solo productos activos, asociar facturas a la apertura) se completaron con EP-05. Siguen abiertas HU-05 y HU-06, porque su criterio sobre el módulo de pagos a lavadores depende de EP-09, y de EP-06 las historias HU-41 (lavadas ya pagadas, EP-09) y HU-42 (parte del efecto depende del historial del lavador, EP-10); el punto de enlace es `UsuarioService.LavadoresActivos()`, que ya usa la facturación para asignar lavadas. Con EP-07 se completó HU-40: una factura de un cierre pendiente o aprobado no se cancela, y al rechazarse el cierre queda libre.
 
 ### Lo que ya funciona
 
@@ -57,6 +57,8 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 - **Facturación:** el cajero y el administrador facturan sobre la misma apertura de caja, también al mismo tiempo. Lavadas (tipo de lavado, vehículo, placa y lavador activo) y productos activos, ITBIS del 18 % con redondeo por línea y exenciones, método de pago con referencia, y numeración consecutiva de 8 dígitos sin saltos. Los precios, el ITBIS y los valores de pago de cada línea quedan congelados al generar. Sin caja abierta no se factura. Se puede consultar por número y por fechas, imprimir en 80 mm o en carta, y reimprimir.
 - **Facturas inmutables:** una factura generada no se puede editar ni borrar; solo puede avanzar hacia la cancelación. Lo impone el propio contexto de datos, no solo las pantallas.
 - **Cancelación de facturas:** el cajero solicita y el administrador aprueba (con motivo obligatorio) o rechaza; el administrador también cancela directamente. Mientras está pendiente la factura figura como "Cancelación solicitada" y, si se rechaza, vuelve a "Generada". Al cancelar se regresan los productos al almacén con un movimiento de entrada por cada uno, la factura queda fuera del cierre y de los pagos pendientes, y se conservan el motivo, quién solicitó y quién autorizó. No se cancela una factura de un cierre pendiente o aprobado. Los administradores ven un aviso con las solicitudes pendientes en su panel.
+- **Cierre de caja:** módulo separado de Facturación. Calcula, para todas las facturas no canceladas de la apertura (aunque abarquen varios días), el total general, los totales de efectivo, tarjeta y transferencia, y el efectivo esperado (fondo inicial + efectivo). El cajero cuenta el efectivo, el sistema calcula la diferencia (sobrante o faltante, con comentario obligatorio si no es cero) y lo envía. No se envía con solicitudes de cancelación pendientes. Desde el envío se puede abrir la caja siguiente. Mientras está pendiente, el cajero corrige fondo, conteo y comentario. El administrador aprueba o rechaza desde la bandeja, uno por uno: en orden (ninguno con uno anterior pendiente o rechazado) y uno por día, salvo los cierres atrasados (más de 24 horas desde su primer envío), que se aprueban el mismo día para ponerse al día. Un cierre rechazado libera sus facturas y se rehace desde la misma apertura sin mezclarse con la siguiente. El módulo advierte cuando hay aperturas con días o cierres sin aprobar.
+- **Bandeja de solicitudes:** el administrador ve en un solo lugar los cierres pendientes (con la marca de atrasado) y las solicitudes de cancelación, con un aviso en su panel. La bandeja unificada con indicadores y estados para el cajero (EP-08) puede apoyarse en esta pantalla.
 - **Bitácora:** cada cambio sensible se registra con usuario, fecha, valor anterior y valor nuevo (tabla de solo inserción).
 
 ## Tecnología
@@ -260,8 +262,8 @@ src/CarwashGarcia.Web/
   Domain/      Entidades (Usuario, Producto, Combinacion, AuditLog...)
   Data/        AppDbContext, proveedor de base, semillas y migraciones (SQLite y SQL Server)
   Plataforma.cs  Ajustes para contenedor: llaves, proxy, cookies, salud y telemetría
-  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Cancelacion, Sesión, Seguridad)
-  Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Caja, Facturar, Facturas, Shared
+  Services/    Reglas de negocio (Auth, Usuario, Catalogo, Inventario, Caja, Factura, Cancelacion, Cierre, Sesión, Seguridad)
+  Pages/       Razor Pages: Login, Portal, Usuarios, Catalogos, Almacen, Caja, Facturar, Facturas, Cierre, Solicitudes, Shared
   wwwroot/     Estilos, configuración de Tailwind y logo
 tests/CarwashGarcia.Tests/   Pruebas unitarias y de integración
 ```
