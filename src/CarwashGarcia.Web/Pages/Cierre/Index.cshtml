@@ -1,0 +1,93 @@
+@page
+@inject CierreService Cierres
+@inject CajaService Caja
+@{ ViewData["Title"] = "Cierre de caja"; }
+@functions {
+    public List<string> Advertencias { get; private set; } = [];
+    public PanelCierre? Panel { get; private set; }
+    public List<CierreFila> Recientes { get; private set; } = [];
+
+    public async Task OnGetAsync()
+    {
+        Advertencias = await Cierres.AdvertenciasAsync();
+        Recientes = await Cierres.RecientesAsync();
+        // El cierre de la apertura actual va directamente aquí; los demás se abren desde la lista.
+        if (await Caja.VigenteAsync() is { } vigente) Panel = await Cierres.PanelAsync(vigente.Id, User.GetRol() == Rol.Administrador);
+    }
+
+    static (string Texto, string Clase) Estado(CierreFila c) => c.Estado switch
+    {
+        EstadoCierre.Aprobado => ("Aprobado", "border-primary/30 bg-primary/10 text-primary"),
+        EstadoCierre.Rechazado => ("Rechazado", "border-error/30 bg-error-container/30 text-error"),
+        _ => (CierreService.Etiqueta(EstadoCierre.Pendiente), "border-tertiary/30 bg-tertiary/10 text-tertiary"),
+    };
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Cierre de caja</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+    Un único cierre para todo el negocio: incluye todas las facturas no canceladas de la apertura, aunque abarquen varios días. El cajero lo envía y el administrador lo aprueba.
+</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+@if (Advertencias.Count > 0)
+{
+    <div class="mt-space-md rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm text-tertiary" role="status">
+        <p class="flex items-center gap-space-xs font-label-lg text-label-lg"><span class="material-symbols-outlined text-[18px]">warning</span> Cierres pendientes de días anteriores</p>
+        <ul class="mt-space-xs list-disc pl-6 font-body-md text-body-md">
+            @foreach (var a in Advertencias) { <li>@a</li> }
+        </ul>
+    </div>
+}
+
+@if (Panel is not null)
+{
+    <partial name="_PanelCierre" model="Panel" />
+}
+else
+{
+    <div class="cg-card mt-space-lg flex items-center gap-space-sm">
+        <span class="material-symbols-outlined text-tertiary">lock</span>
+        <p class="font-body-md text-body-md text-on-surface-variant">No hay una caja abierta, así que no hay un cierre nuevo que preparar. @(Advertencias.Count > 0 ? "Revise los cierres pendientes de arriba." : "")</p>
+        <a asp-page="/Caja/Index" class="cg-btn-secondary ml-auto shrink-0">Ir a Caja</a>
+    </div>
+}
+
+<h2 class="mt-space-xl font-headline-sm text-headline-sm">Cierres recientes</h2>
+<div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[760px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Apertura</th>
+                <th class="px-space-md">Enviado por</th>
+                <th class="px-space-md">Enviado el</th>
+                <th class="px-space-md text-right">Total</th>
+                <th class="px-space-md text-right">Diferencia</th>
+                <th class="px-space-md">Estado</th>
+                <th class="px-space-md"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Recientes)
+            {
+                var (texto, clase) = Estado(c);
+                <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">n.º @c.AperturaId</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@c.Cajero</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@c.FechaEnvioUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(c.TotalGeneral)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.FormatoDiferencia(c.Diferencia)</td>
+                    <td class="px-space-md">
+                        <span class="cg-badge border @clase">@texto</span>
+                        @if (c.Atrasado) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Atrasado</span> }
+                    </td>
+                    <td class="px-space-md text-right"><a asp-page="Detalle" asp-route-aperturaId="@c.AperturaId" class="cg-btn-secondary !px-3 !py-1.5">Ver</a></td>
+                </tr>
+            }
+            @if (Recientes.Count == 0)
+            {
+                <tr><td colspan="7" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">Aún no se ha enviado ningún cierre.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

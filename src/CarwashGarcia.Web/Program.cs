@@ -24,6 +24,7 @@ builder.Services.AddScoped<InventarioService>();
 builder.Services.AddScoped<CajaService>();
 builder.Services.AddScoped<FacturaService>();
 builder.Services.AddScoped<CancelacionService>();
+builder.Services.AddScoped<CierreService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -69,8 +70,10 @@ builder.Services.AddRazorPages(o =>
     // Facturación (EP-05): el cajero y el administrador facturan, consultan e imprimen.
     o.Conventions.AuthorizeFolder("/Facturar", Policies.Cajero);
     o.Conventions.AuthorizeFolder("/Facturas", Policies.Cajero);
-    // Las solicitudes de cancelación las atiende solo el administrador (EP-06).
-    o.Conventions.AuthorizePage("/Facturas/Solicitudes", Policies.Administrador);
+    // Cierre de caja (EP-07): lo envía el cajero (o el administrador, que tiene sus permisos); aprobar y rechazar lo valida el servicio.
+    o.Conventions.AuthorizeFolder("/Cierre", Policies.Cajero);
+    // Bandeja de solicitudes (cancelaciones y cierres pendientes): solo el administrador las resuelve.
+    o.Conventions.AuthorizeFolder("/Solicitudes", Policies.Administrador);
 });
 
 var app = builder.Build();

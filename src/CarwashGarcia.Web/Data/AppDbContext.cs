@@ -26,6 +26,7 @@ public class AppDbContext : DbContext
     public DbSet<Secuencia> Secuencias => Set<Secuencia>();
     public DbSet<SolicitudCancelacion> SolicitudesCancelacion => Set<SolicitudCancelacion>();
     public DbSet<Cancelacion> Cancelaciones => Set<Cancelacion>();
+    public DbSet<CierreCaja> Cierres => Set<CierreCaja>();
 
     // Las facturas generadas no se pueden modificar (RNF-05, HU-36, CL-08): ni sus líneas ni sus importes.
     // Solo puede cambiar el estado, y solo hacia la cancelación.
@@ -140,6 +141,28 @@ public class AppDbContext : DbContext
             e.HasIndex(x => new { x.ProductoId, x.FechaUtc });
             e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict); // ventas y cancelaciones
+        });
+
+        b.Entity<CierreCaja>(e =>
+        {
+            e.ToTable("Cierres");
+            e.Property(x => x.Cajero).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Comentario).HasMaxLength(300);
+            e.Property(x => x.MotivoRechazo).HasMaxLength(300);
+            e.Property(x => x.ResueltoPor).HasMaxLength(50);
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            foreach (var p in new[] { nameof(CierreCaja.FondoInicial), nameof(CierreCaja.ConteoFisico), nameof(CierreCaja.TotalGeneral),
+                         nameof(CierreCaja.TotalEfectivo), nameof(CierreCaja.TotalTarjeta), nameof(CierreCaja.TotalTransferencia),
+                         nameof(CierreCaja.EfectivoEsperado), nameof(CierreCaja.Diferencia) })
+                e.Property(p).HasPrecision(18, 2);
+            // Si el cajero corrige a la vez que el administrador resuelve, uno solo gana.
+            e.Property(x => x.Estado).IsConcurrencyToken();
+            // Una apertura tiene como máximo un cierre pendiente y como máximo uno aprobado; los rechazados se conservan todos.
+            // Dos índices con igualdad simple (en vez de IN) para que valgan igual en SQLite y en SQL Server.
+            e.HasIndex(x => x.AperturaId, "IX_Cierres_AperturaId_Pendiente").IsUnique().HasFilter("\"Estado\" = 'Pendiente'");
+            e.HasIndex(x => x.AperturaId, "IX_Cierres_AperturaId_Aprobado").IsUnique().HasFilter("\"Estado\" = 'Aprobado'");
+            e.HasIndex(x => x.FechaEnvioUtc);
+            e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<AperturaCaja>(e =>

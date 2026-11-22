@@ -45,6 +45,9 @@ public static class Dinero
     }
 
     public static string Formato(decimal v) => "RD$ " + v.ToString("N2", CultureInfo.InvariantCulture);
+
+    /// <summary>Una diferencia de caja con el signo antes de la moneda: "RD$ 100.00" (sobrante) o "-RD$ 20.00" (faltante).</summary>
+    public static string FormatoDiferencia(decimal v) => (v < 0 ? "-" : "") + Formato(Math.Abs(v));
 }
 
 /// <summary>
