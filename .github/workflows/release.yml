@@ -1,0 +1,204 @@
+# Despliegue a preproducción (plan B: App Service Linux con contenedor, imagen en GHCR).
+#
+# Se ejecuta al abrir o actualizar un Pull Request hacia la rama `release`:
+#   pruebas  → compila y ejecuta las pruebas (SQLite y SQL Server en un contenedor)
+#   imagen   → construye la imagen, la escanea con Trivy y la publica en GHCR
+#   desplegar→ despliega en App Service, verifica y, si falla, vuelve a la última versión buena
+#
+# Las migraciones de SQL Server las aplica la propia aplicación al arrancar (Database__AutoMigrate=true en App Service):
+# el pipeline no tiene rol de Azure para abrir el firewall de SQL. Si una migración falla, la aplicación no arranca,
+# la verificación falla y se vuelve a la imagen estable.
+#
+# Requiere un secreto del repositorio: AZURE_WEBAPP_PUBLISH_PROFILE (perfil de publicación de la Web App).
+name: Release a preproducción
+
+on:
+  pull_request:
+    branches: [release]
+    types: [opened, synchronize, reopened]
+
+# Un despliegue a la vez; uno nuevo espera al que está en curso en vez de cancelarlo a la mitad.
+concurrency:
+  group: despliegue-preproduccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGEN: ghcr.io/bramdont/carwashgarcia
+  APP_SERVICE: app-carwashgarcia-pre
+  URL_APP: https://app-carwashgarcia-pre.azurewebsites.net
+
+jobs:
+  pruebas:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+    # Los PR desde forks no reciben secretos ni permisos de escritura: no se despliegan.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          # Contenedor desechable que solo vive durante este trabajo; no es un secreto.
+          MSSQL_SA_PASSWORD: "Ci-Pruebas-Desechable-1"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Ci-Pruebas-Desechable-1 -C -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restaurar y compilar
+        run: |
+          dotnet restore tests/CarwashGarcia.Tests/CarwashGarcia.Tests.csproj
+          dotnet build tests/CarwashGarcia.Tests/CarwashGarcia.Tests.csproj -c Release --no-restore
+      - name: Pruebas (SQLite y SQL Server)
+        env:
+          CG_TEST_SQLSERVER: "Server=localhost,1433;User Id=sa;Password=Ci-Pruebas-Desechable-1;TrustServerCertificate=true"
+        run: |
+          dotnet test tests/CarwashGarcia.Tests/CarwashGarcia.Tests.csproj -c Release --no-build \
+            --logger "trx;LogFileName=resultados.trx" --results-directory resultados
+      - name: Comprobar que las pruebas de SQL Server se ejecutaron y no se omitieron
+        run: |
+          if grep -q 'outcome="NotExecuted"' resultados/resultados.trx; then
+            echo "::error::Hay pruebas omitidas (¿falló CG_TEST_SQLSERVER?)"; grep -o 'testName="[^"]*" [^>]*outcome="NotExecuted"' resultados/resultados.trx | head; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-pruebas
+          path: resultados/
+
+  imagen:
+    name: Construir y publicar la imagen
+    runs-on: ubuntu-latest
+    needs: pruebas
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      etiqueta: ${{ steps.meta.outputs.etiqueta }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # El commit de la rama del PR, no el merge: así el SHA de la imagen es el que se ve en el PR.
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: meta
+        run: echo "etiqueta=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construir (sin publicar) para escanear
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ env.IMAGEN }}:escaneo
+          build-args: GIT_SHA=${{ steps.meta.outputs.etiqueta }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Escanear con Trivy (falla con vulnerabilidades críticas con corrección disponible)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGEN }}:escaneo
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          vuln-type: os,library
+      - name: Comprobar el usuario sin privilegios y la zona horaria de la imagen
+        run: |
+          docker run --rm --entrypoint sh ${{ env.IMAGEN }}:escaneo -c 'test "$(id -u)" != "0" && echo "usuario: $(id -u)" && echo "TZ=$TZ" && test "$(date +%z)" = "-0400" && echo "hora: $(date)"'
+      - name: Publicar
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGEN }}:${{ steps.meta.outputs.etiqueta }}
+          build-args: GIT_SHA=${{ steps.meta.outputs.etiqueta }}
+          cache-from: type=gha
+
+  desplegar:
+    name: Desplegar y verificar
+    runs-on: ubuntu-latest
+    needs: imagen
+    environment: preproduccion
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ETIQUETA: ${{ needs.imagen.outputs.etiqueta }}
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: ¿Existe una versión estable a la que volver?
+        id: estable
+        run: |
+          if docker manifest inspect "$IMAGEN:estable" > /dev/null 2>&1; then echo "existe=true" >> "$GITHUB_OUTPUT"; else echo "existe=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Desplegar la imagen en App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.APP_SERVICE }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          images: ${{ env.IMAGEN }}:${{ env.ETIQUETA }}
+
+      - name: Verificar el despliegue
+        id: verificar
+        run: |
+          set -u
+          fallo() { echo "::error::$1"; exit 1; }
+          # App Service descarga la imagen, la arranca y la aplicación migra la base: puede tardar varios minutos.
+          for i in $(seq 1 40); do
+            version="$(curl -s -m 20 "$URL_APP/version" || true)"
+            [ "$version" = "$ETIQUETA" ] && break
+            echo "intento $i: versión en marcha = '${version:0:40}' (esperada $ETIQUETA)"; sleep 15
+          done
+          [ "$version" = "$ETIQUETA" ] || fallo "La versión desplegada no llegó a $ETIQUETA"
+          [ "$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$URL_APP/health")" = 200 ] || fallo "/health no responde 200"
+          [ "$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$URL_APP/health/db")" = 200 ] || fallo "/health/db no responde 200: la base no es accesible"
+          # /Login usa antiforgery, que necesita las llaves de DataProtection: comprueba que se pueden escribir en /home.
+          [ "$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$URL_APP/Login")" = 200 ] || fallo "/Login no responde 200"
+          [ "$(curl -s -m 30 -o /dev/null -w '%{http_code}' "${URL_APP/https:/http:}/Login")" = 301 ] || fallo "HTTP no redirige a HTTPS"
+          curl -s -m 30 -D - -o /dev/null "$URL_APP/Login" | grep -qi '^strict-transport-security' || fallo "Falta HSTS"
+          echo "Verificación correcta: $version"
+
+      - name: Marcar esta imagen como la última versión estable
+        if: success()
+        run: docker buildx imagetools create -t "$IMAGEN:estable" "$IMAGEN:$ETIQUETA"
+
+      - name: Volver a la versión estable anterior
+        if: failure() && steps.estable.outputs.existe == 'true'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.APP_SERVICE }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          images: ${{ env.IMAGEN }}:estable
+
+      - name: Informar del resultado de la reversión
+        if: failure()
+        run: |
+          if [ "${{ steps.estable.outputs.existe }}" = "true" ]; then
+            echo "::warning::El despliegue de $ETIQUETA falló y se volvió a $IMAGEN:estable. Revise los registros de App Service."
+          else
+            echo "::warning::El despliegue de $ETIQUETA falló y no hay una imagen estable previa a la que volver (es el primer despliegue)."
+          fi

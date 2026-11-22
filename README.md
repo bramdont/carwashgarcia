@@ -164,6 +164,32 @@ dotnet user-secrets set "Seed:Demo:Contrasena" "una-contraseña-de-8+" --project
 
 Las pruebas de concurrencia también corren sobre SQL Server si la variable `CG_TEST_SQLSERVER` trae la cadena de un SQL Server **local o de CI** (por ejemplo, el contenedor `mcr.microsoft.com/mssql/server:2022-latest`); crean y borran bases propias y no aceptan Azure SQL.
 
+### Pipeline de despliegue a preproducción
+
+El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se ejecuta al abrir o actualizar un Pull Request hacia la rama `release` (los PR de forks no se despliegan):
+
+| Etapa | Qué hace | Si falla |
+|---|---|---|
+| `pruebas` | Compila y ejecuta todas las pruebas, también las de concurrencia sobre SQL Server (contenedor `mssql`). Falla si alguna se omite. | No se construye nada |
+| `imagen` | Construye la imagen `linux/amd64` con el SHA del commit, la escanea con Trivy (falla con vulnerabilidades críticas con corrección), comprueba que corre sin root y con la zona horaria correcta, y la publica en `ghcr.io/bramdont/carwashgarcia:sha-<12 caracteres>` | No se despliega |
+| `desplegar` | Despliega la imagen en la Web App y verifica: `/version` igual al SHA, `/health`, `/health/db`, `/Login` (usa las llaves de DataProtection), redirección HTTP→HTTPS y HSTS | Vuelve a la imagen `estable` |
+
+Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto de retorno del siguiente despliegue; el primero no tiene a dónde volver.
+
+**Migraciones.** En esta suscripción no se puede asignar a la identidad del pipeline un rol de Azure, y sin él no puede abrir el firewall de SQL. Por eso la propia aplicación migra la base al arrancar (`Database__AutoMigrate=true` en App Service) y su identidad tiene `db_ddladmin`. Si una migración falla, la aplicación no arranca, la verificación falla y se vuelve a la imagen estable. Por eso las migraciones deben ser compatibles hacia atrás: primero se agrega y después se retira. Con un Owner de la suscripción se puede pasar a un `efbundle` en el pipeline y quitar `db_ddladmin` a la aplicación.
+
+**Configuración necesaria, una sola vez:**
+
+1. Secreto del repositorio `AZURE_WEBAPP_PUBLISH_PROFILE` (*Settings → Secrets and variables → Actions*) con el perfil de publicación de la Web App. Esta orden lo copia al portapapeles sin escribirlo en pantalla:
+
+   ```bash
+   az webapp deployment list-publishing-profiles -g rg-carwashgarcia-pre-eus2 -n app-carwashgarcia-pre --xml | pbcopy
+   ```
+
+   El perfil da control de despliegue sobre la Web App: no lo comparta y, si se filtra, genere otro con `az webapp deployment list-publishing-profiles` tras restablecerlo en el portal (*Web App → Información general → Restablecer perfil de publicación*).
+2. La Web App descarga la imagen privada de GHCR con el token `ghcr-pull-token` de Key Vault (`read:packages`, **vence el 19/02/2027**; hay que renovarlo antes). El pipeline publica con el `GITHUB_TOKEN` de cada ejecución.
+3. Para que el paquete aparezca en GHCR enlazado al repositorio no hace falta nada más: lo crea la primera ejecución.
+
 ### Configuración
 
 Los parámetros operativos se guardan en la tabla `Configuracion` y se cambian directamente en la base, sin tocar el código (RNF-19):

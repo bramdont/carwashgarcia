@@ -34,6 +34,10 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
 
 COPY --from=build /app .
 
+# Commit con el que se construyó la imagen; la aplicación lo publica en /version y el pipeline lo usa para verificar el despliegue.
+ARG GIT_SHA=desconocida
+ENV APP_VERSION=$GIT_SHA
+
 # Usuario sin privilegios que ya viene en las imágenes de .NET (UID 1654).
 USER $APP_UID
 EXPOSE 8080
