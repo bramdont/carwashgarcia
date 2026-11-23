@@ -168,13 +168,17 @@ Las pruebas de concurrencia también corren sobre SQL Server si la variable `CG_
 
 ### Pipeline de despliegue a preproducción
 
-El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se ejecuta al abrir o actualizar un Pull Request hacia la rama `release` (los PR de forks no se despliegan):
+El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se ejecuta en dos momentos (los PR de forks no se ejecutan):
+
+- **Pull Request hacia `release`** (abrir o actualizar): solo valida. Ejecuta `pruebas` e `imagen` (construcción y escaneo), pero **no publica ni despliega** nada.
+- **Merge a `release`** (push): ejecuta las mismas etapas y además publica la imagen y despliega. La etiqueta `sha-…` es la del commit del merge.
+
 
 | Etapa | Qué hace | Si falla |
 |---|---|---|
 | `pruebas` | Compila y ejecuta todas las pruebas, también las de concurrencia sobre SQL Server (contenedor `mssql`). Falla si alguna se omite. | No se construye nada |
-| `imagen` | Construye la imagen `linux/amd64` con el SHA del commit, la escanea con Trivy (falla con vulnerabilidades críticas con corrección), comprueba que corre sin root y con la zona horaria correcta, y la publica en `ghcr.io/bramdont/carwashgarcia:sha-<12 caracteres>` | No se despliega |
-| `desplegar` | Despliega la imagen en la Web App y verifica: `/version` igual al SHA, `/health`, `/health/db`, `/Login` (usa las llaves de DataProtection), redirección HTTP→HTTPS y HSTS | Vuelve a la imagen `estable` |
+| `imagen` | Construye la imagen `linux/amd64` con el SHA del commit, la escanea con Trivy (falla con vulnerabilidades críticas con corrección), comprueba que corre sin root y con la zona horaria correcta, y, solo tras el merge, la publica en `ghcr.io/bramdont/carwashgarcia:sha-<12 caracteres>` | No se despliega |
+| `desplegar` (solo tras el merge) | Despliega la imagen en la Web App y verifica: `/version` igual al SHA, `/health`, `/health/db`, `/Login` (usa las llaves de DataProtection), redirección HTTP→HTTPS y HSTS | Vuelve a la imagen `estable` |
 
 Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto de retorno del siguiente despliegue; el primero no tiene a dónde volver.
 
@@ -191,6 +195,28 @@ Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto
    El perfil da control de despliegue sobre la Web App: no lo comparta y, si se filtra, genere otro con `az webapp deployment list-publishing-profiles` tras restablecerlo en el portal (*Web App → Información general → Restablecer perfil de publicación*).
 2. La Web App descarga la imagen privada de GHCR con el token `ghcr-pull-token` de Key Vault (`read:packages`, **vence el 19/02/2027**; hay que renovarlo antes). El pipeline publica con el `GITHUB_TOKEN` de cada ejecución.
 3. Para que el paquete aparezca en GHCR enlazado al repositorio no hace falta nada más: lo crea la primera ejecución.
+
+### Pipeline de producción (beta, rama `master`)
+
+La rama `master` es la rama productiva (beta). El workflow [`.github/workflows/produccion.yml`](.github/workflows/produccion.yml) es independiente del de preproducción (`release.yml` no cambia) y despliega en **otra suscripción de Azure**, de la que el equipo es Owner:
+
+- Un Pull Request hacia `master` ejecuta las pruebas y construye y escanea la imagen, pero no la publica ni despliega.
+- El merge (push a `master`) ejecuta pruebas → imagen (Trivy y GHCR) → despliegue en `app-carwashgarcia-prod`, con las mismas verificaciones y reversión que preproducción. Su punto de retorno es la imagen `produccion-estable` (la de preproducción es `estable`).
+- Entorno de GitHub `produccion` y secreto del repositorio `AZURE_WEBAPP_PUBLISH_PROFILE_PROD`:
+
+  ```bash
+  az webapp deployment list-publishing-profiles --subscription 4ea934e1-e2d4-44d7-97ba-1fd635c69161 -g rg-carwashgarcia-pre-cac -n app-carwashgarcia-prod --xml | pbcopy
+  ```
+
+| Recurso (suscripción `4ea934e1-…`, grupo `rg-carwashgarcia-pre-cac`) | Nombre | Notas |
+|---|---|---|
+| App Service Plan | `asp-carwashgarcia-prod-bsb` | B1 Linux en **Brazil South** (la política de la suscripción solo permite chilecentral, brazilsouth, francecentral, canadacentral y westus2; en canadacentral la cuota de B1 es 0) |
+| Web App (contenedor) | `app-carwashgarcia-prod` → https://app-carwashgarcia-prod.azurewebsites.net | Identidad administrada, solo HTTPS, TLS 1.2, Always On, health check en `/health`, FTP desactivado, `ASPNETCORE_ENVIRONMENT=Production` (nunca carga datos de demostración) |
+| Azure SQL | `sql-carwashgarcia-pre` / `sqldb-carwashgarcia` | Serverless gratuito, solo Entra. La Web App entra con su identidad (`db_datareader`, `db_datawriter`, `db_ddladmin` para las migraciones al arrancar). Firewall: `webapp-prod-salida-*` y `dev-local*` |
+| Key Vault | `kv-carwashg-pre` | RBAC: la identidad de la Web App tiene *Key Vault Secrets User*. Las credenciales del administrador inicial (`Seed__Admin__*`) son referencias a sus secretos `seed-admin-*` |
+| Application Insights | `appi-carwashgarcia-pre` | Compartido con los recursos que ya existían en la suscripción |
+
+El SQL, el Key Vault y Application Insights ya existían en esa suscripción y se reutilizaron, por eso conservan el sufijo `pre`.
 
 ### Configuración
 

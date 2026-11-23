@@ -1,8 +1,10 @@
 # Despliegue a preproducción (plan B: App Service Linux con contenedor, imagen en GHCR).
 #
-# Se ejecuta al abrir o actualizar un Pull Request hacia la rama `release`:
+# Pull Request hacia `release` (abrir o actualizar): solo valida, no publica ni despliega nada:
 #   pruebas  → compila y ejecuta las pruebas (SQLite y SQL Server en un contenedor)
-#   imagen   → construye la imagen, la escanea con Trivy y la publica en GHCR
+#   imagen   → construye la imagen y la escanea con Trivy (no se publica)
+# Push a `release` (el merge del PR): hace lo mismo y además despliega:
+#   imagen   → … y la publica en GHCR
 #   desplegar→ despliega en App Service, verifica y, si falla, vuelve a la última versión buena
 #
 # Las migraciones de SQL Server las aplica la propia aplicación al arrancar (Database__AutoMigrate=true en App Service):
@@ -16,11 +18,8 @@ on:
   pull_request:
     branches: [release]
     types: [opened, synchronize, reopened]
-
-# Un despliegue a la vez; uno nuevo espera al que está en curso en vez de cancelarlo a la mitad.
-concurrency:
-  group: despliegue-preproduccion
-  cancel-in-progress: false
+  push:
+    branches: [release]
 
 permissions:
   contents: read
@@ -34,8 +33,8 @@ jobs:
   pruebas:
     name: Compilar y probar
     runs-on: ubuntu-latest
-    # Los PR desde forks no reciben secretos ni permisos de escritura: no se despliegan.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Los PR desde forks no reciben secretos ni permisos de escritura: no se prueban aquí.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     services:
       sqlserver:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -89,14 +88,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # El commit de la rama del PR, no el merge: así el SHA de la imagen es el que se ve en el PR.
-          ref: ${{ github.event.pull_request.head.sha }}
+          # En un PR, el commit de la rama (no el merge sintético); en el push, el commit del merge en `release`.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - id: meta
-        run: echo "etiqueta=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        run: echo "etiqueta=sha-${COMMIT::12}" >> "$GITHUB_OUTPUT"
         env:
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
+        if: github.event_name == 'push'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -123,7 +123,8 @@ jobs:
       - name: Comprobar el usuario sin privilegios y la zona horaria de la imagen
         run: |
           docker run --rm --entrypoint sh ${{ env.IMAGEN }}:escaneo -c 'test "$(id -u)" != "0" && echo "usuario: $(id -u)" && echo "TZ=$TZ" && test "$(date +%z)" = "-0400" && echo "hora: $(date)"'
-      - name: Publicar
+      - name: Publicar (solo tras el merge)
+        if: github.event_name == 'push'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -137,7 +138,13 @@ jobs:
     name: Desplegar y verificar
     runs-on: ubuntu-latest
     needs: imagen
+    # Solo el merge a `release` despliega; el Pull Request no toca preproducción.
+    if: github.event_name == 'push'
     environment: preproduccion
+    # Un despliegue a la vez; uno nuevo espera al que está en curso en vez de cancelarlo a la mitad.
+    concurrency:
+      group: despliegue-preproduccion
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
