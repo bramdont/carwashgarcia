@@ -1,0 +1,119 @@
+@page
+@inject UsuarioService Usuarios
+@{ ViewData["Title"] = "Usuarios y roles"; }
+@functions {
+    public List<Usuario> Lista { get; private set; } = [];
+    [BindProperty(SupportsGet = true)] public string? Q { get; set; }
+    [BindProperty(SupportsGet = true)] public FiltroEstado Estado { get; set; }
+
+    public async Task OnGetAsync() => Lista = await Usuarios.ListarAsync(Q, Estado);
+
+    public async Task<IActionResult> OnPostReactivarAsync(int id)
+    {
+        var r = await Usuarios.ReactivarAsync(id, User.GetUsuario());
+        if (r.Ok) TempData["Mensaje"] = "Cuenta reactivada.";
+        else TempData["Error"] = string.Join(" ", r.Errores.Values);
+        return RedirectToPage(new { Q, Estado });
+    }
+
+    static string ClaseRol(Rol r) => r switch
+    {
+        Rol.Administrador => "bg-primary/10 text-primary border-primary/30",
+        Rol.Cajero => "bg-secondary/10 text-secondary border-secondary/30",
+        _ => "bg-primary-fixed/10 text-primary-fixed border-primary-fixed/30",
+    };
+}
+
+<div class="flex flex-col gap-space-md sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Usuarios y roles</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Cada cuenta tiene un único rol: administrador, cajero o lavador.</p>
+    </div>
+    <a asp-page="Crear" class="cg-btn-primary shrink-0">
+        <span class="material-symbols-outlined text-[18px]">person_add</span> Crear usuario
+    </a>
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="cg-alert-ok mt-space-md" role="status">@mensaje</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="cg-alert-error mt-space-md" role="alert">@error</div>
+}
+
+<form method="get" class="mt-space-lg flex flex-col gap-space-sm sm:flex-row">
+    <input name="Q" value="@Q" class="cg-input sm:max-w-sm" placeholder="Buscar por nombre o usuario" aria-label="Buscar" />
+    <select name="Estado" class="cg-input sm:w-44" aria-label="Estado">
+        <option value="Todos" selected="@(Estado == FiltroEstado.Todos)">Todos</option>
+        <option value="Activos" selected="@(Estado == FiltroEstado.Activos)">Activos</option>
+        <option value="Inactivos" selected="@(Estado == FiltroEstado.Inactivos)">Inactivos</option>
+    </select>
+    <button type="submit" class="cg-btn-secondary">Filtrar</button>
+</form>
+
+<div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[640px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Usuario</th>
+                <th class="px-space-md">Rol</th>
+                <th class="px-space-md">Estado</th>
+                <th class="px-space-md text-right">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Lista)
+            {
+                <tr class="h-14 border-b border-outline-variant/30 transition-colors last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md">
+                        <div class="flex items-center gap-space-sm">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-highest font-label-md text-label-md text-primary">@u.Nombre.Trim()[0].ToString().ToUpperInvariant()</div>
+                            <div class="flex flex-col leading-tight">
+                                <span class="font-body-md text-body-md font-medium @(u.Activo ? "" : "text-on-surface-variant")">@u.Nombre</span>
+                                <span class="font-data-tabular text-data-tabular text-outline">@@@u.NombreUsuario</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-space-md"><span class="cg-badge border @ClaseRol(u.Rol)">@u.Rol</span></td>
+                    <td class="px-space-md">
+                        @if (u.Activo)
+                        {
+                            <span class="cg-badge border border-primary/30 bg-primary/10 text-primary"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>Activo</span>
+                        }
+                        else
+                        {
+                            <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary"><span class="h-1.5 w-1.5 rounded-full bg-tertiary"></span>Inactivo</span>
+                        }
+                    </td>
+                    <td class="px-space-md">
+                        <div class="flex items-center justify-end gap-space-xs">
+                            <a asp-page="Editar" asp-route-id="@u.Id" class="cg-btn-secondary !px-3 !py-1.5">
+                                <span class="material-symbols-outlined text-[18px]">edit</span> Editar
+                            </a>
+                            @if (!u.Activo)
+                            {
+                                <form method="post" asp-page-handler="Reactivar" asp-route-id="@u.Id" asp-route-q="@Q" asp-route-estado="@Estado">
+                                    <button type="submit" class="cg-btn-primary !px-3 !py-1.5">
+                                        <span class="material-symbols-outlined text-[18px]">how_to_reg</span> Reactivar
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (Lista.Count == 0)
+            {
+                <tr>
+                    <td colspan="4" class="px-space-md py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">group_off</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">No hay usuarios que coincidan con la búsqueda.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="mt-space-sm font-label-md text-label-md text-on-surface-variant">Mostrando @Lista.Count usuario(s).</p>

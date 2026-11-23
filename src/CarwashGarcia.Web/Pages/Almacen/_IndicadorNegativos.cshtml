@@ -1,0 +1,10 @@
+@model int
+@* Indicador de productos con existencias negativas (HU-23). Al abrirlo se ve la lista en el almacén. *@
+@if (Model > 0)
+{
+    <a asp-page="/Almacen/Index" asp-route-negativos="true" class="mt-space-md flex items-center gap-space-sm rounded-lg border border-error/30 bg-error-container/30 px-space-md py-space-sm text-error transition-colors hover:bg-error-container/50">
+        <span class="material-symbols-outlined">warning</span>
+        <span class="font-label-lg text-label-lg">@Model @(Model == 1 ? "producto tiene existencias negativas" : "productos tienen existencias negativas"): registre las entradas que faltan.</span>
+        <span class="material-symbols-outlined ml-auto text-[18px]">chevron_right</span>
+    </a>
+}

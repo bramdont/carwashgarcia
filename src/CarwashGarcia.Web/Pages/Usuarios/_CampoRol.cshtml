@@ -1,0 +1,23 @@
+@model Rol?
+@* Selector de rol único (HU-02 criterio 2, HU-03 criterio 3). Se envía como el campo "Rol". *@
+@{
+    var iconos = new Dictionary<Rol, (string Icono, string Detalle)>
+    {
+        [Rol.Administrador] = ("admin_panel_settings", "Control total"),
+        [Rol.Cajero] = ("point_of_sale", "Caja y facturación"),
+        [Rol.Lavador] = ("local_car_wash", "Portal del lavador"),
+    };
+}
+<div class="grid grid-cols-1 gap-space-sm sm:grid-cols-3" role="radiogroup" aria-label="Rol">
+    @foreach (var (rol, info) in iconos)
+    {
+        <label class="cursor-pointer">
+            <input type="radio" name="Rol" value="@rol" class="peer sr-only" checked="@(Model == rol)" />
+            <div class="flex flex-col items-center gap-1 rounded-lg border border-outline-variant bg-surface p-space-sm text-center transition-all hover:border-outline peer-checked:border-primary-container peer-checked:bg-primary/10 peer-focus-visible:ring-1 peer-focus-visible:ring-primary-container">
+                <span class="material-symbols-outlined text-primary">@info.Icono</span>
+                <span class="font-label-lg text-label-lg">@rol</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">@info.Detalle</span>
+            </div>
+        </label>
+    }
+</div>

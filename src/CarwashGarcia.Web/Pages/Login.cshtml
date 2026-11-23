@@ -1,0 +1,73 @@
+@page
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject AuthService Auth
+@inject TimeProvider Clock
+@{
+    Layout = "_LayoutPublic";
+    ViewData["Title"] = "Iniciar sesión";
+}
+@functions {
+    [BindProperty] public string? NombreUsuario { get; set; }
+    [BindProperty] public string? Contrasena { get; set; }
+    [BindProperty(SupportsGet = true)] public string? ReturnUrl { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Expirada { get; set; }
+    public string? Error { get; set; }
+
+    public IActionResult OnGet() =>
+        User.Identity?.IsAuthenticated == true ? RedirectToPage("/Index") : Page();
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var r = await Auth.AutenticarAsync(NombreUsuario, Contrasena);
+        if (r.Resultado == ResultadoLogin.Ok)
+        {
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                ClaimsExtensions.CrearPrincipal(r.Usuario!, Clock.GetUtcNow().UtcDateTime));
+            return !string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
+                ? LocalRedirect(ReturnUrl)
+                : RedirectToPage("/Index");
+        }
+
+        // Mensaje genérico: nunca indica cuál dato falló (HU-01, criterio 2).
+        Error = r.Resultado == ResultadoLogin.CuentaBloqueada
+            ? "La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde."
+            : "Usuario o contraseña incorrectos.";
+        return Page();
+    }
+}
+
+<div class="w-full max-w-md">
+    <div class="mb-space-lg flex flex-col items-center gap-space-sm text-center">
+        <img src="~/img-logo.png" alt="Carwash García" class="h-14 w-auto object-contain" />
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Carwash García</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant">Inicie sesión para continuar</p>
+    </div>
+
+    <form method="post" class="cg-card relative overflow-hidden !p-space-lg">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+        <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+        <div class="flex flex-col gap-space-md">
+            @if (Error is not null)
+            {
+                <div class="cg-alert-error" role="alert">@Error</div>
+            }
+            else if (Expirada == "1")
+            {
+                <div class="cg-alert-info" role="status">Su sesión expiró por inactividad. Inicie sesión de nuevo.</div>
+            }
+            <div>
+                <label for="NombreUsuario" class="cg-label">Usuario</label>
+                <input id="NombreUsuario" name="NombreUsuario" value="@NombreUsuario" class="cg-input" autocomplete="username" autofocus required />
+            </div>
+            <div>
+                <label for="Contrasena" class="cg-label">Contraseña</label>
+                <input id="Contrasena" name="Contrasena" type="password" class="cg-input" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="cg-btn-primary w-full">
+                <span class="material-symbols-outlined text-[18px]">login</span>
+                Iniciar sesión
+            </button>
+        </div>
+    </form>
+</div>

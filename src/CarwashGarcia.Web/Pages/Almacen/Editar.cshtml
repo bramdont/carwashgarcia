@@ -1,0 +1,54 @@
+@page "{id:int}"
+@inject InventarioService Inventario
+@{ ViewData["Title"] = "Editar producto"; }
+@functions {
+    public Producto? Producto { get; private set; }
+    [BindProperty] public string? Precio { get; set; }
+    [BindProperty] public bool Exento { get; set; }
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        if (Producto is null) return NotFound();
+        Precio = Producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        Exento = Producto.ExentoItbis;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        if (Producto is null) return NotFound();
+        var r = await Inventario.ModificarAsync(id, Precio, Exento, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return Page();
+        }
+        TempData["Mensaje"] = $"Cambios guardados en «{Producto.Nombre}». Solo afectan a las facturas nuevas.";
+        return RedirectToPage("Index");
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Editar «@Producto!.Nombre»</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">El cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.</p>
+
+<div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
+
+<form method="post" class="cg-card relative mt-space-lg max-w-xl overflow-hidden !p-space-lg" novalidate>
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+    <div class="flex flex-col gap-space-md">
+        <div>
+            <label for="Precio" class="cg-label">Precio base (RD$, sin impuestos) *</label>
+            <input id="Precio" name="Precio" value="@Precio" inputmode="decimal" class="cg-input font-data-tabular sm:w-60" autocomplete="off" />
+        </div>
+        <label class="flex items-center gap-space-xs font-body-md text-body-md">
+            <input type="checkbox" name="Exento" value="true" checked="@Exento" class="h-4 w-4 accent-primary-container" /> Exento de ITBIS
+        </label>
+        <div class="flex justify-end gap-space-sm pt-space-sm">
+            <a asp-page="Index" class="cg-btn-secondary">Cancelar</a>
+            <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+        </div>
+    </div>
+</form>

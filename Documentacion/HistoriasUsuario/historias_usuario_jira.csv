@@ -1,0 +1,729 @@
+"Issue ID","Issue Type","Summary","Description","Priority","Labels","Parent"
+"1","Epic","EP-01 Usuarios, roles y acceso","Cuentas de usuario, roles únicos (Administrador, Cajero, Lavador), inicio de sesión, borrado lógico, reactivación, restablecimiento de contraseña y control de acceso por rol.","","usuarios",""
+"2","Story","HU-01 Iniciar sesión con usuario y contraseña","*Como* usuario del sistema, *quiero* iniciar sesión con mi usuario y contraseña, *para* acceder a las opciones que corresponden a mi rol.
+
+h3. Criterios de aceptación
+# El sistema valida usuario y contraseña y, si son correctos, muestra el portal según el rol.
+# Si las credenciales son incorrectas, se muestra un mensaje genérico sin indicar cuál dato falló.
+# Una cuenta inactiva no puede iniciar sesión (CL-31).
+# Tras 10 intentos fallidos la cuenta se bloquea durante 1 hora; aplica a todos los roles (CL-34).
+# La cantidad de intentos y la duración del bloqueo se leen de la tabla de configuración, no del código.
+# Las contraseñas se validan contra un hash con sal (nunca texto plano).
+
+h3. Trazabilidad
+RF-01, RF-05, RNF-03, RNF-11, RNF-14, RNF-19, CL-31, CL-34","High","usuarios","1"
+"3","Story","HU-02 Crear cuenta de usuario","*Como* administrador, *quiero* crear una cuenta con nombre, usuario, contraseña y un único rol, *para* dar acceso al sistema a cajeros y lavadores.
+
+h3. Criterios de aceptación
+# El formulario pide nombre, usuario, contraseña y rol (Administrador, Cajero o Lavador).
+# Cada cuenta tiene un único rol.
+# El nombre de usuario es único; si ya existe, el sistema rechaza la creación (CL-33).
+# La contraseña se guarda con hash y sal.
+# La cuenta se crea activa.
+# La creación queda registrada en la bitácora.
+
+h3. Trazabilidad
+RF-02, RF-03, RF-101, RNF-11, RF-131, CL-33","High","usuarios","1"
+"4","Story","HU-03 Editar cuenta de usuario","*Como* administrador, *quiero* editar el nombre, el usuario y el rol de una cuenta, *para* mantener los datos de los usuarios al día.
+
+h3. Criterios de aceptación
+# Se pueden modificar nombre, usuario y rol.
+# Se valida que el nuevo nombre de usuario siga siendo único.
+# La cuenta conserva un único rol.
+# El cambio queda en la bitácora con valor anterior y nuevo.
+
+h3. Trazabilidad
+RF-08, RF-101, RF-131","Medium","usuarios","1"
+"5","Story","HU-04 Restablecer contraseña de un usuario","*Como* administrador, *quiero* restablecer la contraseña de una cuenta, *para* devolver el acceso a un usuario que la olvidó.
+
+h3. Criterios de aceptación
+# El administrador asigna una nueva contraseña a la cuenta.
+# La nueva contraseña se guarda con hash y sal.
+# El restablecimiento queda en la bitácora (sin guardar la contraseña).
+
+h3. Trazabilidad
+RF-100, RNF-11, RF-131","High","usuarios","1"
+"6","Story","HU-05 Eliminar cuenta con borrado lógico","*Como* administrador, *quiero* eliminar una cuenta marcándola como inactiva, *para* quitar el acceso sin perder el historial asociado.
+
+h3. Criterios de aceptación
+# La cuenta queda inactiva; no se borra físicamente.
+# Una cuenta inactiva no puede iniciar sesión.
+# Un lavador inactivo deja de aparecer para asignar lavadas y en el módulo de pagos; sus pendientes se conservan (CL-27).
+# El cambio queda en la bitácora.
+
+h3. Trazabilidad
+RF-04, RF-05, RN-38, RN-42, RNF-07, CL-27","High","usuarios","1"
+"7","Story","HU-06 Reactivar cuenta inactiva","*Como* administrador, *quiero* reactivar una cuenta inactiva, *para* devolver el acceso a un usuario que vuelve a trabajar.
+
+h3. Criterios de aceptación
+# La cuenta vuelve a estado activo y puede iniciar sesión.
+# Si es un lavador, vuelve a aparecer para asignar lavadas y en pagos, con sus pendientes previos (CL-27).
+# El cambio queda en la bitácora.
+
+h3. Trazabilidad
+RF-09, RN-42, CL-27","Medium","usuarios","1"
+"8","Story","HU-07 Menú y permisos según el rol","*Como* usuario del sistema, *quiero* ver en el menú de hamburguesa solo las opciones de mi rol, *para* no acceder a funciones que no me corresponden.
+
+h3. Criterios de aceptación
+# La navegación principal es un menú de hamburguesa.
+# El administrador ve sus opciones y las del cajero, pero no las del lavador.
+# El cajero no ve usuarios, pago a lavadores ni bitácora.
+# El lavador solo ve su propia información.
+# Cada operación del servidor valida la autorización por rol, aunque se llame directamente a la URL.
+# Los permisos de catálogos se implementan con una regla común (RN-05), no caso por caso.
+
+h3. Trazabilidad
+RF-06, RF-07, RNF-03, RNF-04, RNF-18, RN-05, RN-41","High","usuarios","1"
+"9","Story","HU-08 Expiración de sesión por inactividad según el rol","*Como* administrador, *quiero* que las sesiones expiren por inactividad según el rol, *para* proteger el sistema cuando alguien deja una sesión abierta.
+
+h3. Criterios de aceptación
+# La sesión del administrador expira tras 30 minutos de inactividad (CL-38).
+# La sesión del lavador expira tras 15 minutos de inactividad (CL-41).
+# La sesión del cajero no expira por inactividad (CL-37).
+# Los tiempos se leen de la tabla de configuración en base de datos (valores iniciales 30 y 15).
+
+h3. Trazabilidad
+RNF-13, RNF-19, CL-37, CL-38, CL-41","High","usuarios","1"
+"10","Epic","EP-02 Configuración y catálogos","Tipos de lavado, tipos de vehículo, tarifas, valores de pago a lavadores, exenciones de ITBIS y datos del negocio.","","configuracion",""
+"11","Story","HU-09 Gestionar tipos de lavado","*Como* administrador, *quiero* crear y modificar tipos de lavado, indicando si son exentos de ITBIS, *para* adaptar los servicios que ofrece el carwash.
+
+h3. Criterios de aceptación
+# El sistema trae los tipos iniciales Sencillo (por defecto), Profundo y Especial.
+# Solo el administrador crea y modifica tipos de lavado.
+# Al crear un tipo se puede marcar como exento de ITBIS; solo el administrador modifica esa marca después.
+# Al crear un tipo, el sistema avisa de las combinaciones que quedan sin tarifa o valor de pago.
+# Los cambios quedan en la bitácora.
+
+h3. Trazabilidad
+RF-10, RF-12, RF-18, RF-19, RF-102, RN-07, RN-15, RF-131","High","configuracion","10"
+"12","Story","HU-10 Gestionar tipos de vehículo","*Como* administrador, *quiero* crear y modificar tipos de vehículo, *para* cobrar según el vehículo que se lava.
+
+h3. Criterios de aceptación
+# El sistema trae los tipos iniciales Motor, Carro, Camión y Autobús.
+# Solo el administrador crea y modifica tipos de vehículo.
+# Al crear un tipo, el sistema avisa de las combinaciones que quedan sin tarifa o valor de pago.
+# Los cambios quedan en la bitácora.
+
+h3. Trazabilidad
+RF-11, RF-13, RF-102, RF-131","High","configuracion","10"
+"13","Story","HU-11 Registrar tarifa de una combinación","*Como* cajero, *quiero* registrar la tarifa de una combinación (tipo de lavado × tipo de vehículo) que aún no la tenga, *para* poder facturar esa lavada.
+
+h3. Criterios de aceptación
+# Disponible para cajero y administrador.
+# La tarifa es un precio fijo en RD$, sin impuestos y sin descuentos.
+# Solo se registra si la combinación no tiene tarifa; existe una tarifa por combinación.
+# Cualquier tipo de vehículo puede recibir cualquier tipo de lavado.
+
+h3. Trazabilidad
+RF-14, RN-01, RN-02, RN-03, RN-05, RN-47","High","configuracion","10"
+"14","Story","HU-12 Modificar tarifa registrada","*Como* administrador, *quiero* modificar una tarifa ya registrada, *para* actualizar los precios del servicio.
+
+h3. Criterios de aceptación
+# Solo el administrador puede modificarla; si el cajero lo intenta, se rechaza (CL-28).
+# El cambio solo afecta facturas nuevas; las ya generadas conservan su precio.
+# El cambio queda en la bitácora con valor anterior y nuevo.
+
+h3. Trazabilidad
+RF-15, RN-05, RN-06, RNF-06, RF-131, CL-28","High","configuracion","10"
+"15","Story","HU-13 Registrar valor de pago a lavador de una combinación","*Como* cajero, *quiero* registrar el valor de pago a lavador de una combinación que aún no lo tenga, *para* que el sistema calcule lo que gana el lavador por cada lavada.
+
+h3. Criterios de aceptación
+# Disponible para cajero y administrador.
+# El valor es en RD$ y aplica igual a todos los lavadores.
+# Solo se registra si la combinación no tiene valor de pago.
+
+h3. Trazabilidad
+RF-16, RN-05, RN-33","High","configuracion","10"
+"16","Story","HU-14 Modificar valor de pago a lavador","*Como* administrador, *quiero* modificar un valor de pago ya registrado, *para* ajustar lo que se paga por cada tipo de lavada.
+
+h3. Criterios de aceptación
+# Solo el administrador puede modificarlo; el cajero no (CL-28).
+# El cambio solo afecta las lavadas facturadas después; las anteriores conservan el valor congelado.
+# El cambio queda en la bitácora.
+
+h3. Trazabilidad
+RF-17, RN-05, RN-06, RNF-06, RF-131","High","configuracion","10"
+"17","Story","HU-15 Aviso de combinaciones sin tarifa o sin valor de pago","*Como* administrador, *quiero* ver qué combinaciones no tienen tarifa o valor de pago, *para* completar la configuración antes de facturar.
+
+h3. Criterios de aceptación
+# El sistema lista las combinaciones incompletas e indica qué falta (tarifa, valor de pago o ambos).
+# El aviso aparece al crear un tipo de lavado o de vehículo.
+# En facturación no se puede agregar una lavada de una combinación incompleta (CL-05).
+
+h3. Trazabilidad
+RF-102, CL-05, S-08","Medium","configuracion","10"
+"18","Story","HU-16 Registrar datos del negocio para la factura","*Como* administrador, *quiero* registrar y modificar el logo, la dirección y el RNC del negocio, *para* que aparezcan en las facturas impresas.
+
+h3. Criterios de aceptación
+# Existe un único registro de datos del negocio.
+# Se puede subir el logo y editar dirección y RNC.
+# Los cambios quedan en la bitácora.
+
+h3. Trazabilidad
+RF-103, RF-131","High","configuracion","10"
+"19","Epic","EP-03 Almacén e inventario","Productos, precios, existencias, movimientos de inventario y control de existencias negativas.","","almacen",""
+"20","Story","HU-17 Consultar disponibilidad de productos","*Como* cajero, *quiero* consultar las existencias de los productos, *para* saber qué hay disponible para vender.
+
+h3. Criterios de aceptación
+# Se muestra cada producto con nombre, precio base, existencias, exención de ITBIS y estado.
+# Un producto activo puede tener cero existencias.
+# Las existencias negativas se muestran resaltadas.
+# También disponible para el administrador.
+
+h3. Trazabilidad
+RF-20, RF-26","High","almacen","19"
+"21","Story","HU-18 Registrar producto nuevo","*Como* cajero, *quiero* registrar un producto con nombre, precio inicial, existencias iniciales y marca de exento de ITBIS, *para* poder venderlo en las facturas.
+
+h3. Criterios de aceptación
+# El precio es en RD$ y sin impuestos.
+# La marca de exento de ITBIS se define al registrar.
+# Disponible para cajero y administrador.
+# Las existencias iniciales generan un movimiento de entrada.
+
+h3. Trazabilidad
+RF-21, RF-22, RN-15","High","almacen","19"
+"22","Story","HU-19 Registrar movimiento de entrada o salida de existencias","*Como* cajero, *quiero* registrar entradas y salidas de un producto con cantidad y motivo, *para* mantener las existencias reales del almacén.
+
+h3. Criterios de aceptación
+# Cada movimiento guarda producto, tipo (entrada/salida), cantidad, motivo, usuario y fecha y hora.
+# El motivo es obligatorio en las salidas manuales; sin motivo no se registra (CL-29).
+# El movimiento actualiza las existencias del producto.
+# El movimiento queda en la bitácora.
+
+h3. Trazabilidad
+RF-23, RF-104, RF-105, RN-44, RF-132, CL-29","High","almacen","19"
+"23","Story","HU-20 Modificar precio y exención de ITBIS de un producto","*Como* administrador, *quiero* modificar el precio y la marca de exento de ITBIS de un producto, *para* mantener el catálogo actualizado.
+
+h3. Criterios de aceptación
+# Solo el administrador puede hacerlo; el cajero no (CL-28).
+# El cambio solo afecta facturas nuevas.
+# El cambio queda en la bitácora con valor anterior y nuevo.
+
+h3. Trazabilidad
+RF-24, RF-27, RN-05, RN-06, RF-131, CL-28","High","almacen","19"
+"24","Story","HU-21 Dar de baja y reactivar productos","*Como* administrador, *quiero* dar de baja un producto y reactivarlo después, *para* retirarlo del catálogo sin perder su historial.
+
+h3. Criterios de aceptación
+# Un producto dado de baja no aparece para facturar (CL-03).
+# Sigue visible en las facturas y movimientos anteriores.
+# La baja es reversible: se puede reactivar.
+# Solo el administrador puede hacerlo; queda en la bitácora.
+
+h3. Trazabilidad
+RF-25, RF-28, RN-43, RNF-07, CL-03","Medium","almacen","19"
+"25","Story","HU-22 Consultar historial de movimientos de un producto","*Como* cajero, *quiero* consultar el historial de movimientos de un producto, *para* entender cómo cambiaron sus existencias.
+
+h3. Criterios de aceptación
+# Se listan entradas y salidas con fecha, tipo, cantidad, motivo y usuario.
+# Los movimientos automáticos de ventas y cancelaciones muestran la factura vinculada.
+# Disponible para cajero y administrador.
+
+h3. Trazabilidad
+RF-106, RF-107","Medium","almacen","19"
+"26","Story","HU-23 Indicador de productos con existencias negativas","*Como* cajero, *quiero* ver un indicador con la cantidad de productos con existencias negativas y su lista, *para* registrar las entradas que faltan.
+
+h3. Criterios de aceptación
+# El indicador muestra cuántos productos tienen existencias negativas.
+# Al abrirlo se ve la lista de esos productos con su existencia actual.
+# Disponible para cajero y administrador.
+# Al registrar la entrada que corrige la existencia, el producto sale de la lista.
+
+h3. Trazabilidad
+RF-134, CL-01, S-22","Medium","almacen","19"
+"27","Epic","EP-04 Apertura de caja","Apertura de la caja con fondo inicial de efectivo como requisito para facturar.","","caja",""
+"28","Story","HU-24 Abrir la caja con fondo inicial","*Como* cajero, *quiero* abrir la caja ingresando el fondo inicial de efectivo, *para* empezar a facturar.
+
+h3. Criterios de aceptación
+# Se registra la apertura con fecha, hora, usuario y fondo inicial en RD$.
+# Solo puede haber una apertura sin cierre enviado; si ya existe, el sistema rechaza abrir otra (CL-35).
+# La apertura siguiente se permite en cuanto se envía el cierre de la actual.
+# La apertura queda en la bitácora.
+
+h3. Trazabilidad
+RF-108, RF-137, RN-26, RF-132, CL-35","High","caja","27"
+"29","Story","HU-25 Impedir facturar sin caja abierta","*Como* cajero, *quiero* que el sistema solo me deje facturar con la caja abierta, *para* que toda venta pertenezca a una apertura y a su cierre.
+
+h3. Criterios de aceptación
+# Si no hay apertura abierta, la opción Facturar indica que se debe abrir la caja (CL-19).
+# Las facturas quedan asociadas a la apertura vigente.
+# El administrador y el cajero facturan sobre la misma apertura.
+
+h3. Trazabilidad
+RF-109, RN-21, CL-19","High","caja","27"
+"30","Epic","EP-05 Facturación","Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeración consecutiva, impresión y reimpresión.","","facturacion",""
+"31","Story","HU-26 Iniciar una factura","*Como* cajero, *quiero* abrir la opción Facturar y ver la fecha y hora actuales e ingresar el cliente, *para* comenzar a registrar una venta.
+
+h3. Criterios de aceptación
+# La opción Facturar está en el menú de hamburguesa.
+# El formulario muestra la fecha y hora actuales.
+# El nombre del cliente es opcional; si queda vacío se guarda ""Cliente general"" (CL-07).
+
+h3. Trazabilidad
+RF-30, RF-31, RF-32, RN-20, CL-07","High","facturacion","30"
+"32","Story","HU-27 Agregar lavadas a la factura","*Como* cajero, *quiero* agregar una o varias lavadas indicando tipo de lavado, tipo de vehículo, placa y lavador, *para* cobrar los servicios realizados y asignarlos al lavador.
+
+h3. Criterios de aceptación
+# Se pueden agregar cero, una o varias lavadas.
+# El tipo de lavado por defecto es Sencillo.
+# La placa es opcional.
+# El lavador es obligatorio y solo se listan lavadores activos; si falta, no se puede generar la factura e indica qué lavada está incompleta (CL-04).
+# El precio se toma de la tarifa de la combinación.
+# Si la combinación no tiene tarifa o valor de pago, no se puede agregar e indica qué falta (CL-05).
+
+h3. Trazabilidad
+RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RN-04, RN-08, RN-38, CL-04, CL-05","High","facturacion","30"
+"33","Story","HU-28 Agregar productos a la factura","*Como* cajero, *quiero* agregar productos activos del almacén con su cantidad, *para* vender artículos junto con o sin lavadas.
+
+h3. Criterios de aceptación
+# Solo aparecen productos activos (CL-03).
+# Si la cantidad supera las existencias, se muestra una advertencia que pide actualizar la existencia en el almacén, pero se permite continuar (CL-01, CL-02).
+# Se permiten facturas solo de productos; en ese caso no se asigna lavador.
+
+h3. Trazabilidad
+RF-39, RF-40, RF-41, RN-09, RN-10, RN-18, CL-01, CL-02, CL-03","High","facturacion","30"
+"34","Story","HU-29 Aplicar ITBIS a la factura","*Como* cajero, *quiero* activar o desactivar un checkbox de ITBIS, *para* cobrar el impuesto cuando corresponde.
+
+h3. Criterios de aceptación
+# Con el checkbox activo, se calcula el 18% de precio base × cantidad de cada ítem no exento, redondeado a 2 decimales por ítem.
+# La suma del ITBIS se muestra al final y se agrega al total.
+# Los productos y tipos de lavado exentos no generan ITBIS.
+# Con el checkbox inactivo, el total es la suma de precios base.
+
+h3. Trazabilidad
+RF-42, RF-43, RF-44, RF-45, RN-12, RN-13, RN-14, S-19","High","facturacion","30"
+"35","Story","HU-30 Elegir método de pago y referencia","*Como* cajero, *quiero* elegir el método de pago y, si es tarjeta o transferencia, registrar la referencia, *para* saber cómo pagó el cliente y cuadrar la caja.
+
+h3. Criterios de aceptación
+# Un único método por factura: Efectivo (por defecto), Tarjeta o Transferencia.
+# Con Tarjeta o Transferencia se puede registrar una referencia opcional (número de aprobación o últimos dígitos).
+
+h3. Trazabilidad
+RF-46, RF-111, RN-11, S-29","High","facturacion","30"
+"36","Story","HU-31 Generar la factura","*Como* cajero, *quiero* seleccionar Generar factura, *para* registrar la venta de forma definitiva.
+
+h3. Criterios de aceptación
+# No se permite generar una factura sin lavadas ni productos (CL-06).
+# Se asigna el siguiente número consecutivo de al menos 8 dígitos; los números no se reutilizan.
+# Por cada producto se registra un movimiento de salida vinculado a la factura y se descuentan existencias, aunque queden negativas.
+# Cada lavada queda asociada a su lavador como pendiente de pago.
+# Se congelan precio base e ITBIS de cada ítem y el valor de pago de cada lavada vigentes al momento de generar (CL-26).
+# Numeración, descuento de existencias y movimientos se hacen en una sola transacción con bloqueo; si algo falla no queda nada registrado.
+
+h3. Trazabilidad
+RF-47, RF-48, RF-49, RF-50, RF-106, RF-112, RN-16, RN-19, RNF-06, RNF-10, RNF-22, CL-06, CL-26","High","facturacion","30"
+"37","Story","HU-32 Facturación simultánea de administrador y cajero","*Como* administrador, *quiero* facturar al mismo tiempo que el cajero sobre la misma apertura, *para* atender a más clientes en horas de mucho trabajo.
+
+h3. Criterios de aceptación
+# El sistema no bloquea la facturación en paralelo.
+# Cada factura recibe un número consecutivo distinto, sin duplicados ni saltos (CL-20).
+# Las existencias se descuentan sin perder movimientos aunque se venda el mismo producto.
+# El plan de pruebas incluye una prueba de concurrencia con dos usuarios y el mismo producto.
+
+h3. Trazabilidad
+RF-138, RNF-10, RNF-22, RNF-23, CL-20","High","facturacion","30"
+"38","Story","HU-33 Consultar facturas generadas","*Como* cajero, *quiero* buscar y consultar las facturas generadas con su estado, *para* seleccionarlas para reimprimir o pedir su cancelación.
+
+h3. Criterios de aceptación
+# Se listan las facturas con número, fecha, cliente, total, método de pago y estado (Generada, Cancelación solicitada, Cancelada).
+# Se puede buscar por número y por rango de fechas.
+# Al abrir una factura se ve su detalle; no hay opción de editarla.
+
+h3. Trazabilidad
+PR-03, PR-04 (necesaria para RF-55 y RF-114)","High","facturacion","30"
+"39","Story","HU-34 Imprimir factura en formato térmico o carta","*Como* cajero, *quiero* imprimir la factura en impresora térmica de 58 mm o en papel carta, *para* entregar el comprobante al cliente.
+
+h3. Criterios de aceptación
+# La factura incluye logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago.
+# Se imprime correctamente en 58 mm y en carta.
+# Los montos se muestran en RD$.
+# La factura indica que no es un comprobante fiscal (NCF/e-CF fuera de alcance).
+
+h3. Trazabilidad
+RF-51, RF-113, RNF-08, RN-47","High","facturacion","30"
+"40","Story","HU-35 Reimprimir una factura","*Como* cajero, *quiero* reimprimir una factura generada, *para* entregar otra copia si la impresión falló o el cliente la pide.
+
+h3. Criterios de aceptación
+# Disponible para cajero y administrador.
+# La reimpresión no lleva marca de copia.
+# Si falla la impresión original, la factura queda generada y se puede reimprimir (CL-32).
+
+h3. Trazabilidad
+RF-114, RN-17, CL-32","Medium","facturacion","30"
+"41","Story","HU-36 Factura inmutable una vez generada","*Como* administrador, *quiero* que ninguna factura generada se pueda editar, *para* garantizar la integridad de las ventas.
+
+h3. Criterios de aceptación
+# No existe la opción de editar; cualquier intento por el servidor se rechaza (CL-08).
+# La única transición permitida es a Cancelada (pasando por Cancelación solicitada si la pide el cajero).
+
+h3. Trazabilidad
+RF-52, RN-17, RNF-05, CL-08","High","facturacion","30"
+"42","Epic","EP-06 Cancelación de facturas","Solicitud, aprobación y cancelación directa de facturas, con reversión de inventario y descuentos a lavadores.","","cancelacion",""
+"43","Story","HU-37 Solicitar cancelación de una factura","*Como* cajero, *quiero* solicitar la cancelación de una factura generada, *para* que el administrador la autorice.
+
+h3. Criterios de aceptación
+# La solicitud llega a la bandeja del administrador.
+# La factura pasa a estado Cancelación solicitada.
+# Si se rechaza, la factura vuelve a Generada y sigue en el cierre (CL-14).
+
+h3. Trazabilidad
+RF-55, RF-119, CL-14","High","cancelacion","42"
+"44","Story","HU-38 Aprobar o rechazar solicitud de cancelación","*Como* administrador, *quiero* aprobar o rechazar las solicitudes de cancelación, *para* controlar qué ventas se anulan.
+
+h3. Criterios de aceptación
+# Al aprobar, el motivo en texto libre es obligatorio.
+# Al rechazar, la factura vuelve a Generada.
+# Se registra quién solicitó, quién resolvió, fecha y motivo.
+
+h3. Trazabilidad
+RF-116, RF-57, RF-61, RN-25, CL-14","High","cancelacion","42"
+"45","Story","HU-39 Cancelar una factura directamente","*Como* administrador, *quiero* cancelar una factura sin solicitud previa, *para* corregir errores sin pasar por la bandeja.
+
+h3. Criterios de aceptación
+# El motivo en texto libre es obligatorio.
+# Se aplican las mismas validaciones y efectos que una cancelación aprobada.
+
+h3. Trazabilidad
+RF-115, RF-57, RN-22","High","cancelacion","42"
+"46","Story","HU-40 Bloquear cancelación de facturas incluidas en un cierre","*Como* administrador, *quiero* que no se cancelen facturas de un cierre pendiente o aprobado, *para* que los cierres enviados no cambien.
+
+h3. Criterios de aceptación
+# Si la factura está en un cierre pendiente o aprobado, se rechaza e informa el motivo (CL-09).
+# Si el cierre fue rechazado, la factura queda libre y sí se puede cancelar (CL-10).
+
+h3. Trazabilidad
+RF-56, RN-22, CL-09, CL-10","High","cancelacion","42"
+"47","Story","HU-41 Cancelar factura con lavadas ya pagadas","*Como* administrador, *quiero* cancelar una factura con lavadas ya pagadas marcando ""Cancelar y descontar del pago siguiente"", *para* recuperar lo pagado al lavador en su próximo pago.
+
+h3. Criterios de aceptación
+# Si alguna lavada ya se pagó, la cancelación se bloquea salvo que se marque la casilla (CL-11).
+# Con la casilla marcada se crea un descuento pendiente al lavador por el valor de pago congelado de cada lavada pagada.
+# La casilla está disponible tanto al solicitar (cajero) como al cancelar (administrador).
+
+h3. Trazabilidad
+RF-117, RF-118, RN-23, CL-11","High","cancelacion","42"
+"48","Story","HU-42 Aplicar los efectos de la cancelación","*Como* administrador, *quiero* que al cancelar el sistema revierta inventario, pagos pendientes y cierre, *para* que los datos queden consistentes.
+
+h3. Criterios de aceptación
+# Se registra un movimiento de entrada por cada producto y se regresan las existencias.
+# Las lavadas no pagadas salen de los pendientes de pago.
+# La factura se excluye del cierre de caja.
+# Las lavadas canceladas se ocultan del historial del lavador, pero el administrador las sigue viendo.
+# La factura se conserva con estado, motivo, solicitante y autorizador; su número no se reutiliza.
+# La cancelación queda en la bitácora.
+
+h3. Trazabilidad
+RF-58, RF-59, RF-60, RF-61, RF-106, RN-24, RNF-07, RF-132","High","cancelacion","42"
+"49","Epic","EP-07 Cierre de caja","Cierre por apertura con totales por método de pago, conteo físico, diferencia, envío, corrección y aprobación del administrador.","","cierre",""
+"50","Story","HU-43 Ver resumen del cierre de la apertura","*Como* cajero, *quiero* ver los totales de la apertura actual en el módulo Cierre de caja, *para* saber cuánto se vendió y cuánto efectivo debo tener.
+
+h3. Criterios de aceptación
+# El módulo está separado de Facturación.
+# Incluye todas las facturas no canceladas de la apertura, aunque abarquen varios días.
+# Muestra total general y totales de Efectivo, Tarjeta y Transferencia.
+# Muestra el efectivo esperado = fondo inicial + total en Efectivo.
+# No incluye ni descuenta pagos a lavadores.
+# Es un único cierre para todo el negocio (no por cajero).
+
+h3. Trazabilidad
+RF-65, RF-68, RF-69, RF-70, RF-73, RF-120, RF-121, RN-28, RN-32","High","cierre","49"
+"51","Story","HU-44 Registrar conteo físico y justificar diferencia","*Como* cajero, *quiero* ingresar el conteo físico del efectivo, *para* conocer el sobrante o faltante de caja.
+
+h3. Criterios de aceptación
+# El sistema calcula diferencia = conteo físico − (fondo inicial + total en Efectivo).
+# Positiva = sobrante; negativa = faltante.
+# Si la diferencia no es cero, se exige un comentario en texto libre antes de enviar (CL-21).
+# El cuadre es solo sobre efectivo.
+
+h3. Trazabilidad
+RF-122, RF-135, RN-29, S-34, CL-21","High","cierre","49"
+"52","Story","HU-45 Enviar cierre a aprobación","*Como* cajero, *quiero* enviar el cierre al administrador, *para* que lo revise y apruebe.
+
+h3. Criterios de aceptación
+# No se puede enviar si hay solicitudes de cancelación pendientes (CL-13).
+# El cierre queda Pendiente de aprobación y llega una notificación a la bandeja del administrador.
+# Desde el envío se permite la apertura siguiente; las facturas nuevas pertenecen a esa apertura (CL-16).
+# Se puede enviar aunque haya cierres anteriores pendientes o rechazados.
+# El envío queda en la bitácora.
+
+h3. Trazabilidad
+RF-66, RF-67, RF-72, RF-136, RF-137, RF-139, RN-31, RN-45, CL-13, CL-16","High","cierre","49"
+"53","Story","HU-46 Corregir un cierre pendiente","*Como* cajero, *quiero* corregir el fondo inicial, el conteo físico y el comentario de un cierre pendiente, *para* arreglar errores antes de que se apruebe.
+
+h3. Criterios de aceptación
+# Solo se editan los datos que ingresa el cajero; los totales los calcula el sistema.
+# La diferencia se recalcula al guardar.
+# Las facturas del cierre pendiente no se pueden cancelar.
+# La corrección queda en la bitácora.
+
+h3. Trazabilidad
+RF-123, RN-30, S-41","High","cierre","49"
+"54","Story","HU-47 Aprobar un cierre de caja","*Como* administrador, *quiero* aprobar los cierres enviados, uno por uno y en orden, *para* dejar definitivo el cuadre de cada apertura.
+
+h3. Criterios de aceptación
+# Un cierre aprobado es definitivo y sus facturas ya no se pueden cancelar.
+# No se aprueba un cierre mientras haya uno anterior pendiente o rechazado; se indica cuál falta (CL-39).
+# Solo un cierre aprobado por día, salvo cierres atrasados (CL-15).
+# Varios cierres atrasados se pueden aprobar el mismo día, uno por uno y en orden (CL-40).
+# No existe aprobación masiva.
+# La aprobación queda en la bitácora.
+
+h3. Trazabilidad
+RF-71, RF-139, RF-140, RN-27, RN-30, RN-46, CL-15, CL-39, CL-40","High","cierre","49"
+"55","Story","HU-48 Rechazar un cierre y rehacerlo","*Como* administrador, *quiero* rechazar un cierre, *para* que el cajero lo corrija y lo vuelva a enviar.
+
+h3. Criterios de aceptación
+# Al rechazar, las facturas del cierre quedan libres para cancelarse.
+# El cajero puede hacer un cierre nuevo de la misma apertura, incluso el mismo día (CL-18).
+# Si ya existe la apertura siguiente, sus facturas no se mezclan con el cierre rehecho (CL-36).
+# El rechazo queda en la bitácora y el cierre rechazado se conserva.
+
+h3. Trazabilidad
+RF-124, RN-30, RNF-07, CL-18, CL-36","High","cierre","49"
+"56","Story","HU-49 Marcar cierres atrasados","*Como* administrador, *quiero* ver marcados como atrasados los cierres con más de 1 día sin aprobarse, *para* priorizar la puesta al día.
+
+h3. Criterios de aceptación
+# Un cierre es atrasado si pasaron más de 24 horas desde su primer envío sin aprobarse (si se rechazó y reenvió, cuenta desde el primero).
+# La marca se muestra en la bandeja del administrador.
+
+h3. Trazabilidad
+RF-141, RN-48, S-50","High","cierre","49"
+"57","Story","HU-50 Advertir días anteriores sin cierre aprobado","*Como* cajero, *quiero* que el sistema me advierta si hay días anteriores sin cierre aprobado, *para* no dejar cierres olvidados.
+
+h3. Criterios de aceptación
+# Al abrir el módulo de cierre se muestra la advertencia con los días o aperturas pendientes (CL-17).
+# El cierre de la apertura incluye las facturas de todos esos días.
+
+h3. Trazabilidad
+RF-125, CL-17","Medium","cierre","49"
+"58","Epic","EP-08 Solicitudes y notificaciones","Bandeja del administrador para cancelaciones y cierres, indicadores y estado de las solicitudes del cajero.","","solicitudes",""
+"59","Story","HU-51 Bandeja de solicitudes del administrador","*Como* administrador, *quiero* tener una bandeja con las solicitudes de cancelación y los cierres pendientes, *para* atenderlos desde mi sesión.
+
+h3. Criterios de aceptación
+# La bandeja lista cancelaciones y cierres pendientes con fecha, solicitante y detalle.
+# Desde la bandeja se aprueba o rechaza cada elemento.
+# Los cierres atrasados se muestran marcados.
+
+h3. Trazabilidad
+RF-128, RF-141","High","solicitudes","58"
+"60","Story","HU-52 Indicador de solicitudes pendientes","*Como* administrador, *quiero* ver un indicador con la cantidad de solicitudes pendientes, *para* enterarme sin entrar a la bandeja.
+
+h3. Criterios de aceptación
+# El indicador está visible en la sesión del administrador.
+# Se actualiza al llegar o resolverse una solicitud.
+
+h3. Trazabilidad
+RF-129","Medium","solicitudes","58"
+"61","Story","HU-53 Ver el estado de mis solicitudes y cierres","*Como* cajero, *quiero* ver el estado (pendiente, aprobada, rechazada) de mis solicitudes de cancelación y cierres, *para* saber si debo actuar.
+
+h3. Criterios de aceptación
+# Se lista cada solicitud y cierre con su estado y fecha de resolución.
+# En las rechazadas se ve el motivo si existe.
+
+h3. Trazabilidad
+RF-130, S-38","Medium","solicitudes","58"
+"62","Epic","EP-09 Pago a lavadores","Cálculo, registro y reversión de pagos por periodo, con descuentos y reintegros pendientes.","","pago-lavadores",""
+"63","Story","HU-54 Seleccionar lavador y periodo de pago","*Como* administrador, *quiero* seleccionar un lavador y un periodo con calendario o atajos de 7, 15 o 30 días, *para* calcular su pago.
+
+h3. Criterios de aceptación
+# El módulo es exclusivo del administrador.
+# Solo aparecen lavadores activos; el pago se calcula de uno en uno.
+# Los atajos cuentan el día de hoy (7 días = hoy + 6 anteriores).
+# Si la fecha de inicio es posterior a la final, se rechaza el rango (CL-22).
+# Se usa el mismo componente de rango de fechas que el historial del lavador.
+
+h3. Trazabilidad
+RF-75, RF-76, RF-77, RF-78, RN-36, RN-40, RNF-17, S-09, CL-22","High","pago-lavadores","62"
+"64","Story","HU-55 Calcular el pago del lavador","*Como* administrador, *quiero* ver el cálculo del pago del periodo, *para* saber cuánto debo pagar.
+
+h3. Criterios de aceptación
+# Incluye las lavadas del lavador con factura dentro del periodo, no pagadas y no canceladas (CL-24).
+# Monto bruto = suma de los valores de pago congelados.
+# Monto neto = bruto − descuentos pendientes + reintegros pendientes.
+# Se muestra el detalle de lavadas, descuentos y reintegros.
+# Si no hay lavadas ni ajustes, informa monto 0 y no registra pago (CL-23).
+
+h3. Trazabilidad
+RF-79, RF-80, RF-126, RN-34, RN-35, CL-23, CL-24","High","pago-lavadores","62"
+"65","Story","HU-56 Impedir pagos con monto neto negativo","*Como* administrador, *quiero* que el sistema no me deje registrar un pago con neto negativo, *para* no generar saldos incorrectos.
+
+h3. Criterios de aceptación
+# Si el neto es negativo, no se permite registrar y se informa cuánto falta (CL-12).
+# Lavadas, descuentos y reintegros siguen pendientes.
+# Si el neto es exactamente 0, se permite registrar en RD$0 (CL-44).
+
+h3. Trazabilidad
+RF-144, RN-35, CL-12, CL-44, S-52","High","pago-lavadores","62"
+"66","Story","HU-57 Confirmar y registrar el pago","*Como* administrador, *quiero* confirmar el pago calculado, *para* dejarlo registrado y que esas lavadas no se paguen dos veces.
+
+h3. Criterios de aceptación
+# Se guarda monto bruto, descuentos aplicados, reintegros aplicados, monto neto, fecha, periodo, lavador y cada lavada con su factura.
+# Las lavadas quedan pagadas y los descuentos y reintegros aplicados.
+# Una lavada no puede pagarse dos veces.
+# El pago no afecta el cierre de caja.
+# El pago queda en la bitácora.
+
+h3. Trazabilidad
+RF-81, RF-82, RN-32, RN-34, RF-132","High","pago-lavadores","62"
+"67","Story","HU-58 Consultar historial de pagos a lavadores","*Como* administrador, *quiero* consultar el historial de pagos, *para* revisar lo pagado a cada lavador.
+
+h3. Criterios de aceptación
+# Se puede filtrar por lavador y por fechas.
+# Cada pago muestra su detalle de lavadas, descuentos y reintegros.
+# Los pagos revertidos se consultan aparte.
+
+h3. Trazabilidad
+RF-83, RF-86","Medium","pago-lavadores","62"
+"68","Story","HU-59 Revertir un pago","*Como* administrador, *quiero* revertir un pago del historial, *para* corregir un pago hecho por error.
+
+h3. Criterios de aceptación
+# El pago se mueve a la tabla de pagos revertidos con fecha y administrador.
+# Sus lavadas de facturas no canceladas vuelven a pendientes.
+# Los descuentos que el pago restó vuelven a pendientes.
+# La reversión queda en la bitácora.
+
+h3. Trazabilidad
+RF-84, RF-85, RF-86, RN-37, RNF-07, S-28","High","pago-lavadores","62"
+"69","Story","HU-60 Ajustar descuentos y reintegros al revertir","*Como* administrador, *quiero* que al revertir un pago se corrijan los descuentos de sus lavadas canceladas, *para* que el saldo del lavador quede correcto.
+
+h3. Criterios de aceptación
+# Si el descuento originado por una lavada cancelada del pago sigue pendiente, se anula (CL-25).
+# Si ya se restó en otro pago, se crea un reintegro pendiente por el mismo monto (CL-42).
+# En reversiones encadenadas se aplica la misma lógica: se anula el ajuste pendiente o se crea uno contrario si ya se aplicó (CL-43).
+# Las anulaciones son lógicas (estado anulado).
+
+h3. Trazabilidad
+RF-142, RF-143, RN-37, RN-49, S-51, CL-25, CL-42, CL-43","High","pago-lavadores","62"
+"70","Epic","EP-10 Portal del lavador y consultas","Historial propio de lavadas y pagos del lavador, visibilidad de montos y consulta del administrador.","","portal-lavador",""
+"71","Story","HU-61 Consultar mi historial de lavadas","*Como* lavador, *quiero* ver mis lavadas con fecha, tipo de vehículo, tipo de lavado y placa, *para* llevar control de mi trabajo.
+
+h3. Criterios de aceptación
+# Solo se muestran las lavadas propias; no se puede ver la de otro lavador (CL-30).
+# No se muestran lavadas de facturas canceladas.
+
+h3. Trazabilidad
+RF-90, RF-92, RF-93, RN-39, CL-30","High","portal-lavador","70"
+"72","Story","HU-62 Filtrar mi historial por periodo","*Como* lavador, *quiero* filtrar mi historial por los últimos 7, 15, 30 días, 3 o 6 meses, *para* revisar un periodo concreto.
+
+h3. Criterios de aceptación
+# Los filtros cuentan el día de hoy.
+# 3 y 6 meses van desde el mismo día de hace 3 o 6 meses hasta hoy.
+# Usa el mismo componente de rango de fechas que pago a lavadores.
+
+h3. Trazabilidad
+RF-91, RN-40, RNF-17, S-35","Medium","portal-lavador","70"
+"73","Story","HU-63 Ver cantidad de lavadas pendientes de pago","*Como* lavador, *quiero* ver cuántas lavadas tengo pendientes de pago, *para* saber cuánto trabajo me falta por cobrar.
+
+h3. Criterios de aceptación
+# Se muestra la cantidad de lavadas pendientes (no pagadas, no canceladas).
+# Siempre visible, sin depender de la configuración de montos.
+
+h3. Trazabilidad
+RF-94","Medium","portal-lavador","70"
+"74","Story","HU-64 Ver montos acumulados, descuentos y reintegros","*Como* lavador, *quiero* ver mi monto acumulado pendiente y, aparte, mis descuentos y reintegros pendientes, *para* saber cuánto voy a recibir.
+
+h3. Criterios de aceptación
+# Solo se muestra si el administrador habilitó la visibilidad de montos.
+# Se muestra el bruto pendiente y por separado descuentos y reintegros.
+
+h3. Trazabilidad
+RF-96, RN-39, S-36","Medium","portal-lavador","70"
+"75","Story","HU-65 Consultar mis pagos recibidos","*Como* lavador, *quiero* ver mis pagos recibidos con fecha y periodo, *para* confirmar lo que me han pagado.
+
+h3. Criterios de aceptación
+# Se listan los pagos vigentes, no los revertidos.
+# Los montos solo se muestran si la configuración lo permite.
+
+h3. Trazabilidad
+RF-127, S-37","Medium","portal-lavador","70"
+"76","Story","HU-66 Configurar si los lavadores ven montos","*Como* administrador, *quiero* activar o desactivar para todos los lavadores la visibilidad de montos, *para* decidir qué información económica ven.
+
+h3. Criterios de aceptación
+# Es una configuración global para todos los lavadores.
+# El cambio aplica de inmediato al portal del lavador.
+# El cambio queda en la bitácora.
+
+h3. Trazabilidad
+RF-95, RF-131","Medium","portal-lavador","70"
+"77","Story","HU-67 Consultar todas las lavadas de un lavador","*Como* administrador, *quiero* consultar todas las lavadas de un lavador, incluidas las canceladas con su motivo, *para* resolver reclamos y revisar su trabajo.
+
+h3. Criterios de aceptación
+# Se muestran lavadas pagadas, pendientes y canceladas.
+# Las canceladas muestran motivo y factura.
+# Se puede filtrar por periodo.
+
+h3. Trazabilidad
+RF-97","High","portal-lavador","70"
+"78","Epic","EP-11 Auditoría","Bitácora inalterable de cambios sensibles y operaciones.","","auditoria",""
+"79","Story","HU-68 Registrar cambios de configuración y usuarios en la bitácora","*Como* administrador, *quiero* que se registren los cambios a tarifas, valores de pago, precios, exenciones, tipos, datos del negocio, usuarios y visibilidad, *para* saber quién cambió qué y cuándo.
+
+h3. Criterios de aceptación
+# Cada registro guarda usuario, fecha y hora, acción, entidad, id, valor anterior y valor nuevo.
+# El registro se hace automáticamente en la misma operación del cambio.
+
+h3. Trazabilidad
+RF-131","Medium","auditoria","78"
+"80","Story","HU-69 Registrar operaciones en la bitácora","*Como* administrador, *quiero* que se registren movimientos de inventario, cancelaciones, aperturas, cierres, pagos y reversiones, *para* tener trazabilidad de las operaciones sensibles.
+
+h3. Criterios de aceptación
+# Se registran envío, corrección, aprobación y rechazo de cierres.
+# Se registran pagos y reversiones de pagos a lavadores.
+# Se registran movimientos de inventario, cancelaciones y aperturas.
+
+h3. Trazabilidad
+RF-132","Medium","auditoria","78"
+"81","Story","HU-70 Consultar la bitácora de auditoría","*Como* administrador, *quiero* consultar la bitácora con filtros, *para* investigar cambios y operaciones.
+
+h3. Criterios de aceptación
+# Solo el administrador puede consultarla.
+# Se puede filtrar por fecha, usuario, acción y entidad.
+# La bitácora no se puede modificar ni borrar desde el sistema (solo inserción).
+
+h3. Trazabilidad
+RF-133, RNF-16, S-39","Medium","auditoria","78"
+"82","Epic","EP-12 Plataforma, seguridad y respaldos","Requerimientos no funcionales: base técnica, HTTPS, portabilidad, respaldos y operación.","","plataforma",""
+"83","Story","HU-71 Base técnica del portal web","*Como* técnico de soporte, *quiero* contar con el portal web en C# con ASP.NET, HTTPS y configuración externa, *para* poder instalarlo en un servidor local y trasladarlo a la nube sin cambiar código.
+
+h3. Criterios de aceptación
+# El portal es accesible desde navegador.
+# Desarrollado en C# con ASP.NET.
+# Todo el tráfico va por HTTPS.
+# Cadena de conexión, rutas de archivos y respaldos se definen en configuración externa.
+# Se cargan los datos iniciales: tipos de lavado, tipos de vehículo y parámetros de configuración (30, 15, 10, 60).
+# Ningún registro se borra físicamente (borrado lógico).
+
+h3. Trazabilidad
+RNF-01, RNF-02, RNF-07, RNF-09, RNF-12, RNF-19, RNF-20","High","plataforma","82"
+"84","Story","HU-72 Respaldos automáticos de la base de datos","*Como* técnico de soporte, *quiero* respaldos completos semanales y diferenciales diarios automáticos, *para* no perder más de un día de datos ante una falla.
+
+h3. Criterios de aceptación
+# Respaldo completo automático una vez por semana, conservado 5 años.
+# Respaldo diferencial (o de log) diario, conservado hasta el siguiente completo.
+# Los respaldos se pueden restaurar.
+
+h3. Trazabilidad
+RNF-15, RNF-21, S-47","High","plataforma","82"
+"85","Story","HU-73 Copia de respaldos a disco externo","*Como* técnico de soporte, *quiero* un script que copie automáticamente los respaldos del servidor a un disco externo, *para* tener los respaldos fuera del servidor.
+
+h3. Criterios de aceptación
+# El script copia cada respaldo nuevo al disco externo.
+# Registra si la copia falló.
+# Está documentado para el técnico.
+
+h3. Trazabilidad
+RNF-24","High","plataforma","82"
+"86","Story","HU-74 Procedimiento y prueba anual de restauración","*Como* técnico de soporte, *quiero* un procedimiento documentado para restaurar respaldos y probarlo una vez al año, *para* comprobar que los respaldos sirven.
+
+h3. Criterios de aceptación
+# Existe un procedimiento escrito de restauración.
+# Se ejecuta una prueba de restauración anual y se deja constancia.
+
+h3. Trazabilidad
+RNF-26","Medium","plataforma","82"
+"87","Story","HU-75 Bloqueo de pantalla del equipo de caja","*Como* técnico de soporte, *quiero* activar el bloqueo de pantalla del sistema operativo en el equipo de caja, *para* proteger la sesión del cajero, que no expira.
+
+h3. Criterios de aceptación
+# El equipo de caja bloquea la pantalla tras un tiempo de inactividad.
+# Es un requisito de operación del equipo, no una función del sistema.
+
+h3. Trazabilidad
+RNF-25, RNF-13","Medium","plataforma","82"

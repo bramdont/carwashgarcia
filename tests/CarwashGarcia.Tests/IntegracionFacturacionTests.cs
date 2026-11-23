@@ -1,0 +1,389 @@
+using System.Net;
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using CarwashGarcia.Web.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CarwashGarcia.Tests;
+
+/// <summary>EP-05 sobre la aplicación completa: permisos por URL y flujo de cada pantalla de facturación.</summary>
+public class IntegracionFacturacionTests : IClassFixture<AppFactory>
+{
+    private const int Sencillo = 1, Profundo = 2, Motor = 1, Carro = 2;
+    private readonly AppFactory _app;
+
+    public IntegracionFacturacionTests(AppFactory app)
+    {
+        _app = app;
+        Servicio(db =>
+        {
+            // Datos que necesita casi toda prueba: una apertura abierta y la combinación Sencillo × Carro completa.
+            if (!db.Aperturas.Any(a => a.Estado == EstadoApertura.Abierta))
+                db.Aperturas.Add(new AperturaCaja { FechaUtc = _app.Reloj.Ahora.UtcDateTime, Usuario = "semilla", FondoInicial = 0m });
+            Combinacion(db, Sencillo, Carro, 250m, 100m);
+            Combinacion(db, Sencillo, Motor, 100m, null); // incompleta: sin valor de pago
+            db.SaveChanges();
+        });
+    }
+
+    private static void Combinacion(AppDbContext db, int lavado, int vehiculo, decimal? tarifa, decimal? valor)
+    {
+        var c = db.Combinaciones.FirstOrDefault(x => x.TipoLavadoId == lavado && x.TipoVehiculoId == vehiculo);
+        if (c is null) db.Combinaciones.Add(new Combinacion { TipoLavadoId = lavado, TipoVehiculoId = vehiculo, Tarifa = tarifa, ValorPago = valor });
+    }
+
+    private void Servicio(Action<AppDbContext> accion) => _app.Servicio(sp => { accion(sp.GetRequiredService<AppDbContext>()); return 0; });
+    private T Leer<T>(Func<AppDbContext, T> f) => _app.Servicio(sp => f(sp.GetRequiredService<AppDbContext>()));
+
+    private async Task<HttpClient> Sesion(Rol rol)
+    {
+        var usuario = "u" + Guid.NewGuid().ToString("N")[..8];
+        _app.AgregarUsuario(usuario, "Secreta123", rol);
+        var c = _app.NuevoCliente();
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.LoginAsync(c, usuario, "Secreta123")).StatusCode);
+        return c;
+    }
+
+    private int NuevoLavador() => _app.AgregarUsuario("l" + Guid.NewGuid().ToString("N")[..8], "Secreta123", Rol.Lavador).Id;
+
+    private int NuevoProducto(string nombre, decimal precio = 100m, int existencias = 20, bool activo = true, bool exento = false)
+    {
+        var p = new Producto { Nombre = nombre, Precio = precio, Existencias = existencias, Activo = activo, ExentoItbis = exento };
+        Servicio(db => { db.Productos.Add(p); db.SaveChanges(); });
+        return p.Id;
+    }
+
+    private static string Unico(string prefijo) => prefijo + Guid.NewGuid().ToString("N")[..6];
+
+    private static Task<HttpResponseMessage> Post(HttpClient c, string handler, params (string, string)[] campos) =>
+        Http.PostAsync(c, "/Facturar", $"/Facturar?handler={handler}", campos);
+
+    /// <summary>Campos del borrador con una lavada (Sencillo × Carro) y, opcionalmente, un producto.</summary>
+    private static List<(string, string)> Borrador(int lavadorId, int? productoId = null, int cantidad = 1, bool itbis = false, string metodo = "Efectivo", string referencia = "", string cliente = "")
+    {
+        var campos = new List<(string, string)>
+        {
+            ("Cliente", cliente), ("Metodo", metodo), ("Referencia", referencia),
+            ("Lavadas[0].LavadoId", Sencillo.ToString()), ("Lavadas[0].VehiculoId", Carro.ToString()),
+            ("Lavadas[0].Placa", "A1234"), ("Lavadas[0].LavadorId", lavadorId.ToString()),
+        };
+        if (itbis) campos.Add(("ConItbis", "true"));
+        if (productoId is { } p) { campos.Add(("Productos[0].ProductoId", p.ToString())); campos.Add(("Productos[0].Cantidad", cantidad.ToString())); }
+        return campos;
+    }
+
+    private Factura UltimaFactura() => Leer(db => db.Facturas.AsNoTracking().Include(f => f.Lavadas).Include(f => f.Productos).OrderByDescending(f => f.Id).First());
+
+    // ---------- Permisos por URL ----------
+    [Fact]
+    public async Task Cajero_y_administrador_entran_a_facturar_y_a_facturas_y_las_ven_en_el_menu()
+    {
+        foreach (var (rol, portal) in new[] { (Rol.Cajero, "/Portal/Cajero"), (Rol.Administrador, "/Portal/Administrador") })
+        {
+            var c = await Sesion(rol);
+            Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Facturar")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Facturas")).StatusCode);
+            var menu = await c.TextoAsync(portal);
+            Assert.Contains("Facturar", menu);
+            Assert.Contains("Facturas", menu);
+        }
+    }
+
+    [Fact]
+    public async Task El_lavador_no_entra_a_la_facturacion_y_sin_sesion_va_al_login()
+    {
+        var lavador = await Sesion(Rol.Lavador);
+        foreach (var url in new[] { "/Facturar", "/Facturas", "/Facturas/Detalle/1", "/Facturas/Imprimir/1" })
+            Assert.StartsWith("/AccesoDenegado", (await lavador.GetAsync(url)).Ruta());
+        // Un POST directo también se rechaza (el token se toma de una página que el lavador sí puede ver).
+        var post = await Http.PostAsync(lavador, "/Portal/Lavador", "/Facturar?handler=Generar", ("Cliente", "x"));
+        Assert.StartsWith("/AccesoDenegado", post.Ruta());
+        Assert.StartsWith("/Login", (await _app.NuevoCliente().GetAsync("/Facturar")).Ruta());
+    }
+
+    // ---------- HU-25: caja cerrada ----------
+    [Fact]
+    public async Task Sin_caja_abierta_facturar_pide_abrirla_y_no_deja_generar()
+    {
+        Servicio(db => { foreach (var a in db.Aperturas.Where(a => a.Estado == EstadoApertura.Abierta)) a.Estado = EstadoApertura.CierreEnviado; db.SaveChanges(); });
+        try
+        {
+            var cajero = await Sesion(Rol.Cajero);
+            var html = await cajero.TextoAsync("/Facturar");
+            Assert.Contains(CajaService.CajaCerrada, html);
+            Assert.Contains("Abrir caja", html);
+            Assert.DoesNotContain("Generar factura", html);
+
+            var antes = Leer(db => db.Facturas.Count());
+            var r = await Post(cajero, "Generar", Borrador(NuevoLavador()).ToArray());
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            Assert.Contains(CajaService.CajaCerrada, await r.Content.TextoAsync());
+            Assert.Equal(antes, Leer(db => db.Facturas.Count()));
+        }
+        finally { Servicio(db => { db.Aperturas.Add(new AperturaCaja { FechaUtc = _app.Reloj.Ahora.UtcDateTime, Usuario = "semilla", FondoInicial = 0m }); db.SaveChanges(); }); }
+    }
+
+    // ---------- HU-26 a HU-31: flujo completo ----------
+    [Fact]
+    public async Task El_cajero_genera_una_factura_con_lavada_producto_ITBIS_y_tarjeta_y_ve_su_detalle()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var lavador = NuevoLavador();
+        var producto = NuevoProducto(Unico("Cera"), precio: 100m, existencias: 20);
+        var apertura = Leer(db => db.Aperturas.Single(a => a.Estado == EstadoApertura.Abierta).Id);
+
+        var r = await Post(cajero, "Generar", Borrador(lavador, producto, cantidad: 2, itbis: true, metodo: "Tarjeta", referencia: "AP-778").ToArray());
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        var f = UltimaFactura();
+        Assert.StartsWith($"/Facturas/Detalle/{f.Id}", r.Ruta());
+
+        // lavada 250 + producto 100 × 2 = 450; ITBIS 45 + 36 = 81; total 531
+        Assert.Equal((apertura, "Cliente general", MetodoPago.Tarjeta, "AP-778", 450m, 81m, 531m), (f.AperturaId, f.Cliente, f.MetodoPago, f.ReferenciaPago, f.Subtotal, f.Itbis, f.Total));
+        Assert.Equal(18, Leer(db => db.Productos.Single(p => p.Id == producto).Existencias));
+
+        var detalle = await cajero.TextoAsync(r.Ruta());
+        Assert.Contains($"Factura {f.NumeroFormato} generada.", detalle);
+        Assert.Contains("Cliente general", detalle);
+        Assert.Contains("AP-778", detalle);
+        Assert.Contains("RD$ 531.00", detalle);
+        Assert.Contains("Lavado Sencillo — Carro · placa A1234", detalle);
+        Assert.Contains("Imprimir (58 mm)", detalle);
+    }
+
+    [Fact] // HU-36 criterio 1: no hay opción de editar y el servidor tampoco la ofrece
+    public async Task El_detalle_de_una_factura_no_tiene_nada_para_editar()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var r = await Post(cajero, "Generar", Borrador(NuevoLavador()).ToArray());
+        var url = r.Ruta();
+
+        var html = await cajero.GetStringAsync(url);
+        // Solo hay dos formularios: "Salir" del menú y "Solicitar cancelación" (la única transición permitida). Ninguno edita la factura.
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "<form").Count);
+        Assert.Contains("/Logout", html);
+        Assert.Contains("handler=Solicitar", html);
+        Assert.DoesNotContain("<textarea", html);
+        Assert.DoesNotContain("<select", html);
+        Assert.DoesNotContain("Editar", html);
+        var post = await Http.PostAsync(cajero, url, url, ("Total", "1"));
+        Assert.True((int)post.StatusCode >= 400, $"un POST al detalle debe rechazarse; devolvió {(int)post.StatusCode}");
+        Assert.NotEqual(1m, UltimaFactura().Total);
+    }
+
+    [Fact] // HU-28 criterio 2 y HU-21 criterio 1: advertencia y productos activos
+    public async Task Agregar_un_producto_con_existencias_insuficientes_advierte_y_los_dados_de_baja_no_se_ofrecen()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var poco = NuevoProducto(Unico("Poco"), existencias: 2);
+        var baja = Unico("Baja");
+        var idBaja = NuevoProducto(baja, activo: false);
+
+        var pagina = await cajero.TextoAsync("/Facturar");
+        Assert.DoesNotContain(baja, pagina);
+
+        var r = await Post(cajero, "AgregarProducto", ("NuevoProductoId", poco.ToString()), ("NuevaCantidad", "5"));
+        var html = await r.Content.TextoAsync();
+        Assert.Contains("Existencias insuficientes", html);
+        Assert.Contains("se facturan 5 y hay 2 en existencias", html);
+        Assert.Contains("Actualice la existencia en el almacén", html);
+
+        var rechazo = await Post(cajero, "AgregarProducto", ("NuevoProductoId", idBaja.ToString()), ("NuevaCantidad", "1"));
+        Assert.Contains("Elija un producto activo del almacén.", await rechazo.Content.TextoAsync());
+        var cantidadInvalida = await Post(cajero, "AgregarProducto", ("NuevoProductoId", poco.ToString()), ("NuevaCantidad", "0"));
+        Assert.Contains("La cantidad debe ser un entero entre 1 y 10,000.", await cantidadInvalida.Content.TextoAsync());
+    }
+
+    [Fact] // HU-27 criterios 2, 5 y 6; HU-15 criterio 3
+    public async Task Agregar_una_lavada_usa_la_tarifa_y_rechaza_las_combinaciones_incompletas()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var lavador = NuevoLavador();
+
+        var pagina = await cajero.TextoAsync("/Facturar");
+        Assert.Contains("value=\"1\" selected", pagina.Replace(" selected=\"selected\"", " selected").Replace("selected=\"\"", "selected")); // Sencillo por defecto
+
+        var ok = await Post(cajero, "AgregarLavada", ("NuevoLavadoId", Sencillo.ToString()), ("NuevoVehiculoId", Carro.ToString()), ("NuevaPlaca", "Z999"), ("NuevoLavadorId", lavador.ToString()));
+        var html = await ok.Content.TextoAsync();
+        Assert.Contains("Sencillo × Carro", html);
+        Assert.Contains("RD$ 250.00", html);
+        Assert.Contains("Z999", html);
+
+        var incompleta = await Post(cajero, "AgregarLavada", ("NuevoLavadoId", Sencillo.ToString()), ("NuevoVehiculoId", Motor.ToString()), ("NuevoLavadorId", lavador.ToString()));
+        var error = await incompleta.Content.TextoAsync();
+        Assert.Contains("No se puede agregar la lavada: la combinación Sencillo × Motor no tiene valor de pago.", error);
+        Assert.DoesNotContain("Sencillo × Motor</span>", error); // y no se agregó la línea
+
+        var sinVehiculo = await Post(cajero, "AgregarLavada", ("NuevoLavadoId", Sencillo.ToString()), ("NuevoVehiculoId", "0"));
+        Assert.Contains("Elija el tipo de vehículo de la lavada.", await sinVehiculo.Content.TextoAsync());
+    }
+
+    [Fact] // HU-27 criterio 4 (CL-04)
+    public async Task Generar_con_una_lavada_sin_lavador_se_rechaza_e_indica_cual()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var antes = Leer(db => db.Facturas.Count());
+        var campos = Borrador(NuevoLavador());
+        campos.RemoveAll(c => c.Item1 == "Lavadas[0].LavadorId");
+        campos.Add(("Lavadas[0].LavadorId", ""));
+        var r = await Post(cajero, "Generar", campos.ToArray());
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Contains("Lavada 1 (Sencillo × Carro): no tiene lavador asignado.", await r.Content.TextoAsync());
+        Assert.Equal(antes, Leer(db => db.Facturas.Count()));
+    }
+
+    [Fact] // CL-06
+    public async Task Generar_una_factura_vacia_se_rechaza()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var r = await Post(cajero, "Generar", ("Cliente", ""), ("Metodo", "Efectivo"));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Contains("Agregue al menos una lavada o un producto para generar la factura.", await r.Content.TextoAsync());
+    }
+
+    [Fact]
+    public async Task Quitar_una_lavada_o_un_producto_las_saca_del_borrador()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var lavador = NuevoLavador();
+        var producto = Unico("Quitar");
+        var id = NuevoProducto(producto);
+
+        var campos = Borrador(lavador, id).ToList();
+        campos.AddRange([("Lavadas[1].LavadoId", Sencillo.ToString()), ("Lavadas[1].VehiculoId", Carro.ToString()), ("Lavadas[1].Placa", "SEGUNDA"), ("Lavadas[1].LavadorId", lavador.ToString())]);
+        var quitada = await Http.PostAsync(cajero, "/Facturar", "/Facturar?handler=QuitarLavada&indice=0", campos.ToArray());
+        var html = await quitada.Content.TextoAsync();
+        Assert.Contains("SEGUNDA", html);
+        Assert.DoesNotContain("A1234", html); // la primera ya no está
+
+        var sinProducto = await Http.PostAsync(cajero, "/Facturar", "/Facturar?handler=QuitarProducto&indice=0", Borrador(lavador, id).ToArray());
+        Assert.Contains("Aún no hay productos.", await sinProducto.Content.TextoAsync());
+    }
+
+    // ---------- HU-33 consultar ----------
+    [Fact]
+    public async Task El_listado_busca_por_numero_y_por_fechas_y_muestra_estado_total_y_metodo()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var cliente = Unico("Cliente");
+        await Post(cajero, "Generar", Borrador(NuevoLavador(), metodo: "Transferencia", cliente: cliente).ToArray());
+        var f = UltimaFactura();
+
+        var lista = await cajero.TextoAsync("/Facturas");
+        Assert.Contains(f.NumeroFormato, lista);
+        Assert.Contains(cliente, lista);
+        Assert.Contains("RD$ 250.00", lista);
+        Assert.Contains("Transferencia", lista);
+        Assert.Contains("Generada", lista);
+
+        var porNumero = await cajero.TextoAsync($"/Facturas?Numero={f.Numero}");
+        Assert.Contains(cliente, porNumero);
+        Assert.Contains("00000001", await cajero.TextoAsync("/Facturas?Numero=1")); // los ceros a la izquierda no estorban
+        Assert.Contains("No hay facturas que coincidan.", await cajero.TextoAsync("/Facturas?Numero=99999999"));
+        Assert.Contains("solo lleva dígitos", await cajero.TextoAsync("/Facturas?Numero=abc"));
+
+        var hoy = DateOnly.FromDateTime(f.FechaUtc.ToLocalTime()).ToString("yyyy-MM-dd");
+        Assert.Contains(cliente, await cajero.TextoAsync($"/Facturas?Desde={hoy}&Hasta={hoy}"));
+        Assert.Contains("No hay facturas que coincidan.", await cajero.TextoAsync("/Facturas?Desde=2000-01-01&Hasta=2000-01-31"));
+        Assert.Contains("no puede ser posterior", await cajero.TextoAsync("/Facturas?Desde=2030-02-01&Hasta=2030-01-01"));
+    }
+
+    [Fact]
+    public async Task Una_factura_inexistente_da_404()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        Assert.Equal(HttpStatusCode.NotFound, (await cajero.GetAsync("/Facturas/Detalle/999999")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await cajero.GetAsync("/Facturas/Imprimir/999999")).StatusCode);
+    }
+
+    // ---------- HU-34 y HU-35 imprimir y reimprimir ----------
+    [Fact]
+    public async Task La_factura_se_imprime_en_58_mm_y_en_carta_con_los_datos_del_negocio_y_la_leyenda_fiscal()
+    {
+        Servicio(db =>
+        {
+            var n = db.DatosNegocio.First();
+            n.Direccion = "Av. Central 5, Santo Domingo";
+            n.Rnc = "131123456";
+            db.SaveChanges();
+        });
+        var cajero = await Sesion(Rol.Cajero);
+        var producto = NuevoProducto(Unico("Cera"), exento: true);
+        await Post(cajero, "Generar", Borrador(NuevoLavador(), producto, itbis: true, metodo: "Tarjeta", referencia: "9988", cliente: "Ana Pérez").ToArray());
+        var f = UltimaFactura();
+
+        foreach (var (formato, medida) in new[] { ("termico", "58mm auto"), ("carta", "letter") })
+        {
+            var html = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato={formato}");
+            Assert.Contains(medida, html);                                   // tamaño de página de impresión
+            Assert.Contains("Av. Central 5, Santo Domingo", html);            // criterio 1: dirección y RNC
+            Assert.Contains("RNC: 131123456", html);
+            Assert.Contains(f.NumeroFormato, html);
+            Assert.Contains("Ana Pérez", html);
+            Assert.Contains(f.CajeroNombre, html);
+            Assert.Contains("Lavado Sencillo — Carro (A1234)", html);
+            Assert.Contains("(E)", html);                                     // el producto exento va marcado
+            Assert.Contains("Tarjeta", html);
+            Assert.Contains("9988", html);
+            Assert.Contains("RD$", html);                                     // criterio 3
+            Assert.Contains("Este documento no es un comprobante fiscal.", html); // criterio 4
+            Assert.DoesNotContain("COPIA", html.ToUpperInvariant());          // HU-35 criterio 2: sin marca de copia
+        }
+        Assert.Contains("58mm auto", await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}")); // por defecto, térmico
+    }
+
+    [Fact] // La impresora térmica usa papel de 58 mm: la hoja mide 58 mm y los renglones no usan la tabla de tres columnas
+    public async Task La_factura_termica_se_adapta_al_papel_de_58_mm()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var producto = NuevoProducto(Unico("Ambientador"));
+        await Post(cajero, "Generar", Borrador(NuevoLavador(), producto, cliente: "Ana Pérez").ToArray());
+        var f = UltimaFactura();
+
+        var termico = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=termico");
+        Assert.Contains("width: 58mm", termico);                  // la hoja en pantalla y al imprimir
+        Assert.Contains("size: 58mm auto", termico);              // tamaño de página: ancho del rollo, alto según el contenido
+        Assert.DoesNotContain("80mm", termico);
+        Assert.Contains("Térmico 58 mm", termico);
+        Assert.Contains("class=\"item\"", termico);               // descripción a lo ancho y, debajo, cantidad × precio e importe
+        Assert.Contains(" × RD$ ", termico);
+        Assert.DoesNotContain("<th class=\"der\">Cant.</th>", termico); // sin la tabla de tres columnas, que no cabe en 48 mm
+        // Legibilidad en la térmica (RawBT la imprime como imagen en blanco y negro): negro puro, negrita y tamaño suficiente
+        Assert.Contains("color: #000;", termico);
+        Assert.Contains("font-size: 13px; font-weight: 700;", termico);
+        Assert.DoesNotContain("#999", termico);
+
+        var carta = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=carta");
+        Assert.Contains("<th class=\"der\">Cant.</th>", carta);   // la carta conserva la tabla
+        Assert.DoesNotContain("58mm", carta);
+    }
+
+    [Fact] // HU-35 criterio 1 y 3
+    public async Task El_administrador_tambien_reimprime_y_la_reimpresion_es_igual_a_la_original()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        await Post(cajero, "Generar", Borrador(NuevoLavador(), cliente: "Reimpresión").ToArray());
+        var f = UltimaFactura();
+        var admin = await Sesion(Rol.Administrador);
+
+        var original = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=carta");
+        var reimpresion = await admin.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=carta");
+        Assert.Equal(original, reimpresion);
+        Assert.Equal(EstadoFactura.Generada, Leer(db => db.Facturas.Single(x => x.Id == f.Id).Estado)); // reimprimir no cambia nada
+    }
+
+    // ---------- HU-22 ----------
+    [Fact]
+    public async Task El_historial_del_almacen_muestra_la_factura_vinculada_a_cada_venta()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var producto = NuevoProducto(Unico("Historial"));
+        await Post(cajero, "Generar", Borrador(NuevoLavador(), producto, cantidad: 3).ToArray());
+        var f = UltimaFactura();
+
+        var html = await cajero.TextoAsync($"/Almacen/Historial/{producto}");
+        Assert.Contains($"Venta · factura {f.NumeroFormato}", html);
+        Assert.Contains("−3", html);
+        Assert.Contains($"/Facturas/Detalle/{f.Id}", html); // enlace a la factura
+    }
+}

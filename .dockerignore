@@ -1,0 +1,19 @@
+# Solo src/ y global.json entran a la imagen; todo lo demás se excluye del contexto de compilación.
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/.DS_Store
+.git/
+.github/
+tests/
+Documentacion/
+README.md
+docker-compose*.yml
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+efbundle
+infra/

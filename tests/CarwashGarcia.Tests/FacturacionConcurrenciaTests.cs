@@ -1,0 +1,321 @@
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using CarwashGarcia.Web.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarwashGarcia.Tests;
+
+/// <summary>
+/// HU-32 / RNF-23: varios usuarios generan facturas al mismo tiempo con el mismo producto y se verifica que no haya
+/// números duplicados ni saltos, ni movimientos perdidos. Los escenarios se ejecutan sobre cada motor: SQLite (siempre)
+/// y SQL Server (cuando hay uno disponible, ver <see cref="SqlServerPrueba"/>). Cada usuario usa su propia conexión.
+/// </summary>
+public abstract class EscenariosConcurrencia : IDisposable
+{
+    protected const int ExistenciasIniciales = 1000;
+    private readonly Func<AppDbContext> _crearContexto;
+    private readonly RelojPrueba _reloj = new();
+    private readonly int _productoId, _lavadorId;
+
+    protected EscenariosConcurrencia(Func<AppDbContext> crearContexto, Action<AppDbContext> crearEsquema)
+    {
+        _crearContexto = crearContexto;
+        using var db = Contexto();
+        crearEsquema(db);
+        DbSeeder.SembrarCatalogosAsync(db).GetAwaiter().GetResult();
+
+        var lavador = new Usuario { Nombre = "Luis Lavador", NombreUsuario = "lavador1", Rol = Rol.Lavador };
+        lavador.PasswordHash = new PasswordHasher<Usuario>().HashPassword(lavador, "Secreta123");
+        db.Usuarios.Add(lavador);
+        db.Productos.Add(new Producto { Nombre = "Cera", Precio = 100m, Existencias = ExistenciasIniciales });
+        db.Combinaciones.Add(new Combinacion { TipoLavadoId = 1, TipoVehiculoId = 2, Tarifa = 250m, ValorPago = 100m });
+        db.SaveChanges();
+        _productoId = db.Productos.Single().Id;
+        _lavadorId = lavador.Id;
+        Assert.True(new CajaService(db, _reloj).AbrirAsync("0", "cajero1", Rol.Cajero).GetAwaiter().GetResult().Ok);
+    }
+
+    private AppDbContext Contexto() => _crearContexto();
+
+    public abstract void Dispose();
+
+    protected async Task FacturasSimultaneasAsync(int usuarios, int facturasPorUsuario)
+    {
+        const int cantidadPorFactura = 3;
+        var arranque = new TaskCompletionSource();
+
+        // Cada usuario trabaja con su propia conexión, como dos sesiones del portal; el administrador factura en paralelo con el cajero.
+        var tareas = Enumerable.Range(0, usuarios).Select(u => Task.Run(async () =>
+        {
+            await arranque.Task;
+            var rol = u % 2 == 0 ? Rol.Cajero : Rol.Administrador;
+            var numeros = new List<int>();
+            for (var i = 0; i < facturasPorUsuario; i++)
+            {
+                await using var db = Contexto(); // una petición = un contexto nuevo
+                var borrador = new BorradorFactura("Cliente " + u, true, MetodoPago.Efectivo, null,
+                    [new LavadaFila { LavadoId = 1, VehiculoId = 2, LavadorId = _lavadorId }],
+                    [new ProductoFila { ProductoId = _productoId, Cantidad = cantidadPorFactura }]);
+                var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(borrador, $"usuario{u}", $"Usuario {u}", rol);
+                Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+                numeros.Add(await db.Facturas.Where(f => f.Id == id).Select(f => f.Numero).SingleAsync());
+            }
+            return numeros;
+        })).ToList();
+
+        arranque.SetResult(); // todos arrancan a la vez
+        var recibidos = (await Task.WhenAll(tareas)).SelectMany(n => n).ToList();
+
+        var total = usuarios * facturasPorUsuario;
+        await using var verif = Contexto();
+
+        // Números: ni duplicados ni saltos (RN-16, CL-20).
+        Assert.Equal(total, recibidos.Count);
+        Assert.Equal(Enumerable.Range(1, total), recibidos.OrderBy(n => n));
+        Assert.Equal(Enumerable.Range(1, total), await verif.Facturas.OrderBy(f => f.Numero).Select(f => f.Numero).ToListAsync());
+        Assert.Equal(total, await verif.Secuencias.Where(s => s.Nombre == Secuencia.NombreFactura).Select(s => s.Ultimo).SingleAsync());
+
+        // Existencias y movimientos: no se pierde ninguna salida.
+        var producto = await verif.Productos.AsNoTracking().SingleAsync();
+        Assert.Equal(ExistenciasIniciales - total * cantidadPorFactura, producto.Existencias);
+        var ventas = await verif.Movimientos.AsNoTracking().Where(m => m.Origen == OrigenMovimiento.Venta).ToListAsync();
+        Assert.Equal(total, ventas.Count);
+        Assert.Equal(total * cantidadPorFactura, ventas.Sum(m => m.Cantidad));
+        Assert.Equal(total, ventas.Select(m => m.FacturaId).Distinct().Count()); // cada salida vinculada a su propia factura
+
+        // Cada factura quedó completa, con su lavada y su producto.
+        Assert.Equal(total, await verif.FacturaLavadas.CountAsync());
+        Assert.Equal(total, await verif.FacturaProductos.CountAsync());
+        Assert.All(await verif.Facturas.AsNoTracking().ToListAsync(), f => Assert.Equal(1, f.AperturaId));
+    }
+
+    /// <summary>Dos administradores resuelven lo mismo a la vez: solo uno gana y las existencias vuelven una sola vez.</summary>
+    protected async Task DosAdministradoresCancelanAsync(bool conSolicitud)
+    {
+        int facturaId, solicitudId = 0;
+        await using (var db = Contexto())
+        {
+            var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 4 }]);
+            var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero);
+            Assert.True(r.Ok);
+            facturaId = id!.Value;
+            if (conSolicitud)
+            {
+                Assert.True((await new CancelacionService(db, _reloj).SolicitarAsync(facturaId, "cajero1", Rol.Cajero)).Ok);
+                solicitudId = await db.SolicitudesCancelacion.Select(s => s.Id).SingleAsync();
+            }
+        }
+
+        var arranque = new TaskCompletionSource();
+        var resultados = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            var svc = new CancelacionService(db, _reloj);
+            return conSolicitud
+                ? await svc.ResolverAsync(solicitudId, aprobar: true, "Motivo", $"admin{i}", Rol.Administrador)
+                : await svc.CancelarDirectamenteAsync(facturaId, "Motivo", $"admin{i}", Rol.Administrador);
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(resultados);
+
+        Assert.Single(rs, r => r.Ok); // exactamente uno gana; el otro recibe un error claro
+        Assert.All(rs.Where(r => !r.Ok), r => Assert.NotEmpty(r.Errores));
+
+        await using var verif = Contexto();
+        Assert.Equal(1, await verif.Cancelaciones.CountAsync());
+        Assert.Equal(EstadoFactura.Cancelada, (await verif.Facturas.AsNoTracking().SingleAsync(f => f.Id == facturaId)).Estado);
+        Assert.Equal(1, await verif.Movimientos.CountAsync(m => m.Origen == OrigenMovimiento.Cancelacion)); // una sola devolución
+        Assert.Equal(ExistenciasIniciales, (await verif.Productos.AsNoTracking().SingleAsync()).Existencias); // 1000 - 4 + 4
+    }
+
+    /// <summary>El movimiento manual de un cajero a la vez que se factura tampoco pierde existencias.</summary>
+    /// <summary>Deja la apertura con una factura de RD$ 100 en efectivo y su cierre enviado (fondo 0, conteo 100: sin diferencia).</summary>
+    private async Task<(int AperturaId, int CierreId)> CierreEnviadoAsync()
+    {
+        await using var db = Contexto();
+        var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 1 }]);
+        Assert.True((await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero)).Resultado.Ok);
+        var aperturaId = await db.Aperturas.Select(a => a.Id).SingleAsync();
+        Assert.True((await new CierreService(db, _reloj).EnviarAsync(aperturaId, "100", null, "cajero1", Rol.Cajero)).Ok);
+        return (aperturaId, await db.Cierres.Select(c => c.Id).SingleAsync());
+    }
+
+    /// <summary>Dos administradores aprueban el mismo cierre a la vez: solo uno gana y la bitácora registra una sola aprobación.</summary>
+    protected async Task DosAdministradoresApruebanElMismoCierreAsync()
+    {
+        var (aperturaId, cierreId) = await CierreEnviadoAsync();
+        var arranque = new TaskCompletionSource();
+        var tareas = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new CierreService(db, _reloj).AprobarAsync(cierreId, $"admin{i}", Rol.Administrador);
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Single(rs, r => r.Ok);
+        Assert.All(rs.Where(r => !r.Ok), r => Assert.NotEmpty(r.Errores));
+        await using var verif = Contexto();
+        Assert.Equal(EstadoCierre.Aprobado, (await verif.Cierres.AsNoTracking().SingleAsync()).Estado);
+        Assert.Equal(EstadoApertura.Cerrada, (await verif.Aperturas.AsNoTracking().SingleAsync(a => a.Id == aperturaId)).Estado);
+        Assert.Equal(1, await verif.AuditLogs.CountAsync(a => a.Accion == "Cierre.Aprobar"));
+    }
+
+    /// <summary>
+    /// El cajero corrige el cierre mientras el administrador lo aprueba. Pase lo que pase, el cierre no queda a medias:
+    /// o se corrigió antes de aprobarse, o la corrección se rechaza; y la diferencia siempre cuadra con sus datos.
+    /// </summary>
+    protected async Task CorreccionMientrasSeApruebaAsync()
+    {
+        var (aperturaId, cierreId) = await CierreEnviadoAsync();
+        var arranque = new TaskCompletionSource();
+        var aprobar = Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new CierreService(db, _reloj).AprobarAsync(cierreId, "admin1", Rol.Administrador);
+        });
+        var corregir = Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new CierreService(db, _reloj).CorregirAsync(cierreId, "0", "90", "Faltan 10", "cajero1", Rol.Cajero);
+        });
+        arranque.SetResult();
+        var (ra, rc) = (await aprobar, await corregir);
+        Assert.True(ra.Ok || rc.Ok); // al menos una de las dos operaciones se aplicó
+
+        await using var verif = Contexto();
+        var c = await verif.Cierres.AsNoTracking().SingleAsync();
+        Assert.Equal(c.ConteoFisico - c.EfectivoEsperado, c.Diferencia);                  // la diferencia siempre cuadra
+        Assert.Equal(c.ConteoFisico == 90m, rc.Ok);                                        // la corrección figura si y solo si se aplicó
+        if (ra.Ok) Assert.Equal(EstadoCierre.Aprobado, c.Estado);
+        var apertura = await verif.Aperturas.AsNoTracking().SingleAsync(a => a.Id == aperturaId);
+        Assert.Equal(c.Estado == EstadoCierre.Aprobado ? EstadoApertura.Cerrada : EstadoApertura.CierreEnviado, apertura.Estado);
+    }
+
+    protected async Task MovimientoManualMientrasSeFacturaAsync()
+    {
+        var arranque = new TaskCompletionSource();
+        var facturas = Task.Run(async () =>
+        {
+            await arranque.Task;
+            for (var i = 0; i < 10; i++)
+            {
+                await using var db = Contexto();
+                var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 2 }]);
+                var (r, _) = await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero);
+                Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+            }
+        });
+        var entradas = Task.Run(async () =>
+        {
+            await arranque.Task;
+            var aplicadas = 0;
+            for (var i = 0; i < 10; i++)
+            {
+                await using var db = Contexto();
+                var r = await new InventarioService(db, _reloj).RegistrarMovimientoAsync(_productoId, TipoMovimiento.Entrada, "5", "Compra", "cajero2", Rol.Cajero);
+                if (r.Ok) aplicadas++; // si coincidió con una venta, el servicio avisa y no pisa las existencias
+            }
+            return aplicadas;
+        });
+
+        arranque.SetResult();
+        await facturas;
+        var entradasAplicadas = await entradas;
+
+        await using var verif = Contexto();
+        var existencias = (await verif.Productos.AsNoTracking().SingleAsync()).Existencias;
+        var movimientos = await verif.Movimientos.AsNoTracking().ToListAsync();
+        var neto = movimientos.Sum(m => m.Tipo == TipoMovimiento.Entrada ? m.Cantidad : -m.Cantidad);
+        Assert.Equal(ExistenciasIniciales + neto, existencias); // las existencias siempre son la suma de sus movimientos
+        Assert.Equal(10, movimientos.Count(m => m.Origen == OrigenMovimiento.Venta));
+        Assert.Equal(entradasAplicadas, movimientos.Count(m => m.Origen == OrigenMovimiento.Manual));
+    }
+}
+
+/// <summary>Escenarios de concurrencia sobre SQLite en archivo (en memoria todos compartirían una sola conexión).</summary>
+public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
+{
+    private readonly string _ruta;
+
+    public FacturacionConcurrenciaTests() : this(Path.Combine(Path.GetTempPath(), $"cg-concurrencia-{Guid.NewGuid():N}.db")) { }
+
+    private FacturacionConcurrenciaTests(string ruta)
+        : base(() => new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={ruta}").Options),
+               db => db.Database.EnsureCreated()) => _ruta = ruta;
+
+    public override void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        foreach (var archivo in new[] { _ruta, _ruta + "-wal", _ruta + "-shm", _ruta + "-journal" })
+            if (File.Exists(archivo)) File.Delete(archivo);
+    }
+
+    [Theory]
+    [InlineData(2, 10)] // dos usuarios, como pide HU-32
+    [InlineData(8, 5)]  // y una carga mayor
+    public Task Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos(int usuarios, int facturasPorUsuario) =>
+        FacturasSimultaneasAsync(usuarios, facturasPorUsuario);
+
+    [Theory]
+    [InlineData(false)] // los dos cancelan directamente
+    [InlineData(true)]  // los dos aprueban la misma solicitud
+    public Task Dos_administradores_cancelando_la_misma_factura_a_la_vez_solo_la_cancelan_una_vez(bool conSolicitud) =>
+        DosAdministradoresCancelanAsync(conSolicitud);
+
+    [Fact]
+    public Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias() => MovimientoManualMientrasSeFacturaAsync();
+
+    [Fact]
+    public Task Dos_administradores_aprobando_el_mismo_cierre_a_la_vez_solo_lo_aprueba_uno() => DosAdministradoresApruebanElMismoCierreAsync();
+
+    [Fact]
+    public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
+}
+
+/// <summary>
+/// Los mismos escenarios sobre SQL Server, con las migraciones reales de SqlServerAppDbContext y la estrategia de reintentos
+/// de producción. Cada instancia crea una base propia y la borra al terminar. Se omiten si no hay un SQL Server de pruebas.
+/// </summary>
+public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrencia
+{
+    private readonly DbContextOptions<SqlServerAppDbContext> _opciones;
+
+    public FacturacionConcurrenciaSqlServerTests() : this(SqlServerPrueba.OpcionesBaseNueva()) { }
+
+    private FacturacionConcurrenciaSqlServerTests(DbContextOptions<SqlServerAppDbContext> opciones)
+        : base(() => new SqlServerAppDbContext(opciones), db => db.Database.Migrate()) => _opciones = opciones;
+
+    public override void Dispose()
+    {
+        using var db = new SqlServerAppDbContext(_opciones);
+        db.Database.EnsureDeleted();
+    }
+
+    [SqlServerTheory]
+    [InlineData(2, 10)]
+    [InlineData(8, 5)]
+    public Task Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos(int usuarios, int facturasPorUsuario) =>
+        FacturasSimultaneasAsync(usuarios, facturasPorUsuario);
+
+    [SqlServerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task Dos_administradores_cancelando_la_misma_factura_a_la_vez_solo_la_cancelan_una_vez(bool conSolicitud) =>
+        DosAdministradoresCancelanAsync(conSolicitud);
+
+    [SqlServerFact]
+    public Task Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias() => MovimientoManualMientrasSeFacturaAsync();
+
+    [SqlServerFact]
+    public Task Dos_administradores_aprobando_el_mismo_cierre_a_la_vez_solo_lo_aprueba_uno() => DosAdministradoresApruebanElMismoCierreAsync();
+
+    [SqlServerFact]
+    public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
+}

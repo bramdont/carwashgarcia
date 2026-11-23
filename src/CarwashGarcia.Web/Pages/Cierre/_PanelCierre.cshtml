@@ -1,0 +1,134 @@
+@model PanelCierre
+@* Panel de cierre de una apertura: totales, estado y el formulario que corresponde (enviar, corregir o, para el administrador, resolver). *@
+@using System.Globalization
+@{
+    var r = Model.Resumen;
+    var activo = Model.Activo;
+    static string N(decimal v) => v.ToString("0.00", CultureInfo.InvariantCulture);
+    decimal? diferencia = Dinero.TryParse(Model.FormConteo, out var conteo, permitirCero: true) ? conteo - Model.EfectivoEsperado : null;
+    var (estadoTexto, estadoClase) = activo switch
+    {
+        { Estado: EstadoCierre.Aprobado } => ("Aprobado", "border-primary/30 bg-primary/10 text-primary"),
+        { Estado: EstadoCierre.Pendiente } => (CierreService.Etiqueta(EstadoCierre.Pendiente), "border-tertiary/30 bg-tertiary/10 text-tertiary"),
+        _ when Model.Rechazado => ("Cierre rechazado: rehágalo", "border-error/30 bg-error-container/30 text-error"),
+        _ => ("Abierta", "border-primary/30 bg-primary/10 text-primary"),
+    };
+    static string Tipo(decimal d) => d == 0 ? "Sin diferencia" : d > 0 ? "Sobrante" : "Faltante";
+}
+
+<section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
+    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+    <div class="flex flex-wrap items-center gap-space-sm">
+        <h2 class="font-headline-sm text-headline-sm">Apertura n.º @r.AperturaId</h2>
+        <span class="cg-badge border @estadoClase">@estadoTexto</span>
+        <span class="font-body-md text-body-md text-on-surface-variant sm:ml-auto">Abierta el @r.AperturaFechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") por @r.AperturaUsuario · @r.Facturas @(r.Facturas == 1 ? "factura" : "facturas")</span>
+    </div>
+
+    <dl class="mt-space-md grid grid-cols-2 gap-space-md sm:grid-cols-5">
+        <div><dt class="cg-label">Efectivo</dt><dd class="font-data-tabular text-data-tabular" data-total="efectivo">@Dinero.Formato(Model.Efectivo)</dd></div>
+        <div><dt class="cg-label">Tarjeta</dt><dd class="font-data-tabular text-data-tabular" data-total="tarjeta">@Dinero.Formato(Model.Tarjeta)</dd></div>
+        <div><dt class="cg-label">Transferencia</dt><dd class="font-data-tabular text-data-tabular" data-total="transferencia">@Dinero.Formato(Model.Transferencia)</dd></div>
+        <div><dt class="cg-label">Total general</dt><dd class="font-data-tabular text-data-tabular font-semibold" data-total="general">@Dinero.Formato(Model.TotalGeneral)</dd></div>
+        <div><dt class="cg-label">Fondo inicial</dt><dd class="font-data-tabular text-data-tabular">@Dinero.Formato(Model.Fondo)</dd></div>
+    </dl>
+    <div class="mt-space-md rounded-lg border border-outline-variant/60 bg-surface px-space-md py-space-sm">
+        <span class="cg-label !mb-0">Efectivo esperado (fondo inicial + efectivo)</span>
+        <p class="font-headline-sm text-headline-sm font-data-tabular" data-total="esperado">@Dinero.Formato(Model.EfectivoEsperado)</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Las tarjetas y transferencias no entran en el cuadre del efectivo.</p>
+    </div>
+
+    @foreach (var rech in Model.Historial.Where(c => c.Estado == EstadoCierre.Rechazado))
+    {
+        <p class="mt-space-sm font-body-md text-body-md text-error">
+            Cierre rechazado por @rech.ResueltoPor el @rech.FechaResolucionUtc?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")@(string.IsNullOrWhiteSpace(rech.MotivoRechazo) ? "" : ": " + rech.MotivoRechazo)
+        </p>
+    }
+
+    @if (Model.PuedeEnviar)
+    {
+        <form method="post" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" class="mt-space-lg flex flex-col gap-space-md border-t border-outline-variant/60 pt-space-md" novalidate>
+            <button type="submit" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" asp-page-handler="Calcular" class="hidden" tabindex="-1" aria-hidden="true"></button>
+            <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+                <div>
+                    <label for="Conteo" class="cg-label">Conteo físico del efectivo (RD$) *</label>
+                    <input id="Conteo" name="Conteo" value="@Model.FormConteo" inputmode="decimal" placeholder="0.00" data-esperado="@N(Model.EfectivoEsperado)" class="cg-input font-data-tabular" autocomplete="off" />
+                    <p id="diferencia" class="mt-1 font-body-md text-body-md">
+                        @if (diferencia is { } d) { <span>Diferencia: <strong class="font-data-tabular @(d == 0 ? "" : "text-tertiary")">@Dinero.FormatoDiferencia(d)</strong> (@Tipo(d).ToLowerInvariant())</span> }
+                        else { <span class="text-on-surface-variant">Escriba el conteo para ver la diferencia.</span> }
+                    </p>
+                </div>
+                <div>
+                    <label for="Comentario" class="cg-label">Comentario <span class="text-outline">(obligatorio si hay diferencia)</span></label>
+                    <textarea id="Comentario" name="Comentario" rows="2" maxlength="300" class="cg-input">@Model.FormComentario</textarea>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-end gap-space-sm">
+                <button type="submit" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" asp-page-handler="Calcular" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">calculate</span> Calcular diferencia</button>
+                <button type="submit" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" asp-page-handler="Enviar" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">send</span> Enviar cierre</button>
+            </div>
+        </form>
+    }
+    else if (activo is { Estado: EstadoCierre.Pendiente } p)
+    {
+        <div class="mt-space-lg border-t border-outline-variant/60 pt-space-md">
+            <p class="font-body-md text-body-md text-on-surface-variant">Enviado por <span class="font-data-tabular">@p.Cajero</span> el @p.FechaEnvioUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm"). Mientras está pendiente puede corregir lo que se ingresó; los totales los calcula el sistema y las facturas de este cierre no se pueden cancelar.</p>
+            <p class="mt-space-xs font-body-md text-body-md">Conteo físico: <span class="font-data-tabular">@Dinero.Formato(p.ConteoFisico)</span> · Diferencia: <strong class="font-data-tabular @(p.Diferencia == 0 ? "" : "text-tertiary")">@Dinero.FormatoDiferencia(p.Diferencia)</strong> (@Tipo(p.Diferencia).ToLowerInvariant())@(string.IsNullOrWhiteSpace(p.Comentario) ? "" : " · «" + p.Comentario + "»")</p>
+
+            <form method="post" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" class="mt-space-md flex flex-col gap-space-md" novalidate>
+                <input type="hidden" name="cierreId" value="@p.Id" />
+                <div class="grid grid-cols-1 gap-space-md sm:grid-cols-3">
+                    <div>
+                        <label for="Fondo" class="cg-label">Fondo inicial (RD$)</label>
+                        <input id="Fondo" name="Fondo" value="@(Model.FormFondo ?? N(p.FondoInicial))" inputmode="decimal" class="cg-input font-data-tabular" autocomplete="off" />
+                    </div>
+                    <div>
+                        <label for="Conteo" class="cg-label">Conteo físico (RD$)</label>
+                        <input id="Conteo" name="Conteo" value="@(Model.FormConteo ?? N(p.ConteoFisico))" inputmode="decimal" class="cg-input font-data-tabular" autocomplete="off" />
+                    </div>
+                    <div>
+                        <label for="Comentario" class="cg-label">Comentario</label>
+                        <textarea id="Comentario" name="Comentario" rows="2" maxlength="300" class="cg-input">@(Model.FormComentario ?? p.Comentario)</textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end"><button type="submit" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" asp-page-handler="Corregir" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">edit</span> Guardar corrección</button></div>
+            </form>
+
+            @if (Model.EsAdmin)
+            {
+                <form method="post" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" class="mt-space-lg flex flex-col gap-space-sm rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-md" novalidate>
+                    <input type="hidden" name="cierreId" value="@p.Id" />
+                    <label for="Motivo" class="cg-label !text-tertiary">Decisión del administrador <span class="font-normal">(el motivo es opcional y solo se guarda al rechazar)</span></label>
+                    <textarea id="Motivo" name="Motivo" rows="2" maxlength="300" class="cg-input !text-on-surface"></textarea>
+                    <div class="flex flex-wrap gap-space-xs">
+                        <button type="submit" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" asp-page-handler="Aprobar" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">check</span> Aprobar cierre</button>
+                        <button type="submit" asp-page="/Cierre/Detalle" asp-route-aperturaId="@r.AperturaId" asp-page-handler="Rechazar" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]">close</span> Rechazar cierre</button>
+                    </div>
+                </form>
+            }
+        </div>
+    }
+    else if (activo is { Estado: EstadoCierre.Aprobado } a)
+    {
+        <div class="mt-space-lg border-t border-outline-variant/60 pt-space-md">
+            <p class="font-body-md text-body-md">Aprobado por <span class="font-data-tabular">@a.ResueltoPor</span> el @a.FechaResolucionUtc?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")@(a.FueAtrasadoAlAprobar ? " (cierre atrasado)" : ""). Es definitivo: no se puede corregir y sus facturas ya no se pueden cancelar.</p>
+            <p class="mt-space-xs font-body-md text-body-md">Conteo físico: <span class="font-data-tabular">@Dinero.Formato(a.ConteoFisico)</span> · Diferencia: <strong class="font-data-tabular">@Dinero.FormatoDiferencia(a.Diferencia)</strong> (@Tipo(a.Diferencia).ToLowerInvariant())@(string.IsNullOrWhiteSpace(a.Comentario) ? "" : " · «" + a.Comentario + "»")</p>
+        </div>
+    }
+</section>
+
+<script>
+    // Muestra la diferencia mientras se escribe el conteo; el servidor la vuelve a calcular al enviar.
+    (function () {
+        var i = document.getElementById('Conteo'), o = document.getElementById('diferencia');
+        if (!i || !o || !i.dataset.esperado) return;
+        i.addEventListener('input', function () {
+            var t = i.value.trim().replace(/\s/g, '');
+            if (t.indexOf(',') >= 0 && t.indexOf('.') < 0) t = t.replace(',', '.'); else t = t.replace(/,/g, '');
+            var v = parseFloat(t);
+            if (t === '' || isNaN(v)) { o.textContent = 'Escriba el conteo para ver la diferencia.'; return; }
+            var d = Math.round((v - parseFloat(i.dataset.esperado)) * 100) / 100;
+            var s = (d < 0 ? '-' : '') + 'RD$ ' + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            o.textContent = 'Diferencia: ' + s + ' (' + (d === 0 ? 'sin diferencia' : d > 0 ? 'sobrante' : 'faltante') + ')';
+        });
+    })();
+</script>

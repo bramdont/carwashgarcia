@@ -1,0 +1,142 @@
+@page
+@inject UsuarioService Usuarios
+@{ ViewData["Title"] = "Editar usuario"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public int Id { get; set; }
+    public Usuario? Actual { get; private set; }
+
+    // Formulario de datos de la cuenta (HU-03)
+    [BindProperty] public string? Nombre { get; set; }
+    [BindProperty] public string? NombreUsuario { get; set; }
+    [BindProperty] public Rol? Rol { get; set; }
+    // Formulario de restablecimiento (HU-04)
+    [BindProperty] public string? NuevaContrasena { get; set; }
+
+    private async Task<bool> CargarAsync() => (Actual = await Usuarios.ObtenerAsync(Id)) is not null;
+
+    public async Task<IActionResult> OnGetAsync()
+    {
+        if (!await CargarAsync()) return NotFound();
+        Nombre = Actual!.Nombre;
+        NombreUsuario = Actual.NombreUsuario;
+        Rol = Actual.Rol;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostGuardarAsync()
+    {
+        var r = await Usuarios.EditarAsync(Id, Nombre, NombreUsuario, Rol, User.GetUsuario());
+        return await Resolver(r, "Cambios guardados.");
+    }
+
+    public async Task<IActionResult> OnPostRestablecerAsync()
+    {
+        var r = await Usuarios.RestablecerContrasenaAsync(Id, NuevaContrasena, User.GetUsuario());
+        return await Resolver(r, "Contraseña restablecida.", campoContrasena: "NuevaContrasena");
+    }
+
+    public async Task<IActionResult> OnPostDesactivarAsync()
+    {
+        var r = await Usuarios.DesactivarAsync(Id, User.GetId(), User.GetUsuario());
+        if (r.Ok) { TempData["Mensaje"] = "Cuenta desactivada. El historial se conserva."; return RedirectToPage("Index"); }
+        return await Resolver(r, "");
+    }
+
+    public async Task<IActionResult> OnPostReactivarAsync()
+    {
+        var r = await Usuarios.ReactivarAsync(Id, User.GetUsuario());
+        return await Resolver(r, "Cuenta reactivada.");
+    }
+
+    private async Task<IActionResult> Resolver(Resultado r, string exito, string campoContrasena = "Contrasena")
+    {
+        if (r.Ok)
+        {
+            TempData["Mensaje"] = exito;
+            return RedirectToPage(new { id = Id });
+        }
+        if (!await CargarAsync()) return NotFound();
+        ModelState.AddErrores(r, campoContrasena);
+        return Page();
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Volver a usuarios
+</a>
+<div class="mt-space-sm flex flex-wrap items-center gap-space-sm">
+    <h1 class="font-headline-lg text-headline-lg tracking-tight">Editar usuario</h1>
+    @if (Actual!.Activo)
+    {
+        <span class="cg-badge border border-primary/30 bg-primary/10 text-primary"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>Activo</span>
+    }
+    else
+    {
+        <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary"><span class="h-1.5 w-1.5 rounded-full bg-tertiary"></span>Inactivo</span>
+    }
+</div>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="cg-alert-ok mt-space-md" role="status">@mensaje</div>
+}
+<div asp-validation-summary="ModelOnly" class="cg-alert-error mt-space-md"></div>
+
+<div class="mt-space-lg grid grid-cols-1 gap-space-md lg:grid-cols-3">
+    <form method="post" asp-page-handler="Guardar" asp-route-id="@Id" class="cg-card relative overflow-hidden lg:col-span-2" novalidate>
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
+        <h2 class="font-headline-sm text-headline-sm">Datos de la cuenta</h2>
+        <div class="mt-space-md flex flex-col gap-space-md">
+            <div>
+                <label for="Nombre" class="cg-label">Nombre completo *</label>
+                <input id="Nombre" name="Nombre" value="@Nombre" class="cg-input" maxlength="100" autocomplete="off" />
+                <span asp-validation-for="Nombre" class="cg-error"></span>
+            </div>
+            <div>
+                <label for="NombreUsuario" class="cg-label">Nombre de usuario único *</label>
+                <input id="NombreUsuario" name="NombreUsuario" value="@NombreUsuario" class="cg-input font-data-tabular" maxlength="50" autocomplete="off" />
+                <span asp-validation-for="NombreUsuario" class="cg-error"></span>
+            </div>
+            <div>
+                <span class="cg-label">Rol *</span>
+                <partial name="_CampoRol" model="Rol" />
+                <span asp-validation-for="Rol" class="cg-error"></span>
+            </div>
+            <div class="flex justify-end pt-space-sm">
+                <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">save</span> Guardar cambios</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="flex flex-col gap-space-md">
+        <form method="post" asp-page-handler="Restablecer" asp-route-id="@Id" class="cg-card" novalidate>
+            <h2 class="flex items-center gap-space-xs font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-secondary">lock_reset</span> Restablecer contraseña</h2>
+            <p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">Asigne una nueva contraseña a esta cuenta.</p>
+            <div class="mt-space-md">
+                <label for="NuevaContrasena" class="cg-label">Nueva contraseña</label>
+                <input id="NuevaContrasena" name="NuevaContrasena" type="password" class="cg-input" autocomplete="new-password" />
+                <span asp-validation-for="NuevaContrasena" class="cg-error"></span>
+            </div>
+            <button type="submit" class="cg-btn-secondary mt-space-md w-full"><span class="material-symbols-outlined text-[18px]">key</span> Restablecer</button>
+        </form>
+
+        <div class="cg-card border-tertiary/30">
+            <h2 class="flex items-center gap-space-xs font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-tertiary">person_off</span> Estado de la cuenta</h2>
+            @if (Actual.Activo)
+            {
+                <p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">Desactivar es un borrado lógico: la cuenta no podrá iniciar sesión, pero se conserva todo su historial.</p>
+                <form method="post" asp-page-handler="Desactivar" asp-route-id="@Id" class="mt-space-md"
+                      onsubmit="return confirm('¿Desactivar esta cuenta? No podrá iniciar sesión hasta que se reactive.');">
+                    <button type="submit" class="cg-btn-danger w-full"><span class="material-symbols-outlined text-[18px]">person_off</span> Desactivar cuenta</button>
+                </form>
+            }
+            else
+            {
+                <p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">La cuenta está inactiva y no puede iniciar sesión. Al reactivarla recupera su acceso.</p>
+                <form method="post" asp-page-handler="Reactivar" asp-route-id="@Id" class="mt-space-md">
+                    <button type="submit" class="cg-btn-primary w-full"><span class="material-symbols-outlined text-[18px]">how_to_reg</span> Reactivar cuenta</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

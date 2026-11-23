@@ -1,0 +1,90 @@
+@page
+@inject CancelacionService Cancelaciones
+@inject CierreService Cierres
+@{ ViewData["Title"] = "Bandeja de solicitudes"; }
+@functions {
+    public List<SolicitudPendiente> Cancelaciones_ { get; private set; } = [];
+    public List<CierrePendiente> CierresPendientes { get; private set; } = [];
+
+    public async Task OnGetAsync()
+    {
+        Cancelaciones_ = await Cancelaciones.PendientesAsync();
+        CierresPendientes = await Cierres.PendientesAsync();
+    }
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Bandeja de solicitudes</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Lo que espera su decisión: cierres de caja enviados por el cajero y cancelaciones de facturas. Abra cada una para revisarla; se resuelven de una en una.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<h2 class="mt-space-lg font-headline-sm text-headline-sm">Cierres de caja <span class="font-body-md text-body-md text-on-surface-variant">(se aprueban en orden: del más antiguo al más reciente)</span></h2>
+<div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[780px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Apertura</th>
+                <th class="px-space-md">Enviado por</th>
+                <th class="px-space-md">Enviado el</th>
+                <th class="px-space-md text-right">Total</th>
+                <th class="px-space-md text-right">Diferencia</th>
+                <th class="px-space-md">Estado</th>
+                <th class="px-space-md"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in CierresPendientes)
+            {
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">n.º @c.AperturaId</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@c.Cajero</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@c.FechaEnvioUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(c.TotalGeneral)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular @(c.Diferencia == 0 ? "" : "text-tertiary")">@Dinero.FormatoDiferencia(c.Diferencia)</td>
+                    <td class="px-space-md">
+                        <span class="cg-badge border border-primary/30 bg-primary/10 text-primary">Pendiente de aprobación</span>
+                        @if (c.Atrasado) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Atrasado</span> }
+                    </td>
+                    <td class="px-space-md text-right"><a asp-page="/Cierre/Detalle" asp-route-aperturaId="@c.AperturaId" class="cg-btn-primary !px-3 !py-1.5">Revisar</a></td>
+                </tr>
+            }
+            @if (CierresPendientes.Count == 0)
+            {
+                <tr><td colspan="7" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay cierres de caja pendientes de aprobación.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="mt-space-lg font-headline-sm text-headline-sm">Cancelaciones de facturas</h2>
+<div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[720px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Factura</th>
+                <th class="px-space-md">Cliente</th>
+                <th class="px-space-md text-right">Total</th>
+                <th class="px-space-md">Solicitada por</th>
+                <th class="px-space-md">Fecha</th>
+                <th class="px-space-md"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Cancelaciones_)
+            {
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">@s.NumeroFormato</td>
+                    <td class="px-space-md font-body-md text-body-md">@s.Cliente</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(s.Total)</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@s.Solicitante</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@s.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md text-right"><a asp-page="/Facturas/Detalle" asp-route-id="@s.FacturaId" class="cg-btn-primary !px-3 !py-1.5">Revisar</a></td>
+                </tr>
+            }
+            @if (Cancelaciones_.Count == 0)
+            {
+                <tr><td colspan="6" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay solicitudes de cancelación pendientes.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
