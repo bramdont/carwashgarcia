@@ -53,8 +53,11 @@ public class SesionTests : IDisposable
         Assert.Contains("/Portal/Cajero", admin);          // el administrador ve las opciones del cajero
         Assert.DoesNotContain("/Portal/Lavador", admin);   // pero no las del lavador
 
+        Assert.Contains("/Auditoria/Index", admin);        // HU-70: la bitácora es solo del administrador
+
         Assert.Contains("/Portal/Cajero", cajero);
         Assert.DoesNotContain("/Usuarios/Index", cajero);
+        Assert.DoesNotContain("/Auditoria/Index", cajero);
         Assert.DoesNotContain("/Portal/Lavador", cajero);
 
         Assert.Equal(["/Portal/Lavador"], lavador);        // el lavador solo ve su información
