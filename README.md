@@ -168,13 +168,17 @@ Las pruebas de concurrencia también corren sobre SQL Server si la variable `CG_
 
 ### Pipeline de despliegue a preproducción
 
-El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se ejecuta al abrir o actualizar un Pull Request hacia la rama `release` (los PR de forks no se despliegan):
+El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se ejecuta en dos momentos (los PR de forks no se ejecutan):
+
+- **Pull Request hacia `release`** (abrir o actualizar): solo valida. Ejecuta `pruebas` e `imagen` (construcción y escaneo), pero **no publica ni despliega** nada.
+- **Merge a `release`** (push): ejecuta las mismas etapas y además publica la imagen y despliega. La etiqueta `sha-…` es la del commit del merge.
+
 
 | Etapa | Qué hace | Si falla |
 |---|---|---|
 | `pruebas` | Compila y ejecuta todas las pruebas, también las de concurrencia sobre SQL Server (contenedor `mssql`). Falla si alguna se omite. | No se construye nada |
-| `imagen` | Construye la imagen `linux/amd64` con el SHA del commit, la escanea con Trivy (falla con vulnerabilidades críticas con corrección), comprueba que corre sin root y con la zona horaria correcta, y la publica en `ghcr.io/bramdont/carwashgarcia:sha-<12 caracteres>` | No se despliega |
-| `desplegar` | Despliega la imagen en la Web App y verifica: `/version` igual al SHA, `/health`, `/health/db`, `/Login` (usa las llaves de DataProtection), redirección HTTP→HTTPS y HSTS | Vuelve a la imagen `estable` |
+| `imagen` | Construye la imagen `linux/amd64` con el SHA del commit, la escanea con Trivy (falla con vulnerabilidades críticas con corrección), comprueba que corre sin root y con la zona horaria correcta, y, solo tras el merge, la publica en `ghcr.io/bramdont/carwashgarcia:sha-<12 caracteres>` | No se despliega |
+| `desplegar` (solo tras el merge) | Despliega la imagen en la Web App y verifica: `/version` igual al SHA, `/health`, `/health/db`, `/Login` (usa las llaves de DataProtection), redirección HTTP→HTTPS y HSTS | Vuelve a la imagen `estable` |
 
 Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto de retorno del siguiente despliegue; el primero no tiene a dónde volver.
 
@@ -196,7 +200,7 @@ Si la verificación sale bien, la imagen se etiqueta como `estable`. Es el punto
 
 La rama `master` es la rama productiva (beta). El workflow [`.github/workflows/produccion.yml`](.github/workflows/produccion.yml) es independiente del de preproducción (`release.yml` no cambia) y despliega en **otra suscripción de Azure**, de la que el equipo es Owner:
 
-- Un Pull Request hacia `master` solo ejecuta las pruebas.
+- Un Pull Request hacia `master` ejecuta las pruebas y construye y escanea la imagen, pero no la publica ni despliega.
 - El merge (push a `master`) ejecuta pruebas → imagen (Trivy y GHCR) → despliegue en `app-carwashgarcia-prod`, con las mismas verificaciones y reversión que preproducción. Su punto de retorno es la imagen `produccion-estable` (la de preproducción es `estable`).
 - Entorno de GitHub `produccion` y secreto del repositorio `AZURE_WEBAPP_PUBLISH_PROFILE_PROD`:
 

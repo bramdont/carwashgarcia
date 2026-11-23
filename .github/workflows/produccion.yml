@@ -1,8 +1,9 @@
 # Despliegue a producción (beta): App Service Linux con contenedor, imagen en GHCR.
 #
 # Vive en una suscripción de Azure distinta a la de preproducción (release.yml) y solo se activa con la rama `master`:
-#   Pull Request hacia master → pruebas (compila y ejecuta las pruebas, SQLite y SQL Server en un contenedor)
-#   push a master (el merge)  → pruebas, imagen (Trivy + GHCR) y despliegue con verificación y reversión
+#   Pull Request hacia master → pruebas (SQLite y SQL Server en un contenedor) y construcción + escaneo Trivy de la imagen,
+#                               sin publicar ni desplegar nada
+#   push a master (el merge)  → lo mismo, y además publica la imagen en GHCR y despliega con verificación y reversión
 #
 # La configuración de preproducción (release.yml) no se toca.
 #
@@ -20,11 +21,6 @@ on:
     types: [opened, synchronize, reopened]
   push:
     branches: [master]
-
-# Un despliegue a la vez; uno nuevo espera al que está en curso en vez de cancelarlo a la mitad.
-concurrency:
-  group: despliegue-produccion
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -87,8 +83,6 @@ jobs:
     name: Construir y publicar la imagen
     runs-on: ubuntu-latest
     needs: pruebas
-    # Solo el merge a master publica y despliega; el Pull Request solo prueba.
-    if: github.event_name == 'push'
     permissions:
       contents: read
       packages: write
@@ -96,10 +90,16 @@ jobs:
       etiqueta: ${{ steps.meta.outputs.etiqueta }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - id: meta
-        run: echo "etiqueta=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        run: echo "etiqueta=sha-${COMMIT::12}" >> "$GITHUB_OUTPUT"
+        env:
+          # En un PR, el commit de la rama (no el merge sintético); en el push, el commit del merge en `master`.
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
+        if: github.event_name == 'push'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -125,7 +125,8 @@ jobs:
       - name: Comprobar el usuario sin privilegios y la zona horaria de la imagen
         run: |
           docker run --rm --entrypoint sh ${{ env.IMAGEN }}:escaneo -c 'test "$(id -u)" != "0" && echo "usuario: $(id -u)" && echo "TZ=$TZ" && test "$(date +%z)" = "-0400" && echo "hora: $(date)"'
-      - name: Publicar
+      - name: Publicar (solo tras el merge)
+        if: github.event_name == 'push'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -139,8 +140,13 @@ jobs:
     name: Desplegar y verificar
     runs-on: ubuntu-latest
     needs: imagen
+    # Solo el merge a master despliega; el Pull Request no toca producción.
     if: github.event_name == 'push'
     environment: produccion
+    # Un despliegue a la vez; uno nuevo espera al que está en curso en vez de cancelarlo a la mitad.
+    concurrency:
+      group: despliegue-produccion
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
