@@ -13,6 +13,7 @@ public class CancelacionServiceTests : IDisposable
     private readonly FacturaService _fac;
     private readonly CancelacionService _can;
     private readonly InventarioService _inv;
+    private readonly PagoService _pag;
     private readonly Usuario _lavador;
 
     public CancelacionServiceTests()
@@ -20,6 +21,7 @@ public class CancelacionServiceTests : IDisposable
         _fac = new FacturaService(_bd.Db, _bd.Reloj);
         _can = new CancelacionService(_bd.Db, _bd.Reloj);
         _inv = new InventarioService(_bd.Db, _bd.Reloj);
+        _pag = new PagoService(_bd.Db, _bd.Reloj);
         Assert.True(new CajaService(_bd.Db, _bd.Reloj).AbrirAsync("1000", "cajero1", Rol.Cajero).GetAwaiter().GetResult().Ok);
         _lavador = _bd.AgregarUsuario("lavador1", "Secreta123", Rol.Lavador, nombre: "Luis Lavador");
         Assert.True(_bd.Catalogo.RegistrarAsync(CampoDinero.Tarifa, Sencillo, Carro, "250", "admin1", Rol.Administrador).GetAwaiter().GetResult().Ok);
@@ -56,6 +58,34 @@ public class CancelacionServiceTests : IDisposable
     }
 
     private async Task<int> SolicitudPendienteDe(int facturaId) => (await _can.SolicitudPendienteAsync(facturaId))!.Id;
+
+    // ---------- Soporte de HU-41: pagar al lavador ----------
+    private Periodo UltimosTreintaDias => new(Periodo.Hoy(_bd.Reloj).AddDays(-29), Periodo.Hoy(_bd.Reloj));
+
+    private async Task<(Resultado Resultado, CalculoPago? Calculo)> Calcular(Usuario lavador) =>
+        await _pag.CalcularAsync(lavador.Id, UltimosTreintaDias, Rol.Administrador);
+
+    /// <summary>Calcula y confirma el pago del lavador, como lo hace la pantalla, y devuelve el id del pago.</summary>
+    private async Task<int> Pagar(Usuario lavador)
+    {
+        var (_, c) = await Calcular(lavador);
+        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c!.Periodo, c.Firma, "admin1", Rol.Administrador);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        _bd.Db.ChangeTracker.Clear();
+        return id!.Value;
+    }
+
+    private Task<List<DescuentoPendiente>> Descuentos(int lavadorId) =>
+        _bd.Db.DescuentosPendientes.AsNoTracking().Where(d => d.LavadorId == lavadorId).OrderBy(d => d.Id).ToListAsync();
+
+    /// <summary>Una factura con una lavada por lavador indicado (valor de pago 100 cada una).</summary>
+    private async Task<Factura> FacturarCon(params Usuario[] lavadores)
+    {
+        var lavadas = lavadores.Select(l => new LavadaFila { LavadoId = Sencillo, VehiculoId = Carro, LavadorId = l.Id }).ToArray();
+        var (r, id) = await _fac.GenerarAsync(new BorradorFactura(null, false, MetodoPago.Efectivo, null, lavadas, []), "cajero1", "Nombre cajero1", Rol.Cajero);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        return (await _fac.ObtenerAsync(id!.Value))!;
+    }
 
     // ---------- HU-37 solicitar la cancelación ----------
     [Fact] // criterios 1 y 2
@@ -404,5 +434,157 @@ public class CancelacionServiceTests : IDisposable
         Assert.Equal((TipoMovimiento.Entrada, f.Numero, f.Id), (cancelacion.Tipo, cancelacion.FacturaNumero, cancelacion.FacturaId));
         Assert.Equal((TipoMovimiento.Salida, f.Numero), (venta.Tipo, venta.FacturaNumero));
         Assert.Equal(OrigenMovimiento.Cancelacion, h[0].Origen); // la cancelación es lo más reciente
+    }
+
+    // ---------- HU-41 cancelar una factura con lavadas ya pagadas ----------
+    [Fact] // CP-HU41-01 (criterio 1, CL-11): sin la casilla se bloquea, tanto al cancelar como al solicitar y al aprobar
+    public async Task Sin_marcar_la_casilla_se_bloquea_la_cancelacion_de_una_factura_con_lavadas_pagadas()
+    {
+        var p = await NuevoProducto("Cera", existencias: 10);
+        var f = await Facturar(p, 2);
+        await Pagar(_lavador);
+
+        Assert.Equal(CancelacionService.LavadasPagadas, (await _can.CancelarDirectamenteAsync(f.Id, "Error", "admin1", Rol.Administrador)).Errores["General"]);
+        Assert.Equal(CancelacionService.LavadasPagadas, (await _can.SolicitarAsync(f.Id, "ana", Rol.Cajero)).Errores["General"]);
+
+        _bd.Db.ChangeTracker.Clear();
+        Assert.Equal(EstadoFactura.Generada, (await Recargar(f.Id)).Estado);
+        Assert.Equal(8, await Existencias(p));                      // no se tocó el almacén
+        Assert.Empty(await Descuentos(_lavador.Id));                 // ni se creó ningún descuento
+        Assert.Equal(0, await _bd.Db.Cancelaciones.CountAsync());
+        Assert.Equal(0, await _can.ContarPendientesAsync());
+    }
+
+    [Fact] // CP-HU41-02 (criterio 2, RF-118): con la casilla se crea un descuento por el valor de pago congelado de la lavada
+    public async Task Con_la_casilla_marcada_se_crea_un_descuento_por_el_valor_de_pago_congelado_de_cada_lavada_pagada()
+    {
+        var f = await Facturar();
+        await Pagar(_lavador);
+        // El valor de pago cambia después: el descuento usa el congelado al facturar (CL-26), no el vigente.
+        Assert.True((await _bd.Catalogo.ModificarAsync(CampoDinero.ValorPago, Sencillo, Carro, "150", "admin1", Rol.Administrador)).Ok);
+
+        var r = await _can.CancelarDirectamenteAsync(f.Id, "Error", "admin1", Rol.Administrador, descontarPagadas: true);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+
+        _bd.Db.ChangeTracker.Clear();
+        Assert.Equal(EstadoFactura.Cancelada, (await Recargar(f.Id)).Estado);
+        var lavada = await _bd.Db.FacturaLavadas.SingleAsync(l => l.FacturaId == f.Id);
+        var d = Assert.Single(await Descuentos(_lavador.Id));
+        Assert.Equal((100m, EstadoAjuste.Pendiente, lavada.Id, (int?)null), (d.Monto, d.Estado, d.OrigenFacturaLavadaId, d.PagoAplicadoId));
+        var bitacora = await _bd.Db.AuditLogs.SingleAsync(a => a.Accion == "Factura.Cancelar");
+        Assert.Contains("\"monto\":100", bitacora.ValorNuevo);
+    }
+
+    [Fact] // CP-HU41-02: el descuento se resta del siguiente pago del lavador (RF-126)
+    public async Task El_descuento_se_resta_del_siguiente_pago_del_lavador()
+    {
+        var f = await Facturar();
+        await Pagar(_lavador);
+        Assert.True((await _can.CancelarDirectamenteAsync(f.Id, "Error", "admin1", Rol.Administrador, descontarPagadas: true)).Ok);
+        await Facturar();
+        await Facturar();
+
+        var (_, c) = await Calcular(_lavador);
+        Assert.Equal((200m, 100m, 100m), (c!.MontoBruto, c.TotalDescuentos, c.MontoNeto));
+        var id = await Pagar(_lavador);
+        var d = Assert.Single(await Descuentos(_lavador.Id));
+        Assert.Equal((EstadoAjuste.Aplicado, (int?)id), (d.Estado, d.PagoAplicadoId));
+    }
+
+    [Fact] // CP-HU41-03 (criterio 3): la casilla viaja con la solicitud del cajero y el administrador decide al aprobar
+    public async Task La_casilla_esta_disponible_al_solicitar_y_el_administrador_la_confirma_al_aprobar()
+    {
+        var f = await Facturar();
+        await Pagar(_lavador);
+        Assert.True((await _can.SolicitarAsync(f.Id, "ana", Rol.Cajero, descontarPagadas: true)).Ok);
+        Assert.True((await _can.SolicitudPendienteAsync(f.Id))!.DescontarPagadas);
+        Assert.Empty(await Descuentos(_lavador.Id)); // pedir no descuenta nada todavía
+
+        // Sin indicar nada se respeta lo que marcó el cajero.
+        var r = await _can.ResolverAsync(await SolicitudPendienteDe(f.Id), true, "Error", "admin1", Rol.Administrador);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        Assert.Equal(100m, Assert.Single(await Descuentos(_lavador.Id)).Monto);
+    }
+
+    [Fact] // el administrador es quien decide: si desmarca la casilla que puso el cajero, se bloquea y la solicitud sigue pendiente
+    public async Task Si_el_administrador_desmarca_la_casilla_al_aprobar_se_bloquea_y_la_solicitud_sigue_pendiente()
+    {
+        var f = await Facturar();
+        await Pagar(_lavador);
+        await _can.SolicitarAsync(f.Id, "ana", Rol.Cajero, descontarPagadas: true);
+        var id = await SolicitudPendienteDe(f.Id);
+
+        var r = await _can.ResolverAsync(id, true, "Error", "admin1", Rol.Administrador, descontarPagadas: false);
+        Assert.Equal(CancelacionService.LavadasPagadas, r.Errores["General"]);
+        Assert.Equal(EstadoSolicitud.Pendiente, (await _can.SolicitudPendienteAsync(f.Id))!.Estado);
+        Assert.Equal(EstadoFactura.CancelacionSolicitada, (await Recargar(f.Id)).Estado);
+        Assert.Empty(await Descuentos(_lavador.Id));
+
+        Assert.True((await _can.ResolverAsync(id, true, "Error", "admin1", Rol.Administrador, descontarPagadas: true)).Ok); // marcándola sí
+        Assert.Single(await Descuentos(_lavador.Id));
+    }
+
+    [Fact] // la lavada se pagó después de la solicitud: al aprobar sin casilla se bloquea; rechazar sigue funcionando
+    public async Task Una_lavada_pagada_despues_de_la_solicitud_bloquea_la_aprobacion_sin_casilla_pero_se_puede_rechazar()
+    {
+        var f = await Facturar();
+        Assert.True((await _can.SolicitarAsync(f.Id, "ana", Rol.Cajero)).Ok);   // aún no está pagada: no hace falta la casilla
+        await Pagar(_lavador);
+        var id = await SolicitudPendienteDe(f.Id);
+
+        Assert.Equal(CancelacionService.LavadasPagadas, (await _can.ResolverAsync(id, true, "Error", "admin1", Rol.Administrador)).Errores["General"]);
+        Assert.True((await _can.ResolverAsync(id, false, null, "admin1", Rol.Administrador)).Ok);
+        Assert.Equal(EstadoFactura.Generada, (await Recargar(f.Id)).Estado);
+    }
+
+    [Fact] // CP-HU41-04: sin lavadas pagadas no hace falta la casilla; marcarla tampoco crea descuentos
+    public async Task Una_factura_sin_lavadas_pagadas_se_cancela_sin_casilla_y_marcarla_no_crea_descuentos()
+    {
+        var sin = await Facturar();
+        var con = await Facturar();
+        Assert.True((await _can.CancelarDirectamenteAsync(sin.Id, "Error", "admin1", Rol.Administrador)).Ok);
+        Assert.True((await _can.CancelarDirectamenteAsync(con.Id, "Error", "admin1", Rol.Administrador, descontarPagadas: true)).Ok);
+        Assert.Empty(await Descuentos(_lavador.Id));
+    }
+
+    [Fact] // un descuento por cada lavada pagada; la lavada no pagada de la misma factura sale de los pendientes (HU-42 criterio 2)
+    public async Task Solo_las_lavadas_pagadas_generan_descuento_y_las_no_pagadas_salen_de_los_pendientes()
+    {
+        var otro = _bd.AgregarUsuario("lavador2", "Secreta123", Rol.Lavador, nombre: "Pedro Lavador");
+        var f = await FacturarCon(_lavador, otro);
+        await Pagar(_lavador);                                   // solo Luis cobra; la lavada de Pedro sigue pendiente
+        Assert.Single((await Calcular(otro)).Calculo!.Lavadas);
+
+        Assert.True((await _can.CancelarDirectamenteAsync(f.Id, "Error", "admin1", Rol.Administrador, descontarPagadas: true)).Ok);
+
+        Assert.Equal(100m, Assert.Single(await Descuentos(_lavador.Id)).Monto);
+        Assert.Empty(await Descuentos(otro.Id));                 // nada que recuperar a quien no cobró
+        Assert.Empty((await Calcular(otro)).Calculo!.Lavadas);   // su lavada cancelada ya no se le paga
+    }
+
+    [Fact] // un pago revertido libera sus lavadas: ya no cuentan como pagadas y no hace falta la casilla
+    public async Task Si_el_pago_se_revirtio_la_lavada_ya_no_esta_pagada_y_se_cancela_sin_casilla()
+    {
+        var f = await Facturar();
+        var pago = await Pagar(_lavador);
+        Assert.True((await _pag.RevertirAsync(pago, "admin1", Rol.Administrador)).Ok);
+        _bd.Db.ChangeTracker.Clear();
+
+        Assert.Empty(await _can.LavadasPagadasAsync(f.Id));
+        Assert.True((await _can.CancelarDirectamenteAsync(f.Id, "Error", "admin1", Rol.Administrador)).Ok);
+        Assert.Empty(await Descuentos(_lavador.Id));
+    }
+
+    [Fact] // la consulta de lavadas pagadas solo ve las que están en un pago vigente
+    public async Task La_consulta_de_lavadas_pagadas_solo_ve_las_de_pagos_vigentes()
+    {
+        var primera = await Facturar();
+        var segunda = await Facturar();
+        await Pagar(_lavador);                    // el pago incluye las dos primeras
+        var nueva = await Facturar();             // se factura después: sigue pendiente
+
+        Assert.Single(await _can.LavadasPagadasAsync(primera.Id));
+        Assert.Single(await _can.LavadasPagadasAsync(segunda.Id));
+        Assert.Empty(await _can.LavadasPagadasAsync(nueva.Id));
     }
 }

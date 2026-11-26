@@ -840,6 +840,9 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("DescontarPagadas")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Estado")
                         .IsConcurrencyToken()
                         .IsRequired()
