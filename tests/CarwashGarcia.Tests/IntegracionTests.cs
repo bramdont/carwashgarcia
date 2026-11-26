@@ -241,6 +241,23 @@ public class IntegracionTests : IClassFixture<AppFactory>
         Assert.Equal(new[] { "Usuario.Crear", "Usuario.Desactivar", "Usuario.Editar", "Usuario.Reactivar", "Usuario.RestablecerContrasena" }, acciones.Order());
     }
 
+    [Fact] // CP-HU06-02: reactivar desde la edición de la cuenta
+    public async Task Reactivar_desde_la_edicion_de_la_cuenta_devuelve_el_acceso()
+    {
+        var (admin, _) = await Sesion(Rol.Administrador);
+        var (_, usuario) = await Sesion(Rol.Cajero);
+        var id = _app.Servicio(sp => sp.GetRequiredService<AppDbContext>().Usuarios.Single(u => u.NombreUsuario == usuario).Id);
+        var url = $"/Usuarios/Editar?id={id}";
+
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url + "&handler=Desactivar")).StatusCode);
+        Assert.Contains("Reactivar cuenta", await admin.TextoAsync(url));
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url + "&handler=Reactivar")).StatusCode);
+
+        Assert.DoesNotContain("Reactivar cuenta", await admin.TextoAsync(url));
+        var acciones = _app.Servicio(sp => sp.GetRequiredService<AppDbContext>().AuditLogs.Where(a => a.EntidadId == id.ToString()).Select(a => a.Accion).ToList());
+        Assert.Contains("Usuario.Reactivar", acciones);
+    }
+
     [Fact]
     public async Task El_listado_vacio_muestra_el_estado_vacio()
     {
