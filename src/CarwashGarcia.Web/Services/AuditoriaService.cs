@@ -1,5 +1,7 @@
 using CarwashGarcia.Web.Data;
 using CarwashGarcia.Web.Domain;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarwashGarcia.Web.Services;
@@ -25,6 +27,24 @@ public class AuditoriaService(AppDbContext db)
     public const string SoloAdministrador = "Solo el administrador puede consultar la bitácora.";
     public const string RangoInvalido = "La fecha inicial no puede ser posterior a la final.";
     public const int TamanoPagina = 50;
+
+    private static readonly JsonSerializerOptions SinEscapes = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>
+    /// Valor anterior o nuevo tal como se lee en pantalla: los servicios guardan JSON con los acentos escapados
+    /// («Auditor\u00EDa»); aquí se muestran como texto normal («Auditoría»). El registro guardado no cambia. Si el valor no
+    /// es JSON se devuelve igual. Razor codifica el resultado al mostrarlo, así que quitar los escapes no abre inyección de HTML.
+    /// </summary>
+    public static string? Legible(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor)) return valor;
+        try
+        {
+            using var doc = JsonDocument.Parse(valor);
+            return JsonSerializer.Serialize(doc.RootElement, SinEscapes);
+        }
+        catch (JsonException) { return valor; }
+    }
 
     /// <summary>
     /// Registros que cumplen los filtros, paginados. Usuario se busca por coincidencia parcial y sin distinguir mayúsculas;

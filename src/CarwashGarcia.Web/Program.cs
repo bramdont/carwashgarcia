@@ -27,6 +27,7 @@ builder.Services.AddScoped<CancelacionService>();
 builder.Services.AddScoped<CierreService>();
 builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<PagoService>();
+builder.Services.AddScoped<LavadorService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -80,6 +81,8 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizeFolder("/Auditoria", Policies.Administrador);
     // Pago a lavadores (EP-09): exclusivo del administrador (RF-75, RN-36).
     o.Conventions.AuthorizeFolder("/Pagos", Policies.Administrador);
+    // Lavadas de cualquier lavador y visibilidad de montos (EP-10, HU-66 y HU-67): solo el administrador.
+    o.Conventions.AuthorizeFolder("/Lavadores", Policies.Administrador);
 });
 
 var app = builder.Build();

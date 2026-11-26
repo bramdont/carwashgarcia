@@ -165,6 +165,24 @@ public class PagoServiceTests : IDisposable
         Assert.Single((await Calcular(inactivo)).Lavadas);
     }
 
+    [Fact] // CP-HU05-04, CP-HU06-04, CL-27: desactivar y reactivar con las operaciones reales del administrador
+    public async Task CP_HU05_04_y_CP_HU06_04_Un_lavador_inactivo_sale_de_pagos_y_al_reactivarlo_vuelve_con_sus_pendientes()
+    {
+        var lavador = _bd.AgregarUsuario("ana", "Secreta123", Rol.Lavador, nombre: "Ana Pendiente");
+        var admin = _bd.AgregarUsuario("admin9", "Secreta123", Rol.Administrador);
+        await Facturar(lavador);
+
+        Assert.True((await _bd.Usuarios.DesactivarAsync(lavador.Id, admin.Id, "admin9")).Ok);
+        _bd.Db.ChangeTracker.Clear();
+        Assert.DoesNotContain(await _pag.LavadoresActivosAsync(), l => l.Id == lavador.Id);
+        Assert.Equal(PagoService.LavadorNoDisponible, (await _pag.CalcularAsync(lavador.Id, Ultimos(7), Rol.Administrador)).Resultado.Errores["LavadorId"]);
+
+        Assert.True((await _bd.Usuarios.ReactivarAsync(lavador.Id, "admin9")).Ok);
+        _bd.Db.ChangeTracker.Clear();
+        Assert.Contains(await _pag.LavadoresActivosAsync(), l => l.Id == lavador.Id);
+        Assert.Single((await Calcular(lavador)).Lavadas); // la lavada de antes sigue pendiente
+    }
+
     [Fact] // CP-HU54-03, RN-40, S-35
     public void CP_HU54_03_Los_atajos_cuentan_el_dia_de_hoy()
     {
