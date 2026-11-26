@@ -547,6 +547,22 @@ public class CancelacionServiceTests : IDisposable
         Assert.Empty(await Descuentos(_lavador.Id));
     }
 
+    [Fact] // CP-HU42-04 (HU-42 criterio 4): la cancelación real oculta la lavada al lavador y el administrador la sigue viendo con el motivo
+    public async Task CP_HU42_04_Las_lavadas_canceladas_se_ocultan_al_lavador_pero_el_administrador_las_ve()
+    {
+        var lav = new LavadorService(_bd.Db, _bd.Cfg, _bd.Reloj);
+        var f = await Facturar();
+        Assert.Single((await lav.PortalAsync(_lavador.Id, Rol.Lavador, UltimosTreintaDias)).Portal!.Lavadas); // antes de cancelar sí la ve
+
+        Assert.True((await _can.CancelarDirectamenteAsync(f.Id, "Oculta", "admin1", Rol.Administrador)).Ok);
+
+        Assert.Empty((await lav.PortalAsync(_lavador.Id, Rol.Lavador, UltimosTreintaDias)).Portal!.Lavadas);
+        var (r, filas) = await lav.LavadasDeLavadorAsync(_lavador.Id, UltimosTreintaDias, Rol.Administrador);
+        Assert.True(r.Ok);
+        var fila = Assert.Single(filas);
+        Assert.Equal((EstadoLavada.Cancelada, "Oculta", f.Numero), (fila.Estado, fila.MotivoCancelacion, fila.FacturaNumero));
+    }
+
     [Fact] // un descuento por cada lavada pagada; la lavada no pagada de la misma factura sale de los pendientes (HU-42 criterio 2)
     public async Task Solo_las_lavadas_pagadas_generan_descuento_y_las_no_pagadas_salen_de_los_pendientes()
     {
