@@ -1,0 +1,66 @@
+@page
+@inject PagoService Pagos
+@{ ViewData["Title"] = "Historial de pagos"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public int? LavadorId { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    public List<LavadorOpcion> Lavadores { get; private set; } = [];
+    public List<PagoResumen> Filas { get; private set; } = [];
+
+    const string EtiquetaFechas = "Fecha del pago";
+
+    public async Task OnGetAsync()
+    {
+        Lavadores = await Pagos.LavadoresAsync();
+        if (Desde is { } d && Hasta is { } h && d > h) { ModelState.AddModelError("", Periodo.RangoInvalido); return; }
+        Filas = await Pagos.HistorialAsync(LavadorId, Desde, Hasta);
+    }
+}
+
+<div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Historial de pagos</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Pagos vigentes a lavadores, del más reciente al más antiguo. Los revertidos se consultan aparte.</p>
+    </div>
+    <div class="flex shrink-0 gap-space-xs">
+        <a asp-page="Revertidos" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">undo</span> Pagos revertidos</a>
+        <a asp-page="Index" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">paid</span> Nuevo pago</a>
+    </div>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+<partial name="_FiltroPagos" model="new FiltroPagos(Lavadores, LavadorId, Desde, Hasta, EtiquetaFechas)" />
+
+<div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[900px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Pago</th><th class="px-space-md">Fecha</th><th class="px-space-md">Lavador</th><th class="px-space-md">Periodo</th>
+                <th class="px-space-md text-right">Lavadas</th><th class="px-space-md text-right">Bruto</th><th class="px-space-md text-right">Descuentos</th>
+                <th class="px-space-md text-right">Reintegros</th><th class="px-space-md text-right">Neto</th><th class="px-space-md"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Filas)
+            {
+                <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">n.º @p.Id</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@p.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md">@p.LavadorNombre</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@p.PeriodoTexto</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@p.Lavadas</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.MontoBruto)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.DescuentosAplicados)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.ReintegrosAplicados)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular font-semibold">@Dinero.Formato(p.MontoNeto)</td>
+                    <td class="px-space-md text-right"><a asp-page="Detalle" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Ver</a></td>
+                </tr>
+            }
+            @if (Filas.Count == 0)
+            {
+                <tr><td colspan="10" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay pagos que coincidan.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

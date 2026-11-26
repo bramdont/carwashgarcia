@@ -13,7 +13,6 @@ public class AuditoriaServiceTests : IDisposable
     public AuditoriaServiceTests()
     {
         _s = new AuditoriaService(_t.Db);
-        _t.Db.AuditLogs.RemoveRange(_t.Db.AuditLogs); // parte de una bitácora vacía (las semillas no deberían escribir, pero por si acaso)
         _t.Db.AuditLogs.AddRange(
             AuditLog.Nuevo(Base.AddDays(-2), "admin", "Usuario.Crear", "Usuario", "2", null, """{"nombre":"Ana"}"""),
             AuditLog.Nuevo(Base.AddDays(-1), "Admin.Dos", "Producto.CambiarPrecio", "Producto", "7", """{"precio":100}""", """{"precio":120}"""),
