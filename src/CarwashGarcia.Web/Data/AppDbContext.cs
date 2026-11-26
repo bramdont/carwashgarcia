@@ -27,6 +27,11 @@ public class AppDbContext : DbContext
     public DbSet<SolicitudCancelacion> SolicitudesCancelacion => Set<SolicitudCancelacion>();
     public DbSet<Cancelacion> Cancelaciones => Set<Cancelacion>();
     public DbSet<CierreCaja> Cierres => Set<CierreCaja>();
+    public DbSet<PagoLavador> PagosLavador => Set<PagoLavador>();
+    public DbSet<PagoLavadorLavada> PagoLavadorLavadas => Set<PagoLavadorLavada>();
+    public DbSet<PagoRevertido> PagosRevertidos => Set<PagoRevertido>();
+    public DbSet<DescuentoPendiente> DescuentosPendientes => Set<DescuentoPendiente>();
+    public DbSet<ReintegroPendiente> ReintegrosPendientes => Set<ReintegroPendiente>();
 
     // Las facturas generadas no se pueden modificar (RNF-05, HU-36, CL-08): ni sus líneas ni sus importes.
     // Solo puede cambiar el estado, y solo hacia la cancelación.
@@ -49,6 +54,31 @@ public class AppDbContext : DbContext
                     throw new InvalidOperationException("Las facturas generadas no se pueden modificar.");
                 case Cancelacion:
                     throw new InvalidOperationException("Las cancelaciones son un registro histórico: no se modifican ni se borran.");
+                case AuditLog:
+                    throw new InvalidOperationException("La bitácora es de solo inserción: sus registros no se modifican ni se borran (RNF-16).");
+                case PagoRevertido:
+                    throw new InvalidOperationException("Los pagos revertidos son un registro histórico: no se modifican ni se borran.");
+                case PagoLavador when e.State == EntityState.Deleted:
+                case PagoLavadorLavada when e.State == EntityState.Deleted:
+                case DescuentoPendiente when e.State == EntityState.Deleted:
+                case ReintegroPendiente when e.State == EntityState.Deleted:
+                    throw new InvalidOperationException("Los pagos a lavadores, sus descuentos y sus reintegros no se borran: se revierten o se anulan.");
+                case PagoLavador p:
+                    // Un pago registrado solo puede pasar de vigente a revertido (RF-84); sus montos y lavadas no cambian.
+                    SoloCambian(e, nameof(PagoLavador.Estado));
+                    if ((EstadoPago)e.Property(nameof(PagoLavador.Estado)).OriginalValue! != EstadoPago.Vigente || p.Estado != EstadoPago.Revertido)
+                        throw new InvalidOperationException("Un pago solo puede pasar de vigente a revertido.");
+                    break;
+                case PagoLavadorLavada l:
+                    SoloCambian(e, nameof(PagoLavadorLavada.Vigente));
+                    if (l.Vigente) throw new InvalidOperationException("Una lavada de un pago revertido no vuelve a ese pago.");
+                    break;
+                case DescuentoPendiente or ReintegroPendiente:
+                    // El monto y el origen no cambian; un ajuste anulado es definitivo (RF-142).
+                    SoloCambian(e, "Estado", "PagoAplicadoId", "PagoRevertidoAnuloId");
+                    if ((EstadoAjuste)e.Property("Estado").OriginalValue! == EstadoAjuste.Anulado)
+                        throw new InvalidOperationException("Un descuento o reintegro anulado no cambia de estado.");
+                    break;
                 case Factura when e.State == EntityState.Deleted:
                     throw new InvalidOperationException("Las facturas generadas no se pueden eliminar.");
                 case Factura f:
@@ -60,6 +90,12 @@ public class AppDbContext : DbContext
                     break;
             }
         }
+    }
+
+    private static void SoloCambian(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry e, params string[] permitidas)
+    {
+        foreach (var p in e.Properties.Where(p => p.IsModified && !permitidas.Contains(p.Metadata.Name)))
+            throw new InvalidOperationException($"{e.Metadata.ClrType.Name}: el dato {p.Metadata.Name} no se puede modificar.");
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -237,6 +273,84 @@ public class AppDbContext : DbContext
             e.Property(x => x.AutorizadaPor).HasMaxLength(50).IsRequired();
             e.HasIndex(x => x.FacturaId).IsUnique(); // una factura se cancela una sola vez
             e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ---------- EP-09 Pago a lavadores ----------
+        b.Entity<PagoLavador>(e =>
+        {
+            e.ToTable("PagosLavador");
+            e.Property(x => x.LavadorNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.RegistradoPor).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            // Si dos administradores revierten el mismo pago a la vez, uno solo gana.
+            e.Property(x => x.Estado).IsConcurrencyToken();
+            foreach (var p in new[] { nameof(PagoLavador.MontoBruto), nameof(PagoLavador.DescuentosAplicados), nameof(PagoLavador.ReintegrosAplicados), nameof(PagoLavador.MontoNeto) })
+                e.Property(p).HasPrecision(18, 2);
+            e.HasIndex(x => new { x.LavadorId, x.FechaUtc });
+            e.HasIndex(x => x.FechaUtc);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.LavadorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lavadas).WithOne().HasForeignKey(x => x.PagoId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<PagoLavadorLavada>(e =>
+        {
+            e.Property(x => x.ValorPago).HasPrecision(18, 2);
+            // Una lavada está en a lo sumo un pago vigente: la base impide pagarla dos veces (RN-34), aunque dos administradores
+            // paguen a la vez. Al revertir el pago la fila deja de ser vigente y la lavada se puede volver a pagar.
+            e.HasIndex(x => x.FacturaLavadaId, "IX_PagoLavadorLavadas_FacturaLavadaId_Vigente").IsUnique().HasFilter("\"Vigente\" = 1");
+            e.HasIndex(x => x.FacturaLavadaId);
+            e.HasOne<FacturaLavada>().WithMany().HasForeignKey(x => x.FacturaLavadaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<PagoRevertido>(e =>
+        {
+            e.ToTable("PagosRevertidos");
+            e.Property(x => x.LavadorNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.RegistradoPor).HasMaxLength(50).IsRequired();
+            e.Property(x => x.RevertidoPor).HasMaxLength(50).IsRequired();
+            foreach (var p in new[] { nameof(PagoRevertido.MontoBruto), nameof(PagoRevertido.DescuentosAplicados), nameof(PagoRevertido.ReintegrosAplicados), nameof(PagoRevertido.MontoNeto) })
+                e.Property(p).HasPrecision(18, 2);
+            e.HasIndex(x => x.PagoId).IsUnique(); // un pago se revierte una sola vez
+            e.HasIndex(x => x.FechaReversionUtc);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.LavadorId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<DescuentoPendiente>(e =>
+        {
+            e.ToTable("DescuentosPendientes");
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            // Si dos pagos intentan restar el mismo descuento a la vez, uno solo lo aplica.
+            e.Property(x => x.Estado).IsConcurrencyToken();
+            e.HasIndex(x => new { x.LavadorId, x.Estado });
+            // Una lavada cancelada origina a lo sumo un descuento, y un reintegro a lo sumo un descuento contrario.
+            e.HasIndex(x => x.OrigenFacturaLavadaId).IsUnique().HasFilter("\"OrigenFacturaLavadaId\" IS NOT NULL");
+            e.HasIndex(x => x.OrigenReintegroId).IsUnique().HasFilter("\"OrigenReintegroId\" IS NOT NULL");
+            e.HasIndex(x => x.PagoAplicadoId);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.LavadorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<FacturaLavada>().WithMany().HasForeignKey(x => x.OrigenFacturaLavadaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ReintegroPendiente>().WithMany().HasForeignKey(x => x.OrigenReintegroId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoRevertidoOrigenId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoAplicadoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoRevertidoAnuloId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<ReintegroPendiente>(e =>
+        {
+            e.ToTable("ReintegrosPendientes");
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            e.Property(x => x.Estado).IsConcurrencyToken();
+            e.HasIndex(x => new { x.LavadorId, x.Estado });
+            e.HasIndex(x => x.OrigenDescuentoId).IsUnique(); // un descuento origina a lo sumo un reintegro
+            e.HasIndex(x => x.PagoAplicadoId);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.LavadorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<DescuentoPendiente>().WithMany().HasForeignKey(x => x.OrigenDescuentoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoRevertidoOrigenId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoAplicadoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoRevertidoAnuloId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Secuencia>(e =>

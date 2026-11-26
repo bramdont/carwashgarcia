@@ -1,0 +1,56 @@
+@page
+@inject PagoService Pagos
+@{ ViewData["Title"] = "Pagos revertidos"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public int? LavadorId { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    public List<LavadorOpcion> Lavadores { get; private set; } = [];
+    public List<PagoRevertido> Filas { get; private set; } = [];
+
+    const string EtiquetaFechas = "Fecha de la reversión";
+
+    public async Task OnGetAsync()
+    {
+        Lavadores = await Pagos.LavadoresAsync();
+        if (Desde is { } d && Hasta is { } h && d > h) { ModelState.AddModelError("", Periodo.RangoInvalido); return; }
+        Filas = await Pagos.RevertidosAsync(LavadorId, Desde, Hasta);
+    }
+}
+
+<a asp-page="Historial" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Historial de pagos</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Pagos revertidos</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Pagos anulados por un administrador. Se guardan aparte del historial con la fecha de la reversión y quién la hizo.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+<partial name="_FiltroPagos" model="new FiltroPagos(Lavadores, LavadorId, Desde, Hasta, EtiquetaFechas)" />
+
+<div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[900px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Pago</th><th class="px-space-md">Revertido el</th><th class="px-space-md">Por</th><th class="px-space-md">Lavador</th>
+                <th class="px-space-md">Periodo</th><th class="px-space-md">Pagado el</th><th class="px-space-md text-right">Neto</th><th class="px-space-md"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Filas)
+            {
+                <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">n.º @p.PagoId</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@p.FechaReversionUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@p.RevertidoPor</td>
+                    <td class="px-space-md">@p.LavadorNombre</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@(new Periodo(p.Desde, p.Hasta).Texto)</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@p.FechaPagoUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.MontoNeto)</td>
+                    <td class="px-space-md text-right"><a asp-page="Detalle" asp-route-id="@p.PagoId" class="cg-btn-secondary !px-3 !py-1.5">Ver</a></td>
+                </tr>
+            }
+            @if (Filas.Count == 0)
+            {
+                <tr><td colspan="8" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay pagos revertidos que coincidan.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,23 @@
+@model FiltroPagos
+@* Filtro del historial de pagos y de los pagos revertidos: por lavador (también los inactivos) y por fechas. *@
+<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-4 sm:items-end">
+    <div>
+        <label for="LavadorId" class="cg-label">Lavador</label>
+        <select id="LavadorId" name="LavadorId" class="cg-input">
+            <option value="">Todos</option>
+            @foreach (var l in Model.Lavadores) { <option value="@l.Id" selected="@(l.Id == Model.LavadorId)">@l.Nombre@(l.Activo ? "" : " (inactivo)")</option> }
+        </select>
+    </div>
+    <div>
+        <label for="Desde" class="cg-label">@Model.EtiquetaFechas: desde</label>
+        <input id="Desde" name="Desde" type="date" value="@Model.Desde?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div>
+        <label for="Hasta" class="cg-label">hasta</label>
+        <input id="Hasta" name="Hasta" type="date" value="@Model.Hasta?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div class="flex gap-space-xs">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Buscar</button>
+        <a href="?" class="cg-btn-secondary">Limpiar</a>
+    </div>
+</form>

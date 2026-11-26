@@ -25,6 +25,8 @@ builder.Services.AddScoped<CajaService>();
 builder.Services.AddScoped<FacturaService>();
 builder.Services.AddScoped<CancelacionService>();
 builder.Services.AddScoped<CierreService>();
+builder.Services.AddScoped<AuditoriaService>();
+builder.Services.AddScoped<PagoService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -74,6 +76,10 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizeFolder("/Cierre", Policies.Cajero);
     // Bandeja de solicitudes (cancelaciones y cierres pendientes): solo el administrador las resuelve.
     o.Conventions.AuthorizeFolder("/Solicitudes", Policies.Administrador);
+    // Bitácora de auditoría (EP-11, HU-70): consulta exclusiva del administrador.
+    o.Conventions.AuthorizeFolder("/Auditoria", Policies.Administrador);
+    // Pago a lavadores (EP-09): exclusivo del administrador (RF-75, RN-36).
+    o.Conventions.AuthorizeFolder("/Pagos", Policies.Administrador);
 });
 
 var app = builder.Build();
