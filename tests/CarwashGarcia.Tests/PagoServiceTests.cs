@@ -6,8 +6,8 @@ namespace CarwashGarcia.Tests;
 
 /// <summary>
 /// EP-09 Pago a lavadores (HU-54 a HU-60) sobre la base real (SQLite en memoria). Los nombres de las pruebas siguen los casos
-/// de prueba de Jira (CP-HU54-01 …). Los descuentos por cancelar una factura con lavadas pagadas los crea HU-41: aquí se crean
-/// con <see cref="DescuentoPendiente.PorCancelacion"/>, que es lo que esa historia debe usar.
+/// de prueba de Jira (CP-HU54-01 …). Los descuentos por cancelar una factura con lavadas pagadas los crea HU-41 al cancelar
+/// con la casilla «Cancelar y descontar del pago siguiente» (<see cref="CancelarDescontando"/>).
 /// </summary>
 public class PagoServiceTests : IDisposable
 {
@@ -97,15 +97,13 @@ public class PagoServiceTests : IDisposable
         _bd.Db.ChangeTracker.Clear();
     }
 
-    /// <summary>Lo que hará HU-41 al cancelar una factura con lavadas ya pagadas: un descuento por cada una.</summary>
-    private async Task<DescuentoPendiente> DescuentoPorCancelacion(Factura f)
+    /// <summary>Cancela una factura con lavadas ya pagadas marcando la casilla (HU-41) y devuelve el descuento que se creó.</summary>
+    private async Task<DescuentoPendiente> CancelarDescontando(Factura f)
     {
-        var lavada = await _bd.Db.FacturaLavadas.AsNoTracking().SingleAsync(l => l.FacturaId == f.Id);
-        var d = DescuentoPendiente.PorCancelacion(lavada, _bd.Reloj.Ahora.UtcDateTime);
-        _bd.Db.DescuentosPendientes.Add(d);
-        await _bd.Db.SaveChangesAsync();
+        Assert.True((await _can.CancelarDirectamenteAsync(f.Id, "Error del cajero", "admin1", Rol.Administrador, descontarPagadas: true)).Ok);
         _bd.Db.ChangeTracker.Clear();
-        return d;
+        var lavada = await _bd.Db.FacturaLavadas.AsNoTracking().SingleAsync(l => l.FacturaId == f.Id);
+        return await _bd.Db.DescuentosPendientes.AsNoTracking().SingleAsync(d => d.OrigenFacturaLavadaId == lavada.Id);
     }
 
     private Task<DescuentoPendiente> Descuento(int id) => _bd.Db.DescuentosPendientes.AsNoTracking().SingleAsync(d => d.Id == id);
@@ -248,7 +246,7 @@ public class PagoServiceTests : IDisposable
         Assert.True((await _bd.Catalogo.ModificarAsync(CampoDinero.ValorPago, Sencillo, Carro, "999", "admin1", Rol.Administrador)).Ok);
         var vieja = await Facturar(_pedro);
         await Pagar(_pedro);
-        await Cancelar(vieja);
+        await CancelarDescontando(vieja); // la lavada pagada de Pedro genera su propio descuento; los de Luis se agregan a mano
         _bd.Db.DescuentosPendientes.Add(new DescuentoPendiente { LavadorId = _luis.Id, Monto = 50m, FechaUtc = _bd.Reloj.Ahora.UtcDateTime });
         await _bd.Db.SaveChangesAsync();
         var d = await _bd.Db.DescuentosPendientes.AsNoTracking().SingleAsync(x => x.LavadorId == _luis.Id);
@@ -270,8 +268,7 @@ public class PagoServiceTests : IDisposable
         var f = await Facturar(_luis, (Profundo, Carro));
         var pagada = await Facturar(_luis);
         await Pagar(_luis);
-        await Cancelar(pagada);
-        var d = await DescuentoPorCancelacion(pagada);
+        var d = await CancelarDescontando(pagada);
         var nueva = await Facturar(_luis, (Sencillo, Motor));
 
         var c = await Calcular(_luis);
@@ -349,10 +346,10 @@ public class PagoServiceTests : IDisposable
         var f2 = await FacturarEl(Local(Hoy.AddDays(-1), 9), _luis);
         var otra = await Facturar(_pedro);
         await Pagar(_pedro);
-        await Cancelar(otra);
+        await CancelarDescontando(otra); // la lavada pagada de Pedro genera su propio descuento; el de Luis se agrega a mano
         _bd.Db.DescuentosPendientes.Add(new DescuentoPendiente { LavadorId = _luis.Id, Monto = 30m, FechaUtc = _bd.Reloj.Ahora.UtcDateTime });
         await _bd.Db.SaveChangesAsync();
-        var d = await _bd.Db.DescuentosPendientes.AsNoTracking().SingleAsync();
+        var d = await _bd.Db.DescuentosPendientes.AsNoTracking().SingleAsync(x => x.LavadorId == _luis.Id);
         _bd.Db.ReintegrosPendientes.Add(new ReintegroPendiente { LavadorId = _luis.Id, Monto = 5m, FechaUtc = _bd.Reloj.Ahora.UtcDateTime, OrigenDescuentoId = d.Id, PagoRevertidoOrigenId = (await _bd.Db.PagosLavador.SingleAsync()).Id });
         await _bd.Db.SaveChangesAsync();
         _bd.Db.ChangeTracker.Clear();
@@ -474,8 +471,7 @@ public class PagoServiceTests : IDisposable
     {
         var pagada = await Facturar(_luis);
         await Pagar(_luis);
-        await Cancelar(pagada);
-        var d = await DescuentoPorCancelacion(pagada);
+        var d = await CancelarDescontando(pagada);
         var f = await Facturar(_luis, (Profundo, Carro));
         var id = await Pagar(_luis);
 
@@ -519,7 +515,7 @@ public class PagoServiceTests : IDisposable
         var buena = await Facturar(_luis);
         var cancelada = await Facturar(_luis, (Profundo, Carro));
         var id = await Pagar(_luis);
-        await Cancelar(cancelada); // HU-41 aún no crea el descuento: sin descuento, solo se comprueba qué vuelve a pendientes
+        await CancelarDescontando(cancelada); // el descuento se anula con la reversión (HU-60); aquí se comprueba qué vuelve a pendientes
         await Revertir(id);
 
         var c = await Calcular(_luis);
@@ -534,8 +530,7 @@ public class PagoServiceTests : IDisposable
     {
         var pagada = await Facturar(_luis);
         await Pagar(_luis);               // P1 paga la lavada
-        await Cancelar(pagada);
-        var d = await DescuentoPorCancelacion(pagada);
+        var d = await CancelarDescontando(pagada);
         await Facturar(_luis, (Profundo, Carro));
         var p2 = await Pagar(_luis);      // P2 resta el descuento: 180 − 100 = 80
         await SaldoCuadra(_luis);
@@ -569,8 +564,7 @@ public class PagoServiceTests : IDisposable
     {
         var f = await Facturar(_luis);
         var p = await Pagar(_luis);
-        await Cancelar(f);
-        var d = await DescuentoPorCancelacion(f);
+        var d = await CancelarDescontando(f);
         await SaldoCuadra(_luis);
 
         await Revertir(p);
@@ -656,8 +650,7 @@ public class PagoServiceTests : IDisposable
     {
         var f = await Facturar(_luis);
         var p = await Pagar(_luis);
-        await Cancelar(f);
-        var d = await DescuentoPorCancelacion(f);
+        var d = await CancelarDescontando(f);
         await Revertir(p);
 
         var db = _bd.Db;
@@ -701,8 +694,7 @@ public class PagoServiceTests : IDisposable
     {
         var f = await Facturar(_luis);
         var p1 = await Pagar(_luis);
-        await Cancelar(f);
-        var d = await DescuentoPorCancelacion(f);
+        var d = await CancelarDescontando(f);
         await Facturar(_luis, (Profundo, Carro));
         var p2 = await Pagar(_luis); // 180 − 100
         Assert.Equal((EstadoAjuste.Aplicado, (int?)p2), ((await Descuento(d.Id)).Estado, (await Descuento(d.Id)).PagoAplicadoId));
