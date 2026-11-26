@@ -45,6 +45,8 @@ public static class Menu
         new("Cierre de caja", "/Cierre/Index", "account_balance", [Rol.Administrador, Rol.Cajero]),
         new("Bandeja de solicitudes", "/Solicitudes/Index", "inbox", [Rol.Administrador]),
         new("Almacén", "/Almacen/Index", "inventory_2", [Rol.Administrador, Rol.Cajero]),
+        new("Pago a lavadores", "/Pagos/Index", "paid", [Rol.Administrador]),
+        new("Historial de pagos", "/Pagos/Historial", "request_quote", [Rol.Administrador]),
         new("Tipos de lavado", "/Catalogos/Tipos", "local_car_wash", [Rol.Administrador], Tipo: "lavado"),
         new("Tipos de vehículo", "/Catalogos/Tipos", "directions_car", [Rol.Administrador], Tipo: "vehiculo"),
         new("Datos del negocio", "/Catalogos/Negocio", "storefront", [Rol.Administrador]),

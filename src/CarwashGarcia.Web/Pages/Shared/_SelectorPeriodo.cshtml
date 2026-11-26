@@ -1,0 +1,28 @@
+@model SelectorPeriodo
+@*
+    Selector de periodo común: calendario (desde/hasta) y atajos que cuentan el día de hoy (RN-40).
+    Lo usan el pago a lavadores (HU-54) y el historial del lavador (HU-62). Va dentro de un formulario GET:
+    cada atajo es un botón que envía Atajo=<clave> y el servidor calcula las fechas.
+*@
+<fieldset class="flex flex-col gap-space-xs" data-selector-periodo>
+    <legend class="cg-label">Periodo</legend>
+    <div class="flex flex-wrap items-end gap-space-sm">
+        <div>
+            <label for="Desde" class="sr-only">Desde</label>
+            <input id="Desde" name="Desde" type="date" value="@Model.Periodo.Desde.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" aria-label="Desde" />
+        </div>
+        <span class="pb-2 text-on-surface-variant">a</span>
+        <div>
+            <label for="Hasta" class="sr-only">Hasta</label>
+            <input id="Hasta" name="Hasta" type="date" value="@Model.Periodo.Hasta.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" aria-label="Hasta" />
+        </div>
+        <div class="flex flex-wrap gap-space-xs" role="group" aria-label="Atajos de periodo">
+            @foreach (var a in Model.Atajos)
+            {
+                var activo = a.Clave == Model.AtajoActivo;
+                <button type="submit" name="Atajo" value="@a.Clave" class="@(activo ? "cg-btn-primary" : "cg-btn-secondary") !px-3 !py-1.5" aria-pressed="@(activo ? "true" : "false")">@a.Texto</button>
+            }
+        </div>
+    </div>
+    @if (Model.Error is not null) { <p class="font-body-sm text-body-sm text-error" role="alert">@Model.Error</p> }
+</fieldset>
