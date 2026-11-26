@@ -88,8 +88,8 @@
                     <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@a.Usuario</td>
                     <td class="px-space-md py-space-sm font-data-tabular text-data-tabular font-medium">@a.Accion</td>
                     <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@a.Entidad <span class="text-on-surface-variant">#@a.EntidadId</span></td>
-                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs text-on-surface-variant">@(a.ValorAnterior ?? "—")</td>
-                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs">@(a.ValorNuevo ?? "—")</td>
+                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs text-on-surface-variant">@(AuditoriaService.Legible(a.ValorAnterior) ?? "—")</td>
+                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs">@(AuditoriaService.Legible(a.ValorNuevo) ?? "—")</td>
                 </tr>
             }
             @if (Datos.Registros.Count == 0)
