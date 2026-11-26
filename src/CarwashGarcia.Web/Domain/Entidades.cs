@@ -266,6 +266,11 @@ public class SolicitudCancelacion
     public DateTime? FechaResolucionUtc { get; set; }
     /// <summary>Motivo de la resolución: obligatorio al aprobar, opcional al rechazar.</summary>
     public string? Motivo { get; set; }
+    /// <summary>
+    /// El cajero marcó «Cancelar y descontar del pago siguiente» al solicitar (HU-41 criterio 3). Es la elección con que se
+    /// precarga la casilla del administrador, que es quien decide al aprobar.
+    /// </summary>
+    public bool DescontarPagadas { get; set; }
 }
 
 /// <summary>

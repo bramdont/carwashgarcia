@@ -1,0 +1,19 @@
+@model CasillaDescuento
+@* HU-41: solo aparece si la factura tiene lavadas que ya se pagaron. Sin marcarla, la cancelación se bloquea (CL-11). *@
+@if (Model.Pagadas.Count > 0)
+{
+    var total = Model.Pagadas.Sum(l => l.ValorPago);
+    <div class="rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm text-on-surface">
+        <p class="flex items-center gap-space-xs font-label-lg text-label-lg text-tertiary"><span class="material-symbols-outlined text-[18px]">warning</span> Esta factura tiene @Model.Pagadas.Count @(Model.Pagadas.Count == 1 ? "lavada ya pagada" : "lavadas ya pagadas") al lavador</p>
+        <ul class="mt-space-xs list-disc pl-6 font-body-sm text-body-sm text-on-surface-variant">
+            @foreach (var l in Model.Pagadas)
+            {
+                <li>Lavado @l.Lavado — @l.Vehiculo · @l.LavadorNombre · <span class="font-data-tabular">@Dinero.Formato(l.ValorPago)</span></li>
+            }
+        </ul>
+        <label class="mt-space-sm flex items-start gap-space-xs font-body-md text-body-md">
+            <input type="checkbox" name="DescontarPagadas" value="true" checked="@Model.Marcada" class="mt-1 h-4 w-4 accent-primary-container" />
+            <span><strong>Cancelar y descontar del pago siguiente.</strong> Se restarán @Dinero.Formato(total) del próximo pago del lavador. Sin marcarla no se puede cancelar.</span>
+        </label>
+    </div>
+}

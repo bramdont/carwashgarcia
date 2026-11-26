@@ -877,6 +877,9 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("DescontarPagadas")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Estado")
                         .IsConcurrencyToken()
                         .IsRequired()
