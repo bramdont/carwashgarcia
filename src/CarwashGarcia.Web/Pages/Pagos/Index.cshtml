@@ -148,7 +148,7 @@
                     <input type="hidden" name="Desde" value="@c.Periodo.Desde.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="Hasta" value="@c.Periodo.Hasta.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="Firma" value="@c.Firma" />
-                    <p class="font-body-md text-body-md">Al confirmar, las @c.Lavadas.Count lavadas quedan pagadas y no se podrán pagar de nuevo.@(c.MontoNeto == 0 ? " El neto es RD$ 0.00: los descuentos cubren todo el bruto." : "")</p>
+                    <p class="font-body-md text-body-md">Al confirmar, @(c.Lavadas.Count == 1 ? "la lavada queda pagada y no se podrá pagar de nuevo." : $"las {c.Lavadas.Count} lavadas quedan pagadas y no se podrán pagar de nuevo.")@(c.MontoNeto == 0 ? " El neto es RD$ 0.00: los descuentos cubren todo el bruto." : "")</p>
                     <button type="submit" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">check</span> Confirmar pago de @Dinero.Formato(c.MontoNeto)</button>
                 </form>
             }

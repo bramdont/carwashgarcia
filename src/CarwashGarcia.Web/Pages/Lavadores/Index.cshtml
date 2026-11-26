@@ -1,0 +1,121 @@
+@page
+@inject LavadorService Lavadores
+@inject PagoService Pagos
+@inject TimeProvider Reloj
+@{ ViewData["Title"] = "Lavadas por lavador"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public int? LavadorId { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Atajo { get; set; }
+    [BindProperty] public bool VerMontos { get; set; }
+
+    public List<LavadorOpcion> Lista { get; private set; } = [];
+    public bool MontosVisibles { get; private set; }
+    public Periodo Periodo { get; private set; } = null!;
+    public string? ErrorPeriodo { get; private set; }
+    public List<LavadaHistorial>? Filas { get; private set; }
+    DateOnly Hoy => Periodo.Hoy(Reloj);
+
+    private async Task Cargar()
+    {
+        Lista = await Pagos.LavadoresAsync(); // también los inactivos: sus lavadas se siguen consultando
+        MontosVisibles = await Lavadores.LavadoresVenMontosAsync();
+        Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosHistorial, Periodo.Dias30, Hoy);
+        if (!Periodo.Valido) { ErrorPeriodo = Periodo.RangoInvalido; return; }
+        if (LavadorId is not { } id) return;
+        var (r, filas) = await Lavadores.LavadasDeLavadorAsync(id, Periodo, User.GetRol());
+        ModelState.AddErrores(r);
+        if (r.Ok) Filas = filas;
+    }
+
+    public Task OnGetAsync() => Cargar();
+
+    public async Task<IActionResult> OnPostVisibilidadAsync()
+    {
+        var r = await Lavadores.CambiarVisibilidadMontosAsync(VerMontos, User.GetUsuario(), User.GetRol());
+        if (!r.Ok) { ModelState.AddErrores(r); await Cargar(); return Page(); }
+        TempData["Mensaje"] = VerMontos ? "Los lavadores ya ven sus montos en su portal." : "Los lavadores ya no ven montos en su portal.";
+        return RedirectToPage(new { LavadorId, Desde, Hasta, Atajo });
+    }
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Lavadas por lavador</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Todas las lavadas de un lavador, pagadas, pendientes y canceladas (con su motivo y factura), para resolver reclamos y revisar su trabajo.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<form method="post" asp-page-handler="Visibilidad" class="cg-card mt-space-lg flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between" data-visibilidad>
+    <div>
+        <p class="font-label-lg text-label-lg">Visibilidad de montos para los lavadores</p>
+        <p class="font-body-md text-body-md text-on-surface-variant">
+            @if (MontosVisibles) { <span>Activada: todos los lavadores ven su monto acumulado, descuentos, reintegros y los montos de sus pagos.</span> }
+            else { <span>Desactivada: los lavadores solo ven sus lavadas, cuántas tienen pendientes y la fecha y periodo de sus pagos.</span> }
+        </p>
+    </div>
+    <input type="hidden" name="VerMontos" value="@(MontosVisibles ? "false" : "true")" />
+    <input type="hidden" name="LavadorId" value="@LavadorId" />
+    <button type="submit" class="@(MontosVisibles ? "cg-btn-secondary" : "cg-btn-primary") shrink-0">
+        <span class="material-symbols-outlined text-[18px]">@(MontosVisibles ? "visibility_off" : "visibility")</span>
+        @(MontosVisibles ? "Ocultar montos" : "Mostrar montos")
+    </button>
+</form>
+
+<form method="get" class="cg-card mt-space-lg flex flex-col gap-space-md" novalidate>
+    <div class="grid grid-cols-1 gap-space-md lg:grid-cols-[minmax(0,18rem)_1fr] lg:items-end">
+        <div>
+            <label for="LavadorId" class="cg-label">Lavador</label>
+            <select id="LavadorId" name="LavadorId" class="cg-input">
+                <option value="">Elija un lavador…</option>
+                @foreach (var l in Lista) { <option value="@l.Id" selected="@(l.Id == LavadorId)">@l.Nombre (@l.Usuario)@(l.Activo ? "" : " — inactivo")</option> }
+            </select>
+        </div>
+        <partial name="/Pages/Shared/_SelectorPeriodo.cshtml" model="new SelectorPeriodo(Periodo, Periodo.AtajosHistorial, Periodo.AtajoActivo(Periodo.AtajosHistorial, Hoy), ErrorPeriodo)" />
+    </div>
+    <div class="flex justify-end">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Consultar</button>
+    </div>
+</form>
+
+@if (Filas is { } filas)
+{
+    <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant">
+        @filas.Count lavada(s): @filas.Count(f => f.Estado == EstadoLavada.Pagada) pagada(s), @filas.Count(f => f.Estado == EstadoLavada.Pendiente) pendiente(s), @filas.Count(f => f.Estado == EstadoLavada.Cancelada) cancelada(s).
+    </p>
+    <div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+        <table class="w-full min-w-[900px] text-left" data-lavadas>
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Fecha</th><th class="px-space-md">Factura</th><th class="px-space-md">Vehículo</th><th class="px-space-md">Lavado</th>
+                    <th class="px-space-md">Placa</th><th class="px-space-md text-right">Valor de pago</th><th class="px-space-md">Estado</th><th class="px-space-md">Motivo de la cancelación</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in filas)
+                {
+                    <tr class="h-11 border-b border-outline-variant/30 align-top last:border-0">
+                        <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@l.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-space-md py-space-sm font-data-tabular text-data-tabular"><a asp-page="/Facturas/Detalle" asp-route-id="@l.FacturaId" class="underline">@l.FacturaFormato</a></td>
+                        <td class="px-space-md py-space-sm">@l.Vehiculo</td>
+                        <td class="px-space-md py-space-sm">@l.Lavado</td>
+                        <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>
+                        <td class="px-space-md py-space-sm text-right font-data-tabular text-data-tabular">@(l.ValorPago is { } v ? Dinero.Formato(v) : "—")</td>
+                        <td class="px-space-md py-space-sm">
+                            @switch (l.Estado)
+                            {
+                                case EstadoLavada.Pagada: <span class="cg-badge border border-primary/30 bg-primary/10 text-primary">Pagada</span> break;
+                                case EstadoLavada.Pendiente: <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Pendiente</span> break;
+                                default: <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Cancelada</span> break;
+                            }
+                        </td>
+                        <td class="px-space-md py-space-sm font-body-md text-body-md">@(l.MotivoCancelacion ?? "")</td>
+                    </tr>
+                }
+                @if (filas.Count == 0)
+                {
+                    <tr><td colspan="8" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">El lavador no tiene lavadas en este periodo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

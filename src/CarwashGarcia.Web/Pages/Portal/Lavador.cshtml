@@ -1,23 +1,150 @@
 @page
+@inject LavadorService Lavadores
+@inject TimeProvider Reloj
 @{ ViewData["Title"] = "Mi información"; }
-@* El lavador solo ve su propia información (HU-07, criterio 4): los datos salen de su sesión, no de un parámetro. *@
-<h1 class="font-headline-lg text-headline-lg tracking-tight">Mi información</h1>
-<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre().</p>
+@*
+    Portal del lavador (EP-10). Todo sale de la sesión: no hay ningún parámetro de lavador en la dirección, así que nadie
+    puede ver las lavadas de otro (HU-07 criterio 4, CL-30). Los montos solo existen si el administrador los habilitó (RN-39).
+*@
+@functions {
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Atajo { get; set; }
 
-<div class="cg-card relative mt-space-lg max-w-md overflow-hidden">
-    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary-fixed"></div>
-    <dl class="flex flex-col gap-space-sm">
-        <div>
-            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Nombre</dt>
-            <dd class="font-body-lg text-body-lg">@User.GetNombre()</dd>
+    public PortalLavador? Portal { get; private set; }
+    public Periodo Periodo { get; private set; } = null!;
+    public string? ErrorPeriodo { get; private set; }
+    DateOnly Hoy => Periodo.Hoy(Reloj);
+
+    public async Task OnGetAsync()
+    {
+        // Sin fechas se muestran los últimos 30 días.
+        Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosHistorial, Periodo.Dias30, Hoy);
+        if (!Periodo.Valido) { ErrorPeriodo = Periodo.RangoInvalido; return; }
+        var (r, portal) = await Lavadores.PortalAsync(User.GetId(), User.GetRol(), Periodo);
+        ModelState.AddErrores(r);
+        Portal = portal;
+    }
+
+    static string Monto(decimal? m) => m is { } v ? Dinero.Formato(v) : "—";
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Mi información</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre() (<span class="font-data-tabular">@@@User.GetUsuario()</span> · @User.GetRol()).</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+@if (Portal is { } p)
+{
+    <section class="mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen" data-resumen>
+        <div class="cg-card relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-0.5 bg-primary-fixed"></div>
+            <p class="cg-label">Lavadas pendientes de pago</p>
+            <p class="font-headline-lg text-headline-lg font-data-tabular" data-pendientes>@p.LavadasPendientes</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">No pagadas y de facturas no canceladas.</p>
         </div>
-        <div>
-            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Usuario</dt>
-            <dd class="font-data-tabular text-data-tabular text-primary">@@@User.GetUsuario()</dd>
+        @if (p.VerMontos)
+        {
+            <div class="cg-card" data-monto="bruto">
+                <p class="cg-label">Monto acumulado pendiente</p>
+                <p class="font-headline-sm text-headline-sm font-data-tabular">@Monto(p.BrutoPendiente)</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Valor de pago de esas lavadas.</p>
+            </div>
+            <div class="cg-card" data-monto="descuentos">
+                <p class="cg-label">Descuentos pendientes</p>
+                <p class="font-headline-sm text-headline-sm font-data-tabular">−@Monto(p.DescuentosPendientes)</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Se restan en tu próximo pago.</p>
+            </div>
+            <div class="cg-card" data-monto="reintegros">
+                <p class="cg-label">Reintegros pendientes</p>
+                <p class="font-headline-sm text-headline-sm font-data-tabular">+@Monto(p.ReintegrosPendientes)</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Se suman en tu próximo pago.</p>
+            </div>
+        }
+    </section>
+}
+
+<section class="mt-space-lg">
+    <h2 class="font-headline-sm text-headline-sm">Mis lavadas</h2>
+    <form method="get" class="cg-card mt-space-sm flex flex-col gap-space-sm lg:flex-row lg:items-end lg:justify-between" novalidate>
+        <partial name="/Pages/Shared/_SelectorPeriodo.cshtml" model="new SelectorPeriodo(Periodo, Periodo.AtajosHistorial, Periodo.AtajoActivo(Periodo.AtajosHistorial, Hoy), ErrorPeriodo)" />
+        <button type="submit" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">filter_alt</span> Ver periodo</button>
+    </form>
+
+    @if (Portal is { } q)
+    {
+        <div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+            <table class="w-full min-w-[560px] text-left" data-lavadas>
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Fecha</th><th class="px-space-md">Vehículo</th><th class="px-space-md">Lavado</th><th class="px-space-md">Placa</th>
+                        <th class="px-space-md">Estado</th>
+                        @if (q.VerMontos) { <th class="px-space-md text-right">Valor de pago</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in q.Lavadas)
+                    {
+                        <tr class="h-11 border-b border-outline-variant/30 last:border-0">
+                            <td class="px-space-md font-data-tabular text-data-tabular">@l.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="px-space-md">@l.Vehiculo</td>
+                            <td class="px-space-md">@l.Lavado</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>
+                            <td class="px-space-md">
+                                @if (l.Estado == EstadoLavada.Pagada) { <span class="cg-badge border border-primary/30 bg-primary/10 text-primary">Pagada</span> }
+                                else { <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Pendiente de pago</span> }
+                            </td>
+                            @if (q.VerMontos) { <td class="px-space-md text-right font-data-tabular text-data-tabular">@Monto(l.ValorPago)</td> }
+                        </tr>
+                    }
+                    @if (q.Lavadas.Count == 0)
+                    {
+                        <tr><td colspan="6" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No tienes lavadas en este periodo.</td></tr>
+                    }
+                </tbody>
+            </table>
         </div>
-        <div>
-            <dt class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Rol</dt>
-            <dd class="font-body-lg text-body-lg">@User.GetRol()</dd>
+    }
+</section>
+
+@if (Portal is { } s)
+{
+    <section class="mt-space-lg">
+        <h2 class="font-headline-sm text-headline-sm">Mis pagos recibidos</h2>
+        <div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+            <table class="w-full min-w-[560px] text-left" data-pagos>
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Fecha del pago</th><th class="px-space-md">Periodo</th><th class="px-space-md text-right">Lavadas</th>
+                        @if (s.VerMontos)
+                        {
+                            <th class="px-space-md text-right">Bruto</th><th class="px-space-md text-right">Descuentos</th>
+                            <th class="px-space-md text-right">Reintegros</th><th class="px-space-md text-right">Neto</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pg in s.Pagos)
+                    {
+                        <tr class="h-11 border-b border-outline-variant/30 last:border-0">
+                            <td class="px-space-md font-data-tabular text-data-tabular">@pg.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">@pg.PeriodoTexto</td>
+                            <td class="px-space-md text-right font-data-tabular text-data-tabular">@pg.Lavadas</td>
+                            @if (s.VerMontos)
+                            {
+                                <td class="px-space-md text-right font-data-tabular text-data-tabular">@Monto(pg.MontoBruto)</td>
+                                <td class="px-space-md text-right font-data-tabular text-data-tabular">@Monto(pg.Descuentos)</td>
+                                <td class="px-space-md text-right font-data-tabular text-data-tabular">@Monto(pg.Reintegros)</td>
+                                <td class="px-space-md text-right font-data-tabular text-data-tabular font-semibold">@Monto(pg.MontoNeto)</td>
+                            }
+                        </tr>
+                    }
+                    @if (s.Pagos.Count == 0)
+                    {
+                        <tr><td colspan="7" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">Todavía no has recibido pagos.</td></tr>
+                    }
+                </tbody>
+            </table>
         </div>
-    </dl>
-</div>
+    </section>
+}
