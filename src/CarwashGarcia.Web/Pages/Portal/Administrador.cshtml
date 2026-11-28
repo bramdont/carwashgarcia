@@ -15,9 +15,8 @@
 <div class="mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
     @foreach (var item in Menu.Para(Rol.Administrador).Where(i => i.Pagina != "/Portal/Administrador"))
     {
-        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo" class="cg-card group relative flex items-center gap-space-sm overflow-hidden transition-colors hover:bg-surface-container-high">
-            <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
-            <span class="material-symbols-outlined text-primary">@item.Icono</span>
+        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo" class="cg-card group relative flex items-center gap-space-md overflow-hidden !p-space-md transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-surface-container">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary transition-colors group-hover:bg-primary-container group-hover:text-on-primary-container"><span class="material-symbols-outlined">@item.Icono</span></span>
             <span class="font-headline-sm text-headline-sm">@item.Texto</span>
         </a>
     }

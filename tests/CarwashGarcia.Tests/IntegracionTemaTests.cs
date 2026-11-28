@@ -77,8 +77,8 @@ public class IntegracionTemaTests : IClassFixture<AppFactory>
         }
         Assert.Equal(colores.Count, claro.Count);
         Assert.Equal(colores.Count, oscuro.Count);
-        // El modo oscuro conserva los colores de siempre; el claro cambia el fondo.
-        Assert.Equal("15 20 24", oscuro["background"]);
+        // Modo oscuro «Noche de agua» (maqueta 3, azul noche); el claro «Agua clara» (maqueta 1) cambia el fondo.
+        Assert.Equal("10 21 34", oscuro["background"]);
         Assert.NotEqual(oscuro["background"], claro["background"]);
     }
 

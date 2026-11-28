@@ -21,7 +21,7 @@
     static (string Texto, string Clase) Estado(EstadoAjuste e) => e switch
     {
         EstadoAjuste.Pendiente => ("Pendiente", "border-tertiary/30 bg-tertiary/10 text-tertiary"),
-        EstadoAjuste.Aplicado => ("Aplicado", "border-primary/30 bg-primary/10 text-primary"),
+        EstadoAjuste.Aplicado => ("Aplicado", "border-success/30 bg-success/10 text-success"),
         _ => ("Anulado", "border-outline-variant bg-surface-container text-on-surface-variant"),
     };
 }
@@ -35,13 +35,13 @@
 <div class="mt-space-sm flex flex-wrap items-center gap-space-sm">
     <h1 class="font-headline-lg text-headline-lg tracking-tight">Pago n.º @p.Id</h1>
     @if (revertido) { <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Revertido</span> }
-    else { <span class="cg-badge border border-primary/30 bg-primary/10 text-primary">Vigente</span> }
+    else { <span class="cg-badge border border-success/30 bg-success/10 text-success">Vigente</span> }
 </div>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
 
 <section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
-    <div class="absolute inset-x-0 top-0 h-0.5 @(revertido ? "bg-error" : "bg-primary")"></div>
+    <div class="absolute inset-y-0 left-0 w-1 @(revertido ? "bg-error" : "bg-primary")"></div>
     <p class="font-body-md text-body-md"><strong>@p.LavadorNombre</strong> · periodo <span class="font-data-tabular">@d.PeriodoTexto</span> · registrado por <span class="font-data-tabular">@p.RegistradoPor</span> el @p.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
     <dl class="mt-space-md grid grid-cols-2 gap-space-md sm:grid-cols-4">
         <div><dt class="cg-label">Monto bruto</dt><dd class="font-data-tabular text-data-tabular">@Dinero.Formato(p.MontoBruto)</dd></div>

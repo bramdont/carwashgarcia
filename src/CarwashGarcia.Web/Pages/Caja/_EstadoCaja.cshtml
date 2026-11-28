@@ -2,7 +2,7 @@
 @* Estado de la caja para los paneles: abierta (quién, desde cuándo y fondo) o cerrada con el aviso de abrirla (HU-25, CL-19). *@
 @if (Model.Apertura is { } a)
 {
-    <a asp-page="/Caja/Index" class="mt-space-md flex flex-wrap items-center gap-x-space-md gap-y-space-xs rounded-lg border border-primary/30 bg-primary/10 px-space-md py-space-sm text-primary transition-colors hover:bg-primary/15">
+    <a asp-page="/Caja/Index" class="mt-space-md flex flex-wrap items-center gap-x-space-md gap-y-space-xs rounded-lg border border-success/30 bg-success/10 px-space-md py-space-sm text-success transition-colors hover:bg-success/15">
         <span class="material-symbols-outlined">lock_open</span>
         <span class="font-label-lg text-label-lg">Caja abierta</span>
         <span class="font-body-md text-body-md">por @a.Usuario desde el @a.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · fondo inicial @Dinero.Formato(a.FondoInicial)</span>

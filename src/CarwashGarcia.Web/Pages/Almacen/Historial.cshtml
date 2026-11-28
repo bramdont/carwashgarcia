@@ -56,7 +56,7 @@
                 <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
                     <td class="px-space-md font-data-tabular text-data-tabular">@m.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="px-space-md">
-                        <span class="cg-badge border @(entrada ? "border-primary/30 bg-primary/10 text-primary" : "border-tertiary/30 bg-tertiary/10 text-tertiary")">@(entrada ? "Entrada" : "Salida")</span>
+                        <span class="cg-badge border @(entrada ? "border-success/30 bg-success/10 text-success" : "border-tertiary/30 bg-tertiary/10 text-tertiary")">@(entrada ? "Entrada" : "Salida")</span>
                     </td>
                     <td class="px-space-md text-right font-data-tabular text-data-tabular">@(entrada ? "+" : "−")@m.Cantidad.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</td>
                     <td class="px-space-md font-body-md text-body-md">

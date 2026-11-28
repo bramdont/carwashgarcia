@@ -17,7 +17,7 @@
 
     static (string Texto, string Clase) Estado(CierreFila c) => c.Estado switch
     {
-        EstadoCierre.Aprobado => ("Aprobado", "border-primary/30 bg-primary/10 text-primary"),
+        EstadoCierre.Aprobado => ("Aprobado", "border-success/30 bg-success/10 text-success"),
         EstadoCierre.Rechazado => ("Rechazado", "border-error/30 bg-error-container/30 text-error"),
         _ => (CierreService.Etiqueta(EstadoCierre.Pendiente), "border-tertiary/30 bg-tertiary/10 text-tertiary"),
     };
