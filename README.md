@@ -69,6 +69,7 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 - **ASP.NET Core 10** (LTS), Razor Pages (C#), autenticación por cookie y autorización por políticas.
 - **Entity Framework Core 10** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
 - **Tailwind CSS** (CDN) con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio).
+- **Modo claro y modo oscuro:** un botón en la barra superior (y en el inicio de sesión) cambia entre los dos; la elección queda guardada en el navegador y se aplica antes de pintar la página. Por omisión se usa el modo oscuro de siempre. Los colores de Tailwind salen de variables CSS (`wwwroot/css/tema.css`), con una paleta por modo, así que las clases de las pantallas no cambian.
 - **xUnit** con `WebApplicationFactory` y SQLite en memoria para las pruebas.
 
 ## Cómo ejecutarlo

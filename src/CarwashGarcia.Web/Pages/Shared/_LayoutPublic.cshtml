@@ -2,6 +2,12 @@
 <html class="dark" lang="es">
 <head><partial name="_Head" /></head>
 <body class="min-h-screen bg-background">
+    <div class="fixed right-margin-mobile top-space-md z-10 md:right-margin">
+        <button type="button" data-cambiar-tema aria-label="Cambiar a modo claro" title="Cambiar a modo claro"
+                class="rounded-full p-space-xs text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">
+            <span class="material-symbols-outlined">light_mode</span>
+        </button>
+    </div>
     <main class="flex min-h-screen items-center justify-center px-margin-mobile py-space-xl">
         @RenderBody()
     </main>
