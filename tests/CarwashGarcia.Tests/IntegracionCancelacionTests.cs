@@ -123,7 +123,7 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         var lista = await admin.TextoAsync("/Solicitudes");
         Assert.Contains(f.NumeroFormato, lista);
         Assert.Contains(usuarioCajero, lista);
-        Assert.Contains("de cancelación esper", await admin.TextoAsync("/Portal/Administrador")); // aviso con el conteo (HU-52)
+        Assert.Matches(@"Cancelaciones <b>[1-9]\d*</b>", await admin.TextoAsync("/Portal/Administrador")); // DSH-05 del dashboard (HU-81)
         Assert.Contains("Cancelación solicitada", await admin.TextoAsync("/Facturas")); // y el estado en el listado
     }
 

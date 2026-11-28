@@ -29,6 +29,8 @@ builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<LavadorService>();
 builder.Services.AddScoped<SolicitudesService>();
+builder.Services.AddScoped<VentasService>();
+builder.Services.AddScoped<DashboardService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

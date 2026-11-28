@@ -77,7 +77,6 @@
 @if (Calculo is { } c)
 {
     <section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg" data-calculo>
-        <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
         <div class="flex flex-wrap items-baseline gap-space-sm">
             <h2 class="font-headline-sm text-headline-sm">@c.Lavador.Nombre</h2>
             <span class="font-body-md text-body-md text-on-surface-variant">Periodo: <span class="font-data-tabular">@c.Periodo.Texto</span></span>
@@ -129,7 +128,7 @@
                 @foreach (var a in c.Descuentos.Concat(c.Reintegros))
                 {
                     <li class="flex flex-wrap items-baseline justify-between gap-space-sm rounded-lg border border-outline-variant/60 px-space-md py-space-sm">
-                        <span><span class="cg-badge border @(a.Tipo == TipoAjuste.Descuento ? "border-error/30 bg-error-container/30 text-error" : "border-primary/30 bg-primary/10 text-primary")">@a.Tipo n.º @a.Id</span> <span class="font-body-md text-body-md">@a.Origen</span></span>
+                        <span><span class="cg-badge border @(a.Tipo == TipoAjuste.Descuento ? "border-error/30 bg-error-container/30 text-error" : "border-success/30 bg-success/10 text-success")">@a.Tipo n.º @a.Id</span> <span class="font-body-md text-body-md">@a.Origen</span></span>
                         <span class="font-data-tabular text-data-tabular">@(a.Tipo == TipoAjuste.Descuento ? "−" : "+")@Dinero.Formato(a.Monto)</span>
                     </li>
                 }

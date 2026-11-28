@@ -38,7 +38,6 @@
 {
     <section class="mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen" data-resumen>
         <div class="cg-card relative overflow-hidden">
-            <div class="absolute inset-x-0 top-0 h-0.5 bg-primary-fixed"></div>
             <p class="cg-label">Lavadas pendientes de pago</p>
             <p class="font-headline-lg text-headline-lg font-data-tabular" data-pendientes>@p.LavadasPendientes</p>
             <p class="font-body-sm text-body-sm text-on-surface-variant">No pagadas y de facturas no canceladas.</p>
@@ -91,7 +90,7 @@
                             <td class="px-space-md">@l.Lavado</td>
                             <td class="px-space-md font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>
                             <td class="px-space-md">
-                                @if (l.Estado == EstadoLavada.Pagada) { <span class="cg-badge border border-primary/30 bg-primary/10 text-primary">Pagada</span> }
+                                @if (l.Estado == EstadoLavada.Pagada) { <span class="cg-badge border border-success/30 bg-success/10 text-success">Pagada</span> }
                                 else { <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Pendiente de pago</span> }
                             </td>
                             @if (q.VerMontos) { <td class="px-space-md text-right font-data-tabular text-data-tabular">@Monto(l.ValorPago)</td> }

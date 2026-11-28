@@ -140,7 +140,6 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
 }
 
 <div class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
-    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
     <dl class="grid grid-cols-1 gap-space-md sm:grid-cols-4">
         <div><dt class="cg-label">Cliente</dt><dd class="font-body-md text-body-md">@Factura.Cliente</dd></div>
         <div><dt class="cg-label">Estado</dt><dd class="font-body-md text-body-md">@Estado(Factura.Estado)</dd></div>

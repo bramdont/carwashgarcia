@@ -5,27 +5,38 @@
     var pendientesBandeja = rol == Rol.Administrador ? (await Solicitudes.PendientesAsync()).Total : 0;
     var paginaActual = (string?)ViewContext.RouteData.Values["page"];
     var tipoActual = (string?)ViewContext.RouteData.Values["tipo"];
+    // Iniciales para el avatar del encabezado (solo presentación).
+    var iniciales = string.Concat((User.GetNombre() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
     var hayOpcionExacta = Menu.Para(rol).Any(i => string.Equals(paginaActual, i.Pagina, StringComparison.OrdinalIgnoreCase) && (i.Tipo is null || i.Tipo == tipoActual));
 }
 <!DOCTYPE html>
 <html class="dark" lang="es">
-<head><partial name="_Head" /></head>
+<head>
+    <partial name="_Head" />
+    @* En PC el menú lateral queda fijo; si el usuario lo ocultó, se respeta antes de pintar (localStorage, clave «menu»). *@
+    <script>try { if (localStorage.getItem('menu') === 'oculto') document.documentElement.classList.add('menu-oculto'); } catch (e) { }</script>
+</head>
 <body class="min-h-screen bg-background">
-    <header class="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between bg-surface/80 px-margin-mobile backdrop-blur-xl md:px-margin">
-        <div class="flex items-center gap-space-sm">
-            <button id="menu-abrir" type="button" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false"
-                    class="rounded-full p-space-xs text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">
+    <header class="cg-encabezado fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between gap-space-sm border-b border-outline-variant/70 bg-surface/90 px-margin-mobile backdrop-blur-xl md:px-margin">
+        <div class="flex min-w-0 items-center gap-space-sm">
+            <button id="menu-abrir" type="button" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false" class="cg-icon-btn">
                 <span class="material-symbols-outlined">menu</span>
             </button>
-            <a asp-page="@Menu.Inicio(rol)" class="flex items-center gap-space-sm">
-                <img src="~/img-logo.png" alt="Carwash García" class="h-8 w-auto object-contain" />
-                <span class="hidden font-headline-sm text-headline-sm tracking-tight sm:inline">Carwash García</span>
+            <a asp-page="@Menu.Inicio(rol)" class="cg-marca-encabezado flex shrink-0 items-center gap-space-sm">
+                <img src="~/img-logo.png" alt="Carwash García" class="h-9 w-9 rounded-md object-cover ring-1 ring-outline-variant" />
+                <span class="hidden font-headline-sm text-headline-sm font-bold tracking-tight sm:inline">Carwash García</span>
             </a>
         </div>
-        <div class="flex items-center gap-space-md">
-            <div class="flex flex-col text-right leading-tight">
-                <span class="font-label-lg text-label-lg font-semibold">@User.GetNombre()</span>
-                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">@rol</span>
+        <div class="flex min-w-0 items-center gap-space-sm md:gap-space-md">
+            <button type="button" data-cambiar-tema aria-label="Cambiar a modo claro" title="Cambiar a modo claro" class="cg-icon-btn">
+                <span class="material-symbols-outlined">light_mode</span>
+            </button>
+            <div class="flex items-center gap-space-sm">
+                <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-label-lg text-label-lg font-bold text-primary ring-1 ring-primary/20 sm:flex" aria-hidden="true">@iniciales</span>
+                <div class="flex min-w-0 flex-col text-right leading-tight sm:text-left">
+                    <span class="max-w-[7.5rem] truncate font-label-lg text-label-lg font-semibold sm:max-w-none" title="@User.GetNombre()">@User.GetNombre()</span>
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">@rol</span>
+                </div>
             </div>
             <form method="post" asp-page="/Logout">
                 <button type="submit" title="Cerrar sesión" class="cg-btn-secondary !px-3">
@@ -36,20 +47,27 @@
         </div>
     </header>
 
-    <div id="menu-lateral" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Menú principal">
-        <div id="menu-cerrar-fondo" class="absolute inset-0 bg-surface-container-lowest/80 backdrop-blur-sm"></div>
-        <aside class="absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto border-r border-outline-variant/60 bg-surface-container-lowest">
+    <div id="menu-lateral" class="cg-menu" role="dialog" aria-modal="true" aria-label="Menú principal">
+        <div id="menu-cerrar-fondo" class="cg-menu-fondo absolute inset-0 bg-[#06111d]/55 backdrop-blur-sm"></div>
+        <aside class="cg-lateral cg-menu-panel flex flex-col justify-between overflow-y-auto text-white">
             <div>
-                <div class="flex h-16 items-center justify-between px-space-md">
-                    <div class="flex flex-col leading-tight">
-                        <span class="font-headline-sm text-headline-sm tracking-tight">Carwash García</span>
-                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">Menú</span>
+                <div class="flex h-20 items-center justify-between gap-space-sm px-space-md">
+                    <div class="flex items-center gap-space-sm">
+                        @* Logo guardado en «Datos del negocio» (/negocio/logo). Si no hay logo (404), queda la gota. *@
+                        <span class="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gradient-to-br from-[#5fd3f3] to-[#2fb5ae] text-[#06324a] shadow-md" aria-hidden="true">
+                            <span class="material-symbols-outlined">water_drop</span>
+                            <img src="/negocio/logo" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full bg-white object-contain" onerror="this.remove()" />
+                        </span>
+                        <div class="flex flex-col leading-tight">
+                            <span class="font-headline-sm text-headline-sm font-bold tracking-tight text-white">Carwash García</span>
+                            <span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-white/70">Menú</span>
+                        </div>
                     </div>
-                    <button id="menu-cerrar" type="button" aria-label="Cerrar menú" class="rounded-full p-space-xs text-on-surface-variant hover:bg-surface-container-high">
+                    <button id="menu-cerrar" type="button" aria-label="Cerrar menú" class="inline-flex h-9 w-9 lg:hidden items-center justify-center rounded-md text-white/75 transition-colors hover:bg-white/10 hover:text-white">
                         <span class="material-symbols-outlined">close</span>
                     </button>
                 </div>
-                <nav class="flex flex-col gap-space-xs px-space-sm pt-space-sm">
+                <nav class="flex flex-col gap-0.5 px-space-sm pt-space-sm">
                     @foreach (var item in Menu.Para(rol))
                     {
                         // Una opción "/Carpeta/Index" también queda activa en las demás pantallas de su carpeta (Crear, Editar...).
@@ -58,33 +76,58 @@
                             && paginaActual?.StartsWith(item.Pagina[..^"Index".Length], StringComparison.OrdinalIgnoreCase) == true;
                         var activo = (string.Equals(paginaActual, item.Pagina, StringComparison.OrdinalIgnoreCase) || enCarpeta) && (item.Tipo is null || item.Tipo == tipoActual);
                         <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo"
-                           class="flex items-center gap-space-sm rounded-lg px-space-md py-space-sm transition-all @(activo ? "bg-primary-container text-on-primary-container font-headline-sm" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")">
-                            <span class="material-symbols-outlined @(activo ? "" : "text-outline")">@item.Icono</span>
+                           class="relative flex items-center gap-space-sm rounded-md px-space-md py-2.5 transition-all @(activo ? "bg-white/15 font-semibold text-white before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-[#5fd3f3]" : "text-white/80 hover:bg-white/10 hover:text-white")">
+                            <span class="material-symbols-outlined @(activo ? "text-white" : "text-white/70")">@item.Icono</span>
                             <span class="font-body-md text-body-md">@item.Texto</span>
                             @if (item.Pagina == "/Solicitudes/Index" && pendientesBandeja > 0)
                             {
-                                <span id="contador-bandeja" class="ml-auto rounded-full bg-tertiary px-2 py-0.5 font-label-sm text-label-sm text-on-tertiary" title="Solicitudes y cierres pendientes">@pendientesBandeja</span>
+                                <span id="contador-bandeja" class="ml-auto min-w-[1.5rem] rounded-full bg-tertiary-container px-2 py-0.5 text-center font-label-sm text-label-sm font-bold text-on-tertiary-container" title="Solicitudes y cierres pendientes">@pendientesBandeja</span>
                             }
                         </a>
                     }
                 </nav>
             </div>
-            <div class="p-space-md font-label-sm text-label-sm text-outline">Sesión: <span class="font-data-tabular text-data-tabular text-primary">@@@User.GetUsuario()</span></div>
+            <div class="border-t border-white/10 p-space-md font-label-md text-label-md text-white/65">Sesión: <span class="font-data-tabular text-data-tabular text-white/90">@@@User.GetUsuario()</span></div>
         </aside>
     </div>
 
-    <main class="mx-auto w-full max-w-6xl px-margin-mobile pb-space-2xl pt-24 md:px-margin">
-        @RenderBody()
-    </main>
+    <div class="cg-con-menu">
+        @* Una pantalla puede pedir más ancho (ViewData «AnchoCompleto»), como el dashboard del administrador, que reparte 6 tarjetas por fila. *@
+        <main class="mx-auto w-full @(ViewData["AnchoCompleto"] is true ? "max-w-[1760px]" : "max-w-7xl") px-margin-mobile pb-space-2xl pt-24 md:px-margin">
+            @RenderBody()
+        </main>
+    </div>
 
     <script>
+        // Menú lateral. En PC (desde 1024 px) queda fijo a la izquierda: el botón ☰ lo oculta o lo vuelve a mostrar, y la
+        // elección se guarda (localStorage «menu»); usar el resto de la pantalla no lo cierra. En pantallas pequeñas es un
+        // panel que se abre encima y se cierra con la X, el fondo o Escape.
         (function () {
-            var menu = document.getElementById('menu-lateral'), abrir = document.getElementById('menu-abrir');
-            function cambiar(mostrar) { menu.classList.toggle('hidden', !mostrar); abrir.setAttribute('aria-expanded', mostrar); }
-            abrir.addEventListener('click', function () { cambiar(true); });
+            var raiz = document.documentElement, menu = document.getElementById('menu-lateral'), boton = document.getElementById('menu-abrir');
+            var pc = window.matchMedia('(min-width: 1024px)');
+            function visible() { return pc.matches ? !raiz.classList.contains('menu-oculto') : raiz.classList.contains('menu-abierto'); }
+            function actualizar() {
+                var v = visible(), texto = v ? 'Ocultar menú' : 'Abrir menú';
+                boton.setAttribute('aria-expanded', v);
+                boton.setAttribute('aria-label', texto);
+                boton.setAttribute('title', texto);
+                if (pc.matches) menu.removeAttribute('aria-modal'); else menu.setAttribute('aria-modal', 'true');
+            }
+            function cambiar(mostrar) {
+                if (pc.matches) {
+                    raiz.classList.toggle('menu-oculto', !mostrar);
+                    try { localStorage.setItem('menu', mostrar ? 'visible' : 'oculto'); } catch (e) { /* sin almacenamiento: dura hasta recargar */ }
+                } else {
+                    raiz.classList.toggle('menu-abierto', mostrar);
+                }
+                actualizar();
+            }
+            boton.addEventListener('click', function () { cambiar(!visible()); });
             document.getElementById('menu-cerrar').addEventListener('click', function () { cambiar(false); });
             document.getElementById('menu-cerrar-fondo').addEventListener('click', function () { cambiar(false); });
-            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cambiar(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pc.matches) cambiar(false); });
+            pc.addEventListener('change', function () { raiz.classList.remove('menu-abierto'); actualizar(); });
+            actualizar();
         })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
