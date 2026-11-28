@@ -65,12 +65,9 @@ public class CierreService(AppDbContext db, TimeProvider clock)
     {
         var a = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(x => x.Id == aperturaId);
         if (a is null) return null;
-        // Se suma en memoria: SQLite no suma decimales en la base. Una apertura tiene pocas facturas.
-        var filas = await db.Facturas.AsNoTracking().Where(f => f.AperturaId == aperturaId && f.Estado != EstadoFactura.Cancelada)
-            .Select(f => new { f.MetodoPago, f.Total }).ToListAsync();
-        decimal Suma(MetodoPago m) => filas.Where(f => f.MetodoPago == m).Sum(f => f.Total);
-        return new ResumenCierre(a.Id, a.FechaUtc, a.Usuario, a.Estado, a.FondoInicial, filas.Count,
-            Suma(MetodoPago.Efectivo), Suma(MetodoPago.Tarjeta), Suma(MetodoPago.Transferencia));
+        // Mismo cálculo que el dashboard: el servicio único de ventas (HU-77, RNF-33).
+        var t = await new VentasService(db).TotalesDeAperturaAsync(aperturaId);
+        return new ResumenCierre(a.Id, a.FechaUtc, a.Usuario, a.Estado, a.FondoInicial, t.Facturas, t.Efectivo, t.Tarjeta, t.Transferencia);
     }
 
     /// <summary>El panel de cierre de una apertura, o null si no existe.</summary>

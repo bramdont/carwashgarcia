@@ -125,16 +125,17 @@ public class IntegracionCajaTests : IClassFixture<AppFactory>
         var cajero = await Sesion(Rol.Cajero);
         var admin = await Sesion(Rol.Administrador);
         Assert.Contains(CajaService.CajaCerrada, await cajero.TextoAsync("/Portal/Cajero"));
-        Assert.Contains(CajaService.CajaCerrada, await admin.TextoAsync("/Portal/Administrador"));
+        // En el Panel de administración el estado de la caja es la tarjeta DSH-03 del dashboard (HU-80).
+        Assert.Contains("Caja sin abrir", await admin.TextoAsync("/Portal/Administrador"));
 
         await Abrir(cajero, "300");
-        foreach (var (c, portal) in new[] { (cajero, "/Portal/Cajero"), (admin, "/Portal/Administrador") })
-        {
-            var html = await c.TextoAsync(portal);
-            Assert.DoesNotContain(CajaService.CajaCerrada, html);
-            Assert.Contains("Caja abierta", html);
-            Assert.Contains("fondo inicial RD$ 300.00", html); // cajero y administrador ven la misma apertura
-        }
+        var html = await cajero.TextoAsync("/Portal/Cajero");
+        Assert.DoesNotContain(CajaService.CajaCerrada, html);
+        Assert.Contains("Caja abierta", html);
+        Assert.Contains("fondo inicial RD$ 300.00", html);
+        var panel = await admin.TextoAsync("/Portal/Administrador"); // el administrador ve la misma apertura
+        Assert.DoesNotContain("Caja sin abrir", panel);
+        Assert.Contains("fondo <b>RD$300.00</b>", panel);
     }
 
     [Fact]

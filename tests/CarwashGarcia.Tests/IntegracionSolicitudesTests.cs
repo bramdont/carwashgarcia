@@ -84,15 +84,18 @@ public class IntegracionSolicitudesTests : IClassFixture<AppFactory>
         var panel = await admin.TextoAsync("/Portal/Administrador");
         Assert.DoesNotContain("indicador-solicitudes", panel); // 0 pendientes: sin indicador
         Assert.DoesNotContain("contador-bandeja", panel);
+        Assert.Contains("Cancelaciones <b>0</b>", panel); // DSH-05 del dashboard
 
         await SolicitarDesdePantalla(cajero);
         panel = await admin.TextoAsync("/Portal/Administrador");
-        Assert.Contains("1 solicitud de cancelación espera su decisión.", panel);
+        // En el Panel de administración el indicador de HU-52 es la tarjeta DSH-05 del dashboard (HU-76 CA-9, v15).
+        Assert.DoesNotContain("espera su decisión", panel);
+        Assert.Contains("Cancelaciones <b>1</b>", panel);
         Assert.Contains("title=\"Solicitudes y cierres pendientes\">1</span>", panel);
 
         var segunda = await SolicitarDesdePantalla(cajero);
         panel = await admin.TextoAsync("/Portal/Administrador");
-        Assert.Contains("2 solicitudes de cancelación esperan su decisión.", panel);
+        Assert.Contains("Cancelaciones <b>2</b>", panel);
         Assert.Contains("title=\"Solicitudes y cierres pendientes\">2</span>", panel);
         // El contador del menú se ve también en otras pantallas del administrador.
         Assert.Contains("title=\"Solicitudes y cierres pendientes\">2</span>", await admin.TextoAsync("/Facturas"));
@@ -100,7 +103,7 @@ public class IntegracionSolicitudesTests : IClassFixture<AppFactory>
         var r = await Post(admin, segunda.Id, "Rechazar", ("solicitudId", SolicitudDe(segunda).ToString()), ("Motivo", ""));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         panel = await admin.TextoAsync("/Portal/Administrador");
-        Assert.Contains("1 solicitud de cancelación espera su decisión.", panel);
+        Assert.Contains("Cancelaciones <b>1</b>", panel);
         Assert.Contains("title=\"Solicitudes y cierres pendientes\">1</span>", panel);
     }
 
