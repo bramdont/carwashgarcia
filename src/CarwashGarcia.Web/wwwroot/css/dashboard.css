@@ -1,0 +1,74 @@
+/* Dashboard del administrador (EP-13, Pages/Portal/_Dashboard.cshtml). Distribución de la maqueta oficial
+   (Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html): 6 tarjetas, Ventas diarias + Ventas por método,
+   Últimos cierres + Lavadas por lavador. Igual en modo claro y oscuro: los colores salen de los tokens de tema.css.
+
+   - Responsive según el ancho disponible (container queries): 1, 2, 3 o 6 columnas, sin desplazamiento horizontal (HU-76 CA-2).
+   - Con 6 columnas y al menos 820 px de alto visible, el dashboard ocupa exactamente el alto de la ventana: a 1920×1080 cabe
+     sin desplazamiento (S-58). La resta de 146 px es el espacio del encabezado y los márgenes del layout (pt-24 + pb-space-2xl). */
+.cg-dash { container-type: inline-size; }
+.cg-dash-marco { display: flex; flex-direction: column; gap: 12px; }
+.cg-dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
+
+.cg-dash-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.cg-dash-grid > * { min-width: 0; }
+
+@container (min-width: 540px) {
+  .cg-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cg-dash-grafico { grid-column: span 2; }
+}
+@container (min-width: 880px) {
+  .cg-dash-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cg-c-ventas { grid-column: span 2; }
+  .cg-c-metodo { grid-column: span 1; }
+  .cg-c-cierres, .cg-c-lav { grid-column: span 3; }
+}
+@container (min-width: 1200px) {
+  .cg-dash-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cg-c-ventas { grid-column: span 4; }
+  .cg-c-metodo { grid-column: span 2; }
+  .cg-c-cierres, .cg-c-lav { grid-column: span 3; }
+}
+@media (min-height: 820px) {
+  @container (min-width: 1200px) {
+    .cg-dash-marco { height: calc(100dvh - 146px); }
+    .cg-dash-grid { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+    .cg-dash-grafico { min-height: 0; }
+  }
+}
+
+/* ---------- Etiquetas HOY / 7 DÍAS / 30 DÍAS / AHORA ---------- */
+.cg-dash-tag {
+  flex: none; white-space: nowrap; font-size: 10.5px; line-height: 14px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 6px; border: 1px solid rgb(var(--c-outline-variant));
+  background: rgb(var(--c-surface-container)); color: rgb(var(--c-on-surface-variant));
+}
+
+/* ---------- Tarjetas de indicadores (DSH-01 a DSH-06) ---------- */
+.cg-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 12px 14px !important; color: rgb(var(--c-on-surface)); }
+.cg-kpi-icono {
+  display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px;
+  background: rgb(var(--c-primary) / .1); color: rgb(var(--c-primary));
+}
+.cg-kpi-titulo { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.2; font-weight: 600; color: rgb(var(--c-on-surface-variant)); }
+.cg-kpi-valor { margin-top: 4px; font-size: 23px; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cg-kpi-valor small { font-size: 13px; font-weight: 600; letter-spacing: 0; color: rgb(var(--c-on-surface-variant)); }
+.cg-kpi-meta { font-size: 12px; line-height: 1.4; color: rgb(var(--c-on-surface-variant)); overflow-wrap: anywhere; }
+.cg-kpi-meta b { font-weight: 650; color: rgb(var(--c-on-surface)); font-variant-numeric: tabular-nums; }
+.cg-kpi-meta .cg-kpi-alerta, .cg-kpi-meta .cg-kpi-alerta b { color: rgb(var(--c-error)); font-weight: 700; }
+.cg-kpi-enlace { transition: border-color .15s, transform .15s, background-color .15s; }
+.cg-kpi-enlace:hover { border-color: rgb(var(--c-primary) / .5); transform: translateY(-1px); }
+
+/* DSH-01 destacado solo en modo claro: degradado azul agua con texto blanco (HU-79 CA-4). En oscuro es como las demás.
+   Los tonos se oscurecieron respecto de la maqueta para que el texto pequeño cumpla 4.5:1 (RNF-31). */
+html:not(.dark) .cg-kpi-destacado { background: linear-gradient(135deg, #0B5F86 0%, #0B7792 100%); border-color: transparent; color: #FFFFFF; }
+html:not(.dark) .cg-kpi-destacado .cg-kpi-titulo,
+html:not(.dark) .cg-kpi-destacado .cg-kpi-meta,
+html:not(.dark) .cg-kpi-destacado .cg-kpi-meta b,
+html:not(.dark) .cg-kpi-destacado .cg-kpi-valor small { color: #E9F7FC; }
+html:not(.dark) .cg-kpi-destacado .cg-kpi-icono { background: rgb(255 255 255 / .18); color: #FFFFFF; }
+html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); color: #FFFFFF; }
+
+/* ---------- Tarjetas de gráficos y de la tabla (DSH-07 a DSH-10) ---------- */
+.cg-dash-grafico { display: flex; flex-direction: column; padding: 0 !important; min-height: 280px; }
+.cg-dash-cuerpo { position: relative; flex: 1; min-height: 140px; margin: 8px 12px 12px; }
+.cg-dash-cuerpo:not(:has(canvas, table)) { border: 1px dashed rgb(var(--c-outline-variant)); border-radius: 10px; }

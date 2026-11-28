@@ -1,0 +1,91 @@
+using CarwashGarcia.Web.Data;
+using CarwashGarcia.Web.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarwashGarcia.Web.Services;
+
+/// <summary>Totales por método de pago de un conjunto de facturas no canceladas (RF-69, RF-70).</summary>
+public record TotalesVentas(int Facturas, decimal Efectivo, decimal Tarjeta, decimal Transferencia)
+{
+    public static readonly TotalesVentas Vacio = new(0, 0.00m, 0.00m, 0.00m);
+    /// <summary>Ventas netas: la suma de los tres métodos, igual a la suma del total de las facturas.</summary>
+    public decimal Total => Efectivo + Tarjeta + Transferencia;
+}
+
+/// <summary>Ventas de un día local: lavadas (precio base + ITBIS) y productos (precio base unitario × cantidad + ITBIS).</summary>
+public record VentasDia(DateOnly Dia, decimal Lavadas, decimal Productos)
+{
+    public decimal Total => Lavadas + Productos;
+}
+
+/// <summary>Ventas de un periodo: totales por método y montos por día, con todos los días del periodo (también los vacíos).</summary>
+public record ResumenVentas(Periodo Periodo, TotalesVentas Totales, List<VentasDia> Dias)
+{
+    public decimal VentasNetas => Totales.Total;
+    public int Facturas => Totales.Facturas;
+}
+
+/// <summary>
+/// Servicio único de cálculo de ventas (HU-77, RNF-33). Lo usan el cierre de caja (por apertura) y el dashboard (por periodo),
+/// así que para el mismo conjunto de facturas los dos dan el mismo resultado.
+/// Reglas: solo cuentan las facturas no canceladas, es decir, Generada y Cancelación solicitada (RN-50, CL-48); cada venta es del
+/// día calendario de su factura en la hora local del servidor, la de República Dominicana (S-56, TZ=America/Santo_Domingo);
+/// los montos son RD$ con 2 decimales (RN-47) y se calculan al momento, así que una factura cancelada después deja de sumar (S-57, CL-47).
+/// </summary>
+public class VentasService(AppDbContext db)
+{
+    /// <summary>Las facturas que cuentan como venta: todas menos las canceladas.</summary>
+    public static IQueryable<Factura> NoCanceladas(IQueryable<Factura> facturas) => facturas.Where(f => f.Estado != EstadoFactura.Cancelada);
+
+    /// <summary>Las facturas no canceladas con fecha dentro del periodo (días locales, ambos incluidos).</summary>
+    public IQueryable<Factura> DelPeriodo(Periodo periodo)
+    {
+        var (desde, hasta) = (periodo.DesdeUtc, periodo.HastaExclusivoUtc);
+        return NoCanceladas(db.Facturas.AsNoTracking()).Where(f => f.FechaUtc >= desde && f.FechaUtc < hasta);
+    }
+
+    /// <summary>Totales por método de las facturas no canceladas de una apertura: los del cierre de caja (RF-68).</summary>
+    public Task<TotalesVentas> TotalesDeAperturaAsync(int aperturaId) =>
+        TotalesAsync(NoCanceladas(db.Facturas.AsNoTracking()).Where(f => f.AperturaId == aperturaId));
+
+    /// <summary>Totales por método de las facturas no canceladas del periodo: DSH-01 y DSH-08.</summary>
+    public Task<TotalesVentas> TotalesDelPeriodoAsync(Periodo periodo) => TotalesAsync(DelPeriodo(periodo));
+
+    /// <summary>Totales, cantidad de facturas y montos por día del periodo (DSH-01, DSH-07 y DSH-08).</summary>
+    public async Task<ResumenVentas> CalcularAsync(Periodo periodo) =>
+        new(periodo, await TotalesDelPeriodoAsync(periodo), await PorDiaAsync(periodo));
+
+    /// <summary>Monto de lavadas y de productos de cada día del periodo; los días sin ventas van en cero.</summary>
+    public async Task<List<VentasDia>> PorDiaAsync(Periodo periodo)
+    {
+        var facturas = DelPeriodo(periodo);
+        // Se suma en memoria: SQLite no suma decimales en la base. Con el volumen de referencia (S-59) son pocas miles de filas.
+        var lavadas = await (from l in db.FacturaLavadas.AsNoTracking()
+                             join f in facturas on l.FacturaId equals f.Id
+                             select new { f.FechaUtc, Monto = l.PrecioBase + l.Itbis }).ToListAsync();
+        var productos = await (from p in db.FacturaProductos.AsNoTracking()
+                               join f in facturas on p.FacturaId equals f.Id
+                               select new { f.FechaUtc, p.PrecioBase, p.Cantidad, p.Itbis }).ToListAsync();
+
+        var dias = new List<VentasDia>();
+        for (var d = periodo.Desde; d <= periodo.Hasta; d = d.AddDays(1))
+        {
+            var dia = d;
+            dias.Add(new VentasDia(dia,
+                Dinero.DosDecimales(lavadas.Where(x => DiaLocal(x.FechaUtc) == dia).Sum(x => x.Monto)),
+                Dinero.DosDecimales(productos.Where(x => DiaLocal(x.FechaUtc) == dia).Sum(x => x.PrecioBase * x.Cantidad + x.Itbis))));
+        }
+        return dias;
+    }
+
+    /// <summary>El día calendario local (hora de República Dominicana en el servidor) de una fecha guardada en UTC.</summary>
+    public static DateOnly DiaLocal(DateTime fechaUtc) => DateOnly.FromDateTime(DateTime.SpecifyKind(fechaUtc, DateTimeKind.Utc).ToLocalTime());
+
+    private static async Task<TotalesVentas> TotalesAsync(IQueryable<Factura> facturas)
+    {
+        // Se suma en memoria: SQLite no suma decimales en la base.
+        var filas = await facturas.Select(f => new { f.MetodoPago, f.Total }).ToListAsync();
+        decimal Suma(MetodoPago m) => Dinero.DosDecimales(filas.Where(f => f.MetodoPago == m).Sum(f => f.Total));
+        return new TotalesVentas(filas.Count, Suma(MetodoPago.Efectivo), Suma(MetodoPago.Tarjeta), Suma(MetodoPago.Transferencia));
+    }
+}
