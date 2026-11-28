@@ -84,7 +84,9 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 /* DSH-08: dona a la izquierda y leyenda con monto y % a la derecha; en tarjetas angostas, una debajo de la otra. */
 .cg-metodo { container-type: inline-size; display: flex; align-items: center; gap: 18px; }
 .cg-metodo-dona { position: relative; flex: none; width: min(46%, 190px); aspect-ratio: 1; max-height: 100%; }
-.cg-metodo-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+/* El total va detrás del lienzo (transparente) para que el tooltip de la dona lo tape en lugar de quedar debajo. */
+.cg-metodo-dona canvas { position: relative; z-index: 1; }
+.cg-metodo-centro { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
 .cg-metodo-centro span { font-size: 11px; color: rgb(var(--c-on-surface-variant)); }
 .cg-metodo-centro b { font-size: 13.5px; font-weight: 750; color: rgb(var(--c-on-surface)); font-variant-numeric: tabular-nums; }
 .cg-metodo-leyenda { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
