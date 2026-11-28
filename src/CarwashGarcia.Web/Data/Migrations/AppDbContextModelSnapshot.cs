@@ -408,10 +408,11 @@ namespace CarwashGarcia.Web.Data.Migrations
 
                     b.HasIndex("AperturaId");
 
-                    b.HasIndex("FechaUtc");
-
                     b.HasIndex("Numero")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "FechaUtc", "Estado" }, "IX_Facturas_FechaUtc_Estado")
+                        .HasAnnotation("SqlServer:Include", new[] { "MetodoPago", "Total" });
 
                     b.ToTable("Facturas");
                 });

@@ -427,10 +427,12 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
 
                     b.HasIndex("AperturaId");
 
-                    b.HasIndex("FechaUtc");
-
                     b.HasIndex("Numero")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "FechaUtc", "Estado" }, "IX_Facturas_FechaUtc_Estado");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "FechaUtc", "Estado" }, "IX_Facturas_FechaUtc_Estado"), new[] { "MetodoPago", "Total" });
 
                     b.ToTable("Facturas");
                 });
