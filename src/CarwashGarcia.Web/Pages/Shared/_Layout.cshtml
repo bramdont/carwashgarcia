@@ -92,7 +92,8 @@
     </div>
 
     <div class="cg-con-menu">
-        <main class="mx-auto w-full max-w-7xl px-margin-mobile pb-space-2xl pt-24 md:px-margin">
+        @* Una pantalla puede pedir más ancho (ViewData «AnchoCompleto»), como el dashboard del administrador, que reparte 6 tarjetas por fila. *@
+        <main class="mx-auto w-full @(ViewData["AnchoCompleto"] is true ? "max-w-[1760px]" : "max-w-7xl") px-margin-mobile pb-space-2xl pt-24 md:px-margin">
             @RenderBody()
         </main>
     </div>
