@@ -72,3 +72,71 @@ html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(255 255 255 / .
 .cg-dash-grafico { display: flex; flex-direction: column; padding: 0 !important; min-height: 280px; }
 .cg-dash-cuerpo { position: relative; flex: 1; min-height: 140px; margin: 8px 12px 12px; }
 .cg-dash-cuerpo:not(:has(canvas, table)) { border: 1px dashed rgb(var(--c-outline-variant)); border-radius: 10px; }
+
+/* ---------- DSH-07 a DSH-10 (HU-82 a HU-85) ---------- */
+/* Series de los gráficos por modo, de la maqueta: «Agua clara» (claro) y «Noche de agua» (oscuro). Las mismas que graficos.js. */
+html { --cg-s1: #1474B8; --cg-s2: #2BB5AE; --cg-s3: #E0962F; }
+html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
+.cg-serie-1 { background: var(--cg-s1); } .cg-serie-2 { background: var(--cg-s2); } .cg-serie-3 { background: var(--cg-s3); }
+
+.cg-dash-nota { margin: -6px 14px 10px; font-size: 12px; color: rgb(var(--c-on-surface-variant)); }
+
+/* DSH-08: dona a la izquierda y leyenda con monto y % a la derecha; en tarjetas angostas, una debajo de la otra. */
+.cg-metodo { container-type: inline-size; display: flex; align-items: center; gap: 18px; }
+.cg-metodo-dona { position: relative; flex: none; width: min(46%, 190px); aspect-ratio: 1; max-height: 100%; }
+/* El total va detrás del lienzo (transparente) para que el tooltip de la dona lo tape en lugar de quedar debajo. */
+.cg-metodo-dona canvas { position: relative; z-index: 1; }
+.cg-metodo-centro { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+.cg-metodo-centro span { font-size: 11px; color: rgb(var(--c-on-surface-variant)); }
+.cg-metodo-centro b { font-size: 13.5px; font-weight: 750; color: rgb(var(--c-on-surface)); font-variant-numeric: tabular-nums; }
+.cg-metodo-leyenda { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cg-metodo-leyenda li { display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 7px; align-items: center; }
+.cg-metodo-leyenda i { width: 10px; height: 10px; border-radius: 3px; }
+.cg-metodo-nombre { font-size: 12px; font-weight: 600; color: rgb(var(--c-on-surface-variant)); }
+.cg-metodo-valor { grid-column: 2; font-size: 12px; color: rgb(var(--c-on-surface-variant)); white-space: nowrap; }
+.cg-metodo-valor b { font-weight: 700; color: rgb(var(--c-on-surface)); font-variant-numeric: tabular-nums; }
+@container (max-width: 300px) {
+  .cg-metodo { flex-direction: column; align-items: stretch; }
+  .cg-metodo-dona { width: min(70%, 170px); margin: 0 auto; }
+}
+
+/* DSH-09: la tarjeta se desplaza por dentro si hay muchos lavadores (HU-84 CA-5). */
+.cg-lav-scroll { overflow-y: auto; overscroll-behavior: contain; }
+.cg-lav-lienzo { position: relative; min-height: 100%; }
+
+/* DSH-10: tabla de cierres. Con la tarjeta de menos de 520 px: sin columna Cajero, fecha dd/mm y diferencia abreviada (HU-85 CA-5). */
+.cg-cierres { container-type: inline-size; overflow: auto; }
+.cg-cierres-tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cg-cierres-tabla th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; text-align: left; padding: 6px 8px;
+  color: rgb(var(--c-on-surface-variant)); border-bottom: 1px solid rgb(var(--c-outline-variant)); }
+.cg-cierres-tabla td { padding: 7px 8px; white-space: nowrap; color: rgb(var(--c-on-surface)); border-bottom: 1px solid rgb(var(--c-outline-variant) / .5); }
+.cg-cierres-tabla tr:last-child td { border-bottom: 0; }
+.cg-cierres-tabla .r { text-align: right; }
+.cg-cierres-tabla .num { font-variant-numeric: tabular-nums; }
+.cg-cierres-tabla .cg-vacio { text-align: center; padding: 18px 8px; color: rgb(var(--c-on-surface-variant)); white-space: normal; }
+.cg-neg { color: rgb(var(--c-error)); font-weight: 650; }
+.cg-pos { color: rgb(var(--c-success)); font-weight: 650; }
+.cg-corto { display: none; }
+@container (max-width: 519px) {
+  .cg-cierres-tabla .cg-col-cajero { display: none; }
+  .cg-cierres-tabla .cg-largo { display: none; }
+  .cg-cierres-tabla .cg-corto { display: inline; }
+  .cg-cierres-tabla td, .cg-cierres-tabla th { padding-left: 6px; padding-right: 6px; }
+}
+.cg-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; line-height: 16px; padding: 2px 8px 2px 6px; border-radius: 999px; white-space: nowrap; }
+.cg-pill .material-symbols-outlined { font-size: 14px; }
+.cg-pill + .cg-pill { margin-left: 4px; }
+.cg-pill-ok { background: rgb(var(--c-success) / .14); color: rgb(var(--c-success)); }
+.cg-pill-aviso { background: rgb(var(--c-tertiary) / .14); color: rgb(var(--c-tertiary)); }
+.cg-pill-error { background: rgb(var(--c-error) / .12); color: rgb(var(--c-error)); }
+/* Tarjeta muy angosta (teléfono): la diferencia en dos líneas (Falt. / −RD$500.00) para que el estado no se corte. */
+@container (max-width: 419px) {
+  .cg-cierres-tabla { font-size: 11.5px; }
+  .cg-cierres-tabla td, .cg-cierres-tabla th { padding-left: 4px; padding-right: 4px; }
+  .cg-cierres-tabla .cg-neg .cg-corto, .cg-cierres-tabla .cg-pos .cg-corto { display: block; }
+  .cg-cierres-tabla .cg-pill { padding: 2px 6px 2px 4px; }
+}
+
+/* HU-86 CA-6: la etiqueta de periodo de DSH-01 en modo claro quedaba en 3.84:1 (blanco sobre blanco al 16% sobre el degradado).
+   Con un velo oscuro el texto blanco pasa de 4.5:1 en todo el degradado. */
+html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(0 0 0 / .14); border-color: rgb(255 255 255 / .35); }
