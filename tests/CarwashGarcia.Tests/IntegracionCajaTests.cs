@@ -75,7 +75,7 @@ public class IntegracionCajaTests : IClassFixture<AppFactory>
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         var abierta = await cajero.TextoAsync("/Caja");
         Assert.Contains("Caja abierta. Ya se puede facturar.", abierta);
-        Assert.Contains("RD$ 500.50", abierta);
+        Assert.Contains("RD$500.50", abierta);
         Assert.DoesNotContain("Abrir caja", abierta); // ya no se ofrece abrir otra
 
         var a = Assert.Single(Aperturas());
@@ -132,7 +132,7 @@ public class IntegracionCajaTests : IClassFixture<AppFactory>
         var html = await cajero.TextoAsync("/Portal/Cajero");
         Assert.DoesNotContain(CajaService.CajaCerrada, html);
         Assert.Contains("Caja abierta", html);
-        Assert.Contains("fondo inicial RD$ 300.00", html);
+        Assert.Contains("fondo inicial RD$300.00", html);
         var panel = await admin.TextoAsync("/Portal/Administrador"); // el administrador ve la misma apertura
         Assert.DoesNotContain("Caja sin abrir", panel);
         Assert.Contains("fondo <b>RD$300.00</b>", panel);

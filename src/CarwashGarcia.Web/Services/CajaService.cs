@@ -18,7 +18,7 @@ public class CajaService(AppDbContext db, TimeProvider clock)
     public const string SinPermiso = "Su rol no puede abrir la caja.";
     /// <summary>Lo que muestra la opción Facturar cuando no hay caja abierta (HU-25 criterio 1, CL-19).</summary>
     public const string CajaCerrada = "No hay una caja abierta. Abra la caja para poder facturar.";
-    public const string MensajeFondo = "Escriba el fondo inicial en RD$: 0 o más, de hasta RD$ 9,999,999.99 y con máximo 2 decimales.";
+    public const string MensajeFondo = "Escriba el fondo inicial en RD$: 0 o más, de hasta RD$9,999,999.99 y con máximo 2 decimales.";
 
     private static bool PuedeAbrir(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
 

@@ -72,7 +72,7 @@ public class CierreServiceTests : IDisposable
         await Facturar(250m, MetodoPago.Transferencia);
         var r = (await _cie.ResumenAsync(_apertura1))!;
         Assert.Equal((450m, 708m, 250m, 1408m, 4), (r.Efectivo, r.Tarjeta, r.Transferencia, r.TotalGeneral, r.Facturas));
-        Assert.Equal("RD$ 1,408.00", Dinero.Formato(r.TotalGeneral));
+        Assert.Equal("RD$1,408.00", Dinero.Formato(r.TotalGeneral));
     }
 
     [Fact] // criterio 4
@@ -81,7 +81,7 @@ public class CierreServiceTests : IDisposable
         await Facturar(450m); await Facturar(708m, MetodoPago.Tarjeta);
         var r = (await _cie.ResumenAsync(_apertura1))!;
         Assert.Equal((1000m, 1450m), (r.FondoInicial, r.EfectivoEsperado)); // la tarjeta no entra
-        Assert.Equal("RD$ 1,450.00", Dinero.Formato(r.EfectivoEsperado));
+        Assert.Equal("RD$1,450.00", Dinero.Formato(r.EfectivoEsperado));
     }
 
     [Fact] // criterio 2: todas las facturas no canceladas de la apertura aunque abarquen varios días
@@ -119,11 +119,11 @@ public class CierreServiceTests : IDisposable
 
     // ---------- HU-44 conteo físico y diferencia ----------
     [Theory] // criterios 1 y 2 (QA CP-HU44-01): fondo 1000 + efectivo 500 = esperado 1500; la tarjeta de 300 no cuenta
-    [InlineData("1500.00", 0, "RD$ 0.00")]
-    [InlineData("1500.01", 0.01, "RD$ 0.01")]
-    [InlineData("1499.99", -0.01, "-RD$ 0.01")]
-    [InlineData("1600.00", 100, "RD$ 100.00")]
-    [InlineData("1400.00", -100, "-RD$ 100.00")]
+    [InlineData("1500.00", 0, "RD$0.00")]
+    [InlineData("1500.01", 0.01, "RD$0.01")]
+    [InlineData("1499.99", -0.01, "-RD$0.01")]
+    [InlineData("1600.00", 100, "RD$100.00")]
+    [InlineData("1400.00", -100, "-RD$100.00")]
     public async Task La_diferencia_es_el_conteo_fisico_menos_el_efectivo_esperado(string conteo, double esperada, string texto)
     {
         await Facturar(500m); await Facturar(300m, MetodoPago.Tarjeta);

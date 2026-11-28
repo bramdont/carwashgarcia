@@ -331,7 +331,7 @@ public class PagoServiceTests : IDisposable
         Assert.Equal(-50m, c.MontoNeto);
         Assert.False(c.PuedeRegistrar);
         Assert.Equal(PagoService.NetoNegativo(50m), c.Impedimento);
-        Assert.Contains("faltan RD$ 50.00", c.Impedimento);
+        Assert.Contains("faltan RD$50.00", c.Impedimento);
         var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador);
         Assert.Equal(PagoService.NetoNegativo(50m), r.Errores["General"]);
         Assert.Null(id);

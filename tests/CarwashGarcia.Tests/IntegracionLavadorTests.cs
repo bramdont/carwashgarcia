@@ -88,7 +88,7 @@ public class IntegracionLavadorTests : IClassFixture<AppFactory>
         Visibilidad(true);
         var con = await ana.TextoAsync("/Portal/Lavador");
         Assert.Contains("Monto acumulado pendiente", con);
-        Assert.Contains("RD$ 100.00", con);
+        Assert.Contains("RD$100.00", con);
 
         Visibilidad(false);
         Assert.DoesNotContain("RD$", await ana.TextoAsync("/Portal/Lavador"));
