@@ -146,7 +146,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Contains($"Factura {f.NumeroFormato} generada.", detalle);
         Assert.Contains("Cliente general", detalle);
         Assert.Contains("AP-778", detalle);
-        Assert.Contains("RD$ 531.00", detalle);
+        Assert.Contains("RD$531.00", detalle);
         Assert.Contains("Lavado Sencillo — Carro · placa A1234", detalle);
         Assert.Contains("Imprimir (58 mm)", detalle);
     }
@@ -206,7 +206,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         var ok = await Post(cajero, "AgregarLavada", ("NuevoLavadoId", Sencillo.ToString()), ("NuevoVehiculoId", Carro.ToString()), ("NuevaPlaca", "Z999"), ("NuevoLavadorId", lavador.ToString()));
         var html = await ok.Content.TextoAsync();
         Assert.Contains("Sencillo × Carro", html);
-        Assert.Contains("RD$ 250.00", html);
+        Assert.Contains("RD$250.00", html);
         Assert.Contains("Z999", html);
 
         var incompleta = await Post(cajero, "AgregarLavada", ("NuevoLavadoId", Sencillo.ToString()), ("NuevoVehiculoId", Motor.ToString()), ("NuevoLavadorId", lavador.ToString()));
@@ -272,7 +272,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         var lista = await cajero.TextoAsync("/Facturas");
         Assert.Contains(f.NumeroFormato, lista);
         Assert.Contains(cliente, lista);
-        Assert.Contains("RD$ 250.00", lista);
+        Assert.Contains("RD$250.00", lista);
         Assert.Contains("Transferencia", lista);
         Assert.Contains("Generada", lista);
 
@@ -346,7 +346,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.DoesNotContain("80mm", termico);
         Assert.Contains("Térmico 58 mm", termico);
         Assert.Contains("class=\"item\"", termico);               // descripción a lo ancho y, debajo, cantidad × precio e importe
-        Assert.Contains(" × RD$ ", termico);
+        Assert.Matches(@" × RD\$\d", termico);           // RNF-30: sin espacio entre RD$ y la cifra
         Assert.DoesNotContain("<th class=\"der\">Cant.</th>", termico); // sin la tabla de tres columnas, que no cabe en 48 mm
         // Legibilidad en la térmica (RawBT la imprime como imagen en blanco y negro): negro puro, negrita y tamaño suficiente
         Assert.Contains("color: #000;", termico);

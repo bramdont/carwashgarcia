@@ -69,8 +69,8 @@ public class PagoService(AppDbContext db, TimeProvider clock)
 {
     public const string SoloAdministrador = "Solo el administrador puede realizar y revertir pagos a lavadores.";
     public const string LavadorNoDisponible = "El lavador no existe o no está activo: solo se paga a lavadores activos.";
-    public const string SinNadaQuePagar = "El lavador no tiene lavadas pendientes de pago en el periodo ni descuentos o reintegros pendientes: el monto es RD$ 0.00 y no se registra ningún pago.";
-    public const string SinLavadas = "No hay lavadas pendientes de pago en el periodo: no se registra un pago con monto bruto RD$ 0.00. Los descuentos y reintegros siguen pendientes.";
+    public const string SinNadaQuePagar = "El lavador no tiene lavadas pendientes de pago en el periodo ni descuentos o reintegros pendientes: el monto es RD$0.00 y no se registra ningún pago.";
+    public const string SinLavadas = "No hay lavadas pendientes de pago en el periodo: no se registra un pago con monto bruto RD$0.00. Los descuentos y reintegros siguen pendientes.";
     public const string CalculoCambio = "El cálculo cambió mientras se registraba el pago (otra persona pagó o revirtió algo de este lavador). Revise el cálculo actualizado y confírmelo de nuevo.";
     public const string YaRevertido = "Este pago ya fue revertido.";
     private const int MaxIntentos = 5;

@@ -132,7 +132,7 @@ public abstract class EscenariosConcurrencia : IDisposable
     }
 
     /// <summary>El movimiento manual de un cajero a la vez que se factura tampoco pierde existencias.</summary>
-    /// <summary>Deja la apertura con una factura de RD$ 100 en efectivo y su cierre enviado (fondo 0, conteo 100: sin diferencia).</summary>
+    /// <summary>Deja la apertura con una factura de RD$100 en efectivo y su cierre enviado (fondo 0, conteo 100: sin diferencia).</summary>
     private async Task<(int AperturaId, int CierreId)> CierreEnviadoAsync()
     {
         await using var db = Contexto();

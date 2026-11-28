@@ -92,7 +92,7 @@ public partial class IntegracionPagosTests : IClassFixture<AppFactory>
         // Calcular (atajo de 7 días): el selector común y los totales.
         var calculo = await c.TextoAsync($"/Pagos?LavadorId={lavador.Id}&Atajo=7d");
         Assert.Contains("data-selector-periodo", calculo);
-        Assert.Contains("RD$ 200.00", calculo);
+        Assert.Contains("RD$200.00", calculo);
         var firma = WebUtility.HtmlDecode(FirmaRegex().Match(calculo).Groups[1].Value);
         Assert.StartsWith("L:", firma);
         var hoy = Periodo.Hoy(_app.Reloj);
@@ -130,7 +130,7 @@ public partial class IntegracionPagosTests : IClassFixture<AppFactory>
         Assert.DoesNotContain($"n.º {pagoId}", await c.TextoAsync($"/Pagos/Historial?LavadorId={lavador.Id}"));
         Assert.Contains($"n.º {pagoId}", await c.TextoAsync($"/Pagos/Revertidos?LavadorId={lavador.Id}"));
         Assert.Equal(EstadoPago.Revertido, Leer(db => db.PagosLavador.AsNoTracking().Single(p => p.Id == pagoId).Estado));
-        Assert.Contains("RD$ 200.00", await c.TextoAsync($"/Pagos?LavadorId={lavador.Id}&Atajo=7d")); // las lavadas vuelven a pendientes
+        Assert.Contains("RD$200.00", await c.TextoAsync($"/Pagos?LavadorId={lavador.Id}&Atajo=7d")); // las lavadas vuelven a pendientes
     }
 
     [Fact] // CP-HU54-04, CP-HU55-05

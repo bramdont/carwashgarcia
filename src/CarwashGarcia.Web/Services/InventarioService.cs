@@ -178,7 +178,7 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
     }
 
     // ---------- Soporte ----------
-    private const string MensajePrecio = "Escriba un precio mayor que cero, de hasta RD$ 9,999,999.99 y con máximo 2 decimales.";
+    private const string MensajePrecio = "Escriba un precio mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.";
 
     private static string MensajeCantidad(bool permitirCero) =>
         $"Escriba un número entero {(permitirCero ? "mayor o igual a cero" : "mayor que cero")} y de hasta {MaxCantidad:N0}.";
