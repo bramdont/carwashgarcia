@@ -99,7 +99,7 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
 
         var lista = await cajero.TextoAsync("/Almacen");
         Assert.Contains($"«{nombre}» registrado", lista);
-        Assert.Contains("RD$ 150.50", lista);
+        Assert.Contains("RD$150.50", lista);
         Assert.Contains("Exento", lista);
         var p = _app.Servicio(sp => sp.GetRequiredService<AppDbContext>().Productos.AsNoTracking().Single(x => x.Nombre == nombre));
         Assert.Equal((150.50m, 8, true), (p.Precio, p.Existencias, p.ExentoItbis));

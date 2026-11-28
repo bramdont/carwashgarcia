@@ -140,7 +140,7 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         var cajero = await Sesion(Rol.Cajero);
         var html = await cajero.TextoAsync("/Cierre");
         Assert.Contains($"Apertura n.º {_apertura}", html);
-        foreach (var texto in new[] { "RD$ 450.00", "RD$ 708.00", "RD$ 250.00", "RD$ 1,408.00", "RD$ 1,450.00", "RD$ 1,000.00" })
+        foreach (var texto in new[] { "RD$450.00", "RD$708.00", "RD$250.00", "RD$1,408.00", "RD$1,450.00", "RD$1,000.00" })
             Assert.Contains(texto, html);
         Assert.Contains("Efectivo esperado", html);
         Assert.DoesNotContain("pagos a lavadores", html); // el cierre no muestra ni descuenta pagos a lavadores
@@ -148,10 +148,10 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
 
     // ---------- HU-44 conteo y diferencia ----------
     [Theory]
-    [InlineData("1500.00", "RD$ 0.00", "sin diferencia")]
-    [InlineData("1500.01", "RD$ 0.01", "sobrante")]
-    [InlineData("1499.99", "-RD$ 0.01", "faltante")]
-    [InlineData("1400.00", "-RD$ 100.00", "faltante")]
+    [InlineData("1500.00", "RD$0.00", "sin diferencia")]
+    [InlineData("1500.01", "RD$0.01", "sobrante")]
+    [InlineData("1499.99", "-RD$0.01", "faltante")]
+    [InlineData("1400.00", "-RD$100.00", "faltante")]
     public async Task Calcular_muestra_la_diferencia_sin_enviar_nada(string conteo, string diferencia, string tipo)
     {
         Facturar(500m); Facturar(300m, MetodoPago.Tarjeta);
@@ -189,7 +189,7 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         var html = await cajero.TextoAsync($"/Cierre/Detalle/{_apertura}");
         Assert.Contains("Cierre enviado. Queda pendiente de aprobación", html);
         Assert.Contains("Pendiente de aprobación", html);
-        Assert.Contains("-RD$ 50.00", html);
+        Assert.Contains("-RD$50.00", html);
         Assert.Contains("Faltan 50", html);
         Assert.DoesNotContain("Enviar cierre", html); // ya no se ofrece enviarlo otra vez
         Assert.DoesNotContain("Aprobar cierre", html); // y el cajero no lo aprueba
@@ -197,8 +197,8 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         var admin = await Sesion(Rol.Administrador);
         var bandeja = await admin.TextoAsync("/Solicitudes");
         Assert.Contains($"n.º {_apertura}", bandeja);
-        Assert.Contains("RD$ 500.00", bandeja);
-        Assert.Contains("-RD$ 50.00", bandeja);
+        Assert.Contains("RD$500.00", bandeja);
+        Assert.Contains("-RD$50.00", bandeja);
         Assert.Contains("Pendiente de aprobación", bandeja);
         Assert.DoesNotContain("Atrasado", bandeja);
         Assert.Contains("de caja esper", await admin.TextoAsync("/Portal/Administrador"));
@@ -238,7 +238,7 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         Assert.Equal((-20m, "Faltan 20"), (corregido.Diferencia, corregido.Comentario));
         var despues = await cajero.TextoAsync($"/Cierre/Detalle/{_apertura}");
         Assert.Contains("Corrección guardada", despues);
-        Assert.Contains("-RD$ 20.00", despues);
+        Assert.Contains("-RD$20.00", despues);
 
         var error = await Post(cajero, _apertura, "Corregir", ("cierreId", c.Id.ToString()), ("Fondo", "1000"), ("Conteo", "1450"), ("Comentario", ""));
         Assert.Contains("escriba un comentario", await error.Content.TextoAsync());

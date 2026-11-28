@@ -125,7 +125,7 @@ public class IntegracionCatalogosTests : IClassFixture<AppFactory>
         Assert.Equal(HttpStatusCode.Redirect, (await GuardarTarifa(cajero, id, "ValorPago", "80", modificar: false)).StatusCode);
         var c = Combo(id)!;
         Assert.Equal((275.50m, 80m), (c.Tarifa, c.ValorPago));
-        Assert.Contains("RD$ 275.50", await cajero.TextoAsync("/Catalogos/Tarifas"));
+        Assert.Contains("RD$275.50", await cajero.TextoAsync("/Catalogos/Tarifas"));
     }
 
     [Fact] // CL-28: si el cajero intenta modificar, se rechaza
