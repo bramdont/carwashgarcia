@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using CarwashGarcia.Web.Data;
 using CarwashGarcia.Web.Domain;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CarwashGarcia.Tests;
@@ -238,5 +239,21 @@ public class IntegracionDashboardGraficosVacioTests : IClassFixture<AppFactory>
         Assert.Equal(3, Regex.Matches(html, @"data-porcentaje>0\.0%</span>").Count);
         Assert.Contains("data-total>RD$0.00</b>", html);
         Assert.True(Regex.Matches(html, "Sin datos en el periodo").Count >= 3); // DSH-07, DSH-08 y DSH-09
+    }
+}
+
+/// <summary>HU-87 CA-3: el índice de ventas por fecha y estado existe en el modelo de los dos motores.</summary>
+public class IndicesDashboardTests
+{
+    [Fact] // CP-HU87-03
+    public void CP_HU87_03_facturas_tiene_el_indice_por_fecha_y_estado()
+    {
+        using var bd = new BaseDatos();
+        var facturas = bd.Db.Model.FindEntityType(typeof(Factura))!;
+        var indice = facturas.GetIndexes().SingleOrDefault(i => i.GetDatabaseName() == "IX_Facturas_FechaUtc_Estado");
+
+        Assert.NotNull(indice);
+        Assert.Equal(["FechaUtc", "Estado"], indice!.Properties.Select(p => p.Name));
+        Assert.DoesNotContain(facturas.GetIndexes(), i => i.GetDatabaseName() == "IX_Facturas_FechaUtc");
     }
 }
