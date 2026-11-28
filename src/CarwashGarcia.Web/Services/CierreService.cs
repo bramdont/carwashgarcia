@@ -48,8 +48,8 @@ public class CierreService(AppDbContext db, TimeProvider clock)
 {
     public const string SinPermiso = "Su rol no puede enviar cierres de caja.";
     public const string SoloAdministrador = "Solo el administrador puede aprobar o rechazar cierres.";
-    public const string MensajeConteo = "Escriba el conteo físico del efectivo en RD$: 0 o más, de hasta RD$ 9,999,999.99 y con máximo 2 decimales.";
-    public const string MensajeFondo = "Escriba el fondo inicial en RD$: 0 o más, de hasta RD$ 9,999,999.99 y con máximo 2 decimales.";
+    public const string MensajeConteo = "Escriba el conteo físico del efectivo en RD$: 0 o más, de hasta RD$9,999,999.99 y con máximo 2 decimales.";
+    public const string MensajeFondo = "Escriba el fondo inicial en RD$: 0 o más, de hasta RD$9,999,999.99 y con máximo 2 decimales.";
     public const int MaxComentario = 300;
     private const int MaxIntentos = 3;
 

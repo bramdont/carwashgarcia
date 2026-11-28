@@ -126,7 +126,7 @@
             var v = parseFloat(t);
             if (t === '' || isNaN(v)) { o.textContent = 'Escriba el conteo para ver la diferencia.'; return; }
             var d = Math.round((v - parseFloat(i.dataset.esperado)) * 100) / 100;
-            var s = (d < 0 ? '-' : '') + 'RD$ ' + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            var s = (d < 0 ? '-' : '') + 'RD$' + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             o.textContent = 'Diferencia: ' + s + ' (' + (d === 0 ? 'sin diferencia' : d > 0 ? 'sobrante' : 'faltante') + ')';
         });
     })();
