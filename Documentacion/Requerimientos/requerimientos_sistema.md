@@ -1,14 +1,16 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 12** (2026-11-21).
+> **Versión 14** (2026-11-28).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
 > 3. Mejoras aprobadas por el cliente M-02 a M-22 (se citan como **M-xx**).
+> 4. Ampliación de la versión 13: dashboard y módulo de reportes del administrador (se cita como **V13**). Se construye solo con los datos que el sistema ya registra; lo que necesitaba validación del cliente está en los supuestos S-53 a S-59, confirmados en la versión 14.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
 > **Prefijos de ID:** RF = requerimiento funcional · RN = regla de negocio · RNF = requerimiento no funcional · CL = caso límite · S = supuesto. Los IDs no se reutilizan: los requerimientos nuevos de la versión 2 usan RF-100 en adelante.
+> **Prefijos de la versión 13:** DSH = elemento del dashboard (sección 5.11) · REP = reporte del módulo de reportes (sección 5.12). Los requerimientos nuevos de la versión 13 usan RF-145 y RNF-27 en adelante.
 
 ---
 
@@ -28,6 +30,8 @@
 | 10 | 2026-11-21 | P-26 pasa a estar dentro del alcance: al revertir un pago, se anulan los descuentos al lavador que originaron sus lavadas canceladas (RF-142). Queda abierta P-41 (descuento ya restado en otro pago). |
 | 11 | 2026-11-21 | P-41: si el descuento ya se restó en otro pago, al revertir se crea un **reintegro pendiente** que se suma al lavador en su próximo pago (RF-143, RN-49, entidad ReintegroPendiente). S-51 (reversiones encadenadas) confirmado por el cliente. No quedan supuestos ni preguntas abiertas. |
 | 12 | 2026-11-21 | P-29 pasa a estar dentro del alcance: si el monto neto de un pago es negativo, no se permite registrarlo hasta que el lavador acumule lavadas suficientes (RF-144). Nuevo supuesto S-52 (pago con neto 0). |
+| 13 | 2026-11-28 | Se agregan el **dashboard del administrador** (sección 5.11, elementos DSH-01 a DSH-10, RF-145 a RF-159) y el **módulo de reportes con exportación a PDF y Excel** (sección 5.12, reportes REP-01 a REP-12, RF-160 a RF-172), construidos solo con datos que el sistema ya registra. Nuevas reglas RN-50 y RN-51, requerimientos no funcionales RNF-27 a RNF-33 y casos límite CL-45 a CL-53. Se actualizan los módulos (1.1, 1.2 y 1.3), las responsabilidades del administrador y del cajero (sección 2), el glosario y el modelo de datos (sección 8.1: fecha de cancelación de la factura). Nuevos supuestos S-53 a S-59, en estado *Vigente*, entre ellos la herramienta gráfica propuesta (S-53). No se modifica ningún requerimiento existente. |
+| 14 | 2026-11-28 | El cliente confirma los supuestos S-53 a S-59: gráficos interactivos dentro del propio módulo con Chart.js servido desde el servidor, sin herramienta externa de inteligencia de negocios (S-53); QuestPDF y ClosedXML para exportar (S-54); nuevo atributo fecha y hora de cancelación en Factura (S-55, sección 8.1); ventas asignadas a la fecha de la factura en hora de República Dominicana (S-56); reportes calculados al momento (S-57); resolución de referencia 1920×1080 (S-58) y volumen de referencia de 150 facturas por día durante 2 años (S-59). Solo queda vigente S-52. |
 
 ---
 
@@ -41,7 +45,8 @@ Portal web para administrar el carwash García. Permite:
 - emitir, imprimir y reimprimir facturas (con o sin ITBIS) y cancelarlas con autorización;
 - calcular, registrar y revertir el pago de cada lavador por periodo;
 - permitir a cada lavador consultar su historial de lavadas y sus pagos;
-- dejar registro de auditoría de los cambios sensibles.
+- dejar registro de auditoría de los cambios sensibles;
+- dar al administrador un dashboard con los indicadores clave y reportes detallados exportables a PDF y Excel (V13).
 
 ### 1.2 Dentro del alcance
 | Módulo | Descripción breve |
@@ -56,12 +61,15 @@ Portal web para administrar el carwash García. Permite:
 | Pago a lavadores | Cálculo, registro y reversión de pagos por periodo, con descuentos pendientes (exclusivo del administrador). |
 | Portal del lavador | Consulta del historial propio de lavadas y pagos. |
 | Auditoría | Bitácora de cambios sensibles. |
+| Dashboard | Pantalla única de indicadores y gráficos clave de ventas, caja, lavadores, inventario y aprobaciones pendientes, en el panel de administración (exclusivo del administrador, V13). |
+| Reportes | Reportes detallados con filtros y exportación a PDF y Excel (exclusivo del administrador, V13). |
 
 ### 1.3 Fuera del alcance
 - Los pagos a lavadores **no** forman parte del cierre de caja (§2-Cierre).
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
 - Varias cajas o cierres por cajero: hay un solo cierre para todo el negocio (P-08).
 - **Datos fiscales** (NCF / e-CF): quedan **fuera de alcance por el momento** (§6, P-01). La factura del sistema no es un comprobante fiscal.
+- **Indicadores y reportes sin datos en el sistema** (V13): gastos, costos de productos, ganancias o rentabilidad, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen.
 
 ---
 
@@ -71,8 +79,8 @@ Cada usuario tiene **un único rol** (P-25).
 
 | Actor | Responsabilidades | Restricciones |
 |---|---|---|
-| **Administrador (super admin)** | Tiene todos los permisos del cajero más los propios (P-25), y puede facturar en paralelo con el cajero (P-31). Crea, edita, reactiva y elimina lógicamente usuarios, y restablece contraseñas. Es el único que crea y modifica tipos de lavado y de vehículo, da de baja o reactiva productos, y modifica tarifas, valores de pago, precios y exenciones de ITBIS después del registro inicial. Atiende las solicitudes de cancelación y de aprobación de cierre desde su sesión, y puede cancelar facturas directamente. Realiza y revierte pagos a lavadores. Consulta todas las lavadas de un lavador (incluidas las canceladas con su motivo) y la bitácora de auditoría. Configura si los lavadores ven montos y los datos del negocio de la factura. | No tiene los permisos del lavador: no se le asignan lavadas ni tiene historial de lavador (P-25). |
-| **Cajero** | Abre la caja con el fondo inicial. Factura lavadas y productos, imprime y reimprime facturas, y despacha artículos. Consulta el almacén, registra productos nuevos y registra movimientos de existencias (entradas y salidas con motivo). Registra tarifas y valores de pago iniciales para los tipos que ya existen. Solicita cancelaciones. Realiza el cierre de caja con el conteo físico y lo envía a aprobación. | No crea tipos de lavado ni de vehículo. No modifica precios, tarifas, valores de pago ni exenciones ya registrados. No da de baja productos. No edita facturas generadas. No cancela facturas sin aprobación del administrador. No accede a usuarios, pagos a lavadores ni bitácora. |
+| **Administrador (super admin)** | Tiene todos los permisos del cajero más los propios (P-25), y puede facturar en paralelo con el cajero (P-31). Crea, edita, reactiva y elimina lógicamente usuarios, y restablece contraseñas. Es el único que crea y modifica tipos de lavado y de vehículo, da de baja o reactiva productos, y modifica tarifas, valores de pago, precios y exenciones de ITBIS después del registro inicial. Atiende las solicitudes de cancelación y de aprobación de cierre desde su sesión, y puede cancelar facturas directamente. Realiza y revierte pagos a lavadores. Consulta todas las lavadas de un lavador (incluidas las canceladas con su motivo) y la bitácora de auditoría. Configura si los lavadores ven montos y los datos del negocio de la factura. Consulta el dashboard de indicadores y genera y exporta los reportes del módulo de reportes (V13). | No tiene los permisos del lavador: no se le asignan lavadas ni tiene historial de lavador (P-25). |
+| **Cajero** | Abre la caja con el fondo inicial. Factura lavadas y productos, imprime y reimprime facturas, y despacha artículos. Consulta el almacén, registra productos nuevos y registra movimientos de existencias (entradas y salidas con motivo). Registra tarifas y valores de pago iniciales para los tipos que ya existen. Solicita cancelaciones. Realiza el cierre de caja con el conteo físico y lo envía a aprobación. | No crea tipos de lavado ni de vehículo. No modifica precios, tarifas, valores de pago ni exenciones ya registrados. No da de baja productos. No edita facturas generadas. No cancela facturas sin aprobación del administrador. No accede a usuarios, pagos a lavadores ni bitácora. Tampoco accede al dashboard del administrador ni al módulo de reportes (V13). |
 | **Lavador** | Consulta su propio historial de lavadas (sin canceladas) y sus pagos recibidos, con filtros por periodo. Si el administrador lo permite, ve también los montos. | No administra usuarios, precios ni artículos. Solo ve su propia información. |
 | **Cliente** (actor externo, no usa el sistema) | Recibe el servicio y paga. Si se le identifica, su nombre va en la factura; si no, la factura dice "Cliente general". | No tiene cuenta. |
 
@@ -117,6 +125,14 @@ Cada usuario tiene **un único rol** (P-25).
 | **Bitácora de auditoría** | Registro inalterable de quién cambió qué, cuándo, y los valores anterior y nuevo (M-07). |
 | **Borrado lógico** | Desactivación de un registro sin eliminarlo físicamente. |
 | **Menú de hamburguesa** | Menú de navegación principal del portal (ícono de tres líneas). |
+| **Dashboard** | Pantalla única del panel de administración con los indicadores y gráficos clave del negocio (sección 5.11). Solo la ve el administrador. |
+| **Indicador** | Cifra resumida que se muestra en una tarjeta del dashboard (por ejemplo, ventas netas o lavadas realizadas). |
+| **Ventas netas** | Suma del total (con ITBIS, si se aplicó) de las facturas **no canceladas** cuya fecha está dentro del periodo. Las facturas en **Cancelación solicitada** cuentan mientras no se cancelen (RN-50). |
+| **Reporte** | Consulta detallada del módulo de reportes, con filtros, vista en pantalla y exportación a PDF y Excel (sección 5.12). |
+| **Filtro** | Criterio que limita los datos de un reporte o del dashboard: periodo, lavador, método de pago, cajero, estado, producto, etc. |
+| **Exportación** | Archivo PDF o Excel generado a partir de un reporte, con los filtros aplicados y la fecha y hora de generación en el encabezado. |
+| **Saldo pendiente del lavador** | Monto bruto de sus lavadas pendientes de pago menos sus descuentos pendientes más sus reintegros pendientes. Es una estimación: el monto definitivo se calcula al registrar el pago (PR-06). |
+| **Efectivo esperado en caja** | Fondo inicial de la apertura abierta más el total en Efectivo de sus facturas no canceladas. Es el mismo cálculo del cierre (RF-122), mostrado antes de cerrar. |
 
 ---
 
@@ -221,6 +237,19 @@ Cada usuario tiene **un único rol** (P-25).
 1. El administrador crea una cuenta con nombre, usuario, contraseña y un único rol.
 2. Puede editar nombre, usuario y rol, y restablecer la contraseña.
 3. Puede eliminar una cuenta con borrado lógico (queda inactiva) y reactivarla después.
+
+### PR-11 Consulta del dashboard — V13
+1. El administrador inicia sesión; su página de inicio es el **Panel de administración**, que muestra el dashboard (sección 5.11).
+2. El sistema muestra los indicadores con el periodo **Hoy**. El administrador puede cambiarlo a **Últimos 7 días** o **Últimos 30 días**.
+3. Los indicadores de periodo (ventas, lavadas y gráficos) se recalculan; los indicadores de estado actual (caja, saldo de lavadores, aprobaciones pendientes y existencias negativas) muestran la situación al momento de consultar.
+4. Al pasar el puntero sobre un gráfico, el sistema muestra el valor exacto; al hacer clic en un elemento, abre el reporte relacionado con los mismos filtros.
+
+### PR-12 Generación y exportación de reportes — V13
+1. El administrador abre **Reportes** en el menú de hamburguesa y elige un reporte del catálogo (sección 5.12).
+2. Define los filtros (periodo y los propios del reporte). Por defecto, el periodo es **Últimos 7 días** y los demás filtros están en **Todos**.
+3. El sistema muestra el resultado en pantalla: tabla con totales y, si el reporte lo tiene, su gráfico.
+4. El administrador exporta a **PDF** o a **Excel**. El archivo contiene los mismos registros y totales de la pantalla, con el nombre del reporte, los filtros aplicados, la fecha y hora de generación y el usuario que lo generó.
+5. El sistema registra la exportación en la bitácora.
 
 ---
 
@@ -400,6 +429,88 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-132 | La bitácora debe registrar también movimientos de inventario, cancelaciones, aperturas, cierres (envío, corrección, aprobación, rechazo), pagos y reversiones. | Sistema | Media | M-07 |
 | RF-133 | Solo el administrador debe poder consultar la bitácora. | Administrador | Media | M-07 (S-39) |
 
+### 5.11 Dashboard del administrador
+
+El dashboard es el contenido del **Panel de administración**, la página de inicio del administrador. Responde en una sola pantalla a cinco preguntas: cuánto se vendió y cómo se cobró, cómo está la caja, cuánto se les debe a los lavadores y quién trabajó más, qué hay que aprobar y qué productos están en negativo. Los detalles se obtienen en el módulo de reportes (5.12): cada elemento indica el reporte que lo amplía.
+
+Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas canceladas (RN-50). Hay dos clases de elementos:
+- **De periodo** (DSH-01, DSH-02, DSH-07, DSH-08 y DSH-09): se recalculan con el selector de periodo **Hoy** (por defecto), **Últimos 7 días** o **Últimos 30 días**, contando el día de hoy (RN-40).
+- **De estado actual** (DSH-03 a DSH-06 y DSH-10): muestran la situación al momento de consultar y llevan la marca **Ahora**; el selector de periodo no los cambia.
+
+**Elementos del dashboard**
+
+| ID | Nombre | Qué responde | Datos que usa | Filtros | Tipo de gráfico o tabla | Ubicación | Prioridad |
+|---|---|---|---|---|---|---|---|
+| DSH-01 | Ventas netas | ¿Cuánto se vendió en el periodo y en cuántas facturas? | Factura: fecha, total, estado | Periodo | Tarjeta de indicador: monto en RD$ y cantidad de facturas | Ambos (detalle en REP-01 y REP-02) | Alta |
+| DSH-02 | Lavadas realizadas | ¿Cuántas lavadas se hicieron y de qué tipo? | Lavada: tipo de lavado; Factura: fecha, estado | Periodo | Tarjeta de indicador: cantidad y desglose por tipo de lavado | Ambos (REP-03, REP-06) | Alta |
+| DSH-03 | Caja actual | ¿Hay caja abierta y cuánto efectivo debería haber? | AperturaCaja: fecha y hora, fondo inicial, estado; Factura: método de pago, total, estado | Ninguno (Ahora) | Tarjeta de indicador: efectivo esperado, hora de apertura y fondo inicial | Dashboard (el cierre en REP-05) | Alta |
+| DSH-04 | Por pagar a lavadores | ¿Cuánto se les debe hoy a los lavadores? | Lavada: valor de pago congelado, estado de pago; Factura: estado; DescuentoPendiente y ReintegroPendiente: monto, estado | Ninguno (Ahora) | Tarjeta de indicador: monto bruto pendiente, cantidad de lavadas pendientes, descuentos y reintegros pendientes | Ambos (REP-08) | Alta |
+| DSH-05 | Pendientes de aprobación | ¿Qué cancelaciones y cierres esperan mi decisión, y hay cierres atrasados? | Solicitud: tipo, estado; CierreCaja: estado, fecha (atrasado según RF-141) | Ninguno (Ahora) | Tarjeta de indicador: total, cancelaciones, cierres y cierres atrasados | Ambos (REP-05, REP-11) | Alta |
+| DSH-06 | Existencias negativas | ¿Qué productos tienen existencias por debajo de cero? | Producto: nombre, existencias, estado | Ninguno (Ahora) | Tarjeta de indicador: cantidad y hasta 3 productos con sus existencias | Ambos (REP-09) | Media |
+| DSH-07 | Ventas diarias | ¿Cómo evolucionan las ventas día a día y cuánto aportan lavadas y productos? | Factura: fecha, estado; Lavada: precio base, ITBIS; LineaProducto: cantidad, precio base unitario, ITBIS | Periodo (con **Hoy** muestra los últimos 7 días) | Barras apiladas por día: lavadas y productos | Ambos (REP-01) | Alta |
+| DSH-08 | Ventas por método de pago | ¿Cómo se cobró: efectivo, tarjeta o transferencia? | Factura: método de pago, total, fecha, estado | Periodo | Gráfico de dona con monto y porcentaje por método; la suma es igual a DSH-01 | Ambos (REP-01) | Alta |
+| DSH-09 | Lavadas por lavador | ¿Cuántas lavadas hizo cada lavador? | Lavada: lavador, valor de pago congelado; Factura: fecha, estado; Usuario: nombre, estado | Periodo | Barras horizontales ordenadas de mayor a menor | Ambos (REP-06) | Alta |
+| DSH-10 | Últimos cierres de caja | ¿Cuadraron los últimos cierres y en qué estado están? | CierreCaja: fecha, cajero, total general, diferencia, estado; AperturaCaja: fecha | Ninguno (Ahora) | Tabla compacta con los 5 cierres más recientes | Ambos (REP-05) | Alta |
+
+**Requerimientos del dashboard**
+
+| ID | Descripción | Actor | Prioridad | Fuente |
+|---|---|---|---|---|
+| RF-145 | El panel de administración debe mostrar el dashboard con los elementos DSH-01 a DSH-10 en una sola pantalla, sin desplazamiento vertical, en la resolución de referencia (S-58). | Administrador | Alta | V13 (S-58) |
+| RF-146 | El dashboard debe tener un selector de periodo con las opciones **Hoy** (por defecto), **Últimos 7 días** y **Últimos 30 días**, contando el día de hoy. El cambio de periodo debe recalcular solo los elementos de periodo; los de estado actual deben llevar la marca **Ahora**. | Administrador | Alta | V13, P-17 (S-56) |
+| RF-147 | DSH-01 debe mostrar la suma del total de las facturas no canceladas con fecha dentro del periodo, en RD$, y la cantidad de esas facturas. | Sistema | Alta | V13, RN-47, RN-50 |
+| RF-148 | DSH-02 debe mostrar la cantidad de lavadas de facturas no canceladas con fecha dentro del periodo y su desglose por tipo de lavado. | Sistema | Alta | V13, RN-50 |
+| RF-149 | DSH-03 debe mostrar, si hay una apertura abierta, su fecha y hora, su fondo inicial y el efectivo esperado (fondo inicial + total en Efectivo de sus facturas no canceladas). Si no hay apertura abierta, debe indicar **Caja sin abrir**. | Sistema | Alta | V13, RF-122 |
+| RF-150 | DSH-04 debe mostrar la suma de los valores de pago congelados de todas las lavadas pendientes de pago de facturas no canceladas, la cantidad de esas lavadas y, por separado, el total de descuentos pendientes y de reintegros pendientes. | Sistema | Alta | V13, RF-80, RF-126 |
+| RF-151 | DSH-05 debe mostrar la cantidad de solicitudes de cancelación pendientes y de cierres pendientes de aprobación, y resaltar cuántos cierres están atrasados (RF-141). Al hacer clic, debe abrir la bandeja de solicitudes. | Sistema | Alta | V13, RF-128, RF-141 |
+| RF-152 | DSH-06 debe mostrar la cantidad de productos activos con existencias negativas y los nombres de hasta 3 de ellos con sus existencias. Al hacer clic, debe abrir la lista de RF-134. | Sistema | Media | V13, RF-134 |
+| RF-153 | DSH-07 debe mostrar un gráfico de barras apiladas por día, con el monto de lavadas (precio base + ITBIS) y el de productos (precio base unitario × cantidad + ITBIS) de las facturas no canceladas. Con el periodo **Hoy**, debe mostrar los últimos 7 días. | Sistema | Alta | V13, RN-13, RN-50 |
+| RF-154 | DSH-08 debe mostrar un gráfico de dona con el monto y el porcentaje de Efectivo, Tarjeta y Transferencia en el periodo. La suma de los tres montos debe ser igual a DSH-01. | Sistema | Alta | V13, RN-11, RF-69 |
+| RF-155 | DSH-09 debe mostrar un gráfico de barras horizontales con la cantidad de lavadas de cada lavador en el periodo (solo facturas no canceladas), de mayor a menor. Un lavador inactivo con lavadas en el periodo debe aparecer marcado como inactivo. | Sistema | Alta | V13, RF-97 |
+| RF-156 | DSH-10 debe mostrar los 5 cierres de caja más recientes con fecha de la apertura, cajero, total general, diferencia (sobrante o faltante) y estado, con la marca **Atrasado** cuando corresponda. Los cierres rechazados se muestran como filas propias. | Sistema | Alta | V13, RF-141, RF-122 |
+| RF-157 | Los gráficos del dashboard deben ser interactivos: al pasar el puntero deben mostrar el valor exacto (en RD$ o cantidad; en DSH-09, también el valor de pago generado), y al hacer clic en un elemento deben abrir el reporte relacionado con el mismo periodo (DSH-07 y DSH-08 → REP-01, DSH-09 → REP-06, DSH-10 → REP-05). | Administrador | Media | V13 (S-53) |
+| RF-158 | El dashboard debe ser visible solo para el administrador. Ni el cajero ni el lavador deben verlo en el menú ni poder abrirlo por su dirección (URL). | Sistema | Alta | V13, RF-07 |
+| RF-159 | Si un elemento no tiene datos en el periodo, debe mostrar RD$0.00 o 0 y el mensaje **Sin datos en el periodo**, nunca un espacio vacío ni un error. | Sistema | Media | V13 |
+
+### 5.12 Módulo de reportes y exportación
+
+El módulo **Reportes** reúne los reportes detallados del administrador. Cada reporte se consulta en pantalla y se exporta a PDF y a Excel con los filtros aplicados. Todos aplican RN-47 (montos en RD$) y RN-50 (ventas sin facturas canceladas, con totales por método de pago). El periodo filtra por la fecha de la factura, salvo que el reporte indique otra fecha.
+
+**Catálogo de reportes**
+
+| ID | Reporte | Qué responde | Datos que usa | Filtros | Presentación | Ubicación | Prioridad |
+|---|---|---|---|---|---|---|---|
+| REP-01 | Ventas diarias por método de pago | ¿Cuánto se vendió cada día, cuánto en lavadas y en productos, y cómo se cobró? | Factura: fecha, subtotal, total ITBIS, total, método de pago, estado; Lavada: precio base, ITBIS; LineaProducto: cantidad, precio base unitario, ITBIS | Periodo, método de pago, cajero | Barras apiladas por día (lavadas y productos) y tabla por día: facturas, lavadas, productos, ITBIS, Efectivo, Tarjeta, Transferencia y total, con fila de totales | Ambos (DSH-01, DSH-07, DSH-08) | Alta |
+| REP-02 | Detalle de facturas | ¿Qué facturas se emitieron, quién las emitió y cómo se pagaron? | Factura: número, fecha y hora, cliente, cajero, aplica ITBIS, subtotal, total ITBIS, total, método de pago, referencia de transacción, estado, cierre de caja | Periodo, método de pago, cajero, estado (generada / cancelación solicitada / cancelada), texto en número o cliente | Tabla; totales por método de pago. Las canceladas se listan con su estado y no suman | Módulo | Alta |
+| REP-03 | Lavadas por tipo de lavado y tipo de vehículo | ¿Qué servicios se venden más y cuánto aportan? | Lavada: tipo de lavado, tipo de vehículo, precio base, ITBIS; Factura: fecha, estado; TipoLavado y TipoVehiculo: nombre | Periodo, lavador, tipo de lavado, tipo de vehículo | Tabla cruzada (tipo de lavado × tipo de vehículo) con cantidad y monto, y barras agrupadas | Módulo | Media |
+| REP-04 | Ventas de productos | ¿Qué productos se venden, cuántas unidades y por cuánto? | LineaProducto: producto, cantidad, precio base unitario, ITBIS; Factura: fecha, estado; Producto: nombre, estado | Periodo, producto, estado del producto (activo / de baja) | Tabla por producto (unidades, monto sin ITBIS, ITBIS, total) y barras horizontales de los 10 de mayor monto | Módulo | Media |
+| REP-05 | Cierres de caja y diferencias | ¿Cuadró la caja? ¿Qué cierres están pendientes, rechazados o atrasados? | CierreCaja: fecha y hora, cajero, apertura, fondo inicial, total general, total por método, efectivo esperado, conteo físico, diferencia, comentario, estado, administrador que resolvió; AperturaCaja: fecha y hora, cajero | Periodo (fecha del cierre), estado (pendiente / aprobado / rechazado), cajero, solo con diferencia, solo atrasados | Tabla por cierre con totales de sobrantes y faltantes, y barras de diferencia por cierre (sobrante hacia arriba, faltante hacia abajo) | Ambos (DSH-05, DSH-10) | Alta |
+| REP-06 | Lavadas por lavador | ¿Cuántas lavadas hizo cada lavador y cuánto generó en valor de pago? | Lavada: lavador, tipo de lavado, tipo de vehículo, valor de pago congelado, estado de pago; Factura: fecha, estado, motivo de cancelación; Usuario: nombre, estado | Periodo, lavador, tipo de lavado, tipo de vehículo, incluir canceladas | Barras horizontales y tabla por lavador: lavadas, valor de pago, pagadas, pendientes y (aparte) lavadas canceladas con su motivo | Ambos (DSH-02, DSH-09) | Alta |
+| REP-07 | Pagos a lavadores | ¿Cuánto se pagó a cada lavador y qué se le descontó o reintegró? | PagoLavador: lavador, fecha, fecha inicio, fecha fin, monto bruto, descuentos aplicados, reintegros aplicados, monto neto, lavadas incluidas; PagoRevertido: datos del pago, fecha de reversión, administrador | Periodo (fecha del pago), lavador, incluir revertidos | Tabla con totales por lavador; los pagos revertidos van en una sección aparte y no suman | Módulo | Alta |
+| REP-08 | Saldo pendiente por lavador | ¿Cuánto se le debe hoy a cada lavador? | Lavada: lavador, valor de pago congelado, estado de pago; Factura: estado; DescuentoPendiente y ReintegroPendiente: lavador, monto, estado; Usuario: estado | Lavador, incluir inactivos (sin periodo: muestra el saldo al momento de generar) | Tabla por lavador: lavadas pendientes, monto bruto, descuentos pendientes, reintegros pendientes y saldo; un saldo negativo se marca **No se puede pagar aún** (RF-144) | Ambos (DSH-04) | Alta |
+| REP-09 | Existencias de productos | ¿Qué hay en el almacén y qué productos están en cero o en negativo? | Producto: nombre, precio base, existencias, exento ITBIS, estado | Estado del producto, solo existencias negativas, solo existencias en cero | Tabla por producto con marca de existencias negativas | Ambos (DSH-06) | Media |
+| REP-10 | Movimientos de inventario | ¿Quién movió existencias, cuándo y por qué? | MovimientoInventario: producto, tipo, cantidad, motivo, usuario, fecha y hora, factura; Producto: nombre; Usuario: nombre | Periodo (fecha del movimiento), producto, tipo (entrada / salida), origen (manual / automático por factura), usuario | Tabla con totales de entradas y salidas por producto | Módulo | Media |
+| REP-11 | Cancelaciones de facturas | ¿Qué se canceló, por cuánto, quién lo pidió, quién lo autorizó y por qué? | Factura: número, fecha, total, estado, motivo de cancelación, administrador que autorizó, fecha y hora de cancelación (S-55); Solicitud: solicitante, fecha, estado, administrador que resolvió, fecha de resolución, casilla "descontar del pago siguiente"; DescuentoPendiente: lavador, monto | Periodo (fecha de cancelación o de solicitud), solicitante, administrador, estado de la solicitud (pendiente / aprobada / rechazada), con descuento al lavador | Tabla con cantidad y monto cancelado, y barras de cantidad de cancelaciones por semana | Ambos (DSH-05) | Alta |
+| REP-12 | Bitácora de auditoría | ¿Quién cambió qué, cuándo y con qué valores? | Bitacora: fecha y hora, usuario, acción, entidad, id de entidad, valor anterior, valor nuevo | Periodo, usuario, acción, entidad | Tabla | Módulo | Media |
+
+**Requerimientos del módulo de reportes**
+
+| ID | Descripción | Actor | Prioridad | Fuente |
+|---|---|---|---|---|
+| RF-160 | El sistema debe ofrecer la opción **Reportes** en el menú de hamburguesa, visible y accesible solo para el administrador. | Administrador | Alta | V13, RF-07 |
+| RF-161 | El módulo debe ofrecer los reportes REP-01 a REP-12 con los datos, filtros y presentación definidos en el catálogo de reportes. | Administrador | Alta | V13 |
+| RF-162 | El filtro de periodo debe usar el componente común de rango de fechas (RNF-17), con atajos de 7, 15 y 30 días, mes actual y mes anterior; por defecto, **Últimos 7 días**. La fecha de inicio no puede ser posterior a la final. | Administrador | Alta | V13, P-17, RNF-17 |
+| RF-163 | Los demás filtros de cada reporte deben empezar en **Todos** y permitir elegir un valor (lavador, cajero, método de pago, estado, producto, tipo de lavado o de vehículo, usuario). Las listas de lavadores, cajeros y productos deben incluir los inactivos o dados de baja, marcados como tales. | Administrador | Alta | V13 |
+| RF-164 | Los reportes de ventas (REP-01 y REP-02) deben mostrar el total general y el total por método de pago (Efectivo, Tarjeta y Transferencia), en RD$, sin incluir facturas canceladas. | Sistema | Alta | V13, RN-47, RN-50, RF-69 |
+| RF-165 | El resultado debe mostrarse en pantalla en una tabla paginada y ordenable por columna, con su fila de totales y, si el reporte lo define, su gráfico. | Administrador | Alta | V13 |
+| RF-166 | El administrador debe poder exportar cualquier reporte a **PDF**, en tamaño carta (horizontal si tiene más de 7 columnas), con el gráfico del reporte como imagen cuando lo tenga. | Administrador | Alta | V13 |
+| RF-167 | El administrador debe poder exportar cualquier reporte a **Excel** (.xlsx), con una fila por registro, los montos y cantidades como celdas numéricas (no texto) y una fila de totales. | Administrador | Alta | V13 |
+| RF-168 | Toda exportación debe incluir en el encabezado: nombre del negocio (DatosNegocio), nombre del reporte, todos los filtros aplicados (incluidos los que están en **Todos**), fecha y hora de generación y usuario que la generó. En PDF, cada página debe llevar el número de página. En Excel, estos datos van en las primeras filas de la hoja. | Sistema | Alta | V13 |
+| RF-169 | La exportación debe contener todos los registros y totales que cumplen los filtros (no solo la página visible), y sus totales deben coincidir con los de la pantalla. | Sistema | Alta | V13 |
+| RF-170 | El sistema debe registrar en la bitácora cada exportación, con usuario, fecha y hora, reporte, formato y filtros aplicados. | Sistema | Media | V13, M-07 |
+| RF-171 | Si un reporte no tiene registros para los filtros elegidos, el sistema debe mostrar **Sin registros para los filtros aplicados** y permitir exportar el archivo con su encabezado y ese mensaje. | Sistema | Media | V13 |
+| RF-172 | Los gráficos del módulo deben ser interactivos: mostrar el valor exacto al pasar el puntero y permitir ocultar o mostrar series desde la leyenda. | Administrador | Media | V13 (S-53) |
+
 ---
 
 ## 6. Reglas de negocio
@@ -455,6 +566,8 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RN-42 | La eliminación de usuarios es lógica y reversible. | §3, P-21 |
 | RN-43 | Un producto puede darse de baja o quedarse en cero existencias. La baja es reversible. | §2-Almacén, P-12 |
 | RN-44 | Toda salida manual de existencias requiere un motivo. | P-20 |
+| RN-50 | En el dashboard y en los reportes, las ventas son la suma del total de las facturas no canceladas (en estado Generada o Cancelación solicitada), asignadas a la fecha de la factura, en RD$ y con totales por método de pago. Las facturas canceladas solo aparecen en los reportes de detalle y de cancelaciones, sin sumar a las ventas. | RN-47, RF-70, V13 (S-56, S-57) |
+| RN-51 | El dashboard y el módulo de reportes son exclusivos del administrador. Los demás roles conservan solo las consultas que ya tienen (RF-07, RF-130, RN-39). | RN-41, V13 |
 
 ---
 
@@ -488,6 +601,13 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RNF-16 | La bitácora de auditoría no debe poder modificarse ni borrarse desde el sistema. | Seguridad | M-07 |
 | RNF-17 | La selección de periodos (pago a lavadores e historial del lavador) debe usar un mismo componente de rango de fechas con atajos. | Usabilidad / mantenimiento | M-15 |
 | RNF-18 | Los permisos de catálogos deben implementarse con una sola regla común (RN-05), no caso por caso. | Mantenimiento | M-16 |
+| RNF-27 | El dashboard debe cargar en 3 segundos o menos en el servidor local con el volumen de referencia (S-59), en cualquiera de sus periodos. | Rendimiento | V13 (S-59) |
+| RNF-28 | Un reporte con un periodo de hasta 1 año debe mostrarse en pantalla en 5 segundos o menos, y su exportación a PDF o Excel debe generarse en 15 segundos o menos, con el volumen de referencia (S-59). | Rendimiento | V13 (S-59) |
+| RNF-29 | Las consultas del dashboard, de los reportes y de las exportaciones deben validar el rol Administrador en el servidor en cada solicitud. Los archivos exportados se generan al momento y se descargan directamente; no deben quedar guardados en una carpeta pública del servidor. | Seguridad | RNF-03, V13 |
+| RNF-30 | Los montos deben mostrarse con el prefijo RD$, separador de miles y 2 decimales (por ejemplo, RD$ 1,250.00), y las fechas en formato dd/mm/aaaa (con hh:mm cuando aplique), igual en pantalla, PDF y Excel. | Usabilidad | RN-47, V13 |
+| RNF-31 | Los textos y gráficos del dashboard y de los reportes deben tener un contraste mínimo de 4.5:1 en texto (WCAG 2.1 AA) en modo claro y en modo oscuro, y ninguna información debe depender solo del color: cada serie lleva leyenda o etiqueta y cada estado lleva texto (por ejemplo, **Atrasado**, **Faltante**). | Usabilidad / accesibilidad | V13 |
+| RNF-32 | Las librerías de gráficos y de exportación deben funcionar sin conexión a internet, servidas desde el propio servidor (no desde una CDN), para que el sistema siga funcionando en el servidor local y pueda trasladarse a la nube sin cambios (RNF-20). | Portabilidad / operación | RNF-20, V13 (S-53, S-54) |
+| RNF-33 | Las ventas y los totales por método de pago del dashboard, de los reportes y del cierre de caja deben calcularse con un único servicio de cálculo, de modo que para el mismo conjunto de facturas den el mismo resultado. Debe existir una prueba automatizada que lo compruebe. | Integridad / mantenimiento | V13 |
 
 ---
 
@@ -546,6 +666,16 @@ erDiagram
 | **PagoRevertido** | datos del pago original, fecha de reversión, administrador | Tabla aparte del historial. |
 | **Bitacora** | id, fecha y hora, usuario, acción, entidad, id de entidad, valor anterior, valor nuevo | Solo inserción. |
 
+### 8.1 Cambios al modelo para el dashboard y los reportes (v13)
+
+El dashboard y los reportes se calculan al momento con las entidades de la tabla anterior; no se agregan entidades nuevas ni se guardan copias de los reportes. Solo se propone un atributo nuevo, sujeto a validación:
+
+| Entidad | Atributo propuesto | Motivo | Estado |
+|---|---|---|---|
+| **Factura** | fecha y hora de cancelación | Hoy la factura guarda el estado, el motivo y el administrador que autorizó, pero no **cuándo** se canceló. Las cancelaciones pedidas por el cajero tienen la fecha de resolución en Solicitud, pero las que hace el administrador directamente (RF-115) solo quedan con fecha en la bitácora. REP-11 necesita filtrar por esa fecha. | Confirmado (S-55, v14) |
+
+Las exportaciones se registran en **Bitacora** con la acción "Exportación", la entidad "Reporte" y los filtros en el valor nuevo (RF-170); no hace falta una entidad aparte.
+
 ---
 
 ## 9. Casos límite y manejo de errores
@@ -596,6 +726,15 @@ erDiagram
 | CL-32 | Falla la impresión de una factura. | La factura queda generada y se puede reimprimir. | RF-114 |
 | CL-33 | Se intenta crear un usuario con un nombre de usuario existente. | El sistema lo rechaza. | RF-101 |
 | CL-34 | Se alcanzan 10 intentos fallidos de inicio de sesión. | La cuenta se bloquea durante 1 hora. | RNF-14 |
+| CL-45 | El periodo elegido en el dashboard no tiene facturas. | Los indicadores de periodo muestran RD$0.00 o 0 y **Sin datos en el periodo**; los de estado actual se muestran normalmente. | RF-159 |
+| CL-46 | Un cajero o un lavador intenta abrir el dashboard, un reporte o una exportación por su dirección (URL). | El sistema niega el acceso y no genera ningún archivo. | RF-158, RF-160, RNF-29 |
+| CL-47 | Una factura de un periodo ya consultado se cancela después. | Al volver a consultar, deja de sumar en las ventas de su fecha y aparece en REP-11 con su fecha de cancelación. | RN-50 (S-57) |
+| CL-48 | Una factura está en **Cancelación solicitada** al consultar. | Suma en las ventas y aparece en REP-02 con ese estado, hasta que el administrador apruebe la cancelación. | RN-50 (S-57) |
+| CL-49 | No hay una apertura de caja abierta. | DSH-03 muestra **Caja sin abrir**; los demás elementos se muestran normalmente. | RF-149 |
+| CL-50 | Los descuentos pendientes de un lavador superan su monto bruto pendiente. | REP-08 muestra su saldo en negativo con la marca **No se puede pagar aún**. DSH-04 muestra el monto bruto y los descuentos por separado, sin restar. | RF-150, RF-144 |
+| CL-51 | En un reporte, la fecha de inicio es posterior a la final. | El sistema rechaza el rango y no genera el reporte ni la exportación. | RF-162 |
+| CL-52 | Un lavador inactivo tiene lavadas en el periodo o saldo pendiente. | Aparece en DSH-09 y REP-06 marcado como inactivo; en REP-08 aparece solo si se marca **incluir inactivos**. | RF-155, RF-163, CL-27 |
+| CL-53 | Un cierre fue rechazado y rehecho. | REP-05 y DSH-10 muestran ambos registros con su estado; las ventas no se duplican, porque se calculan desde las facturas y no desde los cierres. | RF-156, RNF-33 |
 
 ---
 
@@ -657,3 +796,10 @@ erDiagram
 | S-50 | "Más de 1 día" se mide como más de 24 horas desde el **primer** envío del cierre de esa apertura (si fue rechazado y reenviado, se cuenta desde el primer envío). | Confirmado (v9) | RF-71, RF-141 |
 | S-51 | Para reversiones encadenadas (por ejemplo, revertir también el pago que restó el descuento o el que sumó el reintegro), el sistema aplica la misma lógica de P-41: anula el ajuste si sigue pendiente, o crea uno contrario por el mismo monto si ya se aplicó. | Confirmado (v11) | RN-49, CL-43 |
 | S-52 | Un pago con monto neto exactamente 0 (lavadas que solo alcanzan para cubrir los descuentos) sí se puede registrar, para dar por pagadas esas lavadas y aplicados esos descuentos. | Vigente | CL-44, RF-144 |
+| S-53 | **Herramienta gráfica (propuesta a validar, no decidida).** Los gráficos interactivos se construyen dentro del propio módulo con una librería de JavaScript de código abierto servida desde el servidor (por ejemplo, Chart.js, licencia MIT), en lugar de una herramienta externa de inteligencia de negocios (Power BI, Looker Studio, Metabase). Motivos: no tiene costo de licencia por usuario; respeta el mismo inicio de sesión y los mismos roles, sin duplicar permisos; los datos no salen del servidor local; funciona sin internet (RNF-32); y un solo usuario (el administrador) con 12 reportes fijos no justifica mantener otra plataforma. Una herramienta externa se reevaluaría si el sistema pasa a la nube (RNF-20) o si el cliente necesita análisis libres que no estén en el catálogo. | Confirmado (v14) | RF-157, RF-172, RNF-32 |
+| S-54 | La exportación se hace con librerías de .NET que corren en el servidor: QuestPDF para PDF (licencia Community, gratuita para empresas con ingresos brutos anuales menores de US$1 millón; el cliente debe confirmar que aplica) y ClosedXML para Excel (licencia MIT). | Confirmado (v14) | RF-166, RF-167, RNF-32 |
+| S-55 | Se agrega a Factura el atributo **fecha y hora de cancelación**, que se llena al aprobar o hacer la cancelación. Para facturas canceladas antes de este cambio, se toma de la bitácora (RF-132). | Confirmado (v14) | REP-11, sección 8.1, CL-47 |
+| S-56 | Los reportes y el dashboard asignan cada venta a la **fecha de la factura**, por día calendario en hora de República Dominicana (UTC-4). El periodo **Hoy** es el día calendario, no la apertura de caja (que puede abarcar varios días). | Confirmado (v14) | RF-146, RN-50, REP-01 |
+| S-57 | Los reportes se calculan al momento de consultarlos y no se guardan copias. Si una factura se cancela después, deja de sumar en las ventas de su fecha. Las facturas en **Cancelación solicitada** cuentan como venta hasta que se cancelan, igual que en el cierre (CL-14). El registro oficial de cada día de caja sigue siendo su cierre aprobado. | Confirmado (v14) | RN-50, CL-47, CL-48 |
+| S-58 | La resolución de referencia para el dashboard en una sola pantalla es 1920×1080 con el zoom del navegador al 100%. En pantallas más pequeñas se permite desplazamiento vertical. | Confirmado (v14) | RF-145 |
+| S-59 | El volumen de referencia para medir el rendimiento es de hasta 150 facturas por día y 2 años de datos (unas 110,000 facturas). | Confirmado (v14) | RNF-27, RNF-28 |

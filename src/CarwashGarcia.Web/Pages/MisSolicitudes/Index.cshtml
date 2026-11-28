@@ -9,7 +9,7 @@
     // Género del estado según el tipo: "la solicitud aprobada", "el cierre aprobado".
     static (string Texto, string Clase) Estado(MiSolicitud s) => s.Estado switch
     {
-        EstadoMiSolicitud.Aprobada => (s.Tipo == TipoSolicitud.Cierre ? "Aprobado" : "Aprobada", "border-primary/30 bg-primary/10 text-primary"),
+        EstadoMiSolicitud.Aprobada => (s.Tipo == TipoSolicitud.Cierre ? "Aprobado" : "Aprobada", "border-success/30 bg-success/10 text-success"),
         EstadoMiSolicitud.Rechazada => (s.Tipo == TipoSolicitud.Cierre ? "Rechazado" : "Rechazada", "border-error/30 bg-error-container/30 text-error"),
         _ => ("Pendiente", "border-tertiary/30 bg-tertiary/10 text-tertiary"),
     };

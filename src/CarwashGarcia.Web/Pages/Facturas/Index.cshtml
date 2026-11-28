@@ -32,7 +32,7 @@
 
     static (string Texto, string Clase) Estado(EstadoFactura e) => e switch
     {
-        EstadoFactura.Generada => ("Generada", "border-primary/30 bg-primary/10 text-primary"),
+        EstadoFactura.Generada => ("Generada", "border-success/30 bg-success/10 text-success"),
         EstadoFactura.CancelacionSolicitada => ("Cancelación solicitada", "border-tertiary/30 bg-tertiary/10 text-tertiary"),
         _ => ("Cancelada", "border-error/30 bg-error-container/30 text-error"),
     };
