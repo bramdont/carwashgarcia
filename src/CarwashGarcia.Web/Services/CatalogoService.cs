@@ -44,6 +44,12 @@ public static class Dinero
                && (permitirCero ? valor >= 0 : valor > 0) && valor <= Maximo && decimal.Round(valor, 2) == valor;
     }
 
+    /// <summary>
+    /// El monto con exactamente 2 decimales (50 → 50.00, 50.0 → 50.00). SQLite devuelve los montos con la escala con que
+    /// los guarda y SQL Server con la de la columna; al normalizar, la bitácora los muestra igual en los dos motores.
+    /// </summary>
+    public static decimal DosDecimales(decimal v) => decimal.Round(v, 2) + 0.00m;
+
     public static string Formato(decimal v) => "RD$ " + v.ToString("N2", CultureInfo.InvariantCulture);
 
     /// <summary>Una diferencia de caja con el signo antes de la moneda: "RD$ 100.00" (sobrante) o "-RD$ 20.00" (faltante).</summary>
@@ -268,7 +274,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     private static string SnapshotVehiculo(TipoVehiculo t) => JsonSerializer.Serialize(new { nombre = t.Nombre });
     private static string SnapshotNegocio(string? dir, string? rnc, bool logo) => JsonSerializer.Serialize(new { direccion = dir, rnc, logo });
     private static string SnapshotCombinacion(string lavado, string vehiculo, CampoDinero campo, decimal v) =>
-        JsonSerializer.Serialize(new Dictionary<string, object> { ["lavado"] = lavado, ["vehiculo"] = vehiculo, [campo == CampoDinero.Tarifa ? "tarifa" : "valorPago"] = v });
+        JsonSerializer.Serialize(new Dictionary<string, object> { ["lavado"] = lavado, ["vehiculo"] = vehiculo, [campo == CampoDinero.Tarifa ? "tarifa" : "valorPago"] = Dinero.DosDecimales(v) });
 
     private AuditLog Bitacora(string actor, string accion, string entidadId, string? anterior, string? nuevo) =>
         AuditLog.Nuevo(clock.GetUtcNow().UtcDateTime, actor, accion, accion.Split('.')[0], entidadId, anterior, nuevo);
