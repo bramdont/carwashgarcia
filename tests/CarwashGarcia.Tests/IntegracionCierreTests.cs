@@ -201,7 +201,7 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         Assert.Contains("-RD$ 50.00", bandeja);
         Assert.Contains("Pendiente de aprobación", bandeja);
         Assert.DoesNotContain("Atrasado", bandeja);
-        Assert.Contains("su decisión en la bandeja", await admin.TextoAsync("/Portal/Administrador"));
+        Assert.Contains("de caja esper", await admin.TextoAsync("/Portal/Administrador"));
         Assert.Equal(EstadoApertura.CierreEnviado, Leer(db => db.Aperturas.Single(a => a.Id == _apertura).Estado));
         Assert.Equal(c.Id, Leer(db => db.Cierres.Single(x => x.Id == c.Id).Id));
     }

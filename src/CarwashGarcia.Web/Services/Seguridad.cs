@@ -43,6 +43,7 @@ public static class Menu
         new("Facturar", "/Facturar/Index", "receipt_long", [Rol.Administrador, Rol.Cajero]),
         new("Facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero]),
         new("Cierre de caja", "/Cierre/Index", "account_balance", [Rol.Administrador, Rol.Cajero]),
+        new("Mis solicitudes y cierres", "/MisSolicitudes/Index", "fact_check", [Rol.Administrador, Rol.Cajero]),
         new("Bandeja de solicitudes", "/Solicitudes/Index", "inbox", [Rol.Administrador]),
         new("Almacén", "/Almacen/Index", "inventory_2", [Rol.Administrador, Rol.Cajero]),
         new("Pago a lavadores", "/Pagos/Index", "paid", [Rol.Administrador]),

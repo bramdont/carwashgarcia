@@ -1,5 +1,8 @@
-﻿@{
+﻿@inject SolicitudesService Solicitudes
+@{
     var rol = User.GetRol();
+    // Contador de la bandeja en el menú (HU-52): solo para el administrador, que es quien resuelve.
+    var pendientesBandeja = rol == Rol.Administrador ? (await Solicitudes.PendientesAsync()).Total : 0;
     var paginaActual = (string?)ViewContext.RouteData.Values["page"];
     var tipoActual = (string?)ViewContext.RouteData.Values["tipo"];
     var hayOpcionExacta = Menu.Para(rol).Any(i => string.Equals(paginaActual, i.Pagina, StringComparison.OrdinalIgnoreCase) && (i.Tipo is null || i.Tipo == tipoActual));
@@ -58,6 +61,10 @@
                            class="flex items-center gap-space-sm rounded-lg px-space-md py-space-sm transition-all @(activo ? "bg-primary-container text-on-primary-container font-headline-sm" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")">
                             <span class="material-symbols-outlined @(activo ? "" : "text-outline")">@item.Icono</span>
                             <span class="font-body-md text-body-md">@item.Texto</span>
+                            @if (item.Pagina == "/Solicitudes/Index" && pendientesBandeja > 0)
+                            {
+                                <span id="contador-bandeja" class="ml-auto rounded-full bg-tertiary px-2 py-0.5 font-label-sm text-label-sm text-on-tertiary" title="Solicitudes y cierres pendientes">@pendientesBandeja</span>
+                            }
                         </a>
                     }
                 </nav>
