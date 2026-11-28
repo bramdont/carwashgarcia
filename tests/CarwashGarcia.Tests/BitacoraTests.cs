@@ -235,14 +235,60 @@ public class BitacoraTests : IDisposable
         Ok(await _bd.Catalogo.GuardarNegocioAsync("Calle A", null, null, Admin, Rol.Administrador));
         var antes = await Registros();
 
+        // Cada guardado lee de nuevo de la base, como una visita nueva a la pantalla: así el precio llega con la escala con
+        // que lo devuelve el motor (SQLite: 50.0) y el del formulario con 2 decimales (50.00). SCRUM-696.
+        _bd.Db.ChangeTracker.Clear();
         Ok(await _inv.ModificarAsync(p, "50.00", false, Admin, Rol.Administrador));
+        _bd.Db.ChangeTracker.Clear();
+        Ok(await _inv.ModificarAsync(p, "50", false, Admin, Rol.Administrador));
+        _bd.Db.ChangeTracker.Clear();
         Ok(await _bd.Catalogo.EditarTipoVehiculoAsync(v, "SinCambio HU68", Admin, Rol.Administrador));
+        _bd.Db.ChangeTracker.Clear();
         Ok(await _bd.Catalogo.ModificarAsync(CampoDinero.Tarifa, Sencillo, v, "300.00", Admin, Rol.Administrador));
+        _bd.Db.ChangeTracker.Clear();
         Ok(await _bd.Catalogo.GuardarNegocioAsync("Calle A", null, null, Admin, Rol.Administrador));
+        _bd.Db.ChangeTracker.Clear();
         Ok(await _bd.Usuarios.EditarAsync(u.Id, "Sin Cambio", "sincambio", Rol.Cajero, Admin));
+        _bd.Db.ChangeTracker.Clear();
         Ok(await _lav.CambiarVisibilidadMontosAsync(false, Admin, Rol.Administrador));
 
+        _bd.Db.ChangeTracker.Clear();
         Assert.Equal(antes, await Registros());
+        Assert.Equal(50m, await _bd.Db.Productos.Where(x => x.Id == p).Select(x => x.Precio).SingleAsync());
+    }
+
+    [Fact] // SCRUM-696: los montos se registran con 2 decimales, sin importar cómo los devuelva la base
+    public async Task Los_montos_en_la_bitacora_se_guardan_siempre_con_dos_decimales()
+    {
+        var p = await Producto("Formato HU68", precio: "50");
+        var v = await TipoVehiculo("Formato HU68");
+        Ok(await _bd.Catalogo.RegistrarAsync(CampoDinero.Tarifa, Sencillo, v, "300", Admin, Rol.Administrador));
+        _bd.Db.ChangeTracker.Clear();
+
+        Ok(await _inv.ModificarAsync(p, "55.5", false, Admin, Rol.Administrador));
+        Ok(await _bd.Catalogo.ModificarAsync(CampoDinero.Tarifa, Sencillo, v, "320", Admin, Rol.Administrador));
+
+        var producto = await Ultimo("Producto.Modificar", "Producto", p.ToString());
+        Assert.Contains("\"precio\":50.00", producto.ValorAnterior);
+        Assert.Contains("\"precio\":55.50", producto.ValorNuevo);
+        var tarifa = await Ultimo("Tarifa.Modificar", "Tarifa", $"{Sencillo}-{v}");
+        Assert.Contains("\"tarifa\":300.00", tarifa.ValorAnterior);
+        Assert.Contains("\"tarifa\":320.00", tarifa.ValorNuevo);
+        var creado = await _bd.Db.AuditLogs.SingleAsync(a => a.Accion == "Producto.Crear" && a.EntidadId == p.ToString());
+        Assert.Contains("\"precio\":50.00", creado.ValorNuevo);
+    }
+
+    [Theory] // SCRUM-696
+    [InlineData("50", "50.00")]
+    [InlineData("50.0", "50.00")]
+    [InlineData("50.5", "50.50")]
+    [InlineData("1234.56", "1234.56")]
+    public void DosDecimales_deja_el_monto_con_dos_decimales_sin_cambiar_su_valor(string entrada, string esperado)
+    {
+        var v = decimal.Parse(entrada, System.Globalization.CultureInfo.InvariantCulture);
+        var r = Dinero.DosDecimales(v);
+        Assert.Equal(v, r);
+        Assert.Equal(esperado, r.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     // ---------- HU-69 Operaciones ----------

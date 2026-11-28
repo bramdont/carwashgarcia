@@ -109,11 +109,14 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
         if (producto is null) return r.Error("General", "El producto no existe.");
         if (!Dinero.TryParse(precio, out var monto)) return r.Error("Precio", MensajePrecio);
 
+        // Se comparan los valores, no el texto de la instantánea: SQLite devuelve 50.0 y el formulario trae 50.00, que son el
+        // mismo precio. Guardar sin cambios no modifica nada ni deja registro en la bitácora (HU-68 criterio 2, SCRUM-696).
+        if (producto.Precio == monto && producto.ExentoItbis == exento) return r;
+
         var anterior = Snapshot(producto);
         producto.Precio = monto;
         producto.ExentoItbis = exento;
         var nuevo = Snapshot(producto);
-        if (anterior == nuevo) return r;
 
         // Solo cambia el catálogo: las facturas ya emitidas guardan su propio precio (HU-20 criterio 2).
         db.AuditLogs.Add(Bitacora(actor, "Producto.Modificar", id.ToString(), anterior, nuevo));
@@ -188,7 +191,7 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
     }
 
     private static string Snapshot(Producto p) =>
-        JsonSerializer.Serialize(new { nombre = p.Nombre, precio = p.Precio, exentoItbis = p.ExentoItbis, existencias = p.Existencias });
+        JsonSerializer.Serialize(new { nombre = p.Nombre, precio = Dinero.DosDecimales(p.Precio), exentoItbis = p.ExentoItbis, existencias = p.Existencias });
 
     private AuditLog Bitacora(string actor, string accion, string entidadId, string? anterior, string? nuevo) =>
         AuditLog.Nuevo(clock.GetUtcNow().UtcDateTime, actor, accion, accion.Split('.')[0], entidadId, anterior, nuevo);
