@@ -27,6 +27,10 @@
                 <span class="font-label-lg text-label-lg font-semibold">@User.GetNombre()</span>
                 <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">@rol</span>
             </div>
+            <button type="button" data-cambiar-tema aria-label="Cambiar a modo claro" title="Cambiar a modo claro"
+                    class="rounded-full p-space-xs text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">
+                <span class="material-symbols-outlined">light_mode</span>
+            </button>
             <form method="post" asp-page="/Logout">
                 <button type="submit" title="Cerrar sesión" class="cg-btn-secondary !px-3">
                     <span class="material-symbols-outlined text-[20px]">logout</span>
