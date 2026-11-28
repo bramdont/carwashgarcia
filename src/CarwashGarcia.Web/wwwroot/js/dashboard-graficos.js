@@ -84,11 +84,12 @@
                     legend: { display: false },
                     tooltip: {
                         enabled: !vacio,
+                        // En líneas cortas: el tooltip se dibuja dentro del lienzo de la dona, que es angosto.
+                        displayColors: false,
                         callbacks: {
-                            label: function (ctx) {
-                                var m = metodos[ctx.dataIndex];
-                                return m.nombre + ': ' + base.monto(m.monto) + ' · ' + Number(m.porcentaje).toFixed(1) + '%';
-                            }
+                            title: function (items) { return items.length ? metodos[items[0].dataIndex].nombre : ''; },
+                            label: function (ctx) { return base.monto(metodos[ctx.dataIndex].monto); },
+                            afterLabel: function (ctx) { return Number(metodos[ctx.dataIndex].porcentaje).toFixed(1) + '% del total'; }
                         }
                     }
                 }
