@@ -49,11 +49,11 @@
                     tooltip: {
                         callbacks: {
                             title: function (items) { return items.length ? dias[items[0].dataIndex].fecha : ''; },
-                            label: function (ctx) { return ctx.dataset.label + ': ' + base.monto(ctx.parsed.y); },
+                            label: function (ctx) { return ctx.dataset.label + ' ' + base.monto(ctx.parsed.y); },
                             footer: function (items) {
                                 if (!items.length) return '';
                                 var d = dias[items[0].dataIndex];
-                                return 'Total: ' + base.monto((Number(d.lavadas) || 0) + (Number(d.productos) || 0));
+                                return 'Total ' + base.monto((Number(d.lavadas) || 0) + (Number(d.productos) || 0));
                             }
                         }
                     }
@@ -142,7 +142,7 @@
                                 var f = filas[ctx.dataIndex], n = Number(f.lavadas) || 0;
                                 return base.entero(n) + (n === 1 ? ' lavada' : ' lavadas') + ' · ' + (datos.periodo || '');
                             },
-                            afterLabel: function (ctx) { return 'Valor de pago generado: ' + base.monto(filas[ctx.dataIndex].valorPago); }
+                            afterLabel: function (ctx) { return 'Valor de pago generado ' + base.monto(filas[ctx.dataIndex].valorPago); }
                         }
                     }
                 }
