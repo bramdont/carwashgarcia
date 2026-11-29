@@ -33,7 +33,11 @@ public record ExistenciasNegativas(int Cantidad, List<ProductoNegativo> Primeros
 /// <summary>Todo lo que muestra el dashboard. Los elementos de periodo dependen de <see cref="Opcion"/>; los de estado actual no.</summary>
 public record DatosDashboard(PeriodoDashboard Opcion, Periodo Periodo, DateOnly Hoy,
     ResumenVentas Ventas, int Lavadas, List<LavadasDeTipo> LavadasPorTipo,
-    CajaActual? Caja, PorPagarLavadores PorPagar, PendientesAprobacion Pendientes, ExistenciasNegativas Negativos);
+    CajaActual? Caja, PorPagarLavadores PorPagar, PendientesAprobacion Pendientes, ExistenciasNegativas Negativos)
+{
+    /// <summary>Datos de DSH-07 a DSH-10 (HU-82 a HU-85).</summary>
+    public GraficosDashboard? Graficos { get; init; }
+}
 
 /// <summary>
 /// Dashboard del administrador (EP-13, HU-76 a HU-81). Solo consulta y todo se calcula al momento (S-57). Las ventas salen del
@@ -66,7 +70,10 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
         var (lavadas, porTipo) = await LavadasAsync(ventas, rango);
 
         return (r, new DatosDashboard(opcion, rango, hoy, resumen, lavadas, porTipo,
-            await CajaAsync(), await PorPagarAsync(), await PendientesAsync(), await NegativosAsync()));
+            await CajaAsync(), await PorPagarAsync(), await PendientesAsync(), await NegativosAsync())
+        {
+            Graficos = await DashboardGraficos.CalcularAsync(db, clock, opcion, rango, hoy, resumen),
+        });
     }
 
     // ---------- DSH-02 ----------

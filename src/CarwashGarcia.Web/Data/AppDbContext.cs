@@ -223,7 +223,10 @@ public class AppDbContext : DbContext
             e.Property(x => x.Itbis).HasPrecision(18, 2);
             e.Property(x => x.Total).HasPrecision(18, 2);
             e.HasIndex(x => x.Numero).IsUnique(); // red de seguridad: nunca dos facturas con el mismo número
-            e.HasIndex(x => x.FechaUtc);
+            // Ventas por periodo del dashboard y del cierre (HU-87, RNF-27): rango de fechas y estado de la factura en el mismo índice,
+            // así las facturas canceladas se descartan sin leer la tabla. En SQL Server incluye método y total, que es todo lo que
+            // leen DSH-01 y DSH-08. Reemplaza al índice solo por fecha: la fecha sigue siendo la primera columna.
+            e.HasIndex(x => new { x.FechaUtc, x.Estado }, "IX_Facturas_FechaUtc_Estado").IncludeProperties(x => new { x.MetodoPago, x.Total });
             e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Lavadas).WithOne().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Productos).WithOne().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
