@@ -1,0 +1,1136 @@
+{
+  "fecha": "2026-11-21T18:01:43.831Z",
+  "base": "http://localhost:5080",
+  "total": 146,
+  "verificados": 146,
+  "fallidos": [],
+  "sinVerificar": [],
+  "detalle": [
+    {
+      "clave": "login.aviso_expirada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Login?expirada=1"
+    },
+    {
+      "clave": "login.usuario",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Login"
+    },
+    {
+      "clave": "login.contrasena",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Login"
+    },
+    {
+      "clave": "login.entrar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Login"
+    },
+    {
+      "clave": "login.alerta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Login"
+    },
+    {
+      "clave": "mensaje.alerta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Login"
+    },
+    {
+      "clave": "pagina.titulo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "titulo": "Panel de administración"
+      },
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "cabecera.nombre",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "nombre": "Administrador QA"
+      },
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "cabecera.rol",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "rol": "Administrador"
+      },
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "cabecera.salir",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "portal.caja_cerrada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "menu.abrir",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "menu.dialogo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "menu.opcion",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "texto": "Usuarios y roles"
+      },
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "menu.opciones",
+      "ok": true,
+      "encontrados": 12,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "menu.cerrar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "usuario.nombre",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Crear"
+    },
+    {
+      "clave": "usuario.usuario",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Crear"
+    },
+    {
+      "clave": "usuario.contrasena",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Crear"
+    },
+    {
+      "clave": "usuario.rol",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "rol": "Cajero"
+      },
+      "pagina": "/Usuarios/Crear"
+    },
+    {
+      "clave": "usuario.guardar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Crear"
+    },
+    {
+      "clave": "mensaje.ok",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "texto": "Cuenta @cajero_verif creada."
+      },
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuarios.crear",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuarios.buscar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuarios.estado",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuarios.filtrar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuarios.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "usuario": "cajero_verif"
+      },
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuarios.fila.editar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "usuario": "inactivo_verif"
+      },
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "usuario.guardar_cambios",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuario.nueva_contrasena",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuario.restablecer",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuario.estado",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "estado": "Activo"
+      },
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuario.rol.radio",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "rol": "Cajero"
+      },
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuario.desactivar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuario.reactivar_cuenta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Usuarios/Editar?id=4"
+    },
+    {
+      "clave": "usuarios.fila.reactivar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "usuario": "inactivo_verif"
+      },
+      "pagina": "/Usuarios"
+    },
+    {
+      "clave": "tipos.crear.nombre",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.crear.exento",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.crear.boton",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.nombres",
+      "ok": true,
+      "encontrados": 3,
+      "params": {},
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "nombre": "Sencillo"
+      },
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.fila.nombre",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "nombre": "Sencillo"
+      },
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.fila.exento",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "nombre": "Sencillo"
+      },
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.fila.guardar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "nombre": "Sencillo"
+      },
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.fila.defecto",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "nombre": "Sencillo"
+      },
+      "pagina": "/Catalogos/Tipos/lavado"
+    },
+    {
+      "clave": "tipos.aviso",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Tipos/vehiculo"
+    },
+    {
+      "clave": "tipos.aviso.enlace",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Tipos/vehiculo"
+    },
+    {
+      "clave": "tarifas.solo_incompletas",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Tarifas"
+    },
+    {
+      "clave": "tarifas.filas",
+      "ok": true,
+      "encontrados": 16,
+      "params": {},
+      "pagina": "/Catalogos/Tarifas"
+    },
+    {
+      "clave": "tarifas.campo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "lavado": "Sencillo",
+        "vehiculo": "Verif Vehiculo",
+        "campo": "Tarifa"
+      },
+      "pagina": "/Catalogos/Tarifas"
+    },
+    {
+      "clave": "tarifas.campo.boton",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "lavado": "Sencillo",
+        "vehiculo": "Verif Vehiculo",
+        "campo": "Tarifa"
+      },
+      "pagina": "/Catalogos/Tarifas"
+    },
+    {
+      "clave": "tarifas.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "lavado": "Sencillo",
+        "vehiculo": "Verif Vehiculo"
+      },
+      "pagina": "/Catalogos/Tarifas?Incompletas=False"
+    },
+    {
+      "clave": "tarifas.fila.tarifa",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "lavado": "Sencillo",
+        "vehiculo": "Verif Vehiculo"
+      },
+      "pagina": "/Catalogos/Tarifas?Incompletas=False"
+    },
+    {
+      "clave": "tarifas.fila.valor_pago",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "lavado": "Sencillo",
+        "vehiculo": "Verif Vehiculo"
+      },
+      "pagina": "/Catalogos/Tarifas?Incompletas=False"
+    },
+    {
+      "clave": "tarifas.fila.estado",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "lavado": "Sencillo",
+        "vehiculo": "Verif Vehiculo"
+      },
+      "pagina": "/Catalogos/Tarifas?Incompletas=False"
+    },
+    {
+      "clave": "negocio.logo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Negocio"
+    },
+    {
+      "clave": "negocio.direccion",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Negocio"
+    },
+    {
+      "clave": "negocio.rnc",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Negocio"
+    },
+    {
+      "clave": "negocio.guardar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Negocio"
+    },
+    {
+      "clave": "negocio.logo_actual",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Catalogos/Negocio"
+    },
+    {
+      "clave": "almacen.solo_negativos",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "almacen.nuevo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "producto.nombre",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Crear"
+    },
+    {
+      "clave": "producto.precio",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Crear"
+    },
+    {
+      "clave": "producto.existencias",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Crear"
+    },
+    {
+      "clave": "producto.exento",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Crear"
+    },
+    {
+      "clave": "producto.registrar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Crear"
+    },
+    {
+      "clave": "almacen.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto"
+      },
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "almacen.fila.existencias",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto"
+      },
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "almacen.fila.accion",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto",
+        "rol": "link",
+        "accion": "Historial"
+      },
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "movimiento.tipo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "tipo": "Entrada"
+      },
+      "pagina": "/Almacen/Movimiento/1"
+    },
+    {
+      "clave": "movimiento.cantidad",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Movimiento/1"
+    },
+    {
+      "clave": "movimiento.motivo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Movimiento/1"
+    },
+    {
+      "clave": "movimiento.registrar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Movimiento/1"
+    },
+    {
+      "clave": "producto.guardar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen/Editar/1"
+    },
+    {
+      "clave": "facturar.caja_cerrada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.abrir_caja",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "caja.cerrada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Caja"
+    },
+    {
+      "clave": "caja.fondo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Caja"
+    },
+    {
+      "clave": "caja.abrir",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Caja"
+    },
+    {
+      "clave": "caja.abierta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Caja"
+    },
+    {
+      "clave": "caja.dato",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "etiqueta": "Fondo inicial"
+      },
+      "pagina": "/Caja"
+    },
+    {
+      "clave": "portal.caja_abierta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "facturar.fecha",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.cliente",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.tipo_lavado",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.tipo_vehiculo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.placa",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.lavador",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.agregar_lavada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar"
+    },
+    {
+      "clave": "facturar.lavada.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "n": 1
+      },
+      "pagina": "/Facturar?handler=AgregarLavada"
+    },
+    {
+      "clave": "facturar.lavada.lavador",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "n": 1
+      },
+      "pagina": "/Facturar?handler=AgregarLavada"
+    },
+    {
+      "clave": "facturar.lavada.quitar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "n": 1
+      },
+      "pagina": "/Facturar?handler=AgregarLavada"
+    },
+    {
+      "clave": "facturar.producto",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarLavada"
+    },
+    {
+      "clave": "facturar.cantidad",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarLavada"
+    },
+    {
+      "clave": "facturar.agregar_producto",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarLavada"
+    },
+    {
+      "clave": "facturar.advertencias",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.linea_producto",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto"
+      },
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.linea_cantidad",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto"
+      },
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.quitar_producto",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto"
+      },
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.metodo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.referencia",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.itbis",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.actualizar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=AgregarProducto"
+    },
+    {
+      "clave": "facturar.total",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "concepto": "Subtotal"
+      },
+      "pagina": "/Facturar?handler=Actualizar"
+    },
+    {
+      "clave": "facturar.generar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturar?handler=Actualizar"
+    },
+    {
+      "clave": "detalle.titulo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.dato",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "etiqueta": "Cliente"
+      },
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.subtitulo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.linea",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "descripcion": "Verif Producto"
+      },
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.motivo_cancelar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.cancelar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.imprimir_termico",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.imprimir_carta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "facturas.numero",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.desde",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.hasta",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.buscar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.limpiar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "numero": "00000001"
+      },
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.fila.ver",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "numero": "00000001"
+      },
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.fila.imprimir",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "numero": "00000001"
+      },
+      "pagina": "/Facturas"
+    },
+    {
+      "clave": "facturas.vacio",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas?Numero=99999999&Desde=&Hasta="
+    },
+    {
+      "clave": "impresion.hoja",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Imprimir/1?formato=termico"
+    },
+    {
+      "clave": "impresion.imprimir",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Imprimir/1?formato=termico"
+    },
+    {
+      "clave": "impresion.logo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Imprimir/1?formato=termico"
+    },
+    {
+      "clave": "impresion.formato",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "formato": "Carta"
+      },
+      "pagina": "/Facturas/Imprimir/1?formato=termico"
+    },
+    {
+      "clave": "impresion.texto",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "texto": "Este documento no es un comprobante fiscal."
+      },
+      "pagina": "/Facturas/Imprimir/1?formato=termico"
+    },
+    {
+      "clave": "portal.indicador_negativos",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Cajero"
+    },
+    {
+      "clave": "almacen.indicador",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "almacen.fila.aviso_negativo",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "producto": "Verif Producto"
+      },
+      "pagina": "/Almacen"
+    },
+    {
+      "clave": "detalle.solicitar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.bloque_solicitada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "acceso_denegado",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/AccesoDenegado?ReturnUrl=%2FUsuarios"
+    },
+    {
+      "clave": "portal.indicador_solicitudes",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Portal/Administrador"
+    },
+    {
+      "clave": "solicitudes.fila",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "numero": "00000001"
+      },
+      "pagina": "/Facturas/Solicitudes"
+    },
+    {
+      "clave": "solicitudes.revisar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "numero": "00000001"
+      },
+      "pagina": "/Facturas/Solicitudes"
+    },
+    {
+      "clave": "detalle.motivo_resolver",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.aprobar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "detalle.rechazar",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "mensaje.error",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "texto": "El motivo de la cancelación es obligatorio."
+      },
+      "pagina": "/Facturas/Detalle/1?handler=Cancelar"
+    },
+    {
+      "clave": "detalle.bloque_cancelada",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Detalle/1"
+    },
+    {
+      "clave": "solicitudes.vacio",
+      "ok": true,
+      "encontrados": 1,
+      "params": {},
+      "pagina": "/Facturas/Solicitudes"
+    },
+    {
+      "clave": "historial.filas",
+      "ok": true,
+      "encontrados": 5,
+      "params": {},
+      "pagina": "/Almacen/Historial/1"
+    },
+    {
+      "clave": "historial.origen_factura",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "origen": "Venta"
+      },
+      "pagina": "/Almacen/Historial/1"
+    },
+    {
+      "clave": "portal.lavador.dato",
+      "ok": true,
+      "encontrados": 1,
+      "params": {
+        "valor": "@lavador_verif"
+      },
+      "pagina": "/Portal/Lavador"
+    }
+  ]
+}

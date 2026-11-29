@@ -1,0 +1,136 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature
+historia: SCRUM-203
+casos:
+  CP-HU22-01:
+    estado: automatizable
+    cubre: HU-22 (SCRUM-203) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu22_01" de nombre "Hist HU22" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu22_01, Hist HU22, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu22_01" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu22_01, Clave-QA-2026)
+      - paso: And registro el producto "Hist HU22" con precio "20.00" y existencias iniciales "10"
+        acciones:
+          - ir /Almacen/Crear
+          - llenar L(producto.nombre) = Hist HU22
+          - llenar L(producto.precio) = 20.00
+          - llenar L(producto.existencias) = 10
+          - clic L(producto.registrar)
+      - paso: And registro una salida de "2" del producto "Hist HU22" con motivo "Merma"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Hist HU22, rol=link, accion=Movimiento)
+          - marcar L(movimiento.tipo, tipo=Salida|Entrada)
+          - llenar L(movimiento.cantidad) = 2
+          - llenar L(movimiento.motivo) = Merma
+          - clic L(movimiento.registrar)
+      - paso: And registro una entrada de "6" del producto "Hist HU22" con motivo "Compra"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Hist HU22, rol=link, accion=Movimiento)
+          - marcar L(movimiento.tipo, tipo=Salida|Entrada)
+          - llenar L(movimiento.cantidad) = 6
+          - llenar L(movimiento.motivo) = Compra
+          - clic L(movimiento.registrar)
+      - paso: When abro el historial del producto "Hist HU22"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Hist HU22, rol=link, accion=Historial)
+      - paso: "Then veo los movimientos del más reciente al más antiguo:"
+        verificar: "veo los movimientos del más reciente al más antiguo:"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+      - paso: And cada movimiento muestra la fecha y la hora
+        verificar: cada movimiento muestra la fecha y la hora
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+  CP-HU22-02:
+    estado: automatizable
+    cubre: HU-22 (SCRUM-203) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Vinc HU22" con precio "20.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Vinc HU22, 20.00, 10, no)
+      - paso: And existe la factura generada "F-HU22" con 3 unidades del producto "Vinc HU22"
+        acciones:
+          - macro factura_productos(F-HU22, Vinc HU22, 3)
+      - paso: And el administrador canceló la factura "F-HU22" con el motivo "Prueba HU22"
+        acciones:
+          - macro factura_productos(F-HU22, Aux-F-HU22, 1)
+          - macro cancelar_directo(F-HU22, Prueba HU22)
+      - paso: When abro el historial del producto "Vinc HU22"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Vinc HU22, rol=link, accion=Historial)
+      - paso: Then hay un movimiento "Salida" de "−3" con origen "Venta · factura <número de F-HU22>"
+        verificar: hay un movimiento "Salida" de "−3" con origen "Venta · factura <número de F-HU22>"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - facturas (detalle.*)
+      - paso: And hay un movimiento "Entrada" de "+3" con origen "Cancelación · factura <número de F-HU22>"
+        verificar: hay un movimiento "Entrada" de "+3" con origen "Cancelación · factura <número de F-HU22>"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+      - paso: And al pulsar el origen de la venta se abre el detalle de la factura "F-HU22"
+        verificar: al pulsar el origen de la venta se abre el detalle de la factura "F-HU22"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU22-03:
+    estado: automatizable
+    cubre: HU-22 (SCRUM-203) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el producto "Rol HU22" con precio "20.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(Rol HU22, 20.00, 1, no)
+      - paso: And existe el usuario "<usuario>" de nombre "Rol HU22" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Rol HU22, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro el historial del producto "Rol HU22"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Rol HU22, rol=link, accion=Historial)
+      - paso: Then veo la página "Historial de «Rol HU22»"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Historial de «Rol HU22»)
+  CP-HU22-04:
+    estado: automatizable
+    cubre: HU-22 (SCRUM-203) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el producto "Vacio HU22" con precio "20.00", existencias "0" y exento "no"
+        acciones:
+          - macro crear_producto(Vacio HU22, 20.00, 0, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro el historial del producto "Vacio HU22"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Vacio HU22, rol=link, accion=Historial)
+      - paso: Then veo el texto "Este producto aún no tiene movimientos."
+        acciones:
+          - esperar_visible page.getByText('Este producto aún no tiene movimientos.')

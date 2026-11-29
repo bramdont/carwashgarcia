@@ -1,0 +1,146 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-36-factura-inmutable.feature
+historia: SCRUM-219
+casos:
+  CP-HU36-01:
+    estado: automatizable
+    cubre: HU-36 (SCRUM-219) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Inmutable HU36" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Inmutable HU36, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu36" de nombre "Cajero HU36" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu36, Cajero HU36, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura generada "F-INM" con 1 unidad del producto "Inmutable HU36"
+        acciones:
+          - macro factura_productos(F-INM, Inmutable HU36, 1)
+      - paso: And existe el usuario "<usuario>" de nombre "Edita HU36" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Edita HU36, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro el detalle de la factura "F-INM"
+        acciones:
+          - ir /Facturas/Detalle/${F-INM.id}
+      - paso: Then no hay ningún botón ni enlace "Editar" ni campos editables de las líneas
+        verificar: no hay ningún botón ni enlace "Editar" ni campos editables de las líneas
+        locators_sugeridos: []
+      - paso: When abro la dirección "/Facturas/Editar/<id de F-INM>"
+        acciones:
+          - ir /Facturas/Editar/<id de F-INM>
+      - paso: Then la respuesta es "404 No encontrado"
+        verificar: la respuesta es "404 No encontrado"
+        locators_sugeridos: []
+  CP-HU36-02:
+    estado: automatizable
+    cubre: HU-36 (SCRUM-219) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Inmutable HU36" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Inmutable HU36, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu36" de nombre "Cajero HU36" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu36, Cajero HU36, Cajero, Clave-QA-2026)
+      - paso: When se ejecutan las pruebas de integración de facturación del proyecto
+        verificar: se ejecutan las pruebas de integración de facturación del proyecto
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: Then pasa "El_detalle_de_una_factura_no_tiene_nada_para_editar"
+        verificar: pasa "El_detalle_de_una_factura_no_tiene_nada_para_editar"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And pasan las pruebas que comprueban que el contexto de datos rechaza modificar o borrar facturas generadas
+        verificar: pasan las pruebas que comprueban que el contexto de datos rechaza modificar o borrar facturas generadas
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU36-03:
+    estado: automatizable
+    cubre: HU-36 (SCRUM-219) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Inmutable HU36" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Inmutable HU36, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu36" de nombre "Cajero HU36" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu36, Cajero HU36, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura "F-EST" en estado "<desde>"
+        verificar: existe la factura "F-EST" en estado "<desde>"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And inicié sesión como "<actor>"
+        verificar: inicié sesión como "<actor>"
+        locators_sugeridos:
+          - login
+      - paso: When <accion>
+        verificar: <accion>
+        locators_sugeridos: []
+      - paso: Then la factura "F-EST" queda en estado "<hasta>"
+        verificar: la factura "F-EST" queda en estado "<hasta>"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU36-04:
+    estado: automatizable
+    cubre: HU-36 (SCRUM-219) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Inmutable HU36" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Inmutable HU36, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu36" de nombre "Cajero HU36" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu36, Cajero HU36, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura "F-FIN" cancelada por el administrador
+        acciones:
+          - macro factura_productos(F-FIN, Aux-F-FIN, 1)
+          - macro cancelar_directo(F-FIN, )
+      - paso: And inicié sesión como "<actor>"
+        verificar: inicié sesión como "<actor>"
+        locators_sugeridos:
+          - login
+      - paso: When abro el detalle de la factura "F-FIN"
+        acciones:
+          - ir /Facturas/Detalle/${F-FIN.id}
+      - paso: Then no veo los botones "Solicitar cancelación" ni "Cancelar factura"
+        verificar: no veo los botones "Solicitar cancelación" ni "Cancelar factura"
+        locators_sugeridos:
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+      - paso: When envío directamente al servidor <accion> de "F-FIN"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (<accion> de "F-FIN"); comprobar la respuesta
+      - paso: Then veo el error "Esta factura ya está cancelada."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Esta factura ya está cancelada.)

@@ -1,0 +1,154 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature
+historia: SCRUM-190
+casos:
+  CP-HU10-01:
+    estado: automatizable
+    cubre: HU-10 (SCRUM-190) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de vehículo" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de vehículo)
+      - paso: "Then veo los tipos de vehículo en este orden:"
+        verificar: "veo los tipos de vehículo en este orden:"
+        locators_sugeridos:
+          - tipos
+  CP-HU10-02:
+    estado: automatizable
+    cubre: HU-10 (SCRUM-190) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de vehículo" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de vehículo)
+      - paso: And escribo "Jeepeta HU10" en "Nombre *"
+        acciones:
+          - llenar L(tipos.crear.nombre) = Jeepeta HU10
+      - paso: And pulso "Crear"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Crear' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Tipo de vehículo «Jeepeta HU10» creado."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Tipo de vehículo «Jeepeta HU10» creado.)
+      - paso: When en la fila del tipo "Jeepeta HU10" escribo "Jeepeta Grande HU10" en el nombre
+        verificar: en la fila del tipo "Jeepeta HU10" escribo "Jeepeta Grande HU10" en el nombre
+        locators_sugeridos: []
+      - paso: And en esa fila pulso "Guardar"
+        verificar: en esa fila pulso "Guardar"
+        locators_sugeridos: []
+      - paso: Then veo el mensaje "Cambios guardados."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cambios guardados.)
+      - paso: And el tipo de vehículo "Jeepeta Grande HU10" aparece en la lista
+        verificar: el tipo de vehículo "Jeepeta Grande HU10" aparece en la lista
+        locators_sugeridos:
+          - tipos
+  CP-HU10-03:
+    estado: automatizable
+    cubre: HU-10 (SCRUM-190) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Sin Permiso HU10" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Sin Permiso HU10, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro la dirección "/Catalogos/Tipos/vehiculo"
+        acciones:
+          - ir /Catalogos/Tipos/vehiculo
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)
+  CP-HU10-04:
+    estado: automatizable
+    cubre: HU-10 (SCRUM-190) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo el tipo de vehículo "Furgoneta HU10"
+        verificar: creo el tipo de vehículo "Furgoneta HU10"
+        locators_sugeridos:
+          - tipos
+      - paso: Then veo el aviso "Combinaciones que quedaron sin tarifa o sin valor de pago:"
+        acciones:
+          - "esperar_visible page.getByRole('status').filter({ hasText: 'Combinaciones que quedaron sin tarifa o sin valor de pago:' })"
+      - paso: 'And el aviso incluye una línea "<lavado> × Furgoneta HU10: falta tarifa y valor de pago" por cada tipo de lavado existente'
+        verificar: 'el aviso incluye una línea "<lavado> × Furgoneta HU10: falta tarifa y valor de pago" por cada tipo de lavado existente'
+        locators_sugeridos:
+          - tarifas
+          - tipos
+  CP-HU10-05:
+    estado: automatizable
+    cubre: HU-10 (SCRUM-190) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo el tipo de vehículo "Bitacora HU10"
+        verificar: creo el tipo de vehículo "Bitacora HU10"
+        locators_sugeridos:
+          - tipos
+      - paso: And cambio el nombre del tipo de vehículo "Bitacora HU10" a "Bitacora Dos HU10"
+        verificar: cambio el nombre del tipo de vehículo "Bitacora HU10" a "Bitacora Dos HU10"
+        locators_sugeridos:
+          - tipos
+      - paso: Then la bitácora tiene un registro "TipoVehiculo.Crear" con el valor nuevo "Bitacora HU10"
+        verificar: la bitácora tiene un registro "TipoVehiculo.Crear" con el valor nuevo "Bitacora HU10"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+      - paso: And la bitácora tiene un registro "TipoVehiculo.Editar" con el valor anterior "Bitacora HU10" y el valor nuevo "Bitacora Dos HU10"
+        verificar: la bitácora tiene un registro "TipoVehiculo.Editar" con el valor anterior "Bitacora HU10" y el valor nuevo "Bitacora Dos HU10"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+  CP-HU10-06:
+    estado: automatizable
+    cubre: HU-10 (SCRUM-190) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de vehículo" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de vehículo)
+      - paso: And escribo "<nombre>" en "Nombre *"
+        acciones:
+          - llenar L(tipos.crear.nombre) = <nombre>
+      - paso: And pulso "Crear"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Crear' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "<mensaje>"
+        acciones:
+          - esperar_visible L(mensaje.error, texto=<mensaje>)

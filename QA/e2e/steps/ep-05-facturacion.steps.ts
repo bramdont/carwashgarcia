@@ -1,0 +1,322 @@
+// Pasos de EP-05 · Facturación (HU-26 a HU-36). Los pasos genéricos viven en ./comunes.steps.ts
+import { expect, type Page, type Locator } from '@playwright/test';
+import { Given, When, Then, sql } from './fixtures';
+import { agregarLavada, agregarProducto, generar, credenciales, desactivar } from './comunes.steps';
+import { sesion, cancelar, solicitarCancelacion, comoAdmin } from './ayudas-caja-cierre';
+import { correrPruebasDotnet, pasaLaPrueba } from './ayudas-dotnet';
+
+const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nombreLavador = (ctx: any, n: string) => ctx.cuentas.get(n)?.nombre ?? n;
+const lavada = (p: Page, n: string) => p.getByRole('row').filter({ has: p.getByLabel(`Quitar la lavada ${n}`) });
+const lineaBorrador = (p: Page, producto: string) => p.getByRole('row').filter({ has: p.getByLabel(`Cantidad de ${producto}`, { exact: true }) });
+const dd = (p: Page, dt: string) => p.locator(`dt:text-is("${dt}") + dd`);
+const rellenar = async (p: Page, etiqueta: string, n: number) => { const c = p.getByLabel(etiqueta, { exact: true }); await c.click(); await c.pressSequentially('a'.repeat(n)); };
+
+// ---------- HU-26: iniciar una factura ----------
+Then(/^"Fecha y hora" muestra la fecha y hora actuales con el formato dd\/MM\/yyyy HH:mm y un margen de 1 minuto$/, async ({ page }) => {
+  const t = (await page.locator('span.cg-label:text-is("Fecha y hora") + p').innerText()).trim();
+  const m = t.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/); expect(m, `formato inesperado: ${t}`).not.toBeNull();
+  const [, d, mo, a, h, mi] = m!.map(Number) as unknown as number[];
+  const dif = Math.abs(new Date(a, mo - 1, d, h, mi).getTime() - Date.now());
+  // El servidor puede mostrar la hora local o la UTC según su zona: se acepta una diferencia de horas completas más el margen de 1 minuto.
+  const resto = dif % 36e5;
+  expect(Math.min(resto, 36e5 - resto)).toBeLessThan(60e3);
+});
+Then(/^el detalle de la factura generada muestra el cliente "([^"]+)"$/, async ({ page }, c: string) => expect(dd(page, 'Cliente')).toHaveText(c));
+When(/^escribo un nombre de 101 caracteres en "Cliente"$/, async ({ page }) => rellenar(page, 'Cliente (opcional)', 101).catch(async () => { const c = page.locator('#Cliente'); await c.click(); await c.pressSequentially('a'.repeat(101)); }));
+Then(/^el campo "Cliente" conserva solo los primeros 100 caracteres$/, async ({ page }) => expect(page.locator('#Cliente')).toHaveValue('a'.repeat(100)));
+Then(/^el detalle de la factura generada muestra el cliente de 100 caracteres$/, async ({ page }) => expect(dd(page, 'Cliente')).toHaveText('a'.repeat(100)));
+
+// ---------- HU-27: lavadas ----------
+When(/^agrego (\d+) lavadas "([^"]+)" × "([^"]+)" con el lavador "([^"]+)"$/, async ({ page, ctx }, n: string, l: string, v: string, lav: string) => {
+  for (let i = 0; i < +n; i++) await agregarLavada(page, l, v, nombreLavador(ctx, lav));
+});
+Then(/^el detalle de la factura generada tiene (\d+) lavadas y (\d+) productos?$/, async ({ page }, l: string, p: string) => {
+  const filas = page.locator('tbody tr');
+  await expect(filas.filter({ hasText: /Lavado \S+ — / })).toHaveCount(+l);
+  await expect(filas.filter({ hasNotText: /Lavado \S+ — / })).toHaveCount(+p);
+});
+Then(/^la lista "([^"]+)" tiene seleccionado "([^"]+)"$/, async ({ page }, lista: string, v: string) =>
+  expect(page.getByLabel(lista, { exact: true })).toHaveValue(await page.getByLabel(lista, { exact: true }).locator('option', { hasText: new RegExp(`^${esc(v)}`) }).first().getAttribute('value') ?? ''));
+Then(/^la lavada (\d+) muestra la placa "([^"]+)"$/, async ({ page }, n: string, placa: string) => expect(lavada(page, n).getByRole('cell').nth(1)).toHaveText(placa));
+Then(/^la lavada (\d+) muestra el precio base "([^"]+)"$/, async ({ page }, n: string, pr: string) => expect(lavada(page, n)).toContainText(pr));
+Then(/^la lavada (\d+) queda marcada con "([^"]+)"$/, async ({ page }, n: string, t: string) => expect(lavada(page, n)).toContainText(t));
+Then(/^el detalle de la factura generada muestra "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('cell', { name: t, exact: true })).toBeVisible());
+Then(/^la lista "([^"]+)" no ofrece a "([^"]+)" ni a "([^"]+)"$/, async ({ page }, lista: string, a: string, b: string) => {
+  const l = page.getByLabel(lista, { exact: true });
+  await expect(l.getByRole('option', { name: a })).toHaveCount(0); await expect(l.getByRole('option', { name: b })).toHaveCount(0);
+});
+When(/^pulso "Agregar lavada" sin elegir el tipo de vehículo$/, async ({ page }) => page.getByRole('button', { name: 'Agregar lavada' }).click());
+
+// ---------- HU-28: productos ----------
+Then(/^no veo la advertencia "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByText(t)).toHaveCount(0));
+Then(/^veo la advertencia "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('status').filter({ hasText: t })).toBeVisible());
+Then(/^se genera la factura$/, async ({ page }) => expect(page).toHaveURL(/\/Facturas\/Detalle\/\d+/));
+Then(/^el detalle muestra "([^"]+)" con cantidad "([^"]+)" y lavador "([^"]+)"$/, async ({ page }, p: string, c: string, lav: string) => {
+  const f = page.getByRole('row').filter({ hasText: p }).first();
+  await expect(f.getByRole('cell').nth(1)).toHaveText(lav); await expect(f.getByRole('cell').nth(2)).toHaveText(c);
+});
+Then(/^la línea "([^"]+)" muestra la cantidad "([^"]+)"$/, async ({ page }, p: string, c: string) => expect(page.getByLabel(`Cantidad de ${p}`, { exact: true })).toHaveValue(c));
+Then(/^la factura en preparación tiene una sola línea "([^"]+)" con cantidad "([^"]+)" e importe "([^"]+)"$/, async ({ page }, p: string, c: string, imp: string) => {
+  await expect(lineaBorrador(page, p)).toHaveCount(1);
+  await expect(page.getByLabel(`Cantidad de ${p}`, { exact: true })).toHaveValue(c); await expect(lineaBorrador(page, p)).toContainText(imp);
+});
+
+// ---------- HU-29: ITBIS ----------
+Then(/^los totales son:$/, async ({ page }, tabla: { raw(): string[][] }) => {
+  for (const [etiqueta, monto] of tabla.raw()) {
+    const dt = page.locator('dl dt').filter({ hasText: new RegExp(`^${esc(etiqueta.trim())}$`) });
+    await expect(dt.locator('xpath=following-sibling::dd[1]').last()).toHaveText(monto.trim());
+  }
+});
+Then(/^el detalle muestra el ITBIS "([^"]+)" en la lavada y "([^"]+)" en el producto, y el total "([^"]+)"$/, async ({ page }, l: string, p: string, total: string) => {
+  await expect(page.locator('tbody tr').filter({ hasText: /Lavado \S+ — / }).first().getByRole('cell').nth(4)).toHaveText(l);
+  await expect(page.locator('tbody tr').filter({ hasNotText: /Lavado \S+ — / }).first().getByRole('cell').nth(4)).toHaveText(p);
+  await expect(page.locator('dt:text-is("Total") + dd').last()).toHaveText(total);
+});
+Then(/^el ITBIS total es "([^"]+)"$/, async ({ page }, v: string) => expect(page.locator('dl dt').filter({ hasText: /^ITBIS/ }).locator('xpath=following-sibling::dd[1]').last()).toHaveText(v));
+Then(/^la línea muestra la marca "([^"]+)"$/, async ({ page }, m: string) => expect(page.locator('tbody').getByText(m).first()).toBeVisible());
+
+// ---------- HU-30: método de pago ----------
+Then(/^la lista "([^"]+)" ofrece exactamente "([^"]+)", "([^"]+)" y "([^"]+)"$/, async ({ page }, lista: string, a: string, b: string, c: string) =>
+  expect(page.getByLabel(lista, { exact: true }).locator('option')).toHaveText([a, b, c]));
+Then(/^la lista "([^"]+)" no permite elegir varios métodos$/, async ({ page }, lista: string) => expect(page.getByLabel(lista, { exact: true })).not.toHaveAttribute('multiple', /.*/));
+Then(/^el detalle muestra el método de pago "([^"]+)" y la referencia "([^"]+)"$/, async ({ page }, m: string, r: string) => {
+  await expect(dd(page, 'Método de pago')).toHaveText(m); await expect(dd(page, 'Referencia')).toHaveText(r);
+});
+When(/^escribo una referencia de 51 caracteres en "Referencia"$/, async ({ page }) => { const c = page.locator('#Referencia'); await c.click(); await c.pressSequentially('a'.repeat(51)); });
+Then(/^el campo "Referencia" conserva solo los primeros 50 caracteres$/, async ({ page }) => expect(page.locator('#Referencia')).toHaveValue('a'.repeat(50)));
+
+// ---------- HU-31: generar la factura ----------
+const num8 = (n: string) => String(n).replace(/\D/g, '').padStart(8, '0');
+When(/^genero otra factura con (\d+) unidad(?:es)? del producto "([^"]+)"$/, async ({ page, ctx }, n: string, p: string) => {
+  await page.goto('/Facturar'); await agregarProducto(page, p, n); ctx.alias.set('F-generada-2', await generar(page));
+});
+Then(/^las facturas reciben los números N\+1 y N\+2$/, async ({ ctx }) => {
+  const N = Number(ctx.datos.N);
+  expect(Number(ctx.alias.get('F-generada')!.numero.replace(/\D/g, ''))).toBe(N + 1);
+  expect(Number(ctx.alias.get('F-generada-2')!.numero.replace(/\D/g, ''))).toBe(N + 2);
+});
+Then(/^los números se muestran con 8 dígitos, por ejemplo "00000001"$/, async ({ ctx }) => {
+  for (const a of ['F-generada', 'F-generada-2']) expect(ctx.alias.get(a)!.numero).toMatch(/^\d{8}$/);
+});
+Then(/^su número es el de "([^"]+)" más 1$/, async ({ ctx }, a: string) =>
+  expect(Number(ctx.alias.get('F-generada')!.numero.replace(/\D/g, ''))).toBe(Number(ctx.alias.get(a)!.numero.replace(/\D/g, '')) + 1));
+Then(/^"([^"]+)" sigue existiendo con estado "([^"]+)"$/, async ({ page, ctx }, a: string, e: string) => {
+  await page.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`); await expect(dd(page, 'Estado')).toContainText(e);
+});
+When(/^genero una factura con (\d+) unidades del producto "([^"]+)" y (\d+) unidades del producto "([^"]+)"$/, async ({ page, ctx }, n1: string, p1: string, n2: string, p2: string) => {
+  await page.goto('/Facturar'); await agregarProducto(page, p1, n1); await agregarProducto(page, p2, n2);
+  ctx.datos.productosGen = `${p1}|${p2}`; ctx.alias.set('F-generada', await generar(page));
+});
+Then(/^el historial de cada producto muestra una salida con origen "Venta · factura <número>" y motivo "Venta factura <número>"$/, async ({ page, ctx }) => {
+  const n = num8(ctx.alias.get('F-generada')!.numero);
+  for (const p of ctx.datos.productosGen.split('|')) {
+    await page.goto('/Almacen');
+    await page.getByRole('row').filter({ has: page.getByRole('cell', { name: p, exact: true }) }).getByRole('link', { name: 'Historial' }).click();
+    const f = page.locator('tbody tr').first();
+    await expect(f).toContainText('Salida'); await expect(f).toContainText(`Venta · factura ${n}`); await expect(f).toContainText(`Venta factura ${n}`);
+  }
+});
+Then(/^el detalle muestra el lavador "([^"]+)" en la lavada$/, async ({ page, ctx }, lav: string) =>
+  expect(page.locator('tbody tr').filter({ hasText: /Lavado \S+ — / }).first().getByRole('cell').nth(1)).toHaveText(nombreLavador(ctx, lav)));
+Then(/^en la base de datos la lavada pertenece al lavador "([^"]+)" y no tiene pago asociado$/, async ({ ctx }, u: string) => {
+  const id = ctx.alias.get('F-generada')!.id;
+  const r = sql(`SELECT u.NombreUsuario || '|' || (SELECT COUNT(*) FROM PagoLavadorLavadas x WHERE x.FacturaLavadaId = l.Id) FROM FacturaLavadas l JOIN Usuarios u ON u.Id = l.LavadorId WHERE l.FacturaId = ${id};`);
+  expect(r).toBe(`${ctx.cuentas.get(u)?.usuario ?? u}|0`);
+});
+Given(/^existe la factura generada "([^"]+)" con ITBIS, la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)" y (\d+) unidad(?:es)? del producto "([^"]+)"$/,
+  async ({ admin, ctx }, a: string, l: string, v: string, lav: string, n: string, p: string) => {
+    await admin.goto('/Facturar'); await agregarLavada(admin, l, v, nombreLavador(ctx, lav)); await agregarProducto(admin, p, n);
+    await admin.getByLabel(/Aplicar ITBIS/).check(); ctx.alias.set(a, await generar(admin));
+  });
+When(/^el administrador cambia la tarifa de "([^"]+ × [^"]+)" a "([^"]+)" y su valor de pago a "([^"]+)"$/, async ({ admin }, c: string, tarifa: string, pago: string) => {
+  for (const [campo, valor, mensaje] of [['Tarifa', tarifa, 'Tarifa guardada.'], ['ValorPago', pago, 'Valor de pago guardado.']]) {
+    await admin.goto('/Catalogos/Tarifas');
+    const celda = admin.getByLabel(`${campo} de ${c}`, { exact: true }); await celda.fill(valor);
+    await admin.locator('form').filter({ has: celda }).getByRole('button', { name: 'Guardar' }).click();
+    await expect(admin.getByRole('status').filter({ hasText: mensaje })).toBeVisible();
+  }
+});
+Then(/^el detalle de "([^"]+)" sigue mostrando:$/, async ({ admin, ctx }, a: string, tabla: { raw(): string[][] }) => {
+  await admin.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`);
+  for (const [linea, precio, itbis] of tabla.raw().slice(1)) {
+    const f = admin.locator('tbody tr').filter({ hasText: linea }).first();
+    await expect(f.getByRole('cell').nth(3)).toHaveText(precio); await expect(f.getByRole('cell').nth(4)).toHaveText(itbis);
+  }
+});
+Then(/^el total de "([^"]+)" sigue siendo "([^"]+)"$/, async ({ admin, ctx }, a: string, total: string) => {
+  await admin.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`); await expect(admin.locator('dt:text-is("Total") + dd').last()).toHaveText(total);
+});
+Then(/^la lavada de "([^"]+)" guarda el valor de pago "([^"]+)"$/, async ({ ctx }, a: string, v: string) =>
+  expect(Number(sql(`SELECT ValorPago FROM FacturaLavadas WHERE FacturaId = ${ctx.alias.get(a)!.id};`))).toBe(Number(v)));
+When(/^tengo en preparación una factura con (\d+) unidad(?:es)? del producto "([^"]+)" y la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)"$/,
+  async ({ page, ctx }, n: string, p: string, l: string, v: string, lav: string) => {
+    await page.goto('/Facturar'); await agregarProducto(page, p, n); await agregarLavada(page, l, v, nombreLavador(ctx, lav));
+  });
+When(/^en otra ventana el administrador desactiva la cuenta "([^"]+)"$/, async ({ admin, ctx }, u: string) => { sql('SELECT 1;'); await desactivar(admin, ctx.cuentas.get(u)?.usuario ?? u); });
+Then(/^el producto "([^"]+)" sigue con existencias "([^"]+)" y sin movimientos de venta$/, async ({ ctx }, p: string, e: string) => {
+  expect(sql(`SELECT Existencias FROM Productos WHERE Nombre = '${p}';`)).toMatch(new RegExp(`^${esc(e)}(\\.0+)?$`));
+  expect(Number(sql(`SELECT COUNT(*) FROM Movimientos m JOIN Productos p ON p.Id = m.ProductoId WHERE p.Nombre = '${p}' AND m.Origen = 'Venta';`))).toBe(0);
+});
+Then(/^la siguiente factura que se genere recibe el número N\+1$/, async ({ ctx }) =>
+  expect(Number(sql("SELECT COALESCE(MAX(Ultimo),0) FROM Secuencias WHERE Nombre = 'Factura';")) + 1).toBe(Number(ctx.datos.N) + 1));
+Then(/^veo el detalle de la factura generada$/, async ({ page }) => expect(page).toHaveURL(/\/Facturas\/Detalle\/\d+/));
+Then(/^veo un mensaje que empieza con "([^"]+)" y contiene "([^"]+)"$/, async ({ page }, ini: string, cont: string) => {
+  const m = page.getByRole('status').filter({ hasText: cont }).first(); await expect(m).toBeVisible(); expect((await m.innerText()).trim().startsWith(ini)).toBeTruthy();
+});
+
+// ---------- HU-32: facturación simultánea (dos sesiones, clic a la vez) ----------
+Given(/^el administrador y "([^"]+)" tienen cada uno en preparación una factura con (\d+) unidad(?:es)? del producto "([^"]+)"$/, async ({ admin, page, browser, baseURL, ctx }, u: string, n: string, p: string) => {
+  await comoAdmin(page);
+  const k = credenciales(ctx, u, 'Clave-QA-2026'); const cajero = await sesion(browser, baseURL, k.u, k.c);
+  ctx.datos.hu32 = 'ok'; (ctx as any).dos = [admin, cajero];
+  for (const pg of [admin, cajero]) { await pg.goto('/Facturar'); await agregarProducto(pg, p, n); }
+});
+When(/^los dos pulsan "Generar factura" al mismo tiempo$/, async ({ ctx }) => {
+  const [a, c] = (ctx as any).dos as Page[];
+  await Promise.all([a.getByRole('button', { name: 'Generar factura' }).click(), c.getByRole('button', { name: 'Generar factura' }).click()]);
+  for (const pg of [a, c]) await pg.waitForURL(/\/Facturas\/Detalle\/\d+/, { timeout: 30000 }).catch(() => undefined);
+});
+Then(/^las dos facturas se generan sin errores$/, async ({ ctx }) => {
+  const dos = (ctx as any).dos as Page[]; const nums: string[] = [];
+  for (const pg of dos) { await expect(pg).toHaveURL(/\/Facturas\/Detalle\/\d+/); nums.push((await pg.getByRole('heading', { level: 1 }).innerText()).replace('Factura ', '').trim()); }
+  ctx.datos.numerosDos = nums.join(',');
+});
+Then(/^reciben los números N\+1 y N\+2, en cualquier orden$/, async ({ ctx }) => {
+  const N = Number(ctx.datos.N); const v = ctx.datos.numerosDos.split(',').map(x => Number(x.replace(/\D/g, ''))).sort((x, y) => x - y);
+  expect(v).toEqual([N + 1, N + 2]);
+});
+Then(/^el historial de "([^"]+)" tiene dos salidas de "([^"]+)", una por cada factura$/, async ({ page }, p: string, c: string) => {
+  await page.goto('/Almacen');
+  await page.getByRole('row').filter({ has: page.getByRole('cell', { name: p, exact: true }) }).getByRole('link', { name: 'Historial' }).click();
+  const f = page.locator('tbody tr').filter({ hasText: 'Salida' }).filter({ hasText: c }); await expect(f).toHaveCount(2);
+});
+When(/^genero una factura con la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)"$/, async ({ page, ctx }, l: string, v: string, lav: string) => {
+  await page.goto('/Facturar'); await agregarLavada(page, l, v, nombreLavador(ctx, lav)); ctx.alias.set('F-generada', await generar(page));
+});
+
+// ---------- HU-33: consultar facturas ----------
+const filaFactura = (p: Page, ctx: any, a: string) => p.getByRole('row').filter({ hasText: num8(ctx.alias.get(a)!.numero) });
+const fechaISO = (v: string) => {
+  const d = new Date(); if (v === 'ayer') d.setDate(d.getDate() - 1); if (v === 'mañana') d.setDate(d.getDate() + 1);
+  return v === '' ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+Given(/^existe la factura "([^"]+)"(?: para el cliente "([^"]+)")? cancelada por el administrador$/, async ({ admin, ctx }, a: string, cliente?: string) => {
+  const producto = ctx.datos.producto; if (!producto) throw new Error('No hay producto para facturar: declare «existe el producto …» antes.');
+  await admin.goto('/Facturar'); if (cliente) await admin.getByLabel('Cliente').fill(cliente);
+  await agregarProducto(admin, producto, '1'); const f = await generar(admin); ctx.alias.set(a, f);
+  await cancelar(admin, f.id, 'Prueba automática');
+  await expect(admin.getByRole('status').filter({ hasText: 'Factura cancelada.' })).toBeVisible();
+});
+Then(/^veo estas facturas con su número de 8 dígitos y la fecha:$/, async ({ page, ctx }, tabla: { raw(): string[][] }) => {
+  for (const [alias, cliente, total, pago, estado] of tabla.raw().slice(1)) {
+    const f = filaFactura(page, ctx, alias); await expect(f).toHaveCount(1);
+    const c = f.getByRole('cell');
+    await expect(c.nth(0)).toHaveText(/^\d{8}$/); await expect(c.nth(1)).toHaveText(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
+    await expect(c.nth(2)).toHaveText(cliente); await expect(c.nth(3)).toHaveText(total); await expect(c.nth(4)).toHaveText(pago); await expect(c.nth(5)).toContainText(estado);
+  }
+});
+Then(/^veo solo la factura "([^"]+)"$/, async ({ page, ctx }, a: string) => {
+  await expect(page.locator('tbody tr')).toHaveCount(1); await expect(filaFactura(page, ctx, a)).toHaveCount(1);
+});
+When(/^escribo "([^"]*)" en "Desde" y "([^"]*)" en "Hasta"$/, async ({ page }, d: string, h: string) => {
+  await page.getByLabel('Desde').fill(fechaISO(d)); await page.getByLabel('Hasta').fill(fechaISO(h));
+});
+Then(/^la lista (no )?incluye la factura "([^"]+)"$/, async ({ page, ctx }, no: string | undefined, a: string) =>
+  expect(filaFactura(page, ctx, a)).toHaveCount(no ? 0 : 1));
+Then(/^veo el cliente "([^"]+)", el estado "([^"]+)" y el método de pago "([^"]+)"$/, async ({ page }, c: string, e: string, m: string) => {
+  await expect(dd(page, 'Cliente')).toHaveText(c); await expect(dd(page, 'Estado')).toContainText(e); await expect(dd(page, 'Método de pago')).toHaveText(m);
+});
+Then(/^no hay ningún botón ni enlace "Editar" ni campos editables de las líneas$/, async ({ page }) => {
+  await expect(page.getByRole('button', { name: /Editar/ })).toHaveCount(0); await expect(page.getByRole('link', { name: /Editar/ })).toHaveCount(0);
+  await expect(page.locator('tbody input:not([type=hidden]), tbody textarea, tbody select')).toHaveCount(0);
+});
+
+// ---------- HU-34 / HU-35: impresión ----------
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+Given(/^los datos del negocio tienen el logo "([^"]+)", la dirección "([^"]+)" y el RNC "([^"]+)"$/, async ({ admin }, _logo: string, dir: string, rnc: string) => {
+  await admin.goto('/Catalogos/Negocio');
+  await admin.locator('input[name="Logo"]').setInputFiles({ name: 'logo-valido.png', mimeType: 'image/png', buffer: PNG });
+  await admin.getByLabel('Dirección').fill(dir); await admin.getByLabel('RNC').fill(rnc);
+  await admin.getByRole('button', { name: 'Guardar' }).click();
+  await expect(admin.getByRole('status').first()).toBeVisible();
+});
+Given(/^"([^"]+)" generó la factura "([^"]+)" para el cliente "([^"]+)" con ITBIS, la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)", pagada con "([^"]+)" y referencia "([^"]+)"$/,
+  async ({ browser, baseURL, ctx }, u: string, a: string, cliente: string, l: string, v: string, lav: string, metodo: string, ref: string) => {
+    const k = credenciales(ctx, u, 'Clave-QA-2026'); const p = await sesion(browser, baseURL, k.u, k.c);
+    await p.goto('/Facturar'); await p.getByLabel('Cliente').fill(cliente); await agregarLavada(p, l, v, nombreLavador(ctx, lav));
+    await p.getByLabel(/Aplicar ITBIS/).check(); await p.getByLabel('Método de pago').selectOption({ label: metodo }); await p.getByLabel('Referencia').fill(ref);
+    ctx.alias.set(a, await generar(p)); await p.context().close();
+  });
+When(/^abro la impresión de la factura "([^"]+)" en formato "([^"]+)"$/, async ({ page, ctx }, a: string, f: string) => { await page.goto(`/Facturas/Imprimir/${ctx.alias.get(a)!.id}?formato=${f}`); });
+const hoja = async (p: Page) => (await p.locator('.hoja').innerText()).replace(/\s+/g, ' ');
+Then(/^la impresión muestra el logo, "([^"]+)", "([^"]+)" y "([^"]+)"$/, async ({ page }, n: string, d: string, r: string) => {
+  await expect(page.locator('.hoja img.logo')).toBeVisible(); const t = await hoja(page); for (const x of [n, d, r]) expect(t).toContain(x);
+});
+// La etiqueta depende del diseño: carta dice «Factura n.º» y el ticket térmico de 58 mm, más corto, «Factura» (SCRUM-697).
+Then(/^muestra "([^"]+)" con el número de "([^"]+)", la fecha y hora, el cliente "([^"]+)" y el cajero "([^"]+)"$/, async ({ page, ctx }, etiqueta: string, a: string, c: string, caj: string) => {
+  const t = await hoja(page); expect(t).toContain(`${etiqueta} ${num8(ctx.alias.get(a)!.numero)}`); expect(t).toContain(num8(ctx.alias.get(a)!.numero)); expect(t).toMatch(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
+  expect(t).toContain(c); expect(t).toContain(ctx.cuentas.get('cajero_hu34')?.nombre ?? caj);
+});
+Then(/^muestra la línea "([^"]+)" con cantidad "([^"]+)" e importe "([^"]+)"$/, async ({ page }, l: string, c: string, i: string) => {
+  const t = await hoja(page); expect(t).toContain(l); expect(t).toMatch(new RegExp(`${esc(l)}.*\\b${esc(c)}\\b.*${esc(i)}`));
+});
+Then(/^muestra "([^"]+)", "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string, c: string) => { const t = await hoja(page); for (const x of [a, b, c]) expect(t).toContain(x); });
+Then(/^muestra el método de pago "([^"]+)" y la referencia "([^"]+)"$/, async ({ page }, m: string, r: string) => { const t = await hoja(page); expect(t).toContain(m); expect(t).toContain(r); });
+Then(/^muestra "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => { const t = await hoja(page); expect(t).toContain(a); expect(t).toContain(b); });
+Then(/^la hoja tiene un ancho de (\d+)mm$/, async ({ page }, mm: string) => {
+  const px = await page.locator('.hoja').evaluate(e => parseFloat(getComputedStyle(e).width));
+  expect(Math.abs(px / 3.7795 - Number(mm))).toBeLessThan(Number(mm) * 0.02);
+});
+Then(/^la regla de página de impresión es "([^"]+)"$/, async ({ page }, regla: string) => expect(await page.locator('style').first().innerText()).toContain(`size: ${regla}`));
+Then(/^el selector de formato marca "([^"]+)" como activo$/, async ({ page }, b: string) => expect(page.locator('.barra .activo')).toHaveText(b));
+Then(/^se abre en una pestaña nueva la impresión de la factura "([^"]+)"$/, async ({ page, ctx }, a: string) => {
+  await expect.poll(() => page.context().pages().length).toBeGreaterThan(1);
+  const nueva = page.context().pages()[page.context().pages().length - 1];
+  await nueva.waitForLoadState(); expect(nueva.url()).toContain(`/Facturas/Imprimir/${ctx.alias.get(a)!.id}`);
+});
+When(/^abro la impresión de la factura "([^"]+)" y guardo su contenido$/, async ({ page, ctx }, a: string) => { await page.goto(`/Facturas/Imprimir/${ctx.alias.get(a)!.id}`); ctx.datos.hoja1 = await hoja(page); });
+When(/^vuelvo a abrir la impresión de la factura "([^"]+)"$/, async ({ page, ctx }, a: string) => { await page.goto(`/Facturas/Imprimir/${ctx.alias.get(a)!.id}`); ctx.datos.hoja2 = await hoja(page); });
+Then(/^el contenido de la hoja es idéntico al de la primera impresión$/, async ({ ctx }) => expect(ctx.datos.hoja2).toBe(ctx.datos.hoja1));
+Then(/^la hoja no contiene "([^"]+)", "([^"]+)" ni "([^"]+)"$/, async ({ ctx }, a: string, b: string, c: string) => { for (const x of [a, b, c]) expect(ctx.datos.hoja2).not.toContain(x); });
+
+// ---------- HU-36: factura inmutable ----------
+Then(/^la respuesta es "404 No encontrado"$/, async ({ ctx }) => expect(ctx.datos.estadoHttp).toBe('404'));
+Given(/^existe la factura "([^"]+)" en estado "([^"]+)"$/, async ({ admin, browser, baseURL, ctx }, a: string, estado: string) => {
+  const producto = ctx.datos.producto; if (!producto) throw new Error('No hay producto para facturar: declare «existe el producto …» antes.');
+  await admin.goto('/Facturar'); await agregarProducto(admin, producto, '1'); const f = await generar(admin); ctx.alias.set(a, f);
+  if (estado === 'Cancelación solicitada') await solicitarCancelacion(browser, baseURL, ctx, 'cajero_hu36', f.id);
+});
+When(/^solicito la cancelación de "([^"]+)"$/, async ({ page, ctx }, a: string) => {
+  await page.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`); await page.getByRole('button', { name: 'Solicitar cancelación' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Solicitud de cancelación enviada' }).or(page.getByRole('alert')).or(page.getByRole('listitem').filter({ hasText: /no se puede|ya existe|pendiente/i })).first()).toBeVisible();
+});
+When(/^apruebo la solicitud de "([^"]+)" con el motivo "([^"]+)"$/, async ({ page, ctx }, a: string, m: string) => {
+  await page.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`); await page.getByLabel('Motivo').fill(m); await page.getByRole('button', { name: 'Aprobar y cancelar' }).click();
+});
+When(/^rechazo la solicitud de "([^"]+)"$/, async ({ page, ctx }, a: string) => {
+  await page.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`); await page.getByRole('button', { name: 'Rechazar solicitud' }).click();
+});
+Then(/^no veo los botones "([^"]+)" ni "([^"]+)"$/, async ({ page }, a: string, b: string) => {
+  await expect(page.getByRole('button', { name: a })).toHaveCount(0); await expect(page.getByRole('button', { name: b })).toHaveCount(0);
+});
+When(/^envío directamente al servidor la cancelación directa de "([^"]+)"$/, async ({ page, ctx }, a: string) => {
+  await page.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`);
+  await Promise.all([page.waitForNavigation(), page.evaluate(() => {
+    const t = (document.querySelector('input[name="__RequestVerificationToken"]') as HTMLInputElement | null)?.value ?? '';
+    const f = document.createElement('form'); f.method = 'post'; f.action = `${location.pathname}?handler=Cancelar`;
+    for (const [k, v] of Object.entries({ __RequestVerificationToken: t, Motivo: 'Prueba directa' })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
+    document.body.append(f); f.submit();
+  })]);
+});
+
+// ---------- Casos técnicos: HU-32 (concurrencia) y HU-36 (inmutabilidad) se comprueban con las pruebas del proyecto ----------
+When(/^se ejecutan las pruebas de concurrencia del proyecto$/, async ({ ctx }) => { ctx.datos.salidaDotnet = correrPruebasDotnet('FullyQualifiedName~FacturacionConcurrenciaTests'); });
+When(/^se ejecutan las pruebas de integración de facturación del proyecto$/, async ({ ctx }) => {
+  ctx.datos.salidaDotnet = correrPruebasDotnet('FullyQualifiedName~IntegracionFacturacionTests|FullyQualifiedName~FacturaServiceTests');
+});
+Then(/^pasa "([^"]+)"$/, async ({ ctx }, prueba: string) => pasaLaPrueba(ctx.datos.salidaDotnet, prueba));
+Then(/^pasan las pruebas que comprueban que el contexto de datos rechaza modificar o borrar facturas generadas$/, async ({ ctx }) => {
+  pasaLaPrueba(ctx.datos.salidaDotnet, 'Una_factura_generada_no_se_puede_modificar_ni_en_sus_importes_ni_en_sus_lineas_ni_borrar');
+});

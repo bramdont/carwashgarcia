@@ -1,0 +1,64 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature
+historia: SCRUM-247
+casos:
+  CP-HU60-01:
+    estado: pendiente-ui
+    cubre: HU-60 (SCRUM-247) CA-1 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el pago "P1" de "Lavador HU60" incluyó una lavada de valor RD$100.00 cuya factura se canceló después con "Cancelar y descontar del pago siguiente"
+      - paso: And esa cancelación creó el descuento "D1" de RD$100.00
+      - paso: And inicié sesión como administrador
+      - paso: Given "D1" sigue pendiente
+      - paso: When revierto el pago "P1"
+      - paso: Then "D1" queda en estado "Anulado" y se sigue pudiendo consultar
+      - paso: And no se crea ningún reintegro
+  CP-HU60-02:
+    estado: pendiente-ui
+    cubre: HU-60 (SCRUM-247) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el pago "P1" de "Lavador HU60" incluyó una lavada de valor RD$100.00 cuya factura se canceló después con "Cancelar y descontar del pago siguiente"
+      - paso: And esa cancelación creó el descuento "D1" de RD$100.00
+      - paso: And inicié sesión como administrador
+      - paso: Given "D1" ya se aplicó en el pago "P2"
+      - paso: When revierto el pago "P1"
+      - paso: Then se crea un reintegro pendiente de RD$100.00 para "Lavador HU60"
+      - paso: And "D1" sigue aplicado en "P2"
+  CP-HU60-03:
+    estado: pendiente-ui
+    cubre: HU-60 (SCRUM-247) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el pago "P1" de "Lavador HU60" incluyó una lavada de valor RD$100.00 cuya factura se canceló después con "Cancelar y descontar del pago siguiente"
+      - paso: And esa cancelación creó el descuento "D1" de RD$100.00
+      - paso: And inicié sesión como administrador
+      - paso: Given la reversión de "P1" creó el reintegro "R1" de RD$100.00
+      - paso: And "R1" está "<estado R1>"
+      - paso: When revierto también <pago>
+      - paso: Then <resultado>
+  CP-HU60-04:
+    estado: pendiente-ui
+    cubre: HU-60 (SCRUM-247) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el pago "P1" de "Lavador HU60" incluyó una lavada de valor RD$100.00 cuya factura se canceló después con "Cancelar y descontar del pago siguiente"
+      - paso: And esa cancelación creó el descuento "D1" de RD$100.00
+      - paso: And inicié sesión como administrador
+      - paso: Given "D1" sigue pendiente
+      - paso: When revierto el pago "P1"
+      - paso: Then "D1" sigue existiendo con estado "Anulado", su monto y su origen

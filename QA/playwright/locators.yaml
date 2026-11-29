@@ -1,0 +1,184 @@
+# Catálogo de locators del portal Carwash García (sección técnica de los casos).
+# - Lo usan el MCP de Playwright y los step definitions de QA/e2e.
+# - Prioridad: getByRole > getByLabel > getByText. La aplicación NO tiene ningún data-testid;
+#   los locators marcados "respaldo: css" usan un selector CSS porque el elemento no tiene rol ni etiqueta
+#   accesible. Ver "recomendaciones" al final: añadir esos data-testid volvería todo estable.
+# - {parametro} se sustituye antes de evaluar. "pagina" es la ruta donde aparece el elemento.
+# - Verificados contra la aplicación en ejecución con QA/e2e/verificar-locators.mjs
+#   (resultado en QA/playwright/verificacion-locators.json).
+
+comun:
+  pagina.titulo:        { pw: "page.getByRole('heading', { level: 1, name: '{titulo}' })" }
+  mensaje.ok:           { pw: "page.getByRole('status').filter({ hasText: '{texto}' })" }
+  mensaje.alerta:       { pw: "page.getByRole('alert')" }
+  mensaje.error:        { pw: "page.getByText('{texto}')", nota: "errores de validación (resumen y campo); no tienen rol" }
+  acceso_denegado:      { pw: "page.getByRole('heading', { name: 'Acceso denegado' })", pagina: /AccesoDenegado }
+  menu.abrir:           { pw: "page.getByRole('button', { name: 'Abrir menú' })" }
+  menu.dialogo:         { pw: "page.getByRole('dialog', { name: 'Menú principal' })" }
+  menu.opcion:          { pw: "page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: '{texto}', exact: false })" }
+  menu.opciones:        { pw: "page.getByRole('dialog', { name: 'Menú principal' }).getByRole('navigation').getByRole('link')" }
+  menu.cerrar:          { pw: "page.getByRole('button', { name: 'Cerrar menú' })" }
+  cabecera.salir:       { pw: "page.getByRole('button', { name: 'Salir' })" }
+  cabecera.nombre:      { pw: "page.getByRole('banner').getByText('{nombre}', { exact: true })" }
+  cabecera.rol:         { pw: "page.getByRole('banner').getByText('{rol}', { exact: true })" }
+
+login:                  # /Login
+  login.usuario:        { pw: "page.getByLabel('Usuario', { exact: true })" }
+  login.contrasena:     { pw: "page.getByLabel('Contraseña', { exact: true })" }
+  login.entrar:         { pw: "page.getByRole('button', { name: 'Iniciar sesión' })" }
+  login.alerta:         { pw: "page.getByRole('alert')" }
+  login.aviso_expirada: { pw: "page.getByRole('status').filter({ hasText: 'Su sesión expiró por inactividad' })", pagina: "/Login?expirada=1" }
+
+portal:                 # /Portal/Administrador, /Portal/Cajero, /Portal/Lavador
+  portal.caja_abierta:          { pw: "page.getByRole('link', { name: /Caja abierta/ })" }
+  portal.caja_cerrada:          { pw: "page.getByRole('link', { name: /No hay una caja abierta/ })" }
+  portal.indicador_negativos:   { pw: "page.getByRole('link', { name: /existencias negativas/ })" }
+  portal.indicador_solicitudes: { pw: "page.getByRole('link', { name: /de cancelación esper/ })" }
+  portal.lavador.dato:          { pw: "page.getByRole('definition').filter({ hasText: '{valor}' })", pagina: /Portal/Lavador }
+
+usuarios:               # /Usuarios, /Usuarios/Crear, /Usuarios/Editar?id={id}
+  usuarios.crear:             { pw: "page.getByRole('link', { name: 'Crear usuario' })" }
+  usuarios.buscar:            { pw: "page.getByLabel('Buscar')" }
+  usuarios.estado:            { pw: "page.getByLabel('Estado')" }
+  usuarios.filtrar:           { pw: "page.getByRole('button', { name: 'Filtrar' })" }
+  usuarios.fila:              { pw: "page.getByRole('row').filter({ hasText: '@{usuario}' })" }
+  usuarios.fila.editar:       { pw: "page.getByRole('row').filter({ hasText: '@{usuario}' }).getByRole('link', { name: 'Editar' })" }
+  usuarios.fila.reactivar:    { pw: "page.getByRole('row').filter({ hasText: '@{usuario}' }).getByRole('button', { name: 'Reactivar' })" }
+  usuario.nombre:             { pw: "page.getByLabel('Nombre completo')" }
+  usuario.usuario:            { pw: "page.getByLabel('Nombre de usuario único')" }
+  usuario.contrasena:         { pw: "page.getByLabel('Contraseña *', { exact: true })", pagina: /Usuarios/Crear }
+  usuario.rol:                { pw: "page.getByRole('radiogroup', { name: 'Rol' }).getByText('{rol}', { exact: true })", nota: "el radio es sr-only; se pulsa su texto" }
+  usuario.rol.radio:          { pw: "page.getByRole('radio', { name: /{rol}/ })", nota: "para comprobar toBeChecked()" }
+  usuario.guardar:            { pw: "page.getByRole('button', { name: 'Guardar usuario' })" }
+  usuario.guardar_cambios:    { pw: "page.getByRole('button', { name: 'Guardar cambios' })" }
+  usuario.nueva_contrasena:   { pw: "page.getByLabel('Nueva contraseña')" }
+  usuario.restablecer:        { pw: "page.getByRole('button', { name: 'Restablecer' })" }
+  usuario.desactivar:         { pw: "page.getByRole('button', { name: 'Desactivar cuenta' })", nota: "abre confirm(): page.once('dialog', d => d.accept())" }
+  usuario.reactivar_cuenta:   { pw: "page.getByRole('button', { name: 'Reactivar cuenta' })" }
+  usuario.estado:             { pw: "page.getByRole('main').getByText('{estado}', { exact: true })" }
+
+tipos:                  # /Catalogos/Tipos/lavado y /Catalogos/Tipos/vehiculo
+  tipos.crear.nombre:   { pw: "page.getByLabel('Nombre *', { exact: true })" }
+  tipos.crear.exento:   { pw: "page.locator('form').filter({ has: page.getByRole('heading', { name: /^Crear tipo/ }) }).getByLabel('Exento de ITBIS')" }
+  tipos.crear.boton:    { pw: "page.getByRole('button', { name: 'Crear' })" }
+  tipos.fila:           { pw: "page.locator('form').filter({ has: page.locator('input[name=\"nombreEdit\"][value=\"{nombre}\"]') })", respaldo: css, nota: "el nombre está en el value de un input" }
+  tipos.fila.nombre:    { pw: "page.locator('form').filter({ has: page.locator('input[name=\"nombreEdit\"][value=\"{nombre}\"]') }).getByLabel('Nombre', { exact: true })", respaldo: css }
+  tipos.fila.exento:    { pw: "page.locator('form').filter({ has: page.locator('input[name=\"nombreEdit\"][value=\"{nombre}\"]') }).getByLabel('Exento de ITBIS')", respaldo: css }
+  tipos.fila.guardar:   { pw: "page.locator('form').filter({ has: page.locator('input[name=\"nombreEdit\"][value=\"{nombre}\"]') }).getByRole('button', { name: 'Guardar' })", respaldo: css }
+  tipos.fila.defecto:   { pw: "page.locator('form').filter({ has: page.locator('input[name=\"nombreEdit\"][value=\"{nombre}\"]') }).getByText('Por defecto')", respaldo: css }
+  tipos.nombres:        { pw: "page.getByRole('main').getByLabel('Nombre', { exact: true })", nota: "lista de inputs de edición, en orden" }
+  tipos.aviso:          { pw: "page.getByRole('status').filter({ hasText: 'Combinaciones que quedaron sin tarifa' })" }
+  tipos.aviso.enlace:   { pw: "page.getByRole('link', { name: 'Completar en Tarifas y pagos' })" }
+
+tarifas:                # /Catalogos/Tarifas
+  tarifas.solo_incompletas: { pw: "page.getByLabel('Mostrar solo combinaciones incompletas')" }
+  tarifas.campo:            { pw: "page.getByLabel('{campo} de {lavado} × {vehiculo}')", nota: "campo = Tarifa | ValorPago" }
+  tarifas.campo.boton:      { pw: "page.locator('form').filter({ has: page.getByLabel('{campo} de {lavado} × {vehiculo}') }).getByRole('button')", nota: "Registrar o Guardar" }
+  tarifas.fila:             { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{lavado}', exact: true }) }).filter({ has: page.getByRole('cell', { name: '{vehiculo}', exact: true }) })" }
+  tarifas.fila.tarifa:      { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{lavado}', exact: true }) }).filter({ has: page.getByRole('cell', { name: '{vehiculo}', exact: true }) }).getByRole('cell').nth(2)" }
+  tarifas.fila.valor_pago:  { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{lavado}', exact: true }) }).filter({ has: page.getByRole('cell', { name: '{vehiculo}', exact: true }) }).getByRole('cell').nth(3)" }
+  tarifas.fila.estado:      { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{lavado}', exact: true }) }).filter({ has: page.getByRole('cell', { name: '{vehiculo}', exact: true }) }).getByRole('cell').nth(4)" }
+  tarifas.filas:            { pw: "page.getByRole('table').getByRole('row').filter({ has: page.getByRole('cell') })" }
+
+negocio:                # /Catalogos/Negocio
+  negocio.logo:         { pw: "page.locator('input[type=\"file\"][name=\"Logo\"]')", respaldo: css, nota: "el input de archivo no tiene etiqueta" }
+  negocio.logo_actual:  { pw: "page.getByRole('img', { name: 'Logo actual' })" }
+  negocio.direccion:    { pw: "page.getByLabel('Dirección')" }
+  negocio.rnc:          { pw: "page.getByLabel('RNC')" }
+  negocio.guardar:      { pw: "page.getByRole('button', { name: 'Guardar' })" }
+
+almacen:                # /Almacen, /Almacen/Crear, /Almacen/Editar/{id}, /Almacen/Movimiento/{id}, /Almacen/Historial/{id}
+  almacen.nuevo:             { pw: "page.getByRole('link', { name: 'Nuevo producto' })" }
+  almacen.solo_negativos:    { pw: "page.getByLabel('Mostrar solo productos con existencias negativas')" }
+  almacen.fila:              { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{producto}', exact: true }) })" }
+  almacen.fila.existencias:  { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{producto}', exact: true }) }).getByRole('cell').nth(2)" }
+  almacen.fila.aviso_negativo: { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{producto}', exact: true }) }).getByTitle('Existencias negativas')" }
+  almacen.fila.accion:       { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{producto}', exact: true }) }).getByRole('{rol}', { name: '{accion}' })", nota: "rol link: Movimiento, Historial, Editar; rol button: Dar de baja, Reactivar" }
+  almacen.indicador:         { pw: "page.getByRole('link', { name: /existencias negativas/ })" }
+  producto.nombre:           { pw: "page.getByLabel('Nombre')" }
+  producto.precio:           { pw: "page.getByLabel('Precio base')" }
+  producto.existencias:      { pw: "page.getByLabel('Existencias iniciales')" }
+  producto.exento:           { pw: "page.getByLabel('Exento de ITBIS')" }
+  producto.registrar:        { pw: "page.getByRole('button', { name: 'Registrar' })" }
+  producto.guardar:          { pw: "page.getByRole('button', { name: 'Guardar' })" }
+  movimiento.tipo:           { pw: "page.getByRole('radio', { name: '{tipo}' })", nota: "tipo = Entrada | Salida" }
+  movimiento.cantidad:       { pw: "page.getByLabel('Cantidad')" }
+  movimiento.motivo:         { pw: "page.getByLabel('Motivo')" }
+  movimiento.registrar:      { pw: "page.getByRole('button', { name: 'Registrar' })" }
+  historial.filas:           { pw: "page.getByRole('table').getByRole('row').filter({ has: page.getByRole('cell') })", nota: "más reciente primero" }
+  historial.origen_factura:  { pw: "page.getByRole('link', { name: /^{origen} · factura/ })", nota: "origen = Venta | Cancelación" }
+
+caja:                   # /Caja
+  caja.fondo:           { pw: "page.getByLabel('Fondo inicial (RD$)')" }
+  caja.abrir:           { pw: "page.getByRole('button', { name: 'Abrir caja' })" }
+  caja.abierta:         { pw: "page.getByRole('heading', { name: 'Caja abierta' })" }
+  caja.cerrada:         { pw: "page.getByRole('heading', { name: 'La caja está cerrada' })" }
+  caja.dato:            { pw: "page.locator('dt:text-is(\"{etiqueta}\") + dd')", respaldo: css, nota: "Abierta el | Abierta por | Fondo inicial" }
+  # Nota: los textos de estado (Completa, Falta…) se ven en MAYÚSCULAS por CSS; compare con textContent, no innerText.
+
+facturar:               # /Facturar
+  facturar.fecha:           { pw: "page.locator('span.cg-label:text-is(\"Fecha y hora\") + p')", respaldo: css }
+  facturar.cliente:         { pw: "page.getByLabel('Cliente')" }
+  facturar.tipo_lavado:     { pw: "page.getByLabel('Tipo de lavado')" }
+  facturar.tipo_vehiculo:   { pw: "page.getByLabel('Tipo de vehículo')" }
+  facturar.placa:           { pw: "page.getByLabel('Placa')" }
+  facturar.lavador:         { pw: "page.getByLabel('Lavador', { exact: true })" }
+  facturar.agregar_lavada:  { pw: "page.getByRole('button', { name: 'Agregar lavada' })" }
+  facturar.lavada.fila:     { pw: "page.getByRole('row').filter({ has: page.getByLabel('Lavador de la lavada {n}') })" }
+  facturar.lavada.lavador:  { pw: "page.getByLabel('Lavador de la lavada {n}')" }
+  facturar.lavada.quitar:   { pw: "page.getByRole('button', { name: 'Quitar la lavada {n}' })" }
+  facturar.producto:        { pw: "page.getByLabel('Producto', { exact: true })" }
+  facturar.cantidad:        { pw: "page.getByLabel('Cantidad', { exact: true })" }
+  facturar.agregar_producto: { pw: "page.getByRole('button', { name: 'Agregar producto' })" }
+  facturar.linea_producto:  { pw: "page.getByRole('row').filter({ has: page.getByLabel('Cantidad de {producto}') })" }
+  facturar.linea_cantidad:  { pw: "page.getByLabel('Cantidad de {producto}')" }
+  facturar.quitar_producto: { pw: "page.getByRole('button', { name: 'Quitar {producto}' })" }
+  facturar.advertencias:    { pw: "page.getByRole('status').filter({ hasText: 'Existencias insuficientes' })" }
+  facturar.metodo:          { pw: "page.getByLabel('Método de pago')" }
+  facturar.referencia:      { pw: "page.getByLabel('Referencia')" }
+  facturar.itbis:           { pw: "page.getByLabel('Aplicar ITBIS (18 %)')" }
+  facturar.actualizar:      { pw: "page.getByRole('button', { name: 'Actualizar totales' })" }
+  facturar.generar:         { pw: "page.getByRole('button', { name: 'Generar factura' })" }
+  facturar.total:           { pw: "page.locator('dl > div').filter({ has: page.locator('dt', { hasText: /^{concepto}/ }) }).locator('dd')", respaldo: css, nota: "concepto = Subtotal | ITBIS | Total" }
+  facturar.caja_cerrada:    { pw: "page.getByRole('heading', { name: 'La caja está cerrada' })" }
+  facturar.abrir_caja:      { pw: "page.getByRole('link', { name: 'Abrir caja' })" }
+
+facturas:               # /Facturas, /Facturas/Detalle/{id}, /Facturas/Solicitudes
+  facturas.numero:          { pw: "page.getByLabel('Número')" }
+  facturas.desde:           { pw: "page.getByLabel('Desde')" }
+  facturas.hasta:           { pw: "page.getByLabel('Hasta')" }
+  facturas.buscar:          { pw: "page.getByRole('button', { name: 'Buscar' })" }
+  facturas.limpiar:         { pw: "page.getByRole('link', { name: 'Limpiar' })" }
+  facturas.fila:            { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{numero}', exact: true }) })" }
+  facturas.fila.ver:        { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{numero}', exact: true }) }).getByRole('link', { name: 'Ver' })" }
+  facturas.fila.imprimir:   { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{numero}', exact: true }) }).getByRole('link', { name: 'Imprimir' })", nota: "target=_blank: context.waitForEvent('page')" }
+  facturas.vacio:           { pw: "page.getByText('No hay facturas que coincidan.')" }
+  detalle.titulo:           { pw: "page.getByRole('heading', { level: 1, name: /^Factura \\d{8}$/ })" }
+  detalle.dato:             { pw: "page.locator('dt:text-is(\"{etiqueta}\") + dd')", respaldo: css, nota: "Cliente | Estado | Método de pago | Referencia | Motivo | Solicitada por | Autorizada por" }
+  detalle.subtitulo:        { pw: "page.getByText(/apertura de caja n\\.º \\d+/)" }
+  detalle.linea:            { pw: "page.getByRole('row').filter({ hasText: '{descripcion}' })" }
+  detalle.solicitar:        { pw: "page.getByRole('button', { name: 'Solicitar cancelación' })" }
+  detalle.motivo_cancelar:  { pw: "page.getByLabel('Cancelar esta factura')" }
+  detalle.cancelar:         { pw: "page.getByRole('button', { name: 'Cancelar factura' })" }
+  detalle.motivo_resolver:  { pw: "page.getByLabel('Motivo')" }
+  detalle.aprobar:          { pw: "page.getByRole('button', { name: 'Aprobar y cancelar' })" }
+  detalle.rechazar:         { pw: "page.getByRole('button', { name: 'Rechazar solicitud' })" }
+  detalle.bloque_cancelada: { pw: "page.locator('section').filter({ has: page.getByText('Autorizada por', { exact: true }) })", respaldo: css }
+  detalle.bloque_solicitada: { pw: "page.locator('section').filter({ hasText: 'Solicitada por' })", respaldo: css }
+  detalle.imprimir_termico: { pw: "page.getByRole('link', { name: 'Imprimir (58 mm)' })" }
+  detalle.imprimir_carta:   { pw: "page.getByRole('link', { name: 'Imprimir (carta)' })" }
+  solicitudes.fila:         { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{numero}', exact: true }) })" }
+  solicitudes.revisar:      { pw: "page.getByRole('row').filter({ has: page.getByRole('cell', { name: '{numero}', exact: true }) }).getByRole('link', { name: 'Revisar' })" }
+  solicitudes.vacio:        { pw: "page.getByText('No hay solicitudes de cancelación pendientes.')" }
+
+impresion:              # /Facturas/Imprimir/{id}?formato=termico|carta
+  impresion.hoja:           { pw: "page.locator('.hoja')", respaldo: css }
+  impresion.imprimir:       { pw: "page.getByRole('button', { name: 'Imprimir' })" }
+  impresion.formato:        { pw: "page.getByRole('link', { name: '{formato}' })", nota: "Térmico 58 mm | Carta" }
+  impresion.logo:           { pw: "page.getByRole('img', { name: 'Logo' })" }
+  impresion.texto:          { pw: "page.locator('.hoja').getByText('{texto}')", respaldo: css }
+
+recomendaciones:
+  - "Añadir data-testid a: totales de Facturar (Subtotal/ITBIS/Total), pares dt/dd de Caja y del detalle de factura, filas de tipos de lavado/vehículo, input de logo, hoja de impresión. Hoy usan CSS de respaldo."
+  - "El aria-label de la celda de valor de pago dice 'ValorPago de …' (nombre interno del enum); conviene 'Pago al lavador de …'."
+  - "El input de archivo del logo no tiene <label>; añadir uno haría usable getByLabel('Logo')."

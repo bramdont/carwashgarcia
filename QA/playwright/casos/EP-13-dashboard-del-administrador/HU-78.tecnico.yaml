@@ -1,0 +1,106 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-78-base-de-graficos-servida-localmente.feature
+historia: SCRUM-702
+casos:
+  CP-HU78-01:
+    estado: pendiente-ui
+    cubre: HU-78 (SCRUM-702) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then el archivo de la librería de gráficos se descarga desde el mismo servidor del portal
+      - paso: And ninguna solicitud de la página para scripts de gráficos va a otro dominio
+  CP-HU78-02:
+    estado: pendiente-ui
+    cubre: HU-78 (SCRUM-702) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: And el navegador solo puede conectarse al servidor del portal y las demás direcciones están bloqueadas
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then se dibujan los gráficos DSH-07, DSH-08 y DSH-09
+      - paso: And la consola del navegador no muestra errores de carga de scripts
+  CP-HU78-03:
+    estado: manual
+    cubre: HU-78 (SCRUM-702) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When reviso el repositorio
+      - paso: Then la librería de gráficos incluida en los archivos estáticos es Chart.js y su licencia es MIT
+      - paso: And la solución no usa una herramienta externa de inteligencia de negocios
+  CP-HU78-04:
+    estado: pendiente-ui
+    cubre: HU-78 (SCRUM-702) CA-3 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: And el portal está en modo <modo>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then los colores de las series de DSH-07, DSH-08 y DSH-09 pertenecen a la paleta "<paleta>"
+      - paso: And cada serie de DSH-07, DSH-08 y DSH-09 tiene una leyenda o una etiqueta de texto
+  CP-HU78-05:
+    estado: pendiente-ui
+    cubre: HU-78 (SCRUM-702) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe una factura generada hoy por "1250.00" en Efectivo con 1 lavada de "Lavador A HU78" con valor de pago "1250.00"
+      - paso: And inicié sesión como administrador
+      - paso: When paso el puntero sobre <elemento>
+      - paso: Then el tooltip muestra "<valor>"
+  CP-HU78-06:
+    estado: manual
+    cubre: HU-78 (SCRUM-702) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: When abro el dashboard en modo claro y luego en modo oscuro
+      - paso: Then los textos de DSH-07, DSH-08 y DSH-09 usan la misma tipografía que el resto del portal
+      - paso: And la cuadrícula de DSH-07 es tenue, como en la maqueta oficial
+  CP-HU78-07:
+    estado: pendiente-ui
+    cubre: HU-78 (SCRUM-702) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: And existe una factura generada hace 3 días por "500.00"
+      - paso: And inicié sesión como administrador
+      - paso: When elijo el periodo "Últimos 7 días" del dashboard
+      - paso: Then DSH-07, DSH-08 y DSH-09 se vuelven a dibujar con los datos de los últimos 7 días
+      - paso: And la página no se volvió a cargar

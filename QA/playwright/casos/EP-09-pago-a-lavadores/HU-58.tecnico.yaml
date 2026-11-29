@@ -1,0 +1,42 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature
+historia: SCRUM-245
+casos:
+  CP-HU58-01:
+    estado: pendiente-ui
+    cubre: HU-58 (SCRUM-245) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: "Given existen estos pagos registrados:"
+      - paso: And inicié sesión como administrador
+      - paso: When filtro el historial de pagos por lavador "<lavador>" y fechas del "<desde>" al "<hasta>"
+      - paso: Then veo <cantidad> pagos vigentes
+  CP-HU58-02:
+    estado: pendiente-ui
+    cubre: HU-58 (SCRUM-245) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: "Given existen estos pagos registrados:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro el pago de "Ana HU58" del 2026-11-07
+      - paso: Then veo sus lavadas con factura, sus descuentos y sus reintegros
+  CP-HU58-03:
+    estado: pendiente-ui
+    cubre: HU-58 (SCRUM-245) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: "Given existen estos pagos registrados:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro el historial de pagos
+      - paso: Then el pago revertido de "Ana HU58" del 2026-11-14 no aparece entre los pagos vigentes
+      - paso: And aparece en la consulta de pagos revertidos

@@ -1,0 +1,412 @@
+<testsuites id="" name="" tests="63" failures="0" skipped="0" errors="0" time="228.64332000000002">
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="1" failures="0" skipped="0" time="6.79" errors="0">
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-03 Una factura con la solicitud rechazada sigue contando en el cierre" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="6.79">
+<properties>
+<property name="issue-key" value="SCRUM-544">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="1" failures="0" skipped="0" time="3.616" errors="0">
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-02 Con la casilla marcada se crea un descuento por el valor congelado de cada lavada pagada" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="3.616">
+<properties>
+<property name="issue-key" value="SCRUM-564">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="1" failures="0" skipped="0" time="5.507" errors="0">
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-03 La factura cancelada se excluye del cierre de caja" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="5.507">
+<properties>
+<property name="issue-key" value="SCRUM-569">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="5" failures="0" skipped="0" time="27.415" errors="0">
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-02 El resumen incluye todas las facturas no canceladas de la apertura aunque abarquen varios días" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="6.252">
+<properties>
+<property name="issue-key" value="SCRUM-575">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-03 El resumen muestra el total general y los totales por método de pago" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="6.895">
+<properties>
+<property name="issue-key" value="SCRUM-576">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-04 El efectivo esperado es el fondo inicial más el total en efectivo" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="4.872">
+<properties>
+<property name="issue-key" value="SCRUM-577">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-05 El resumen no incluye ni descuenta pagos a lavadores" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="4.756">
+<properties>
+<property name="issue-key" value="SCRUM-578">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-06 Es un único cierre para todo el negocio" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="4.64">
+<properties>
+<property name="issue-key" value="SCRUM-579">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="9" failures="0" skipped="0" time="38.843" errors="0">
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #1" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.791">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #2" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.545">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #3" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.452">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #4" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.872">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #5" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.273">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-02 Con diferencia distinta de cero se exige un comentario antes de enviar › Example #1" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.695">
+<properties>
+<property name="issue-key" value="SCRUM-581">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-02 Con diferencia distinta de cero se exige un comentario antes de enviar › Example #2" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.706">
+<properties>
+<property name="issue-key" value="SCRUM-581">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-03 Con diferencia cero no se exige comentario" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.755">
+<properties>
+<property name="issue-key" value="SCRUM-582">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-04 El cuadre es solo sobre efectivo" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.754">
+<properties>
+<property name="issue-key" value="SCRUM-583">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="6" failures="0" skipped="0" time="30.464" errors="0">
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-01 No se envía el cierre si hay solicitudes de cancelación pendientes" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="4.85">
+<properties>
+<property name="issue-key" value="SCRUM-584">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-02 El cierre enviado queda pendiente de aprobación y llega a la bandeja del administrador" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="4.122">
+<properties>
+<property name="issue-key" value="SCRUM-585">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-03 Desde el envío se permite la apertura siguiente y las facturas nuevas pertenecen a ella" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="4.524">
+<properties>
+<property name="issue-key" value="SCRUM-586">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-04 Se puede enviar aunque haya cierres anteriores pendientes o rechazados › Example #1" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="6.516">
+<properties>
+<property name="issue-key" value="SCRUM-587">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-04 Se puede enviar aunque haya cierres anteriores pendientes o rechazados › Example #2" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="7.297">
+<properties>
+<property name="issue-key" value="SCRUM-587">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-05 El envío queda en la bitácora" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="3.155">
+<properties>
+<property name="issue-key" value="SCRUM-588">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="3" failures="0" skipped="0" time="15.173" errors="0">
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-02 La diferencia se recalcula al guardar › Example #1" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="5.218">
+<properties>
+<property name="issue-key" value="SCRUM-590">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-02 La diferencia se recalcula al guardar › Example #2" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="5.164">
+<properties>
+<property name="issue-key" value="SCRUM-590">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-02 La diferencia se recalcula al guardar › Example #3" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="4.791">
+<properties>
+<property name="issue-key" value="SCRUM-590">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="1" failures="0" skipped="0" time="9.102" errors="0">
+<testcase name="HU-48 Rechazar un cierre y rehacerlo › CP-HU48-03 Las facturas de la apertura siguiente no se mezclan con el cierre rehecho" classname="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" time="9.102">
+<properties>
+<property name="issue-key" value="SCRUM-601">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="1" failures="0" skipped="0" time="5.62" errors="0">
+<testcase name="HU-50 Advertir días anteriores sin cierre aprobado › CP-HU50-03 El cierre de la apertura incluye las facturas de todos esos días" classname="features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature.spec.js" time="5.62">
+<properties>
+<property name="issue-key" value="SCRUM-608">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="9" failures="0" skipped="0" time="19.435" errors="0">
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #1" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="3.248">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #2" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.056">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #3" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="1.957">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #4" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.007">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #1" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="1.857">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #2" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.123">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #3" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="1.888">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #4" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.11">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-05 Sin lavadas ni ajustes se informa monto 0 y no se registra pago" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.189">
+<properties>
+<property name="issue-key" value="SCRUM-629">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="6" failures="0" skipped="0" time="8.137" errors="0">
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #1" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.636">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #2" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.06">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #3" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.345">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #4" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.51">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-02 Tras el rechazo por neto negativo todo sigue pendiente" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.213">
+<properties>
+<property name="issue-key" value="SCRUM-631">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-03 Un pago en RD$0 deja pagadas las lavadas y aplicados los descuentos" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.373">
+<properties>
+<property name="issue-key" value="SCRUM-632">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="5" failures="0" skipped="0" time="14.539" errors="0">
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-01 El pago guarda todos sus datos" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="3.149">
+<properties>
+<property name="issue-key" value="SCRUM-633">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-02 Las lavadas quedan pagadas y los ajustes aplicados" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="2.555">
+<properties>
+<property name="issue-key" value="SCRUM-634">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-03 Una lavada no puede pagarse dos veces" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="2.856">
+<properties>
+<property name="issue-key" value="SCRUM-635">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-04 El pago no afecta el cierre de caja" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="3.491">
+<properties>
+<property name="issue-key" value="SCRUM-636">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-05 El pago queda en la bitácora" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="2.488">
+<properties>
+<property name="issue-key" value="SCRUM-637">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="4" failures="0" skipped="0" time="11.608" errors="0">
+<testcase name="HU-59 Revertir un pago › CP-HU59-01 El pago revertido pasa a la tabla de pagos revertidos con fecha y administrador" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="3.714">
+<properties>
+<property name="issue-key" value="SCRUM-641">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-59 Revertir un pago › CP-HU59-02 Vuelven a pendientes solo las lavadas de facturas no canceladas" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="2.877">
+<properties>
+<property name="issue-key" value="SCRUM-642">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-59 Revertir un pago › CP-HU59-03 Los descuentos que el pago restó vuelven a pendientes" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="2.468">
+<properties>
+<property name="issue-key" value="SCRUM-643">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-59 Revertir un pago › CP-HU59-04 La reversión queda en la bitácora" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="2.549">
+<properties>
+<property name="issue-key" value="SCRUM-644">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="5" failures="0" skipped="0" time="15.204" errors="0">
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-01 Si el descuento sigue pendiente se anula de forma lógica" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="3.378">
+<properties>
+<property name="issue-key" value="SCRUM-645">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-02 Si el descuento ya se restó en otro pago se crea un reintegro pendiente por el mismo monto" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="2.339">
+<properties>
+<property name="issue-key" value="SCRUM-646">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-03 En reversiones encadenadas se anula el ajuste pendiente o se crea uno contrario › Example #1" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="3.306">
+<properties>
+<property name="issue-key" value="SCRUM-647">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-03 En reversiones encadenadas se anula el ajuste pendiente o se crea uno contrario › Example #2" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="3.504">
+<properties>
+<property name="issue-key" value="SCRUM-647">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-04 Las anulaciones son lógicas" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="2.677">
+<properties>
+<property name="issue-key" value="SCRUM-648">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="3" failures="0" skipped="0" time="8.339" errors="0">
+<testcase name="HU-64 Ver montos acumulados, descuentos y reintegros › CP-HU64-01 Los montos solo se muestran si el administrador habilitó su visibilidad › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" time="3.214">
+<properties>
+<property name="issue-key" value="SCRUM-658">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-64 Ver montos acumulados, descuentos y reintegros › CP-HU64-01 Los montos solo se muestran si el administrador habilitó su visibilidad › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" time="2.665">
+<properties>
+<property name="issue-key" value="SCRUM-658">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-64 Ver montos acumulados, descuentos y reintegros › CP-HU64-02 Se muestra el bruto pendiente y, por separado, descuentos y reintegros" classname="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" time="2.46">
+<properties>
+<property name="issue-key" value="SCRUM-659">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" timestamp="2026-11-28T18:34:50.767Z" hostname="chromium" tests="3" failures="0" skipped="0" time="6.785" errors="0">
+<testcase name="HU-65 Consultar mis pagos recibidos › CP-HU65-01 Se listan los pagos vigentes, no los revertidos" classname="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" time="2.173">
+<properties>
+<property name="issue-key" value="SCRUM-660">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-65 Consultar mis pagos recibidos › CP-HU65-02 Los montos solo se muestran si la configuración lo permite › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" time="2.261">
+<properties>
+<property name="issue-key" value="SCRUM-661">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-65 Consultar mis pagos recibidos › CP-HU65-02 Los montos solo se muestran si la configuración lo permite › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" time="2.351">
+<properties>
+<property name="issue-key" value="SCRUM-661">
+</property>
+</properties>
+</testcase>
+</testsuite>
+</testsuites>

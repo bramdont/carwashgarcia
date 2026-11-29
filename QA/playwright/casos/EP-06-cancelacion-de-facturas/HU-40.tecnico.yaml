@@ -1,0 +1,117 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature
+historia: SCRUM-224
+casos:
+  CP-HU40-01:
+    estado: automatizable
+    cubre: HU-40 (SCRUM-224) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el producto "Cierre HU40" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Cierre HU40, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu40" de nombre "Cajero HU40" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu40, Cajero HU40, Cajero, Clave-QA-2026)
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe la factura generada "F-BLQ" con 1 unidad del producto "Cierre HU40"
+        acciones:
+          - macro factura_productos(F-BLQ, Cierre HU40, 1)
+      - paso: And la apertura de "F-BLQ" está en el estado de cierre "<estado>"
+        acciones:
+          - sql UPDATE Aperturas SET Estado = (1 si 'pendiente de aprobación', 2 si 'aprobado') WHERE Id = (SELECT AperturaId FROM Facturas WHERE Id = ${F-BLQ.id})
+      - paso: And inicié sesión como <actor>
+        verificar: inicié sesión como <actor>
+        locators_sugeridos:
+          - login
+      - paso: When <accion> de "F-BLQ"
+        verificar: <accion> de "F-BLQ"
+        locators_sugeridos: []
+      - paso: Then veo el error "<mensaje>"
+        acciones:
+          - esperar_visible L(mensaje.error, texto=<mensaje>)
+      - paso: And la factura "F-BLQ" sigue en estado "Generada"
+        verificar: la factura "F-BLQ" sigue en estado "Generada"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU40-02:
+    estado: automatizable
+    cubre: HU-40 (SCRUM-224) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el producto "Cierre HU40" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Cierre HU40, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu40" de nombre "Cajero HU40" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu40, Cajero HU40, Cajero, Clave-QA-2026)
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe la factura "F-TARDE" con la cancelación solicitada por "cajero_hu40"
+        acciones:
+          - "macro factura_productos(F-TARDE, Aux-F-TARDE, 1)   # producto auxiliar con existencias"
+          - macro solicitar_cancelacion(F-TARDE, cajero_hu40)
+      - paso: And la apertura de "F-TARDE" está en el estado de cierre "pendiente de aprobación"
+        acciones:
+          - sql UPDATE Aperturas SET Estado = (1 si 'pendiente de aprobación', 2 si 'aprobado') WHERE Id = (SELECT AperturaId FROM Facturas WHERE Id = ${F-TARDE.id})
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When apruebo la solicitud de "F-TARDE" con el motivo "Tarde"
+        acciones:
+          - ir /Facturas/Detalle/${F-TARDE.id}
+          - llenar L(detalle.motivo_resolver) = Tarde
+          - clic L(detalle.aprobar)
+      - paso: Then veo el error "La factura pertenece a un cierre de caja pendiente de aprobación y no se puede cancelar."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=La factura pertenece a un cierre de caja pendiente de aprobación y no se puede cancelar.)
+      - paso: And la solicitud de "F-TARDE" sigue pendiente
+        verificar: la solicitud de "F-TARDE" sigue pendiente
+        locators_sugeridos:
+          - facturas (detalle.*, solicitudes.*)
+  CP-HU40-03:
+    estado: pendiente-ui
+    cubre: HU-40 (SCRUM-224) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el producto "Cierre HU40" con precio "100.00", existencias "100" y exento "no"
+      - paso: And existe el usuario "cajero_hu40" de nombre "Cajero HU40" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given la caja está abierta y tiene la factura generada "F-ENV"
+      - paso: And el cajero envió el cierre de esa apertura
+      - paso: When el administrador intenta cancelar "F-ENV"
+      - paso: Then el sistema lo rechaza e informa que la factura pertenece a un cierre pendiente de aprobación
+  CP-HU40-04:
+    estado: pendiente-ui
+    cubre: HU-40 (SCRUM-224) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el producto "Cierre HU40" con precio "100.00", existencias "100" y exento "no"
+      - paso: And existe el usuario "cajero_hu40" de nombre "Cajero HU40" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given la caja está abierta y tiene la factura generada "F-LIB"
+      - paso: And el cajero envió el cierre de esa apertura y el administrador lo rechazó
+      - paso: When el administrador cancela "F-LIB" con el motivo "Cierre rechazado"
+      - paso: Then la factura "F-LIB" queda en estado "Cancelada"

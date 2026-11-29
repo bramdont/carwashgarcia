@@ -1,0 +1,62 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature
+historia: SCRUM-241
+casos:
+  CP-HU54-01:
+    estado: pendiente-ui
+    cubre: HU-54 (SCRUM-241) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión con una cuenta de rol "<rol>"
+      - paso: When intento abrir el módulo de pago a lavadores por el menú y por su dirección
+      - paso: Then <resultado>
+  CP-HU54-02:
+    estado: pendiente-ui
+    cubre: HU-54 (SCRUM-241) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existen los lavadores activos "Ana HU54" y "Beto HU54" y el lavador inactivo "Ciro HU54"
+      - paso: When el administrador abre el módulo de pago a lavadores
+      - paso: Then el selector ofrece a "Ana HU54" y "Beto HU54" y no a "Ciro HU54"
+      - paso: And el selector permite elegir un solo lavador
+  CP-HU54-03:
+    estado: pendiente-ui
+    cubre: HU-54 (SCRUM-241) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given hoy es 2026-11-21
+      - paso: When el administrador elige el atajo "<atajo>"
+      - paso: Then el periodo va del "<desde>" al "2026-11-21"
+  CP-HU54-04:
+    estado: pendiente-ui
+    cubre: HU-54 (SCRUM-241) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: When el administrador elige el periodo del "<desde>" al "<hasta>"
+      - paso: Then <resultado>
+  CP-HU54-05:
+    estado: manual
+    cubre: HU-54 (SCRUM-241) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given están implementados el pago a lavadores y el historial del lavador
+      - paso: When comparo el selector de rango de fechas de las dos pantallas
+      - paso: Then tienen el mismo aspecto, los mismos atajos que les correspondan y la misma validación de fechas

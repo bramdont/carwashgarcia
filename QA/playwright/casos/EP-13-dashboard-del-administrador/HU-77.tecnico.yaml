@@ -1,0 +1,94 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-77-servicio-unico-de-calculo-de-ventas.feature
+historia: SCRUM-701
+casos:
+  CP-HU77-01:
+    estado: pendiente-ui
+    cubre: HU-77 (SCRUM-701) CA-1 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: 'Given estas facturas en estado "Generada":'
+      - paso: When calculo las ventas con el servicio para el rango de ayer a hoy
+      - paso: "Then el resultado es:"
+      - paso: "And el resultado por día es:"
+      - paso: And todos los montos están en RD$ y tienen exactamente 2 decimales
+  CP-HU77-02:
+    estado: pendiente-ui
+    cubre: HU-77 (SCRUM-701) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: Given hay una factura "Generada" de "100.00" emitida el <emision> en hora de República Dominicana (UTC-4)
+      - paso: When calculo las ventas por día con el servicio para el rango del 27/11/2026 al 29/11/2026
+      - paso: Then la factura suma en el día <dia> y en ningún otro
+  CP-HU77-03:
+    estado: pendiente-ui
+    cubre: HU-77 (SCRUM-701) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: "Given una apertura de caja de hoy con estas facturas:"
+      - paso: When se ejecutan las pruebas del proyecto
+      - paso: Then pasa la prueba que calcula con el mismo conjunto de facturas los totales del cierre de esa apertura y los del dashboard para hoy
+      - paso: And en ambos el total general es "1362.00" y los totales por método son Efectivo "944.00", Tarjeta "300.00" y Transferencia "118.00"
+  CP-HU77-04:
+    estado: pendiente-ui
+    cubre: HU-77 (SCRUM-701) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And la caja está abierta con fondo inicial "1000.00"
+      - paso: And esa apertura tiene facturas generadas hoy por "944.00" en Efectivo, "300.00" con Tarjeta y "118.00" por Transferencia
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Cierre de caja" desde el menú
+      - paso: Then el resumen del cierre muestra el total general "RD$1,362.00"
+      - paso: And el resumen del cierre muestra Efectivo "RD$944.00", Tarjeta "RD$300.00" y Transferencia "RD$118.00"
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-01 muestra "RD$1,362.00"
+      - paso: And DSH-08 muestra Efectivo "RD$944.00", Tarjeta "RD$300.00" y Transferencia "RD$118.00"
+  CP-HU77-05:
+    estado: pendiente-ui
+    cubre: HU-77 (SCRUM-701) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe la factura "F-AYER" generada ayer por "500.00" y una factura generada hoy por "300.00"
+      - paso: And inicié sesión como administrador
+      - paso: And con el periodo "Últimos 7 días" DSH-01 muestra "RD$800.00"
+      - paso: When se aprueba hoy la cancelación de la factura "F-AYER"
+      - paso: And pulso "Actualizar"
+      - paso: Then DSH-01 muestra "RD$300.00" y 1 factura
+      - paso: And en DSH-07 el día de ayer suma "RD$0.00" y el de hoy "RD$300.00"
+  CP-HU77-06:
+    estado: pendiente-ui
+    cubre: HU-77 (SCRUM-701) CA-2 CA-7
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: Given <facturas>
+      - paso: When calculo las ventas con el servicio para hoy
+      - paso: Then las ventas netas son "<ventas>" y la cantidad de facturas es <cantidad>
+      - paso: And el monto de lavadas de hoy es "<lavadas>" y el de productos "<productos>"
