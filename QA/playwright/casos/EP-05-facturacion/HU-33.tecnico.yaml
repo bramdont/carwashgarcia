@@ -1,0 +1,177 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-33-consultar-facturas.feature
+historia: SCRUM-216
+casos:
+  CP-HU33-01:
+    estado: automatizable
+    cubre: HU-33 (SCRUM-216) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Lista HU33" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Lista HU33, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu33" de nombre "Cajero HU33" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu33, Cajero HU33, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura generada "F-GEN" para el cliente "Gen HU33" con 1 unidad del producto "Lista HU33" pagada con "Tarjeta"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - llenar L(facturar.cliente) = Gen HU33
+          - macro agregar_producto(Lista HU33, 1)
+          - elegir L(facturar.metodo) = Tarjeta
+          - macro generar_factura(F-GEN)
+      - paso: And existe la factura "F-SOL" para el cliente "Sol HU33" con la cancelación solicitada por "cajero_hu33"
+        acciones:
+          - "macro factura_productos(F-SOL, Aux-F-SOL, 1)   # producto auxiliar con existencias"
+          - macro solicitar_cancelacion(F-SOL, cajero_hu33)
+      - paso: And existe la factura "F-CAN" para el cliente "Can HU33" cancelada por el administrador
+        acciones:
+          - macro factura_productos(F-CAN, Aux-F-CAN, 1)
+          - macro cancelar_directo(F-CAN, )
+      - paso: And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu33, Clave-QA-2026)
+      - paso: When abro "Facturas" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturas)
+      - paso: "Then veo estas facturas con su número de 8 dígitos y la fecha:"
+        verificar: "veo estas facturas con su número de 8 dígitos y la fecha:"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU33-02:
+    estado: automatizable
+    cubre: HU-33 (SCRUM-216) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Lista HU33" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Lista HU33, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu33" de nombre "Cajero HU33" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu33, Cajero HU33, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura generada "F-BUSCA" para el cliente "Busca HU33" con 1 unidad del producto "Lista HU33" pagada con "Efectivo"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - llenar L(facturar.cliente) = Busca HU33
+          - macro agregar_producto(Lista HU33, 1)
+          - elegir L(facturar.metodo) = Efectivo
+          - macro generar_factura(F-BUSCA)
+      - paso: And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu33, Clave-QA-2026)
+      - paso: When abro "Facturas" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturas)
+      - paso: And escribo "<numero>" en "Número"
+        acciones:
+          - "llenar page.getByLabel('Número') = <numero>   # «3 espacios» = tres espacios"
+      - paso: And pulso "Buscar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Buscar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU33-03:
+    estado: automatizable
+    cubre: HU-33 (SCRUM-216) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Lista HU33" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Lista HU33, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu33" de nombre "Cajero HU33" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu33, Cajero HU33, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura generada "F-HOY" para el cliente "Hoy HU33" con 1 unidad del producto "Lista HU33" pagada con "Efectivo"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - llenar L(facturar.cliente) = Hoy HU33
+          - macro agregar_producto(Lista HU33, 1)
+          - elegir L(facturar.metodo) = Efectivo
+          - macro generar_factura(F-HOY)
+      - paso: And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu33, Clave-QA-2026)
+      - paso: When abro "Facturas" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturas)
+      - paso: And escribo "<desde>" en "Desde" y "<hasta>" en "Hasta"
+        verificar: escribo "<desde>" en "Desde" y "<hasta>" en "Hasta"
+        locators_sugeridos: []
+      - paso: And pulso "Buscar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Buscar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU33-04:
+    estado: automatizable
+    cubre: HU-33 (SCRUM-216) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Lista HU33" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Lista HU33, 100.00, 100, no)
+      - paso: And existe el usuario "cajero_hu33" de nombre "Cajero HU33" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu33, Cajero HU33, Cajero, Clave-QA-2026)
+      - paso: Given existe la factura generada "F-VER" para el cliente "Ver HU33" con 1 unidad del producto "Lista HU33" pagada con "Efectivo"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - llenar L(facturar.cliente) = Ver HU33
+          - macro agregar_producto(Lista HU33, 1)
+          - elegir L(facturar.metodo) = Efectivo
+          - macro generar_factura(F-VER)
+      - paso: And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu33, Clave-QA-2026)
+      - paso: When abro "Facturas" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturas)
+      - paso: And pulso "Ver" en la fila de "F-VER"
+        acciones:
+          - "clic page.getByRole('row').filter({ hasText: 'F-VER' }).getByRole('button'|'link', { name: 'Ver' })"
+      - paso: Then veo la página "Factura <número de F-VER>"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Factura <número de F-VER>)
+      - paso: And veo el cliente "Ver HU33", el estado "Generada" y el método de pago "Efectivo"
+        verificar: veo el cliente "Ver HU33", el estado "Generada" y el método de pago "Efectivo"
+        locators_sugeridos:
+          - facturar
+      - paso: And no hay ningún botón ni enlace "Editar" ni campos editables de las líneas
+        verificar: no hay ningún botón ni enlace "Editar" ni campos editables de las líneas
+        locators_sugeridos: []

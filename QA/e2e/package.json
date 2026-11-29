@@ -1,0 +1,21 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "bddgen": "bddgen",
+    "e2e": "bddgen && playwright test",
+    "smoke": "bddgen && playwright test --grep @smoke-login",
+    "verificar-locators": "node verificar-locators.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "playwright-bdd": "^8.4.1",
+    "yaml": "^2.8.1"
+  }
+}

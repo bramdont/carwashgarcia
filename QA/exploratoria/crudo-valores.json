@@ -1,0 +1,1258 @@
+{
+ "admin/Catalogos/Tarifas": {
+  "url": "/Catalogos/Tarifas",
+  "h1": "Tarifas y pagos",
+  "texto": "Tarifas y pagos\n\nCada combinación de tipo de lavado y tipo de vehículo tiene una tarifa (precio fijo en RD$, sin impuestos ni descuentos) y un valor de pago al lavador. Como administrador también puede modificar los valores ya registrados.\n\nMostrar solo combinaciones incompletas\nTIPO DE LAVADO\tTIPO DE VEHÍCULO\tTARIFA (RD$)\tPAGO AL LAVADOR (RD$)\tESTADO\nSencillo\tMotor\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tCarro\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tCamión\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tAutobús\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tCarro HU27\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tCarro HU31\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tMotor\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tCarro\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tCamión\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tAutobús\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tCarro HU27\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tCarro HU31\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tMotor\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tCarro\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tCamión\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tAutobús\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tCarro HU27\t\nGuardar\n\t\nRegistrar\n\tFALTA: VALOR DE PAGO\nEspecial\tCarro HU31\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO",
+  "enlaces": [
+   "Carwash García -> /Portal/Administrador",
+   "dashboard Panel de administración -> /Portal/Administrador",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "manage_accounts Usuarios y roles -> /Usuarios",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "block Solicitudes de cancelación -> /Facturas/Solicitudes",
+   "inventory_2 Almacén -> /Almacen",
+   "local_car_wash Tipos de lavado -> /Catalogos/Tipos/lavado",
+   "directions_car Tipos de vehículo -> /Catalogos/Tipos/vehiculo",
+   "storefront Datos del negocio -> /Catalogos/Negocio"
+  ],
+  "campos": [
+   {
+    "n": "Incompletas",
+    "t": "checkbox",
+    "v": false
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "150.00",
+    "fila": "Sencillo Motor Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "45.00",
+    "fila": "Sencillo Motor Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "300.00",
+    "fila": "Sencillo Carro Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "90.00",
+    "fila": "Sencillo Carro Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "600.00",
+    "fila": "Sencillo Camión Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "180.00",
+    "fila": "Sencillo Camión Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "800.00",
+    "fila": "Sencillo Autobús Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "240.00",
+    "fila": "Sencillo Autobús Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "300.00",
+    "fila": "Sencillo Carro HU27 Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "100.00",
+    "fila": "Sencillo Carro HU27 Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "300.00",
+    "fila": "Sencillo Carro HU31 Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "100.00",
+    "fila": "Sencillo Carro HU31 Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "225.00",
+    "fila": "Profundo Motor Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "68.00",
+    "fila": "Profundo Motor Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "450.00",
+    "fila": "Profundo Carro Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "135.00",
+    "fila": "Profundo Carro Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "900.00",
+    "fila": "Profundo Camión Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "270.00",
+    "fila": "Profundo Camión Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "1200.00",
+    "fila": "Profundo Autobús Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "360.00",
+    "fila": "Profundo Autobús Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "650.00",
+    "fila": "Profundo Carro HU27 Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "200.00",
+    "fila": "Profundo Carro HU27 Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "300.00",
+    "fila": "Especial Motor Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "90.00",
+    "fila": "Especial Motor Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "600.00",
+    "fila": "Especial Carro Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "180.00",
+    "fila": "Especial Carro Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "1200.00",
+    "fila": "Especial Camión Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "360.00",
+    "fila": "Especial Camión Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "1600.00",
+    "fila": "Especial Autobús Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "480.00",
+    "fila": "Especial Autobús Guardar Guardar COMPLETA"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "900.00",
+    "fila": "Especial Carro HU27 Guardar Registrar FALTA: VALOR DE PAGO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Carro HU27 Guardar Registrar FALTA: VALOR DE PAGO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   }
+  ]
+ },
+ "admin/Catalogos/Tipos/lavado": {
+  "url": "/Catalogos/Tipos/lavado",
+  "h1": "Tipos de lavado",
+  "texto": "Tipos de lavado\n\nCree y modifique los servicios de lavado; puede marcar los que están exentos de ITBIS. Cada tipo nuevo genera combinaciones que necesitan tarifa y valor de pago.\n\nCrear tipo de lavado\nNombre *\nExento de ITBIS\nadd\nCrear\nExento de ITBIS\nPOR DEFECTO\nsave\nGuardar\nExento de ITBIS\nsave\nGuardar\nExento de ITBIS\nsave\nGuardar",
+  "enlaces": [
+   "Carwash García -> /Portal/Administrador",
+   "dashboard Panel de administración -> /Portal/Administrador",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "manage_accounts Usuarios y roles -> /Usuarios",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "block Solicitudes de cancelación -> /Facturas/Solicitudes",
+   "inventory_2 Almacén -> /Almacen",
+   "local_car_wash Tipos de lavado -> /Catalogos/Tipos/lavado",
+   "directions_car Tipos de vehículo -> /Catalogos/Tipos/vehiculo",
+   "storefront Datos del negocio -> /Catalogos/Negocio"
+  ],
+  "campos": [
+   {
+    "n": "Nombre",
+    "t": "text",
+    "v": ""
+   },
+   {
+    "n": "Exento",
+    "t": "checkbox",
+    "v": false
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Sencillo"
+   },
+   {
+    "n": "exentoEdit",
+    "t": "checkbox",
+    "v": false
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Profundo"
+   },
+   {
+    "n": "exentoEdit",
+    "t": "checkbox",
+    "v": false
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Especial"
+   },
+   {
+    "n": "exentoEdit",
+    "t": "checkbox",
+    "v": false
+   }
+  ]
+ },
+ "admin/Catalogos/Tipos/vehiculo": {
+  "url": "/Catalogos/Tipos/vehiculo",
+  "h1": "Tipos de vehículo",
+  "texto": "Tipos de vehículo\n\nCree y modifique los tipos de vehículo sobre los que se cobra. Cada tipo nuevo genera combinaciones que necesitan tarifa y valor de pago.\n\nCrear tipo de vehículo\nNombre *\nadd\nCrear\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar",
+  "enlaces": [
+   "Carwash García -> /Portal/Administrador",
+   "dashboard Panel de administración -> /Portal/Administrador",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "manage_accounts Usuarios y roles -> /Usuarios",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "block Solicitudes de cancelación -> /Facturas/Solicitudes",
+   "inventory_2 Almacén -> /Almacen",
+   "local_car_wash Tipos de lavado -> /Catalogos/Tipos/lavado",
+   "directions_car Tipos de vehículo -> /Catalogos/Tipos/vehiculo",
+   "storefront Datos del negocio -> /Catalogos/Negocio"
+  ],
+  "campos": [
+   {
+    "n": "Nombre",
+    "t": "text",
+    "v": ""
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Motor"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Carro"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Camión"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Autobús"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Lim HU11 a"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Lim HU11 b"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Lim HU11 c"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Lim HU11 d"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Lim HU11 e"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "VLim HU13 a"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "VLim HU13 c"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Carro HU27"
+   },
+   {
+    "n": "nombreEdit",
+    "t": "text",
+    "v": "Carro HU31"
+   }
+  ]
+ },
+ "admin/Catalogos/Negocio": {
+  "url": "/Catalogos/Negocio",
+  "h1": "Datos del negocio",
+  "texto": "Datos del negocio\n\nEl logo, la dirección y el RNC aparecen en las facturas impresas. Hay un único registro.\n\nLogo\nimage\nPNG o JPG, hasta 2 MB. Si no elige archivo se conserva el actual.\nDirección\nRNC\nsave\nGuardar",
+  "enlaces": [
+   "Carwash García -> /Portal/Administrador",
+   "dashboard Panel de administración -> /Portal/Administrador",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "manage_accounts Usuarios y roles -> /Usuarios",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "block Solicitudes de cancelación -> /Facturas/Solicitudes",
+   "inventory_2 Almacén -> /Almacen",
+   "local_car_wash Tipos de lavado -> /Catalogos/Tipos/lavado",
+   "directions_car Tipos de vehículo -> /Catalogos/Tipos/vehiculo",
+   "storefront Datos del negocio -> /Catalogos/Negocio"
+  ],
+  "campos": [
+   {
+    "n": "Logo",
+    "t": "file",
+    "v": ""
+   },
+   {
+    "n": "Rnc",
+    "t": "text",
+    "v": ""
+   }
+  ]
+ },
+ "cajero:inicio": {
+  "url": "/Portal/Cajero",
+  "h1": "Panel del cajero",
+  "texto": "Panel del cajero\n\nBienvenido, Cajero1.\n\nlock_open\nCaja abierta\npor cajero1 desde el 21/11/2026 21:40 · fondo inicial RD$ 1,000.00\nchevron_right\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\npayments\nTarifas y pagos\nlock_open\nCaja\nreceipt_long\nFacturar\ndescription\nFacturas\ninventory_2\nAlmacén",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen",
+   "lock_open Caja abierta por cajero1 desde el 21/11/2026 21:40 · fondo inicial RD$ 1,000.00 chevron_right -> /Caja",
+   "warning 1 producto tiene existencias negativas: registre las entradas que faltan. chevron_right -> /Almacen?negativos=true",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen"
+  ],
+  "campos": []
+ },
+ "cajero/Portal/Cajero": {
+  "url": "/Portal/Cajero",
+  "h1": "Panel del cajero",
+  "texto": "Panel del cajero\n\nBienvenido, Cajero1.\n\nlock_open\nCaja abierta\npor cajero1 desde el 21/11/2026 21:40 · fondo inicial RD$ 1,000.00\nchevron_right\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\npayments\nTarifas y pagos\nlock_open\nCaja\nreceipt_long\nFacturar\ndescription\nFacturas\ninventory_2\nAlmacén",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen",
+   "lock_open Caja abierta por cajero1 desde el 21/11/2026 21:40 · fondo inicial RD$ 1,000.00 chevron_right -> /Caja",
+   "warning 1 producto tiene existencias negativas: registre las entradas que faltan. chevron_right -> /Almacen?negativos=true",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen"
+  ],
+  "campos": []
+ },
+ "cajero/Catalogos/Tarifas": {
+  "url": "/Catalogos/Tarifas",
+  "h1": "Tarifas y pagos",
+  "texto": "Tarifas y pagos\n\nCada combinación de tipo de lavado y tipo de vehículo tiene una tarifa (precio fijo en RD$, sin impuestos ni descuentos) y un valor de pago al lavador. Usted puede registrar los que faltan; solo el administrador puede modificarlos.\n\nMostrar solo combinaciones incompletas\nTIPO DE LAVADO\tTIPO DE VEHÍCULO\tTARIFA (RD$)\tPAGO AL LAVADOR (RD$)\tESTADO\nSencillo\tMotor\tRD$ 150.00\tRD$ 45.00\t\nCOMPLETA\nSencillo\tCarro\tRD$ 300.00\tRD$ 90.00\t\nCOMPLETA\nSencillo\tCamión\tRD$ 600.00\tRD$ 180.00\t\nCOMPLETA\nSencillo\tAutobús\tRD$ 800.00\tRD$ 240.00\t\nCOMPLETA\nSencillo\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tCarro HU27\tRD$ 300.00\tRD$ 100.00\t\nCOMPLETA\nSencillo\tCarro HU31\tRD$ 300.00\tRD$ 100.00\t\nCOMPLETA\nProfundo\tMotor\tRD$ 225.00\tRD$ 68.00\t\nCOMPLETA\nProfundo\tCarro\tRD$ 450.00\tRD$ 135.00\t\nCOMPLETA\nProfundo\tCamión\tRD$ 900.00\tRD$ 270.00\t\nCOMPLETA\nProfundo\tAutobús\tRD$ 1,200.00\tRD$ 360.00\t\nCOMPLETA\nProfundo\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tCarro HU27\tRD$ 650.00\tRD$ 200.00\t\nCOMPLETA\nProfundo\tCarro HU31\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tMotor\tRD$ 300.00\tRD$ 90.00\t\nCOMPLETA\nEspecial\tCarro\tRD$ 600.00\tRD$ 180.00\t\nCOMPLETA\nEspecial\tCamión\tRD$ 1,200.00\tRD$ 360.00\t\nCOMPLETA\nEspecial\tAutobús\tRD$ 1,600.00\tRD$ 480.00\t\nCOMPLETA\nEspecial\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tCarro HU27\tRD$ 900.00\t\nRegistrar\n\tFALTA: VALOR DE PAGO\nEspecial\tCarro HU31\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen"
+  ],
+  "campos": [
+   {
+    "n": "Incompletas",
+    "t": "checkbox",
+    "v": false
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Sencillo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Profundo Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 a Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 b Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 c Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 d Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Lim HU11 e Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 a Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial VLim HU13 c Registrar Registrar FALTA: TARIFA Y VAL"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Carro HU27 RD$ 900.00 Registrar FALTA: VALOR DE PAG"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   },
+   {
+    "n": "valor",
+    "t": "text",
+    "v": "",
+    "fila": "Especial Carro HU31 Registrar Registrar FALTA: TARIFA Y VALO"
+   }
+  ]
+ },
+ "cajero/Caja": {
+  "url": "/Caja",
+  "h1": "Caja",
+  "texto": "Caja\n\nToda factura pertenece a una apertura de caja. Solo puede haber una abierta a la vez, y la siguiente se abre cuando se envía el cierre de la actual.\n\nlock_open\nCaja abierta\nABIERTA\nAbierta el\n21/11/2026 21:40\nAbierta por\ncajero1\nFondo inicial\nRD$ 1,000.00\n\nEl cajero y el administrador facturan sobre esta misma apertura.",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen"
+  ],
+  "campos": []
+ },
+ "cajero/Facturar": {
+  "url": "/Facturar",
+  "h1": "Facturar",
+  "texto": "Facturar\n\nAgregue lavadas y productos, elija el método de pago y genere la factura. El cajero y el administrador facturan sobre la misma apertura de caja.\n\nDatos de la factura\nFecha y hora\n\n22/11/2026 07:45\n\nCliente (opcional)\nLavadas\nTipo de lavado\nSencillo\nProfundo\nEspecial\nTipo de vehículo\n— Seleccione —\nMotor\nCarro\nCamión\nAutobús\nLim HU11 a\nLim HU11 b\nLim HU11 c\nLim HU11 d\nLim HU11 e\nVLim HU13 a\nVLim HU13 c\nCarro HU27\nCarro HU31\nPlaca (opcional)\nLavador\n— Seleccione —\nLavador de Prueba Dos\nLavador de Prueba Uno\nLavador HU17\nLavador HU24\nLavador HU27\nLavador HU31\nLavador1\nLola HU06\nLuis Lava HU01\nRol HU01\nSin Permiso\nSin Permiso HU09\nSin Permiso HU10\nUrl HU07\nUrl HU07\nUrl HU07\nUrl HU07\nadd\nAgregar lavada\n\nAún no hay lavadas. Puede facturar solo productos.\n\nProductos\nProducto\n— Seleccione —\nAgua 500 ml · RD$ 35.00 · existencias 45\nAmbientador · RD$ 150.00 · existencias 18\nCant HU19 · RD$ 40.00 · existencias 1\nCera líquida · RD$ 350.00 · existencias 20\nDiag 40141 · RD$ 10.00 · existencias 5\nDiag 40141b · RD$ 10.00 · existencias 5\nPrec HU18 e · RD$ 0.01 · existencias 0\nPrec HU18 f · RD$ 9,999,999.99 · existencias 0\nRol HU22 · RD$ 20.00 · existencias 1\nSal HU19 a · RD$ 10.00 · existencias 0\nSal HU19 b · RD$ 10.00 · existencias 5\nSal HU19 c · RD$ 10.00 · existencias -2\nShampoo para autos · RD$ 250.00 · existencias 40\nSinMotivo HU19 · RD$ 40.00 · existencias 10\nToalla de microfibra · RD$ 200.00 · existencias 51\nUNICO hu18 · RD$ 10.00 · existencias 0\nVacio HU22 · RD$ 20.00 · existencias 0\nCantidad\nadd\nAgregar producto\n\nAún no hay productos.\n\nPago\nMétodo de pago\nEfectivo\nTarjeta\nTransferencia\nReferencia (opcional, solo tarjeta o transferencia)\nAplicar ITBIS (18 %)\nTotales\nSubtotal\nRD$ 0.00\nITBIS (no aplicado)\nRD$ 0.00\nTotal\nRD$ 0.00\ncalculate\nActualizar totales\nreceipt_long\nGenerar factura",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen"
+  ],
+  "campos": [
+   {
+    "n": "Cliente",
+    "t": "text",
+    "v": ""
+   },
+   {
+    "n": "NuevoLavadoId",
+    "t": "select-one",
+    "v": "1"
+   },
+   {
+    "n": "NuevoVehiculoId",
+    "t": "select-one",
+    "v": "0"
+   },
+   {
+    "n": "NuevaPlaca",
+    "t": "text",
+    "v": ""
+   },
+   {
+    "n": "NuevoLavadorId",
+    "t": "select-one",
+    "v": ""
+   },
+   {
+    "n": "NuevoProductoId",
+    "t": "select-one",
+    "v": "0"
+   },
+   {
+    "n": "NuevaCantidad",
+    "t": "text",
+    "v": "1"
+   },
+   {
+    "n": "Metodo",
+    "t": "select-one",
+    "v": "Efectivo"
+   },
+   {
+    "n": "Referencia",
+    "t": "text",
+    "v": ""
+   },
+   {
+    "n": "ConItbis",
+    "t": "checkbox",
+    "v": false
+   }
+  ]
+ },
+ "cajero/Facturas": {
+  "url": "/Facturas",
+  "h1": "Facturas",
+  "texto": "Facturas\n\nConsulte las facturas generadas, imprímalas o reimprímalas. Una factura generada no se puede editar.\n\nreceipt_long\nNueva factura\nNúmero\nDesde\nHasta\nsearch\nBuscar\nLimpiar\nNÚMERO\tFECHA\tCLIENTE\tTOTAL\tPAGO\tESTADO\t\n00000006\t22/11/2026 07:19\tCliente general\tRD$ 20.00\tEfectivo\tGENERADA\tVer Imprimir\n00000005\t21/11/2026 22:00\tFulani 2\tRD$ 354.00\tEfectivo\tGENERADA\tVer Imprimir\n00000004\t21/11/2026 21:48\tCliente general\tRD$ 35.00\tEfectivo\tCANCELACIÓN SOLICITADA\tVer Imprimir\n00000003\t21/11/2026 21:47\tCliente general\tRD$ 1,385.00\tEfectivo\tGENERADA\tVer Imprimir\n00000002\t21/11/2026 21:46\tCliente general\tRD$ 600.00\tEfectivo\tGENERADA\tVer Imprimir\n00000001\t21/11/2026 21:42\tFulano\tRD$ 1,185.00\tEfectivo\tGENERADA\tVer Imprimir",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen",
+   "receipt_long Nueva factura -> /Facturar",
+   "Limpiar -> /Facturas",
+   "Ver -> /Facturas/Detalle/6",
+   "Imprimir -> /Facturas/Imprimir/6",
+   "Ver -> /Facturas/Detalle/5",
+   "Imprimir -> /Facturas/Imprimir/5",
+   "Ver -> /Facturas/Detalle/4",
+   "Imprimir -> /Facturas/Imprimir/4",
+   "Ver -> /Facturas/Detalle/3",
+   "Imprimir -> /Facturas/Imprimir/3",
+   "Ver -> /Facturas/Detalle/2",
+   "Imprimir -> /Facturas/Imprimir/2",
+   "Ver -> /Facturas/Detalle/1",
+   "Imprimir -> /Facturas/Imprimir/1"
+  ],
+  "campos": [
+   {
+    "n": "Numero",
+    "t": "text",
+    "v": ""
+   },
+   {
+    "n": "Desde",
+    "t": "date",
+    "v": ""
+   },
+   {
+    "n": "Hasta",
+    "t": "date",
+    "v": ""
+   }
+  ]
+ },
+ "cajero/Almacen": {
+  "url": "/Almacen",
+  "h1": "Almacén",
+  "texto": "Almacén\n\nProductos que se venden en las facturas, con su precio base (RD$, sin impuestos) y sus existencias.\n\nadd\nNuevo producto\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\nMostrar solo productos con existencias negativas\nPRODUCTO\tPRECIO BASE\tEXISTENCIAS\tITBIS\tESTADO\tACCIONES\nAgua 500 ml\tRD$ 35.00\t45\tExento\t\nACTIVO\t\nMovimiento\nHistorial\n\nAmbientador\tRD$ 150.00\t18\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nCant HU19\tRD$ 40.00\t1\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nCera líquida\tRD$ 350.00\t20\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nDiag 40141\tRD$ 10.00\t5\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nDiag 40141b\tRD$ 10.00\t5\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nPrec HU18 e\tRD$ 0.01\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nPrec HU18 f\tRD$ 9,999,999.99\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nRol HU22\tRD$ 20.00\t1\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nSal HU19 a\tRD$ 10.00\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nSal HU19 b\tRD$ 10.00\t5\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nSal HU19 c\tRD$ 10.00\twarning -2\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nShampoo para autos\tRD$ 250.00\t40\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nSinMotivo HU19\tRD$ 40.00\t10\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nToalla de microfibra\tRD$ 200.00\t51\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nUNICO hu18\tRD$ 10.00\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\n\nVacio HU22\tRD$ 20.00\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen",
+   "add Nuevo producto -> /Almacen/Crear",
+   "warning 1 producto tiene existencias negativas: registre las entradas que faltan. chevron_right -> /Almacen?negativos=true",
+   "Movimiento -> /Almacen/Movimiento/5",
+   "Historial -> /Almacen/Historial/5",
+   "Movimiento -> /Almacen/Movimiento/1",
+   "Historial -> /Almacen/Historial/1",
+   "Movimiento -> /Almacen/Movimiento/13",
+   "Historial -> /Almacen/Historial/13",
+   "Movimiento -> /Almacen/Movimiento/2",
+   "Historial -> /Almacen/Historial/2",
+   "Movimiento -> /Almacen/Movimiento/9",
+   "Historial -> /Almacen/Historial/9",
+   "Movimiento -> /Almacen/Movimiento/10",
+   "Historial -> /Almacen/Historial/10",
+   "Movimiento -> /Almacen/Movimiento/6",
+   "Historial -> /Almacen/Historial/6",
+   "Movimiento -> /Almacen/Movimiento/7",
+   "Historial -> /Almacen/Historial/7",
+   "Movimiento -> /Almacen/Movimiento/12",
+   "Historial -> /Almacen/Historial/12",
+   "Movimiento -> /Almacen/Movimiento/15",
+   "Historial -> /Almacen/Historial/15",
+   "Movimiento -> /Almacen/Movimiento/16",
+   "Historial -> /Almacen/Historial/16",
+   "Movimiento -> /Almacen/Movimiento/17",
+   "Historial -> /Almacen/Historial/17",
+   "Movimiento -> /Almacen/Movimiento/3",
+   "Historial -> /Almacen/Historial/3",
+   "Movimiento -> /Almacen/Movimiento/11",
+   "Historial -> /Almacen/Historial/11",
+   "Movimiento -> /Almacen/Movimiento/4",
+   "Historial -> /Almacen/Historial/4",
+   "Movimiento -> /Almacen/Movimiento/8",
+   "Historial -> /Almacen/Historial/8",
+   "Movimiento -> /Almacen/Movimiento/14",
+   "Historial -> /Almacen/Historial/14"
+  ],
+  "campos": [
+   {
+    "n": "Negativos",
+    "t": "checkbox",
+    "v": false
+   }
+  ]
+ },
+ "cajero/Almacen?negativos=true": {
+  "url": "/Almacen",
+  "h1": "Almacén",
+  "texto": "Almacén\n\nProductos que se venden en las facturas, con su precio base (RD$, sin impuestos) y sus existencias.\n\nadd\nNuevo producto\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\nMostrar solo productos con existencias negativas\nPRODUCTO\tPRECIO BASE\tEXISTENCIAS\tITBIS\tESTADO\tACCIONES\nSal HU19 c\tRD$ 10.00\twarning -2\tGravado\t\nACTIVO\t\nMovimiento\nHistorial",
+  "enlaces": [
+   "Carwash García -> /Portal/Cajero",
+   "point_of_sale Panel del cajero -> /Portal/Cajero",
+   "payments Tarifas y pagos -> /Catalogos/Tarifas",
+   "lock_open Caja -> /Caja",
+   "receipt_long Facturar -> /Facturar",
+   "description Facturas -> /Facturas",
+   "inventory_2 Almacén -> /Almacen",
+   "add Nuevo producto -> /Almacen/Crear",
+   "warning 1 producto tiene existencias negativas: registre las entradas que faltan. chevron_right -> /Almacen?negativos=true",
+   "Movimiento -> /Almacen/Movimiento/17",
+   "Historial -> /Almacen/Historial/17"
+  ],
+  "campos": [
+   {
+    "n": "Negativos",
+    "t": "checkbox",
+    "v": true
+   }
+  ]
+ },
+ "lavador:inicio": {
+  "url": "/Portal/Lavador",
+  "h1": "Mi información",
+  "texto": "Mi información\n\nBienvenido, Lavador1.\n\nNOMBRE\nLavador1\nUSUARIO\n@lavador1\nROL\nLavador",
+  "enlaces": [
+   "Carwash García -> /Portal/Lavador",
+   "badge Mi información -> /Portal/Lavador"
+  ],
+  "campos": []
+ },
+ "lavador/Portal/Lavador": {
+  "url": "/Portal/Lavador",
+  "h1": "Mi información",
+  "texto": "Mi información\n\nBienvenido, Lavador1.\n\nNOMBRE\nLavador1\nUSUARIO\n@lavador1\nROL\nLavador",
+  "enlaces": [
+   "Carwash García -> /Portal/Lavador",
+   "badge Mi información -> /Portal/Lavador"
+  ],
+  "campos": []
+ }
+}

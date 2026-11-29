@@ -1,0 +1,105 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-32-facturacion-simultanea.feature
+historia: SCRUM-215
+casos:
+  CP-HU32-01:
+    estado: automatizable
+    cubre: HU-32 (SCRUM-215) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu32" de nombre "Cajero HU32" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu32, Cajero HU32, Cajero, Clave-QA-2026)
+      - paso: Given existe el producto "Par HU32" con precio "10.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Par HU32, 10.00, 100, no)
+      - paso: And el último número de factura es N
+        acciones:
+          - guardar N = sql SELECT COALESCE(MAX(Ultimo),0) FROM Secuencias WHERE Nombre = 'Factura'
+      - paso: And el administrador y "cajero_hu32" tienen cada uno en preparación una factura con 1 unidad del producto "Par HU32"
+        verificar: el administrador y "cajero_hu32" tienen cada uno en preparación una factura con 1 unidad del producto "Par HU32"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: When los dos pulsan "Generar factura" al mismo tiempo
+        verificar: los dos pulsan "Generar factura" al mismo tiempo
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: Then las dos facturas se generan sin errores
+        verificar: las dos facturas se generan sin errores
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And reciben los números N+1 y N+2, en cualquier orden
+        verificar: reciben los números N+1 y N+2, en cualquier orden
+        locators_sugeridos: []
+  CP-HU32-02:
+    estado: automatizable
+    cubre: HU-32 (SCRUM-215) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu32" de nombre "Cajero HU32" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu32, Cajero HU32, Cajero, Clave-QA-2026)
+      - paso: Given existe el producto "Mismo HU32" con precio "10.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Mismo HU32, 10.00, 10, no)
+      - paso: And el administrador y "cajero_hu32" tienen cada uno en preparación una factura con 2 unidades del producto "Mismo HU32"
+        verificar: el administrador y "cajero_hu32" tienen cada uno en preparación una factura con 2 unidades del producto "Mismo HU32"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: When los dos pulsan "Generar factura" al mismo tiempo
+        verificar: los dos pulsan "Generar factura" al mismo tiempo
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: Then el producto "Mismo HU32" queda con existencias "6"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Mismo HU32) toHaveText 6
+      - paso: And el historial de "Mismo HU32" tiene dos salidas de "−2", una por cada factura
+        verificar: el historial de "Mismo HU32" tiene dos salidas de "−2", una por cada factura
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - facturas (detalle.*)
+  CP-HU32-03:
+    estado: automatizable
+    cubre: HU-32 (SCRUM-215) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu32" de nombre "Cajero HU32" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu32, Cajero HU32, Cajero, Clave-QA-2026)
+      - paso: When se ejecutan las pruebas de concurrencia del proyecto
+        verificar: se ejecutan las pruebas de concurrencia del proyecto
+        locators_sugeridos: []
+      - paso: Then pasa "Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos"
+        verificar: pasa "Facturas_simultaneas_del_mismo_producto_no_duplican_numeros_ni_pierden_movimientos"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+          - facturas (detalle.*)
+      - paso: And pasa "Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias"
+        verificar: pasa "Un_movimiento_manual_a_la_vez_que_se_factura_no_pierde_existencias"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+          - facturas (detalle.*)

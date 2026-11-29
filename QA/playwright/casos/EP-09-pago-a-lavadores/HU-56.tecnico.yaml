@@ -1,0 +1,39 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature
+historia: SCRUM-243
+casos:
+  CP-HU56-01:
+    estado: pendiente-ui
+    cubre: HU-56 (SCRUM-243) CA-1 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador tiene lavadas pendientes por RD$100.00 y un descuento pendiente de RD$<descuento>
+      - paso: When el administrador intenta registrar el pago
+      - paso: Then <resultado>
+  CP-HU56-02:
+    estado: pendiente-ui
+    cubre: HU-56 (SCRUM-243) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador tiene lavadas pendientes por RD$100.00 y un descuento pendiente de RD$150.00
+      - paso: When el administrador intenta registrar el pago y se rechaza
+      - paso: Then las lavadas siguen pendientes y el descuento sigue pendiente
+  CP-HU56-03:
+    estado: pendiente-ui
+    cubre: HU-56 (SCRUM-243) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador tiene lavadas pendientes por RD$100.00 y un descuento pendiente de RD$100.00
+      - paso: When el administrador registra el pago
+      - paso: Then el pago se registra por RD$0.00
+      - paso: And las lavadas quedan pagadas y el descuento aplicado

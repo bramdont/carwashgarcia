@@ -1,0 +1,161 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature
+historia: SCRUM-186
+casos:
+  CP-HU07-01:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu07_01" de nombre "Menu HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu07_01, Menu HU07, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu07_01" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu07_01, Clave-QA-2026)
+      - paso: When pulso el botón "Abrir menú"
+        acciones:
+          - clic L(menu.abrir)
+      - paso: Then se abre el menú principal
+        verificar: se abre el menú principal
+        locators_sugeridos:
+          - comun (menu.*)
+      - paso: When pulso la tecla Escape
+        acciones:
+          - tecla Escape
+      - paso: Then el menú principal se cierra
+        verificar: el menú principal se cierra
+        locators_sugeridos:
+          - comun (menu.*)
+  CP-HU07-02:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When pulso el botón "Abrir menú"
+        acciones:
+          - clic L(menu.abrir)
+      - paso: "Then el menú muestra exactamente estas opciones:"
+        verificar: "el menú muestra exactamente estas opciones:"
+        locators_sugeridos:
+          - comun (menu.*)
+      - paso: And el menú no muestra la opción "Mi información"
+        acciones:
+          - esperar_oculto L(menu.opcion, texto=Mi información)
+  CP-HU07-03:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu07_03" de nombre "Caja HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu07_03, Caja HU07, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu07_03" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu07_03, Clave-QA-2026)
+      - paso: When pulso el botón "Abrir menú"
+        acciones:
+          - clic L(menu.abrir)
+      - paso: "Then el menú muestra exactamente estas opciones:"
+        verificar: "el menú muestra exactamente estas opciones:"
+        locators_sugeridos:
+          - comun (menu.*)
+      - paso: And el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora
+        verificar: el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - comun (menu.*)
+          - usuarios
+  CP-HU07-04:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "lavador_hu07_04" de nombre "Lavi HU07" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu07_04, Lavi HU07, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como "lavador_hu07_04" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(lavador_hu07_04, Clave-QA-2026)
+      - paso: When pulso el botón "Abrir menú"
+        acciones:
+          - clic L(menu.abrir)
+      - paso: "Then el menú muestra exactamente estas opciones:"
+        verificar: "el menú muestra exactamente estas opciones:"
+        locators_sugeridos:
+          - comun (menu.*)
+      - paso: And la página "Mi información" muestra el nombre "Lavi HU07", el usuario "@lavador_hu07_04" y el rol "Lavador"
+        verificar: la página "Mi información" muestra el nombre "Lavi HU07", el usuario "@lavador_hu07_04" y el rol "Lavador"
+        locators_sugeridos:
+          - usuarios
+  CP-HU07-05:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 11 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Url HU07" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Url HU07, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro la dirección "<url>"
+        acciones:
+          - ir <url>
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)
+  CP-HU07-06:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu07_06" de nombre "Post HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu07_06, Post HU07, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu07_06" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu07_06, Clave-QA-2026)
+      - paso: When envío directamente al servidor la creación del tipo de lavado "Pirata HU07"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la creación del tipo de lavado "Pirata HU07"); comprobar la respuesta
+      - paso: Then la respuesta me lleva a "Acceso denegado"
+        verificar: la respuesta me lleva a "Acceso denegado"
+        locators_sugeridos: []
+      - paso: And no existe el tipo de lavado "Pirata HU07"
+        verificar: no existe el tipo de lavado "Pirata HU07"
+        locators_sugeridos:
+          - tipos
+  CP-HU07-07:
+    estado: automatizable
+    cubre: HU-07 (SCRUM-186) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given no tengo una sesión iniciada
+        acciones:
+          - contexto nuevo (sin cookies)
+      - paso: When abro la dirección "/Facturar"
+        acciones:
+          - ir /Facturar
+      - paso: Then veo la página de inicio de sesión
+        acciones:
+          - esperar URL /Login
+          - esperar_visible L(login.entrar)

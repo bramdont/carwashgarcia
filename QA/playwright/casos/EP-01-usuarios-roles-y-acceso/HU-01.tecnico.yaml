@@ -1,0 +1,257 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature
+historia: SCRUM-180
+casos:
+  CP-HU01-01:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "<nombre>" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, <nombre>, <rol>, Clave-QA-2026)
+      - paso: When inicio sesión con usuario "<usuario>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: Then veo la página "<portal>"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=<portal>)
+      - paso: And la cabecera muestra el nombre "<nombre>" y el rol "<rol>"
+        verificar: la cabecera muestra el nombre "<nombre>" y el rol "<rol>"
+        locators_sugeridos:
+          - usuarios
+  CP-HU01-02:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu01_02" de nombre "Carla HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_02, Carla HU01, Cajero, Clave-QA-2026)
+      - paso: When inicio sesión con usuario "<usuario>" y contraseña "<contrasena>"
+        acciones:
+          - macro login(<usuario>, <contrasena>)
+      - paso: Then sigo en la página de inicio de sesión
+        acciones:
+          - esperar URL /Login
+          - esperar_visible L(login.entrar)
+      - paso: And veo la alerta "Usuario o contraseña incorrectos."
+        acciones:
+          - esperar_visible L(login.alerta) con texto Usuario o contraseña incorrectos.
+      - paso: And la alerta no indica cuál de los dos datos falló
+        verificar: la alerta no indica cuál de los dos datos falló
+        locators_sugeridos:
+          - login
+  CP-HU01-03:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu01_03" de nombre "Ciro HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_03, Ciro HU01, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu01_03" está inactiva
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu01_03)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: When inicio sesión con usuario "cajero_hu01_03" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu01_03, Clave-QA-2026)
+      - paso: Then sigo en la página de inicio de sesión
+        acciones:
+          - esperar URL /Login
+          - esperar_visible L(login.entrar)
+      - paso: And veo la alerta "Usuario o contraseña incorrectos."
+        acciones:
+          - esperar_visible L(login.alerta) con texto Usuario o contraseña incorrectos.
+  CP-HU01-04:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Bea HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Bea HU01, Cajero, Clave-QA-2026)
+      - paso: And el parámetro de configuración "Login.MaxIntentos" vale "10"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '10' WHERE Clave = 'Login.MaxIntentos'   # en Then: SELECT Valor … = '10'"
+      - paso: And el parámetro de configuración "Login.BloqueoMinutos" vale "60"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '60' WHERE Clave = 'Login.BloqueoMinutos'   # en Then: SELECT Valor … = '60'"
+      - paso: When inicio sesión <fallos> veces con usuario "<usuario>" y contraseña "Clave-Erronea1"
+        acciones:
+          - "repetir <fallos> veces: macro login(<usuario>, Clave-Erronea1)"
+      - paso: And inicio sesión con usuario "<usuario>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU01-05:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Rol HU01" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Rol HU01, <rol>, Clave-QA-2026)
+      - paso: When inicio sesión 10 veces con usuario "<usuario>" y contraseña "Clave-Erronea1"
+        acciones:
+          - "repetir 10 veces: macro login(<usuario>, Clave-Erronea1)"
+      - paso: And inicio sesión con usuario "<usuario>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: Then veo la alerta "La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde."
+        acciones:
+          - esperar_visible L(login.alerta) con texto La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde.
+  CP-HU01-06:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-4 CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given el parámetro de configuración "Login.BloqueoMinutos" vale "1"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '1' WHERE Clave = 'Login.BloqueoMinutos'   # en Then: SELECT Valor … = '1'"
+      - paso: And existe el usuario "cajero_hu01_06" de nombre "Bruno HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_06, Bruno HU01, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu01_06" quedó bloqueada tras 10 intentos fallidos
+        acciones:
+          - "repetir 10 veces: macro login(cajero_hu01_06, Clave-Erronea1)"
+      - paso: When espero 61 segundos
+        acciones:
+          - esperar 61 s (sin interactuar con la página)
+      - paso: And inicio sesión con usuario "cajero_hu01_06" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu01_06, Clave-QA-2026)
+      - paso: Then veo la página "Panel del cajero"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Panel del cajero)
+  CP-HU01-07:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given el parámetro de configuración "Login.MaxIntentos" vale "3"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '3' WHERE Clave = 'Login.MaxIntentos'   # en Then: SELECT Valor … = '3'"
+      - paso: And existe el usuario "cajero_hu01_07" de nombre "Cata HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_07, Cata HU01, Cajero, Clave-QA-2026)
+      - paso: When inicio sesión 3 veces con usuario "cajero_hu01_07" y contraseña "Clave-Erronea1"
+        acciones:
+          - "repetir 3 veces: macro login(cajero_hu01_07, Clave-Erronea1)"
+      - paso: And inicio sesión con usuario "cajero_hu01_07" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu01_07, Clave-QA-2026)
+      - paso: Then veo la alerta "La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde."
+        acciones:
+          - esperar_visible L(login.alerta) con texto La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde.
+  CP-HU01-08:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el usuario "cajero_hu01_8a" de nombre "Hash A" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_8a, Hash A, Cajero, Clave-QA-2026)
+      - paso: And existe el usuario "cajero_hu01_8b" de nombre "Hash B" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_8b, Hash B, Cajero, Clave-QA-2026)
+      - paso: Then en la base de datos ninguna de las dos cuentas guarda "Clave-QA-2026" en texto plano
+        acciones:
+          - sql consulta de Usuarios / FacturaLavadas según el paso (ninguna de las dos cuentas guarda "Clave-QA-2026" en texto plano)
+      - paso: And los hashes de contraseña de las dos cuentas son distintos
+        verificar: los hashes de contraseña de las dos cuentas son distintos
+        locators_sugeridos:
+          - usuarios
+      - paso: And inicio sesión con usuario "cajero_hu01_8a" y contraseña "Clave-QA-2026" y veo la página "Panel del cajero"
+        verificar: inicio sesión con usuario "cajero_hu01_8a" y contraseña "Clave-QA-2026" y veo la página "Panel del cajero"
+        locators_sugeridos:
+          - usuarios
+          - portal
+          - login
+  CP-HU01-09:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu01_09" de nombre "Mayus HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_09, Mayus HU01, Cajero, Clave-QA-2026)
+      - paso: When inicio sesión con usuario "  CAJERO_HU01_09 " y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(  CAJERO_HU01_09 , Clave-QA-2026)
+      - paso: Then veo la página "Panel del cajero"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Panel del cajero)
+  CP-HU01-10:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu01_10" de nombre "Gen HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_10, Gen HU01, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu01_10" quedó bloqueada tras 10 intentos fallidos
+        acciones:
+          - "repetir 10 veces: macro login(cajero_hu01_10, Clave-Erronea1)"
+      - paso: When inicio sesión con usuario "cajero_hu01_10" y contraseña "Clave-Erronea1"
+        acciones:
+          - macro login(cajero_hu01_10, Clave-Erronea1)
+      - paso: Then veo la alerta "Usuario o contraseña incorrectos."
+        acciones:
+          - esperar_visible L(login.alerta) con texto Usuario o contraseña incorrectos.
+  CP-HU01-11:
+    estado: automatizable
+    cubre: HU-01 (SCRUM-180) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu01_11" de nombre "Ret HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu01_11, Ret HU01, Cajero, Clave-QA-2026)
+      - paso: And no tengo una sesión iniciada
+        acciones:
+          - contexto nuevo (sin cookies)
+      - paso: When abro la dirección "/Almacen"
+        acciones:
+          - ir /Almacen
+      - paso: Then veo la página de inicio de sesión
+        acciones:
+          - esperar URL /Login
+          - esperar_visible L(login.entrar)
+      - paso: When inicio sesión con usuario "cajero_hu01_11" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu01_11, Clave-QA-2026)
+      - paso: Then veo la página "Almacén"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Almacén)

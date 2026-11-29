@@ -1,0 +1,122 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature
+historia: SCRUM-195
+casos:
+  CP-HU15-01:
+    estado: automatizable
+    cubre: HU-15 (SCRUM-195) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, <vehiculo>)
+      - paso: And la combinación "Sencillo" × "<vehiculo>" tiene <registrado>
+        verificar: la combinación "Sencillo" × "<vehiculo>" tiene <registrado>
+        locators_sugeridos:
+          - tarifas
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And marco "Mostrar solo combinaciones incompletas"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Mostrar solo combinaciones incompletas')
+      - paso: Then la fila "Sencillo × <vehiculo>" muestra el estado "<estado>"
+        verificar: la fila "Sencillo × <vehiculo>" muestra el estado "<estado>"
+        locators_sugeridos: []
+  CP-HU15-02:
+    estado: automatizable
+    cubre: HU-15 (SCRUM-195) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Comp HU15" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Comp HU15)
+      - paso: And la combinación "Sencillo" × "Comp HU15" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Comp HU15, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Comp HU15, 100.00)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: Then la fila "Sencillo × Comp HU15" muestra el estado "Completa"
+        verificar: la fila "Sencillo × Comp HU15" muestra el estado "Completa"
+        locators_sugeridos: []
+      - paso: When marco "Mostrar solo combinaciones incompletas"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Mostrar solo combinaciones incompletas')
+      - paso: Then no aparece la fila "Sencillo × Comp HU15"
+        verificar: no aparece la fila "Sencillo × Comp HU15"
+        locators_sugeridos: []
+  CP-HU15-03:
+    estado: automatizable
+    cubre: HU-15 (SCRUM-195) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo el tipo de <tipo> "<nombre>"
+        verificar: creo el tipo de <tipo> "<nombre>"
+        locators_sugeridos: []
+      - paso: Then veo el aviso "Combinaciones que quedaron sin tarifa o sin valor de pago:"
+        acciones:
+          - "esperar_visible page.getByRole('status').filter({ hasText: 'Combinaciones que quedaron sin tarifa o sin valor de pago:' })"
+      - paso: And el aviso menciona "<nombre>"
+        verificar: el aviso menciona "<nombre>"
+        locators_sugeridos: []
+  CP-HU15-04:
+    estado: automatizable
+    cubre: HU-15 (SCRUM-195) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, <vehiculo>)
+      - paso: And la combinación "Sencillo" × "<vehiculo>" tiene <registrado>
+        verificar: la combinación "Sencillo" × "<vehiculo>" tiene <registrado>
+        locators_sugeridos:
+          - tarifas
+      - paso: And existe el usuario "lavador_hu15_04" de nombre "Lavador HU15" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu15_04, Lavador HU15, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego la lavada "Sencillo" × "<vehiculo>" con el lavador "Lavador HU15"
+        acciones:
+          - macro agregar_lavada(Sencillo, <vehiculo>, Lavador HU15)
+      - paso: 'Then veo el error "No se puede agregar la lavada: la combinación Sencillo × <vehiculo> <falta>."'
+        acciones:
+          - "esperar_visible L(mensaje.error, texto=No se puede agregar la lavada: la combinación Sencillo × <vehiculo> <falta>.)"
+      - paso: And la factura en preparación no tiene lavadas
+        verificar: la factura en preparación no tiene lavadas
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)

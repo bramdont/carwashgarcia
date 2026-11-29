@@ -1,0 +1,52 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature
+historia: SCRUM-233
+casos:
+  CP-HU48-01:
+    estado: pendiente-ui
+    cubre: HU-48 (SCRUM-233) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" con la factura "F-LIB"
+      - paso: When el administrador rechaza ese cierre
+      - paso: And el administrador cancela "F-LIB" con el motivo "Liberada"
+      - paso: Then la factura "F-LIB" queda "Cancelada"
+  CP-HU48-02:
+    estado: pendiente-ui
+    cubre: HU-48 (SCRUM-233) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given hoy el administrador rechazó el cierre de la apertura "A1"
+      - paso: When el cajero envía hoy un cierre nuevo de la apertura "A1"
+      - paso: Then el cierre nuevo queda "Pendiente de aprobación" para la apertura "A1"
+  CP-HU48-03:
+    estado: pendiente-ui
+    cubre: HU-48 (SCRUM-233) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la apertura "A1" tiene facturas en efectivo por RD$500.00 y su cierre fue rechazado
+      - paso: And ya existe la apertura "A2" con una factura en efectivo de RD$100.00
+      - paso: When el cajero rehace el cierre de "A1"
+      - paso: Then el total en Efectivo del cierre de "A1" es "RD$500.00"
+  CP-HU48-04:
+    estado: pendiente-ui
+    cubre: HU-48 (SCRUM-233) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación"
+      - paso: When el administrador lo rechaza
+      - paso: Then la bitácora tiene un registro del rechazo del cierre
+      - paso: And el cierre sigue consultable con el estado "Rechazado"

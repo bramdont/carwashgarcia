@@ -1,0 +1,80 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature
+historia: SCRUM-232
+casos:
+  CP-HU47-01:
+    estado: pendiente-ui
+    cubre: HU-47 (SCRUM-232) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existe un cierre "Pendiente de aprobación" con la factura "F-APR"
+      - paso: When apruebo ese cierre
+      - paso: Then el cierre queda "Aprobado" y no ofrece opciones de corrección
+      - paso: And al intentar cancelar "F-APR" veo el error "La factura pertenece a un cierre de caja ya aprobado y no se puede cancelar."
+  CP-HU47-02:
+    estado: pendiente-ui
+    cubre: HU-47 (SCRUM-232) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existe el cierre "C1" en estado "<estado C1>" y después el cierre "C2" "Pendiente de aprobación"
+      - paso: When intento aprobar "C2"
+      - paso: Then el sistema lo rechaza e indica que falta resolver "C1"
+  CP-HU47-03:
+    estado: pendiente-ui
+    cubre: HU-47 (SCRUM-232) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given hoy ya aprobé el cierre "C1", que no estaba atrasado
+      - paso: And existe el cierre "C2" "Pendiente de aprobación", enviado hoy y no atrasado
+      - paso: When intento aprobar "C2"
+      - paso: Then el sistema no permite un segundo cierre aprobado en el día
+  CP-HU47-04:
+    estado: pendiente-ui
+    cubre: HU-47 (SCRUM-232) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existen los cierres atrasados "C1", "C2" y "C3", enviados hace 3, 2 y 2 días
+      - paso: When apruebo "C1", luego "C2" y luego "C3"
+      - paso: Then los tres quedan "Aprobado" con fecha de hoy
+  CP-HU47-05:
+    estado: pendiente-ui
+    cubre: HU-47 (SCRUM-232) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existen varios cierres pendientes
+      - paso: When abro la bandeja de solicitudes
+      - paso: Then no hay forma de seleccionar varios cierres ni un botón para aprobarlos juntos
+  CP-HU47-06:
+    estado: pendiente-ui
+    cubre: HU-47 (SCRUM-232) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existe un cierre "Pendiente de aprobación"
+      - paso: When apruebo ese cierre
+      - paso: Then la bitácora tiene un registro de la aprobación del cierre con mi usuario y la fecha

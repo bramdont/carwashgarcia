@@ -1,0 +1,101 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-12-plataforma-seguridad-y-respaldos/HU-71-base-tecnica-del-portal.feature
+historia: SCRUM-261
+casos:
+  CP-HU71-01:
+    estado: automatizable
+    cubre: HU-71 (SCRUM-261) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: When abro la dirección "/"
+        acciones:
+          - ir /
+      - paso: Then veo la página de inicio de sesión con el título "Carwash García"
+        verificar: veo la página de inicio de sesión con el título "Carwash García"
+        locators_sugeridos:
+          - login
+  CP-HU71-02:
+    estado: manual
+    cubre: HU-71 (SCRUM-261) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When reviso el repositorio
+      - paso: Then la solución es un proyecto ASP.NET Core en C# (CarwashGarcia.Web.csproj)
+  CP-HU71-03:
+    estado: despliegue
+    cubre: HU-71 (SCRUM-261) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: automatizable solo contra el entorno de release (HTTPS)
+    pasos:
+      - paso: Given el portal está desplegado en el entorno de release
+      - paso: When abro la dirección del portal con "http://"
+      - paso: Then el navegador termina en la misma dirección con "https://"
+      - paso: And el certificado es válido
+  CP-HU71-04:
+    estado: manual
+    cubre: HU-71 (SCRUM-261) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given el portal publicado sin recompilar
+      - paso: When cambio la variable de entorno "ConnectionStrings__Default" a otra base de datos y reinicio
+      - paso: Then el portal usa la nueva base de datos sin cambios de código
+  CP-HU71-05:
+    estado: automatizable
+    cubre: HU-71 (SCRUM-261) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: Then existen los tipos de lavado "Sencillo", "Profundo" y "Especial"
+        verificar: existen los tipos de lavado "Sencillo", "Profundo" y "Especial"
+        locators_sugeridos:
+          - tipos
+      - paso: And existen los tipos de vehículo "Motor", "Carro", "Camión" y "Autobús"
+        verificar: existen los tipos de vehículo "Motor", "Carro", "Camión" y "Autobús"
+        locators_sugeridos:
+          - tipos
+      - paso: "And la tabla de configuración tiene:"
+        verificar: "la tabla de configuración tiene:"
+        locators_sugeridos: []
+  CP-HU71-06:
+    estado: automatizable
+    cubre: HU-71 (SCRUM-261) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When desactivo una cuenta, doy de baja un producto y cancelo una factura
+        verificar: desactivo una cuenta, doy de baja un producto y cancelo una factura
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+          - usuarios
+      - paso: Then la cuenta, el producto y la factura siguen en la base de datos con su estado lógico
+        verificar: la cuenta, el producto y la factura siguen en la base de datos con su estado lógico
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - almacen
+          - facturas (detalle.*)
+          - usuarios

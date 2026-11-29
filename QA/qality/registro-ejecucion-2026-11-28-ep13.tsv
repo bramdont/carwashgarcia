@@ -1,0 +1,157 @@
+caso	clave_qality	ejemplo	local (development 31bab0d)	release (PR #45)	bug / motivo
+CP-HU76-01	SCRUM-713	-	Pasa	Pasa	
+CP-HU76-02	SCRUM-714	-	Pasa	Pasa	
+CP-HU76-03	SCRUM-715	-	Pasa	Pasa	
+CP-HU76-04	SCRUM-716	Example #1	Pasa	Pasa	
+CP-HU76-04	SCRUM-716	Example #2	Pasa	Pasa	
+CP-HU76-05	SCRUM-717	Example #1	Pasa	Pasa	
+CP-HU76-05	SCRUM-717	Example #2	Pasa	Pasa	
+CP-HU76-05	SCRUM-717	Example #3	Pasa	Pasa	
+CP-HU76-06	SCRUM-718	-	Pasa	Omitido	
+CP-HU76-07	SCRUM-719	-	Pasa	Omitido	
+CP-HU76-08	SCRUM-720	Example #1	Pasa	Pasa	
+CP-HU76-08	SCRUM-720	Example #2	Pasa	Pasa	
+CP-HU76-08	SCRUM-720	Example #3	Pasa	Pasa	
+CP-HU76-09	SCRUM-721	Example #1	Pasa	Pasa	
+CP-HU76-09	SCRUM-721	Example #2	Pasa	Pasa	
+CP-HU76-10	SCRUM-722	-	Pasa	Pasa	
+CP-HU76-11	SCRUM-723	-	Pasa	Pasa	
+CP-HU76-12	SCRUM-798	Example #1	Pasa	Pasa	
+CP-HU76-12	SCRUM-798	Example #2	Pasa	Pasa	
+CP-HU76-12	SCRUM-798	Example #3	Pasa	Pasa	
+CP-HU76-12	SCRUM-798	Example #4	Pasa	Falla	Release: con las fuentes de Google bloqueadas por la prueba los íconos salen como texto y la tabla DSH-10 rebasa a 375 px (ver SCRUM-805); con fuentes cargadas cabe.
+CP-HU76-13	SCRUM-799	-	Pasa	Omitido	
+CP-HU76-14	SCRUM-800	-	Pasa	Omitido	
+CP-HU77-01	SCRUM-724	-	Pasa	Omitido	
+CP-HU77-02	SCRUM-725	Example #1	Pasa	Omitido	
+CP-HU77-02	SCRUM-725	Example #2	Pasa	Omitido	
+CP-HU77-02	SCRUM-725	Example #3	Pasa	Omitido	
+CP-HU77-02	SCRUM-725	Example #4	Pasa	Omitido	
+CP-HU77-02	SCRUM-725	Example #5	Pasa	Omitido	
+CP-HU77-03	SCRUM-726	-	Pasa	Omitido	
+CP-HU77-04	SCRUM-727	-	Pasa	Omitido	
+CP-HU77-05	SCRUM-728	-	Pasa	Omitido	
+CP-HU77-06	SCRUM-729	Example #1	Pasa	Omitido	
+CP-HU77-06	SCRUM-729	Example #2	Pasa	Omitido	
+CP-HU77-06	SCRUM-729	Example #3	Pasa	Omitido	
+CP-HU77-06	SCRUM-729	Example #4	Pasa	Omitido	
+CP-HU77-06	SCRUM-729	Example #5	Pasa	Omitido	
+CP-HU77-06	SCRUM-729	Example #6	Pasa	Omitido	
+CP-HU78-01	SCRUM-730	-	Pasa	Omitido	
+CP-HU78-02	SCRUM-731	-	Falla	Omitido	SCRUM-805
+CP-HU78-04	SCRUM-733	Example #1	Pasa	Omitido	
+CP-HU78-04	SCRUM-733	Example #2	Pasa	Omitido	
+CP-HU78-05	SCRUM-734	Example #1	Pasa	Omitido	
+CP-HU78-05	SCRUM-734	Example #2	Pasa	Omitido	
+CP-HU78-05	SCRUM-734	Example #3	Pasa	Omitido	
+CP-HU78-07	SCRUM-736	-	Pasa	Omitido	
+CP-HU79-01	SCRUM-737	-	Pasa	Omitido	
+CP-HU79-02	SCRUM-738	Example #1	Pasa	Omitido	
+CP-HU79-02	SCRUM-738	Example #2	Pasa	Omitido	
+CP-HU79-02	SCRUM-738	Example #3	Pasa	Omitido	
+CP-HU79-02	SCRUM-738	Example #4	Pasa	Omitido	
+CP-HU79-02	SCRUM-738	Example #5	Pasa	Omitido	
+CP-HU79-02	SCRUM-738	Example #6	Pasa	Omitido	
+CP-HU79-03	SCRUM-739	-	Pasa	Omitido	
+CP-HU79-04	SCRUM-740	Example #1	Pasa	Omitido	
+CP-HU79-04	SCRUM-740	Example #2	Pasa	Omitido	
+CP-HU79-04	SCRUM-740	Example #3	Pasa	Omitido	
+CP-HU79-05	SCRUM-741	Example #1	Pasa	Omitido	
+CP-HU79-05	SCRUM-741	Example #2	Pasa	Omitido	
+CP-HU79-06	SCRUM-742	Example #1	Pasa	Omitido	
+CP-HU79-06	SCRUM-742	Example #2	Pasa	Omitido	
+CP-HU80-01	SCRUM-743	-	Pasa	Omitido	
+CP-HU80-02	SCRUM-744	-	Pasa	Omitido	
+CP-HU80-03	SCRUM-745	Example #1	Pasa	Omitido	
+CP-HU80-03	SCRUM-745	Example #2	Pasa	Omitido	
+CP-HU80-03	SCRUM-745	Example #3	Pasa	Omitido	
+CP-HU80-04	SCRUM-746	-	Pasa	Omitido	
+CP-HU80-05	SCRUM-747	-	Pasa	Omitido	
+CP-HU80-06	SCRUM-748	-	Pasa	Omitido	
+CP-HU80-07	SCRUM-749	-	Pasa	Omitido	
+CP-HU80-08	SCRUM-750	Example #1	Pasa	Omitido	
+CP-HU80-08	SCRUM-750	Example #2	Pasa	Omitido	
+CP-HU80-08	SCRUM-750	Example #3	Pasa	Omitido	
+CP-HU80-09	SCRUM-801	-	Pasa	Omitido	
+CP-HU81-01	SCRUM-751	-	Pasa	Omitido	
+CP-HU81-02	SCRUM-752	Example #1	Pasa	Omitido	
+CP-HU81-02	SCRUM-752	Example #2	Pasa	Omitido	
+CP-HU81-02	SCRUM-752	Example #3	Pasa	Omitido	
+CP-HU81-03	SCRUM-753	-	Pasa	Omitido	
+CP-HU81-04	SCRUM-754	-	Pasa	Omitido	
+CP-HU81-05	SCRUM-755	Example #1	Pasa	Omitido	
+CP-HU81-05	SCRUM-755	Example #2	Pasa	Omitido	
+CP-HU81-05	SCRUM-755	Example #3	Pasa	Omitido	
+CP-HU81-06	SCRUM-756	-	Pasa	Omitido	
+CP-HU81-07	SCRUM-757	-	Pasa	Omitido	
+CP-HU81-08	SCRUM-802	-	Pasa	Omitido	
+CP-HU82-01	SCRUM-758	-	Pasa	Omitido	
+CP-HU82-02	SCRUM-759	Example #1	Pasa	Omitido	
+CP-HU82-02	SCRUM-759	Example #2	Pasa	Omitido	
+CP-HU82-02	SCRUM-759	Example #3	Pasa	Omitido	
+CP-HU82-03	SCRUM-760	Example #1	Pasa	Omitido	
+CP-HU82-03	SCRUM-760	Example #2	Pasa	Omitido	
+CP-HU82-04	SCRUM-761	-	Falla	Omitido	SCRUM-806
+CP-HU82-05	SCRUM-762	-	Pasa	Omitido	
+CP-HU82-06	SCRUM-763	-	Falla	Omitido	SCRUM-806
+CP-HU83-01	SCRUM-764	-	Pasa	Omitido	
+CP-HU83-02	SCRUM-765	Example #1	Pasa	Omitido	
+CP-HU83-02	SCRUM-765	Example #2	Pasa	Omitido	
+CP-HU83-02	SCRUM-765	Example #3	Pasa	Omitido	
+CP-HU83-02	SCRUM-765	Example #4	Pasa	Omitido	
+CP-HU83-03	SCRUM-766	-	Pasa	Omitido	
+CP-HU83-04	SCRUM-767	-	Pasa	Omitido	
+CP-HU83-05	SCRUM-768	-	Pasa	Omitido	
+CP-HU83-06	SCRUM-803	-	Pasa	Omitido	
+CP-HU84-01	SCRUM-769	-	Pasa	Omitido	
+CP-HU84-02	SCRUM-770	-	Pasa	Omitido	
+CP-HU84-03	SCRUM-771	Example #1	Pasa	Omitido	
+CP-HU84-03	SCRUM-771	Example #2	Pasa	Omitido	
+CP-HU84-03	SCRUM-771	Example #3	Pasa	Omitido	
+CP-HU84-04	SCRUM-772	-	Falla	Omitido	SCRUM-807
+CP-HU84-05	SCRUM-773	-	Pasa	Omitido	
+CP-HU84-06	SCRUM-774	-	Pasa	Omitido	
+CP-HU85-01	SCRUM-775	Example #1	Pasa	Omitido	
+CP-HU85-01	SCRUM-775	Example #2	Pasa	Omitido	
+CP-HU85-01	SCRUM-775	Example #3	Pasa	Omitido	
+CP-HU85-02	SCRUM-776	-	Pasa	Omitido	
+CP-HU85-03	SCRUM-777	Example #1	Pasa	Omitido	
+CP-HU85-03	SCRUM-777	Example #2	Pasa	Omitido	
+CP-HU85-03	SCRUM-777	Example #3	Pasa	Omitido	
+CP-HU85-04	SCRUM-778	Example #1	Pasa	Omitido	
+CP-HU85-04	SCRUM-778	Example #2	Pasa	Omitido	
+CP-HU85-04	SCRUM-778	Example #3	Pasa	Omitido	
+CP-HU85-04	SCRUM-778	Example #4	Pasa	Omitido	
+CP-HU85-05	SCRUM-779	-	Pasa	Omitido	
+CP-HU85-06	SCRUM-780	Example #1	Pasa	Omitido	
+CP-HU85-06	SCRUM-780	Example #2	Falla	Omitido	SCRUM-808
+CP-HU85-07	SCRUM-781	-	Pasa	Omitido	
+CP-HU86-01	SCRUM-782	-	Pasa	Omitido	
+CP-HU86-02	SCRUM-783	-	Pasa	Omitido	
+CP-HU86-03	SCRUM-784	Example #1	Pasa	Omitido	
+CP-HU86-03	SCRUM-784	Example #2	Pasa	Omitido	
+CP-HU86-04	SCRUM-785	-	Pasa	Omitido	
+CP-HU86-05	SCRUM-786	Example #1	Pasa	Omitido	
+CP-HU86-05	SCRUM-786	Example #2	Pasa	Omitido	
+CP-HU86-07	SCRUM-788	Example #1	Pasa	Omitido	
+CP-HU86-07	SCRUM-788	Example #2	Pasa	Omitido	
+CP-HU86-08	SCRUM-789	-	Pasa	Omitido	
+CP-HU87-01	SCRUM-790	Example #1	Pasa	sin corrida	
+CP-HU87-01	SCRUM-790	Example #2	Pasa	sin corrida	
+CP-HU87-01	SCRUM-790	Example #3	Pasa	sin corrida	
+CP-HU87-02	SCRUM-791	-	Falla	sin corrida	SCRUM-809
+CP-HU88-01	SCRUM-794	-	Pasa	Omitido	
+CP-HU88-02	SCRUM-795	Example #1	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-02	SCRUM-795	Example #2	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-02	SCRUM-795	Example #3	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-02	SCRUM-795	Example #4	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-03	SCRUM-796	-	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-04	SCRUM-797	Example #1	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-04	SCRUM-797	Example #2	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-05	SCRUM-804	Example #1	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU88-05	SCRUM-804	Example #2	Omitido	Omitido	El módulo de reportes (sección 5.12, REP-01 a REP-12) todavía no existe: HU-88 sigue bloqueada por él.
+CP-HU78-03	SCRUM-732	-	Manual	Manual	Caso @manual: revisión fuera de Playwright
+CP-HU78-06	SCRUM-735	-	Manual	Manual	Caso @manual: revisión fuera de Playwright
+CP-HU86-06	SCRUM-787	-	Manual	Manual	Caso @manual: revisión fuera de Playwright
+CP-HU87-03	SCRUM-792	-	Manual	Manual	Caso @manual: revisión fuera de Playwright
+CP-HU87-04	SCRUM-793	-	Manual	Manual	Caso @manual: revisión fuera de Playwright

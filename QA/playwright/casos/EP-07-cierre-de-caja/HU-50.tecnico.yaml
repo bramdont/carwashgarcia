@@ -1,0 +1,39 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature
+historia: SCRUM-235
+casos:
+  CP-HU50-01:
+    estado: pendiente-ui
+    cubre: HU-50 (SCRUM-235) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la apertura vigente se abrió hace 2 días y no tiene cierre aprobado
+      - paso: When el cajero abre "Cierre de caja"
+      - paso: Then ve una advertencia que menciona los días o la apertura pendientes
+  CP-HU50-02:
+    estado: pendiente-ui
+    cubre: HU-50 (SCRUM-235) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la apertura vigente se abrió hoy y todos los cierres anteriores están aprobados
+      - paso: When el cajero abre "Cierre de caja"
+      - paso: Then no ve ninguna advertencia de días sin cierre
+  CP-HU50-03:
+    estado: pendiente-ui
+    cubre: HU-50 (SCRUM-235) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la apertura vigente tiene facturas en efectivo de RD$100.00 de hace 2 días, de ayer y de hoy
+      - paso: When el cajero abre "Cierre de caja"
+      - paso: Then el total en Efectivo es "RD$300.00"

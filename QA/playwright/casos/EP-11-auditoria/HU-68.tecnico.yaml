@@ -1,0 +1,89 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature
+historia: SCRUM-257
+casos:
+  CP-HU68-01:
+    estado: automatizable
+    cubre: HU-68 (SCRUM-257) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 7 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given <preparacion>
+        verificar: <preparacion>
+        locators_sugeridos: []
+      - paso: When <cambio>
+        verificar: <cambio>
+        locators_sugeridos: []
+      - paso: Then la bitácora tiene un registro con la acción "<accion>" y la entidad "<entidad>"
+        verificar: la bitácora tiene un registro con la acción "<accion>" y la entidad "<entidad>"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+      - paso: And el registro tiene mi usuario, la fecha y hora del cambio, el id de la entidad, el valor anterior y el valor nuevo
+        verificar: el registro tiene mi usuario, la fecha y hora del cambio, el id de la entidad, el valor anterior y el valor nuevo
+        locators_sugeridos:
+          - usuarios
+  CP-HU68-02:
+    estado: pendiente-ui
+    cubre: HU-68 (SCRUM-257) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: When activo la visibilidad de montos para lavadores
+      - paso: Then la bitácora tiene un registro del cambio de visibilidad con valor anterior y nuevo
+  CP-HU68-03:
+    estado: automatizable
+    cubre: HU-68 (SCRUM-257) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el tipo de vehículo "Atom HU68" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Atom HU68)
+      - paso: And cuento los registros de la bitácora
+        acciones:
+          - guardar bitacora.total = sql SELECT COUNT(*) FROM AuditLogs
+      - paso: When intento crear el tipo de vehículo "atom hu68" y se rechaza por duplicado
+        verificar: intento crear el tipo de vehículo "atom hu68" y se rechaza por duplicado
+        locators_sugeridos:
+          - tipos
+      - paso: Then la bitácora tiene la misma cantidad de registros
+        acciones:
+          - sql SELECT COUNT(*) FROM AuditLogs  = ${bitacora.total}
+  CP-HU68-04:
+    estado: automatizable
+    cubre: HU-68 (SCRUM-257) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "SinCambio HU68" con precio "50.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(SinCambio HU68, 50.00, 1, no)
+      - paso: And cuento los registros de la bitácora
+        acciones:
+          - guardar bitacora.total = sql SELECT COUNT(*) FROM AuditLogs
+      - paso: When abro la edición del producto "SinCambio HU68" y pulso "Guardar" sin cambiar nada
+        verificar: abro la edición del producto "SinCambio HU68" y pulso "Guardar" sin cambiar nada
+        locators_sugeridos:
+          - almacen
+      - paso: Then la bitácora tiene la misma cantidad de registros
+        acciones:
+          - sql SELECT COUNT(*) FROM AuditLogs  = ${bitacora.total}

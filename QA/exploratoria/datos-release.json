@@ -1,0 +1,1020 @@
+{
+ "fuente": "https://app-carwashgarcia-pre.azurewebsites.net (solo lectura, 2026-11-22)",
+ "usuarios": [
+  {
+   "nombre": "Almacen HU19",
+   "usuario": "cajero_hu19",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Ana Admin HU01",
+   "usuario": "admin_hu01_01",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Bea HU01",
+   "usuario": "cajero_hu01_4a",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Bea HU01",
+   "usuario": "cajero_hu01_4b",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Bita HU06",
+   "usuario": "cajero_hu06_05",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Bloq HU04",
+   "usuario": "cajero_hu04_05",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Bramdont Garcia",
+   "usuario": "bramdont",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Caja HU16",
+   "usuario": "cajero_hu16_06",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Cajero de Prueba",
+   "usuario": "cajero.demo",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Cajero HU33",
+   "usuario": "cajero_hu33",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Cajero1",
+   "usuario": "cajero1",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Carla HU01",
+   "usuario": "cajero_hu01_02",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Carlos Caja HU01",
+   "usuario": "cajero_hu01_01",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Cata HU01",
+   "usuario": "cajero_hu01_07",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Gen HU01",
+   "usuario": "cajero_hu01_10",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Jose Garcia",
+   "usuario": "admin",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Lavador de Prueba Dos",
+   "usuario": "lavador.demo2",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Lavador de Prueba Uno",
+   "usuario": "lavador.demo1",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Lavador HU17",
+   "usuario": "lavador_hu17_04",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Lavador HU24",
+   "usuario": "lavador_hu24_06",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Lavador HU27",
+   "usuario": "lavador_hu27",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Lavador HU31",
+   "usuario": "lavador_hu31",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Lavador1",
+   "usuario": "lavador1",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "nombre": "Limite HU02",
+   "usuario": "lim_c8",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Limite HU02",
+   "usuario": "abc",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Limite HU04",
+   "usuario": "cajero_hu04_02",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Limite HU11",
+   "usuario": "cajero_hu11_02",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Lola HU06",
+   "usuario": "lavador_hu06_03",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Luis Lava HU01",
+   "usuario": "lavador_hu01_01",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Mayus HU01",
+   "usuario": "cajero_hu01_09",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Menu HU07",
+   "usuario": "cajero_hu07_01",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Menu HU26",
+   "usuario": "cajero_hu26_01",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Menu HU26",
+   "usuario": "admin_hu26_01",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Olvido HU04",
+   "usuario": "cajero_hu04_01",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Ret HU01",
+   "usuario": "cajero_hu01_11",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Rol HU01",
+   "usuario": "admin_hu01_05",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Rol HU01",
+   "usuario": "cajero_hu01_05",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Rol HU01",
+   "usuario": "lavador_hu01_05",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Rol HU22",
+   "usuario": "cajero_hu22_03",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Rol HU22",
+   "usuario": "admin_hu22_03",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Sin Permiso",
+   "usuario": "cajero_hu02_08",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Sin Permiso",
+   "usuario": "lavador_hu02_08",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Sin Permiso HU09",
+   "usuario": "cajero_hu09_03",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Sin Permiso HU09",
+   "usuario": "lavador_hu09_03",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Sin Permiso HU10",
+   "usuario": "cajero_hu10_03",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Sin Permiso HU10",
+   "usuario": "lavador_hu10_03",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "cajero_hu07_5a",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "cajero_hu07_5b",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "cajero_hu07_5c",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "cajero_hu07_5d",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "cajero_hu07_5e",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "cajero_hu07_5f",
+   "rol": "Cajero",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "lavador_hu07_5g",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "lavador_hu07_5h",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "lavador_hu07_5i",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "lavador_hu07_5j",
+   "rol": "Lavador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Url HU07",
+   "usuario": "admin_hu07_5k",
+   "rol": "Administrador",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "nombre": "Ciro HU01",
+   "usuario": "cajero_hu01_03",
+   "rol": "Cajero",
+   "estado": "Inactivo",
+   "origen": "residuo de pruebas"
+  }
+ ],
+ "productos": [
+  {
+   "producto": "Agua 500 ml",
+   "precio": "35.00",
+   "existencias": 45,
+   "itbis": "Exento",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "producto": "Ambientador",
+   "precio": "150.00",
+   "existencias": 18,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "producto": "Cant HU19",
+   "precio": "40.00",
+   "existencias": 1,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Cera líquida",
+   "precio": "350.00",
+   "existencias": 20,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "producto": "Diag 40141",
+   "precio": "10.00",
+   "existencias": 5,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Diag 40141b",
+   "precio": "10.00",
+   "existencias": 5,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Prec HU18 e",
+   "precio": "0.01",
+   "existencias": 0,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Prec HU18 f",
+   "precio": "9999999.99",
+   "existencias": 0,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Rol HU22",
+   "precio": "20.00",
+   "existencias": 1,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Sal HU19 a",
+   "precio": "10.00",
+   "existencias": 0,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Sal HU19 b",
+   "precio": "10.00",
+   "existencias": 5,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Sal HU19 c",
+   "precio": "10.00",
+   "existencias": -2,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Shampoo para autos",
+   "precio": "250.00",
+   "existencias": 40,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "producto": "SinMotivo HU19",
+   "precio": "40.00",
+   "existencias": 10,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Toalla de microfibra",
+   "precio": "200.00",
+   "existencias": 51,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "real"
+  },
+  {
+   "producto": "UNICO hu18",
+   "precio": "10.00",
+   "existencias": 0,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "producto": "Vacio HU22",
+   "precio": "20.00",
+   "existencias": 0,
+   "itbis": "Gravado",
+   "estado": "Activo",
+   "origen": "residuo de pruebas"
+  }
+ ],
+ "tarifas": [
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Motor",
+   "tarifa": "150.00",
+   "pagoLavador": "45.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Carro",
+   "tarifa": "300.00",
+   "pagoLavador": "90.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Camión",
+   "tarifa": "600.00",
+   "pagoLavador": "180.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Autobús",
+   "tarifa": "800.00",
+   "pagoLavador": "240.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Lim HU11 a",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Lim HU11 b",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Lim HU11 c",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Lim HU11 d",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Lim HU11 e",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "VLim HU13 a",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "VLim HU13 c",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Carro HU27",
+   "tarifa": "300.00",
+   "pagoLavador": "100.00",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Sencillo",
+   "vehiculo": "Carro HU31",
+   "tarifa": "300.00",
+   "pagoLavador": "100.00",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Motor",
+   "tarifa": "225.00",
+   "pagoLavador": "68.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Carro",
+   "tarifa": "450.00",
+   "pagoLavador": "135.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Camión",
+   "tarifa": "900.00",
+   "pagoLavador": "270.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Autobús",
+   "tarifa": "1200.00",
+   "pagoLavador": "360.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Lim HU11 a",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Lim HU11 b",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Lim HU11 c",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Lim HU11 d",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Lim HU11 e",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "VLim HU13 a",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "VLim HU13 c",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Carro HU27",
+   "tarifa": "650.00",
+   "pagoLavador": "200.00",
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Profundo",
+   "vehiculo": "Carro HU31",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Motor",
+   "tarifa": "300.00",
+   "pagoLavador": "90.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Carro",
+   "tarifa": "600.00",
+   "pagoLavador": "180.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Camión",
+   "tarifa": "1200.00",
+   "pagoLavador": "360.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Autobús",
+   "tarifa": "1600.00",
+   "pagoLavador": "480.00",
+   "origen": "real"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Lim HU11 a",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Lim HU11 b",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Lim HU11 c",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Lim HU11 d",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Lim HU11 e",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "VLim HU13 a",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "VLim HU13 c",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Carro HU27",
+   "tarifa": "900.00",
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  },
+  {
+   "lavado": "Especial",
+   "vehiculo": "Carro HU31",
+   "tarifa": null,
+   "pagoLavador": null,
+   "origen": "residuo de pruebas"
+  }
+ ],
+ "tiposLavado": [
+  {
+   "nombre": "Sencillo",
+   "exento": false
+  },
+  {
+   "nombre": "Profundo",
+   "exento": false
+  },
+  {
+   "nombre": "Especial",
+   "exento": false
+  }
+ ],
+ "tiposVehiculo": [
+  "Motor",
+  "Carro",
+  "Camión",
+  "Autobús",
+  "(residuo) Lim HU11 a",
+  "(residuo) Lim HU11 b",
+  "(residuo) Lim HU11 c",
+  "(residuo) Lim HU11 d",
+  "(residuo) Lim HU11 e",
+  "(residuo) VLim HU13 a",
+  "(residuo) VLim HU13 c",
+  "(residuo) Carro HU27",
+  "(residuo) Carro HU31"
+ ],
+ "caja": {
+  "estado": "Abierta",
+  "abiertaPor": "cajero1",
+  "desde": "21/11/2026 21:40",
+  "fondoInicial": "1000.00",
+  "apertura": 1
+ },
+ "negocio": {
+  "direccion": "",
+  "rnc": "",
+  "logo": "(ninguno)"
+ },
+ "solicitudesCancelacion": [
+  {
+   "factura": "00000004",
+   "solicitadaPor": "cajero1",
+   "fecha": "21/11/2026 21:48",
+   "total": "35.00"
+  }
+ ],
+ "facturas": [
+  {
+   "numero": "00000001",
+   "detalle": [
+    [
+     "Lavado Sencillo — Carro",
+     "Lavador1",
+     "1",
+     "RD$ 300.00",
+     "RD$ 0.00"
+    ],
+    [
+     "Lavado Especial — Carro · placa A12345678",
+     "Lavador de Prueba Uno",
+     "1",
+     "RD$ 600.00",
+     "RD$ 0.00"
+    ],
+    [
+     "Agua 500 ml (exento)",
+     "—",
+     "1",
+     "RD$ 35.00",
+     "RD$ 0.00"
+    ],
+    [
+     "Shampoo para autos",
+     "—",
+     "1",
+     "RD$ 250.00",
+     "RD$ 0.00"
+    ]
+   ],
+   "fecha": "21/11/2026 21:42",
+   "cliente": "Fulano",
+   "total": "1,185.00",
+   "pago": "Efectivo",
+   "estado": "Generada"
+  },
+  {
+   "numero": "00000002",
+   "detalle": [
+    [
+     "Lavado Sencillo — Camión · placa G1234567",
+     "Lavador1",
+     "1",
+     "RD$ 600.00",
+     "RD$ 0.00"
+    ]
+   ],
+   "fecha": "21/11/2026 21:46",
+   "cliente": "Cliente general",
+   "total": "600.00",
+   "pago": "Efectivo",
+   "estado": "Generada"
+  },
+  {
+   "numero": "00000003",
+   "detalle": [
+    [
+     "Lavado Sencillo — Autobús",
+     "Lavador de Prueba Uno",
+     "1",
+     "RD$ 800.00",
+     "RD$ 0.00"
+    ],
+    [
+     "Ambientador",
+     "—",
+     "2",
+     "RD$ 150.00",
+     "RD$ 0.00"
+    ],
+    [
+     "Shampoo para autos",
+     "—",
+     "1",
+     "RD$ 250.00",
+     "RD$ 0.00"
+    ],
+    [
+     "Agua 500 ml (exento)",
+     "—",
+     "1",
+     "RD$ 35.00",
+     "RD$ 0.00"
+    ]
+   ],
+   "fecha": "21/11/2026 21:47",
+   "cliente": "Cliente general",
+   "total": "1,385.00",
+   "pago": "Efectivo",
+   "estado": "Generada"
+  },
+  {
+   "numero": "00000004",
+   "detalle": [
+    [
+     "Agua 500 ml (exento)",
+     "—",
+     "1",
+     "RD$ 35.00",
+     "RD$ 0.00"
+    ]
+   ],
+   "fecha": "21/11/2026 21:48",
+   "cliente": "Cliente general",
+   "total": "35.00",
+   "pago": "Efectivo",
+   "estado": "Cancelación Solicitada"
+  },
+  {
+   "numero": "00000005",
+   "detalle": [
+    [
+     "Lavado Sencillo — Carro",
+     "Lavador1",
+     "1",
+     "RD$ 300.00",
+     "RD$ 54.00"
+    ]
+   ],
+   "fecha": "21/11/2026 22:00",
+   "cliente": "Fulani 2",
+   "total": "354.00",
+   "pago": "Efectivo",
+   "estado": "Generada"
+  },
+  {
+   "numero": "00000006",
+   "detalle": [
+    [
+     "Sal HU19 c",
+     "—",
+     "2",
+     "RD$ 10.00",
+     "RD$ 0.00"
+    ]
+   ],
+   "fecha": "22/11/2026 07:19",
+   "cliente": "Cliente general",
+   "total": "20.00",
+   "pago": "Efectivo",
+   "estado": "Generada"
+  }
+ ],
+ "portalLavador": "Solo \"Mi información\" (nombre, usuario, rol)"
+}

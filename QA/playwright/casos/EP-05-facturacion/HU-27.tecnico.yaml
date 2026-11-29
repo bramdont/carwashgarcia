@@ -1,0 +1,402 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-27-agregar-lavadas.feature
+historia: SCRUM-210
+casos:
+  CP-HU27-01:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego <lavadas> lavadas "Sencillo" × "Carro HU27" con el lavador "Lavador HU27"
+        verificar: agrego <lavadas> lavadas "Sencillo" × "Carro HU27" con el lavador "Lavador HU27"
+        locators_sugeridos:
+          - facturar
+      - paso: And agrego 1 unidad del producto "Prod HU27"
+        acciones:
+          - macro agregar_producto(Prod HU27, 1)
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then el detalle de la factura generada tiene <lavadas> lavadas y 1 producto
+        verificar: el detalle de la factura generada tiene <lavadas> lavadas y 1 producto
+        locators_sugeridos:
+          - almacen
+          - facturar
+          - facturas (detalle.*)
+  CP-HU27-02:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Tipo de lavado" tiene seleccionado "Sencillo"
+        verificar: la lista "Tipo de lavado" tiene seleccionado "Sencillo"
+        locators_sugeridos:
+          - tipos
+  CP-HU27-03:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And elijo "Carro HU27" en "Tipo de vehículo"
+        acciones:
+          - elegir page.getByLabel('Tipo de vehículo') = Carro HU27
+      - paso: And escribo "<placa>" en "Placa"
+        acciones:
+          - "llenar page.getByLabel('Placa') = <placa>   # «3 espacios» = tres espacios"
+      - paso: And elijo "Lavador HU27" en "Lavador"
+        acciones:
+          - elegir page.getByLabel('Lavador') = Lavador HU27
+      - paso: And pulso "Agregar lavada"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Agregar lavada' })   # si no es botón: getByRole('link')"
+      - paso: Then la lavada 1 muestra la placa "<mostrada>"
+        verificar: la lavada 1 muestra la placa "<mostrada>"
+        locators_sugeridos:
+          - facturar
+      - paso: When pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then el detalle de la factura generada muestra "<descripcion>"
+        verificar: el detalle de la factura generada muestra "<descripcion>"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU27-04:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego la lavada "Sencillo" × "Carro HU27" con el lavador "Lavador HU27"
+        acciones:
+          - macro agregar_lavada(Sencillo, Carro HU27, Lavador HU27)
+      - paso: And agrego la lavada "Profundo" × "Carro HU27" sin lavador
+        verificar: agrego la lavada "Profundo" × "Carro HU27" sin lavador
+        locators_sugeridos:
+          - facturar
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: 'Then veo el error "Lavada 2 (Profundo × Carro HU27): no tiene lavador asignado."'
+        acciones:
+          - "esperar_visible L(mensaje.error, texto=Lavada 2 (Profundo × Carro HU27): no tiene lavador asignado.)"
+      - paso: And la lavada 2 queda marcada con "no tiene lavador asignado"
+        verificar: la lavada 2 queda marcada con "no tiene lavador asignado"
+        locators_sugeridos:
+          - facturar
+      - paso: And no se generó ninguna factura nueva
+        acciones:
+          - sql SELECT Ultimo FROM Secuencias WHERE Nombre = 'Factura'  = valor guardado antes (o N)
+          - esperar URL /Facturar
+  CP-HU27-05:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "lavador_hu27_inac" de nombre "Inactivo HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27_inac, Inactivo HU27, Lavador, Clave-QA-2026)
+      - paso: And la cuenta "lavador_hu27_inac" está inactiva
+        acciones:
+          - contexto admin
+          - macro editar_usuario(lavador_hu27_inac)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: And existe el usuario "cajero_hu27_05" de nombre "Cajero HU27" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu27_05, Cajero HU27, Cajero, Clave-QA-2026)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Lavador" ofrece a "Lavador HU27"
+        acciones:
+          - "esperar page.getByLabel('Lavador', { exact: true }).getByRole('option', { name: 'Lavador HU27' }) cantidad 1 (0 si 'no')"
+      - paso: And la lista "Lavador" no ofrece a "Inactivo HU27" ni a "Cajero HU27"
+        verificar: la lista "Lavador" no ofrece a "Inactivo HU27" ni a "Cajero HU27"
+        locators_sugeridos: []
+  CP-HU27-06:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego la lavada "<lavado>" × "Carro HU27" con el lavador "Lavador HU27"
+        acciones:
+          - macro agregar_lavada(<lavado>, Carro HU27, Lavador HU27)
+      - paso: Then la lavada 1 muestra el precio base "<precio>"
+        verificar: la lavada 1 muestra el precio base "<precio>"
+        locators_sugeridos:
+          - facturar
+  CP-HU27-07:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given la combinación "Especial" × "Carro HU27" tiene solo la tarifa "900.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Especial, Carro HU27, 900.00)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego la lavada "Especial" × "Carro HU27" con el lavador "Lavador HU27"
+        acciones:
+          - macro agregar_lavada(Especial, Carro HU27, Lavador HU27)
+      - paso: 'Then veo el error "No se puede agregar la lavada: la combinación Especial × Carro HU27 no tiene valor de pago."'
+        acciones:
+          - "esperar_visible L(mensaje.error, texto=No se puede agregar la lavada: la combinación Especial × Carro HU27 no tiene valor de pago.)"
+  CP-HU27-08:
+    estado: automatizable
+    cubre: HU-27 (SCRUM-210) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU27" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU27)
+      - paso: And la combinación "Sencillo" × "Carro HU27" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU27, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU27, 100.00)
+      - paso: And la combinación "Profundo" × "Carro HU27" tiene tarifa "650.00" y valor de pago "200.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Profundo, Carro HU27, 650.00)
+          - macro registrar_combinacion(ValorPago, Profundo, Carro HU27, 200.00)
+      - paso: And existe el usuario "lavador_hu27" de nombre "Lavador HU27" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu27, Lavador HU27, Lavador, Clave-QA-2026)
+      - paso: And existe el producto "Prod HU27" con precio "50.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Prod HU27, 50.00, 50, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And pulso "Agregar lavada" sin elegir el tipo de vehículo
+        verificar: pulso "Agregar lavada" sin elegir el tipo de vehículo
+        locators_sugeridos:
+          - tipos
+          - facturar
+      - paso: Then veo el error "Elija el tipo de vehículo de la lavada."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Elija el tipo de vehículo de la lavada.)
+      - paso: When agrego la lavada "Sencillo" × "Carro HU27" con el lavador "Lavador HU27"
+        acciones:
+          - macro agregar_lavada(Sencillo, Carro HU27, Lavador HU27)
+      - paso: And pulso "Quitar la lavada 1"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Quitar la lavada 1' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el texto "Aún no hay lavadas. Puede facturar solo productos."
+        acciones:
+          - esperar_visible page.getByText('Aún no hay lavadas. Puede facturar solo productos.')
