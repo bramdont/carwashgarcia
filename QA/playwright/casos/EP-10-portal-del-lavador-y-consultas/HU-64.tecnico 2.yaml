@@ -1,0 +1,30 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature
+historia: SCRUM-252
+casos:
+  CP-HU64-01:
+    estado: pendiente-ui
+    cubre: HU-64 (SCRUM-252) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given tengo lavadas pendientes por RD$350.00, un descuento pendiente de RD$100.00 y un reintegro pendiente de RD$50.00
+      - paso: Given la visibilidad de montos para lavadores está "<visibilidad>"
+      - paso: When abro mi portal
+      - paso: Then <resultado>
+  CP-HU64-02:
+    estado: pendiente-ui
+    cubre: HU-64 (SCRUM-252) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given tengo lavadas pendientes por RD$350.00, un descuento pendiente de RD$100.00 y un reintegro pendiente de RD$50.00
+      - paso: Given la visibilidad de montos para lavadores está "activada"
+      - paso: When abro mi portal
+      - paso: Then veo el monto bruto pendiente "RD$350.00"
+      - paso: And veo por separado los descuentos pendientes "RD$100.00" y los reintegros pendientes "RD$50.00"

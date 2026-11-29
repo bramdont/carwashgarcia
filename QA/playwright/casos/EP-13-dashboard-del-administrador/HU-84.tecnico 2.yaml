@@ -1,0 +1,117 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-84-grafico-de-lavadas-por-lavador.feature
+historia: SCRUM-708
+casos:
+  CP-HU84-01:
+    estado: pendiente-ui
+    cubre: HU-84 (SCRUM-708) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen los lavadores "Lavador A HU84", "Lavador B HU84" y "Lavador C HU84"
+      - paso: And "Lavador A HU84" tiene hoy 2 lavadas con valor de pago "150.00" y 1 con valor de pago "200.00", en facturas "Generada"
+      - paso: And "Lavador B HU84" tiene hoy 5 lavadas con valor de pago "100.00", en facturas "Generada"
+      - paso: And "Lavador C HU84" tiene hoy 1 lavada con valor de pago "300.00" en una factura "Generada" y 2 con valor de pago "300.00" en una factura "Cancelada"
+      - paso: Given inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: "Then DSH-09 muestra estas barras, en este orden:"
+      - paso: And en cada barra de DSH-09 el nombre está a la izquierda y la cantidad al final de la barra
+  CP-HU84-02:
+    estado: pendiente-ui
+    cubre: HU-84 (SCRUM-708) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen los lavadores "Lavador A HU84", "Lavador B HU84" y "Lavador C HU84"
+      - paso: And "Lavador A HU84" tiene hoy 2 lavadas con valor de pago "150.00" y 1 con valor de pago "200.00", en facturas "Generada"
+      - paso: And "Lavador B HU84" tiene hoy 5 lavadas con valor de pago "100.00", en facturas "Generada"
+      - paso: And "Lavador C HU84" tiene hoy 1 lavada con valor de pago "300.00" en una factura "Generada" y 2 con valor de pago "300.00" en una factura "Cancelada"
+      - paso: Given inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la suma de las cantidades de DSH-09 es 9
+      - paso: And DSH-02 muestra "9 lavadas"
+  CP-HU84-03:
+    estado: pendiente-ui
+    cubre: HU-84 (SCRUM-708) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen los lavadores "Lavador A HU84", "Lavador B HU84" y "Lavador C HU84"
+      - paso: And "Lavador A HU84" tiene hoy 2 lavadas con valor de pago "150.00" y 1 con valor de pago "200.00", en facturas "Generada"
+      - paso: And "Lavador B HU84" tiene hoy 5 lavadas con valor de pago "100.00", en facturas "Generada"
+      - paso: And "Lavador C HU84" tiene hoy 1 lavada con valor de pago "300.00" en una factura "Generada" y 2 con valor de pago "300.00" en una factura "Cancelada"
+      - paso: Given <lavador>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then <resultado>
+  CP-HU84-04:
+    estado: pendiente-ui
+    cubre: HU-84 (SCRUM-708) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen los lavadores "Lavador A HU84", "Lavador B HU84" y "Lavador C HU84"
+      - paso: And "Lavador A HU84" tiene hoy 2 lavadas con valor de pago "150.00" y 1 con valor de pago "200.00", en facturas "Generada"
+      - paso: And "Lavador B HU84" tiene hoy 5 lavadas con valor de pago "100.00", en facturas "Generada"
+      - paso: And "Lavador C HU84" tiene hoy 1 lavada con valor de pago "300.00" en una factura "Generada" y 2 con valor de pago "300.00" en una factura "Cancelada"
+      - paso: Given inicié sesión como administrador
+      - paso: When paso el puntero sobre la barra de "Lavador A HU84" de DSH-09
+      - paso: Then el tooltip muestra "Lavador A HU84", "3 lavadas" y "Valor de pago generado RD$500.00"
+  CP-HU84-05:
+    estado: pendiente-ui
+    cubre: HU-84 (SCRUM-708) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen los lavadores "Lavador A HU84", "Lavador B HU84" y "Lavador C HU84"
+      - paso: And "Lavador A HU84" tiene hoy 2 lavadas con valor de pago "150.00" y 1 con valor de pago "200.00", en facturas "Generada"
+      - paso: And "Lavador B HU84" tiene hoy 5 lavadas con valor de pago "100.00", en facturas "Generada"
+      - paso: And "Lavador C HU84" tiene hoy 1 lavada con valor de pago "300.00" en una factura "Generada" y 2 con valor de pago "300.00" en una factura "Cancelada"
+      - paso: Given existen 15 lavadores más, cada uno con 1 lavada de hoy en una factura "Generada"
+      - paso: And el área visible del navegador mide 1920 × 1080 píxeles con el zoom al 100 %
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la página no tiene desplazamiento vertical
+      - paso: And DSH-09 tiene desplazamiento interno y al desplazarlo se llega a la última barra
+      - paso: And DSH-09 tiene el mismo alto que con 3 lavadores
+  CP-HU84-06:
+    estado: pendiente-ui
+    cubre: HU-84 (SCRUM-708) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen los lavadores "Lavador A HU84", "Lavador B HU84" y "Lavador C HU84"
+      - paso: And "Lavador A HU84" tiene hoy 2 lavadas con valor de pago "150.00" y 1 con valor de pago "200.00", en facturas "Generada"
+      - paso: And "Lavador B HU84" tiene hoy 5 lavadas con valor de pago "100.00", en facturas "Generada"
+      - paso: And "Lavador C HU84" tiene hoy 1 lavada con valor de pago "300.00" en una factura "Generada" y 2 con valor de pago "300.00" en una factura "Cancelada"
+      - paso: Given la visibilidad de montos para lavadores está "desactivada"
+      - paso: And "Lavador A HU84" tiene la contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "Lavador A HU84" con contraseña "Clave-QA-2026"
+      - paso: When abro mi portal
+      - paso: Then no veo los nombres "Lavador B HU84" ni "Lavador C HU84"
+      - paso: And no veo el gráfico "Lavadas por lavador" ni ningún monto en RD$

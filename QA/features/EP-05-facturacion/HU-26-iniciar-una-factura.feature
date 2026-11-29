@@ -8,7 +8,7 @@ Feature: HU-26 Iniciar una factura
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el producto "Base HU26" con precio "100.00", existencias "50" y exento "no"
 
-  @CP-HU26-01 @CA-1 @positivo @particion-equivalencia @automatizable
+  @CP-HU26-01 @CA-1 @positivo @particion-equivalencia @automatizable @regression
   Scenario Outline: CP-HU26-01 La opción Facturar está en el menú de hamburguesa
     Given existe el usuario "<usuario>" de nombre "Menu HU26" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
@@ -21,7 +21,7 @@ Feature: HU-26 Iniciar una factura
       | Cajero        | cajero_hu26_01 |
       | Administrador | admin_hu26_01  |
 
-  @CP-HU26-02 @CA-2 @positivo @automatizable
+  @CP-HU26-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU26-02 El formulario muestra la fecha y hora actuales
     Given inicié sesión como administrador
     When abro "Facturar" desde el menú

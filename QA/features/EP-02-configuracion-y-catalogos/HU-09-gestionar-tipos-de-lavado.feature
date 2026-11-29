@@ -30,7 +30,7 @@ Feature: HU-09 Gestionar tipos de lavado
       | Encerado HU09   | marco    | marcada     |
       | Motor HU09      | desmarco | desmarcada  |
 
-  @CP-HU09-03 @CA-2 @negativo @permisos @automatizable
+  @CP-HU09-03 @CA-2 @negativo @permisos @automatizable @regression
   Scenario Outline: CP-HU09-03 Solo el administrador crea y modifica tipos de lavado
     Given existe el usuario "<usuario>" de nombre "Sin Permiso HU09" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"

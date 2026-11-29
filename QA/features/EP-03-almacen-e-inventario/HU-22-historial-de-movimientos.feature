@@ -19,7 +19,7 @@ Feature: HU-22 Consultar historial de movimientos de un producto
       | Entrada | +10      | Existencias iniciales | Existencias iniciales | cajero_hu22_01 |
     And cada movimiento muestra la fecha y la hora
 
-  @CP-HU22-02 @CA-2 @positivo @automatizable
+  @CP-HU22-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU22-02 Los movimientos de ventas y cancelaciones muestran la factura vinculada
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el producto "Vinc HU22" con precio "20.00", existencias "10" y exento "no"
@@ -30,7 +30,7 @@ Feature: HU-22 Consultar historial de movimientos de un producto
     And hay un movimiento "Entrada" de "+3" con origen "Cancelación · factura <número de F-HU22>"
     And al pulsar el origen de la venta se abre el detalle de la factura "F-HU22"
 
-  @CP-HU22-03 @CA-3 @positivo @particion-equivalencia @automatizable
+  @CP-HU22-03 @CA-3 @positivo @particion-equivalencia @automatizable @regression
   Scenario Outline: CP-HU22-03 El historial está disponible para cajero y administrador
     Given existe el producto "Rol HU22" con precio "20.00", existencias "1" y exento "no"
     And existe el usuario "<usuario>" de nombre "Rol HU22" con rol "<rol>" y contraseña "Clave-QA-2026"

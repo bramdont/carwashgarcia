@@ -36,7 +36,7 @@ Feature: HU-31 Generar la factura
     Then su número es el de "F-1" más 1
     And "F-1" sigue existiendo con estado "Cancelada"
 
-  @CP-HU31-04 @CA-3 @positivo @automatizable
+  @CP-HU31-04 @CA-3 @positivo @automatizable @regression
   Scenario: CP-HU31-04 Por cada producto se registra una salida vinculada y se descuentan existencias aunque queden negativas
     Given existe el producto "Uno HU31" con precio "10.00", existencias "5" y exento "no"
     And existe el producto "Dos HU31" con precio "20.00", existencias "1" y exento "no"
@@ -76,7 +76,7 @@ Feature: HU-31 Generar la factura
     And el producto "Atomico HU31" sigue con existencias "5" y sin movimientos de venta
     And la siguiente factura que se genere recibe el número N+1
 
-  @CP-HU31-08 @codigo-fuente @positivo @automatizable
+  @CP-HU31-08 @codigo-fuente @positivo @automatizable @regression
   Scenario: CP-HU31-08 Al generar se abre el detalle con el aviso de existencias insuficientes
     Given existe el producto "Aviso HU31" con precio "10.00", existencias "1" y exento "no"
     When genero una factura con 3 unidades del producto "Aviso HU31"

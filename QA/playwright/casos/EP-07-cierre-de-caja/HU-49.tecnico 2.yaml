@@ -1,0 +1,40 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature
+historia: SCRUM-234
+casos:
+  CP-HU49-01:
+    estado: pendiente-ui
+    cubre: HU-49 (SCRUM-234) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" enviado hace <tiempo>
+      - paso: When el administrador abre la bandeja de solicitudes
+      - paso: Then el cierre <marca>
+  CP-HU49-02:
+    estado: pendiente-ui
+    cubre: HU-49 (SCRUM-234) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given un cierre se envió por primera vez hace 30 horas, se rechazó y se reenvió hace 1 hora
+      - paso: When el administrador abre la bandeja de solicitudes
+      - paso: Then el cierre se muestra como atrasado
+  CP-HU49-03:
+    estado: pendiente-ui
+    cubre: HU-49 (SCRUM-234) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre atrasado
+      - paso: When el administrador abre la bandeja de solicitudes
+      - paso: Then la fila del cierre tiene la marca de atrasado

@@ -1,0 +1,69 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature
+historia: SCRUM-244
+casos:
+  CP-HU57-01:
+    estado: pendiente-ui
+    cubre: HU-57 (SCRUM-244) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador "Lavador HU57" tiene 2 lavadas pendientes por RD$250.00, un descuento pendiente de RD$50.00 y un reintegro pendiente de RD$20.00 en el periodo del 2026-11-15 al 2026-11-21
+      - paso: And inicié sesión como administrador
+      - paso: When confirmo el pago de "Lavador HU57" del periodo
+      - paso: Then el pago guarda bruto "RD$250.00", descuentos "RD$50.00", reintegros "RD$20.00", neto "RD$220.00", la fecha, el periodo y el lavador
+      - paso: And el pago guarda cada lavada con su factura
+  CP-HU57-02:
+    estado: pendiente-ui
+    cubre: HU-57 (SCRUM-244) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador "Lavador HU57" tiene 2 lavadas pendientes por RD$250.00, un descuento pendiente de RD$50.00 y un reintegro pendiente de RD$20.00 en el periodo del 2026-11-15 al 2026-11-21
+      - paso: And inicié sesión como administrador
+      - paso: When confirmo el pago de "Lavador HU57" del periodo
+      - paso: Then las 2 lavadas quedan pagadas
+      - paso: And el descuento y el reintegro quedan aplicados
+  CP-HU57-03:
+    estado: pendiente-ui
+    cubre: HU-57 (SCRUM-244) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador "Lavador HU57" tiene 2 lavadas pendientes por RD$250.00, un descuento pendiente de RD$50.00 y un reintegro pendiente de RD$20.00 en el periodo del 2026-11-15 al 2026-11-21
+      - paso: And inicié sesión como administrador
+      - paso: Given confirmé el pago de "Lavador HU57" del periodo
+      - paso: When vuelvo a calcular el pago de "Lavador HU57" del mismo periodo
+      - paso: Then el cálculo no incluye ninguna de las 2 lavadas ya pagadas
+  CP-HU57-04:
+    estado: pendiente-ui
+    cubre: HU-57 (SCRUM-244) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador "Lavador HU57" tiene 2 lavadas pendientes por RD$250.00, un descuento pendiente de RD$50.00 y un reintegro pendiente de RD$20.00 en el periodo del 2026-11-15 al 2026-11-21
+      - paso: And inicié sesión como administrador
+      - paso: Given el resumen del cierre de la apertura muestra un efectivo esperado de RD$1,500.00
+      - paso: When confirmo el pago de "Lavador HU57" del periodo
+      - paso: Then el resumen del cierre sigue mostrando un efectivo esperado de RD$1,500.00
+  CP-HU57-05:
+    estado: pendiente-ui
+    cubre: HU-57 (SCRUM-244) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el lavador "Lavador HU57" tiene 2 lavadas pendientes por RD$250.00, un descuento pendiente de RD$50.00 y un reintegro pendiente de RD$20.00 en el periodo del 2026-11-15 al 2026-11-21
+      - paso: And inicié sesión como administrador
+      - paso: When confirmo el pago de "Lavador HU57" del periodo
+      - paso: Then la bitácora tiene un registro del pago con el lavador, el neto y mi usuario

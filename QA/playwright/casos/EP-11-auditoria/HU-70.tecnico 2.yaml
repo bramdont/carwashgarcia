@@ -1,0 +1,53 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-11-auditoria/HU-70-consultar-bitacora.feature
+historia: SCRUM-259
+casos:
+  CP-HU70-01:
+    estado: pendiente-ui
+    cubre: HU-70 (SCRUM-259) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-11); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión con una cuenta de rol "<rol>"
+      - paso: When intento abrir la bitácora por el menú y por su dirección
+      - paso: Then <resultado>
+  CP-HU70-02:
+    estado: pendiente-ui
+    cubre: HU-70 (SCRUM-259) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-11); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la bitácora tiene registros de distintos usuarios, acciones, entidades y fechas
+      - paso: When filtro por <filtro> "<valor>"
+      - paso: Then todos los registros mostrados cumplen el filtro y no falta ninguno que lo cumpla
+  CP-HU70-03:
+    estado: pendiente-ui
+    cubre: HU-70 (SCRUM-259) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-11); completar locators.yaml al implementarla"
+    pasos:
+      - paso: When abro la bitácora
+      - paso: Then no hay opciones para editar ni para borrar registros
+  CP-HU70-04:
+    estado: automatizable
+    cubre: HU-70 (SCRUM-259) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: When se ejecutan las pruebas del proyecto
+        verificar: se ejecutan las pruebas del proyecto
+        locators_sugeridos: []
+      - paso: Then pasan las pruebas que comprueban que modificar o borrar un registro de bitácora se rechaza
+        verificar: pasan las pruebas que comprueban que modificar o borrar un registro de bitácora se rechaza
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"

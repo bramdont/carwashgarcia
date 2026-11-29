@@ -20,7 +20,7 @@ Feature: HU-25 Impedir facturar sin caja abierta
       | Cajero        | cajero_hu25_01 |
       | Administrador | admin_hu25_01  |
 
-  @CP-HU25-02 @CA-2 @positivo @automatizable
+  @CP-HU25-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU25-02 La factura queda asociada a la apertura vigente
     Given la caja está abierta con fondo inicial "1000.00" y conozco su número de apertura
     And existe el producto "Apertura HU25" con precio "50.00", existencias "5" y exento "no"
@@ -28,7 +28,7 @@ Feature: HU-25 Impedir facturar sin caja abierta
     When genero una factura con 1 unidad del producto "Apertura HU25"
     Then el detalle de la factura dice "apertura de caja n.º <número de la apertura vigente>"
 
-  @CP-HU25-03 @CA-3 @positivo @automatizable
+  @CP-HU25-03 @CA-3 @positivo @automatizable @regression
   Scenario: CP-HU25-03 El administrador y el cajero facturan sobre la misma apertura
     Given la caja está abierta con fondo inicial "1000.00" y conozco su número de apertura
     And existe el producto "Misma HU25" con precio "50.00", existencias "10" y exento "no"

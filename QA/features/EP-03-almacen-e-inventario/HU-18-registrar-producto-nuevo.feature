@@ -55,7 +55,7 @@ Feature: HU-18 Registrar producto nuevo
       | Exento HU18   | marco    | Exento  |
       | Gravado HU18  | desmarco | Gravado |
 
-  @CP-HU18-04 @CA-4 @positivo @automatizable
+  @CP-HU18-04 @CA-4 @positivo @automatizable @regression
   Scenario: CP-HU18-04 Las existencias iniciales generan un movimiento de entrada
     Given existe el usuario "cajero_hu18_04" de nombre "Inicial HU18" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu18_04" con contraseña "Clave-QA-2026"

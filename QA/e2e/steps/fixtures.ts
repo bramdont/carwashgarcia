@@ -26,7 +26,8 @@ export type Ctx = { alias: Map<string, { id: string; numero: string }>; datos: R
   cuentas: Map<string, { usuario: string; clave: string; nombre: string; sinClave?: boolean }>; hu?: string };
 
 /** Fuentes de Google: no afectan a las pruebas y desde algunas redes tardan ~17 s; se bloquean. */
-export const sinFuentes = async (c: BrowserContext) => { await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); return c; };
+// QA_FUENTES=on deja cargar las fuentes de Google (para separar fallos de maquetación de los causados por bloquearlas; ver SCRUM-805).
+export const sinFuentes = async (c: BrowserContext) => { if (process.env.QA_FUENTES === 'on') return c; await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); return c; };
 export const nuevoContexto = async (browser: Browser, baseURL?: string) => sinFuentes(await browser.newContext({ baseURL }));
 
 export const test = base.extend<{ ctx: Ctx; admin: Page }>({

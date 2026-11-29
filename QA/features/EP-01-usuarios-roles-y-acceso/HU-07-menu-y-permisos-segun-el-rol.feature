@@ -6,16 +6,17 @@ Feature: HU-07 Menú y permisos según el rol
   Nota: CA-6 (regla común RN-05 en la implementación) no se puede comprobar con una prueba
   funcional; se verifica por revisión de código.
 
-  @CP-HU07-01 @CA-1 @positivo @automatizable
+  @CP-HU07-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU07-01 La navegación principal es un menú de hamburguesa
-    Given existe el usuario "cajero_hu07_01" de nombre "Menu HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
+    Given el área visible del navegador mide 800 × 900 píxeles con el zoom al 100 %
+    And existe el usuario "cajero_hu07_01" de nombre "Menu HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu07_01" con contraseña "Clave-QA-2026"
     When pulso el botón "Abrir menú"
     Then se abre el menú principal
     When pulso la tecla Escape
     Then el menú principal se cierra
 
-  @CP-HU07-02 @CA-2 @positivo @automatizable
+  @CP-HU07-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador
     Given inicié sesión como administrador
     When pulso el botón "Abrir menú"
@@ -56,7 +57,7 @@ Feature: HU-07 Menú y permisos según el rol
       | Almacén          |
     And el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora
 
-  @CP-HU07-04 @CA-4 @positivo @automatizable
+  @CP-HU07-04 @CA-4 @positivo @automatizable @regression
   Scenario: CP-HU07-04 El lavador solo ve su propia información
     Given existe el usuario "lavador_hu07_04" de nombre "Lavi HU07" con rol "Lavador" y contraseña "Clave-QA-2026"
     And inicié sesión como "lavador_hu07_04" con contraseña "Clave-QA-2026"
@@ -65,7 +66,7 @@ Feature: HU-07 Menú y permisos según el rol
       | Mi información |
     And la página "Mi información" muestra el nombre "Lavi HU07", el usuario "@lavador_hu07_04" y el rol "Lavador"
 
-  @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+  @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable @regression
   Scenario Outline: CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL
     Given existe el usuario "<usuario>" de nombre "Url HU07" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
@@ -86,7 +87,7 @@ Feature: HU-07 Menú y permisos según el rol
       | Lavador       | lavador_hu07_5j  | /Catalogos/Tarifas     |
       | Administrador | admin_hu07_5k    | /Portal/Lavador        |
 
-  @CP-HU07-06 @CA-5 @negativo @seguridad @automatizable
+  @CP-HU07-06 @CA-5 @negativo @seguridad @automatizable @regression
   Scenario: CP-HU07-06 Un envío directo al servidor sin permiso se rechaza
     Given existe el usuario "cajero_hu07_06" de nombre "Post HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu07_06" con contraseña "Clave-QA-2026"

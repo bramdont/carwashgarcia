@@ -1,0 +1,201 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature
+historia: SCRUM-184
+casos:
+  CP-HU05-01:
+    estado: automatizable
+    cubre: HU-05 (SCRUM-184) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu05_01" de nombre "Baja HU05" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu05_01, Baja HU05, Cajero, Clave-QA-2026)
+      - paso: When abro la edición de la cuenta "cajero_hu05_01"
+        acciones:
+          - macro editar_usuario(cajero_hu05_01)
+      - paso: And pulso "Desactivar cuenta" y acepto la confirmación
+        acciones:
+          - confirmar_dialogo
+          - "clic page.getByRole('button', { name: 'Desactivar cuenta' })"
+      - paso: Then veo el mensaje "Cuenta desactivada. El historial se conserva."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cuenta desactivada. El historial se conserva.)
+      - paso: And al filtrar usuarios por "Inactivos" aparece "@cajero_hu05_01" con el estado "Inactivo"
+        verificar: al filtrar usuarios por "Inactivos" aparece "@cajero_hu05_01" con el estado "Inactivo"
+        locators_sugeridos:
+          - usuarios
+      - paso: And la cuenta "cajero_hu05_01" sigue existiendo en la base de datos con Activo = falso
+        verificar: la cuenta "cajero_hu05_01" sigue existiendo en la base de datos con Activo = falso
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - usuarios
+  CP-HU05-02:
+    estado: automatizable
+    cubre: HU-05 (SCRUM-184) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu05_02" de nombre "Sin Acceso HU05" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu05_02, Sin Acceso HU05, Cajero, Clave-QA-2026)
+      - paso: When desactivo la cuenta "cajero_hu05_02"
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu05_02)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: Then la cuenta "cajero_hu05_02" no puede iniciar sesión con la contraseña "Clave-QA-2026"
+        acciones:
+          - contexto nuevo
+          - macro login(cajero_hu05_02, Clave-QA-2026)
+          - esperar URL distinta de /Login (o L(login.alerta) si "no")
+      - paso: And al intentarlo ve la alerta "Usuario o contraseña incorrectos."
+        verificar: al intentarlo ve la alerta "Usuario o contraseña incorrectos."
+        locators_sugeridos:
+          - usuarios
+          - login
+  CP-HU05-03:
+    estado: automatizable
+    cubre: HU-05 (SCRUM-184) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "lavador_hu05_03" de nombre "Lalo HU05" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu05_03, Lalo HU05, Lavador, Clave-QA-2026)
+      - paso: And la combinación "Sencillo" × "Carro" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro, 100.00)
+      - paso: And existe la factura generada "F-HU05" con la lavada "Sencillo" × "Carro" del lavador "Lalo HU05"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - macro agregar_lavada(Sencillo, Carro, Lalo HU05)
+          - macro generar_factura(F-HU05)
+      - paso: When desactivo la cuenta "lavador_hu05_03"
+        acciones:
+          - contexto admin
+          - macro editar_usuario(lavador_hu05_03)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: And abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Lavador" no ofrece a "Lalo HU05"
+        acciones:
+          - "esperar page.getByLabel('Lavador', { exact: true }).getByRole('option', { name: 'Lalo HU05' }) cantidad 1 (0 si 'no')"
+      - paso: And el detalle de la factura "F-HU05" sigue mostrando el lavador "Lalo HU05"
+        verificar: el detalle de la factura "F-HU05" sigue mostrando el lavador "Lalo HU05"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU05-04:
+    estado: pendiente-ui
+    cubre: HU-05 (SCRUM-184) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existe el lavador "lavador_hu05_04" de nombre "Lino HU05" con 2 lavadas pendientes de pago
+      - paso: When desactivo la cuenta "lavador_hu05_04"
+      - paso: And abro el módulo de pago a lavadores
+      - paso: Then el selector de lavador no ofrece a "Lino HU05"
+      - paso: And al reactivarlo sus 2 lavadas siguen pendientes de pago
+  CP-HU05-05:
+    estado: automatizable
+    cubre: HU-05 (SCRUM-184) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu05_05" de nombre "Bita HU05" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu05_05, Bita HU05, Cajero, Clave-QA-2026)
+      - paso: When desactivo la cuenta "cajero_hu05_05"
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu05_05)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: Then la bitácora tiene un registro "Usuario.Desactivar" de la entidad "Usuario" hecho por el administrador
+        verificar: la bitácora tiene un registro "Usuario.Desactivar" de la entidad "Usuario" hecho por el administrador
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - usuarios
+      - paso: And el valor anterior contiene "activo":true y el valor nuevo contiene "activo":false
+        verificar: el valor anterior contiene "activo":true y el valor nuevo contiene "activo":false
+        locators_sugeridos: []
+  CP-HU05-06:
+    estado: automatizable
+    cubre: HU-05 (SCRUM-184) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la edición de mi propia cuenta
+        acciones:
+          - macro editar_usuario(${QA_ADMIN_USUARIO})
+      - paso: And pulso "Desactivar cuenta" y acepto la confirmación
+        acciones:
+          - confirmar_dialogo
+          - "clic page.getByRole('button', { name: 'Desactivar cuenta' })"
+      - paso: Then veo el error "No puede desactivar su propia cuenta."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=No puede desactivar su propia cuenta.)
+  CP-HU05-07:
+    estado: automatizable
+    cubre: HU-05 (SCRUM-184) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu05_07" de nombre "Sesion HU05" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu05_07, Sesion HU05, Cajero, Clave-QA-2026)
+      - paso: And "cajero_hu05_07" tiene una sesión abierta en otra ventana
+        verificar: '"cajero_hu05_07" tiene una sesión abierta en otra ventana'
+        locators_sugeridos:
+          - login
+      - paso: When desactivo la cuenta "cajero_hu05_07"
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu05_07)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: And en la otra ventana se recarga la página
+        acciones:
+          - recargar
+      - paso: Then en la otra ventana se ve la página de inicio de sesión
+        verificar: en la otra ventana se ve la página de inicio de sesión
+        locators_sugeridos:
+          - login

@@ -5,7 +5,7 @@ Feature: HU-51 Bandeja de solicitudes del administrador
   Historia SCRUM-237 · Épica SCRUM-236 (EP-08) · Estado en Jira: Por hacer
   Nota: hoy existe la página "Solicitudes de cancelación" (solo cancelaciones). La parte de cierres es @pendiente-ui.
 
-  @CP-HU51-01 @CA-1 @positivo @automatizable
+  @CP-HU51-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU51-01 La bandeja lista las solicitudes de cancelación con fecha, solicitante y detalle
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el usuario "cajero_hu51" de nombre "Cajero HU51" con rol "Cajero" y contraseña "Clave-QA-2026"

@@ -1,0 +1,97 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-79-ventas-netas-y-lavadas-realizadas.feature
+historia: SCRUM-703
+casos:
+  CP-HU79-01:
+    estado: pendiente-ui
+    cubre: HU-79 (SCRUM-703) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: "Given existen estas facturas de hoy:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-01 muestra "RD$2,750.50"
+      - paso: And DSH-01 muestra "4 facturas · sin canceladas"
+  CP-HU79-02:
+    estado: pendiente-ui
+    cubre: HU-79 (SCRUM-703) CA-1 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe una factura "Generada" de "100.00" con fecha de <fecha>
+      - paso: And inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then <resultado>
+  CP-HU79-03:
+    estado: pendiente-ui
+    cubre: HU-79 (SCRUM-703) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: "Given existen estas facturas de hoy:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-02 muestra "7 lavadas"
+      - paso: And DSH-02 muestra el desglose "Sencillo 3 · Profundo 3 · Especial 1"
+      - paso: And la suma del desglose de DSH-02 es igual a su total
+  CP-HU79-04:
+    estado: pendiente-ui
+    cubre: HU-79 (SCRUM-703) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: 'Given existen estas facturas "Generada":'
+      - paso: And inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then DSH-01 muestra "<ventas>" y DSH-02 muestra "<lavadas> lavadas"
+      - paso: And DSH-01 y DSH-02 llevan la etiqueta "<etiqueta>"
+  CP-HU79-05:
+    estado: pendiente-ui
+    cubre: HU-79 (SCRUM-703) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given el portal está en modo <modo>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then <estilo>
+  CP-HU79-06:
+    estado: pendiente-ui
+    cubre: HU-79 (SCRUM-703) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given <situacion>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-01 muestra "RD$0.00" y el mensaje "Sin datos en el periodo"
+      - paso: And DSH-02 muestra "0 lavadas" y el mensaje "Sin datos en el periodo"
+      - paso: And la página no muestra mensajes de error

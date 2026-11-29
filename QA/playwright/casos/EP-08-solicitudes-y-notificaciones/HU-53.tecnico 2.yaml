@@ -1,0 +1,39 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature
+historia: SCRUM-239
+casos:
+  CP-HU53-01:
+    estado: pendiente-ui
+    cubre: HU-53 (SCRUM-239) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-08); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el cajero tiene una <elemento> en estado "<estado>"
+      - paso: When abre la vista del estado de sus solicitudes
+      - paso: Then ve la <elemento> con el estado "<estado>" y <fecha>
+  CP-HU53-02:
+    estado: pendiente-ui
+    cubre: HU-53 (SCRUM-239) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-08); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el cajero tiene una solicitud de cancelación rechazada con el motivo "<motivo>"
+      - paso: When abre la vista del estado de sus solicitudes
+      - paso: Then <resultado>
+  CP-HU53-03:
+    estado: pendiente-ui
+    cubre: HU-53 (SCRUM-239) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-08); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given otro cajero tiene una solicitud de cancelación pendiente
+      - paso: When el cajero abre la vista del estado de sus solicitudes
+      - paso: Then no ve la solicitud del otro cajero

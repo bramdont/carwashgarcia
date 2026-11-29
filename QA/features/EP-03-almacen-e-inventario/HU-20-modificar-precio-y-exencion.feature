@@ -4,7 +4,7 @@ Feature: HU-20 Modificar precio y exención de ITBIS de un producto
   para mantener el catálogo actualizado.
   Historia SCRUM-201 · Épica SCRUM-197 (EP-03) · Estado en Jira: Finalizado
 
-  @CP-HU20-01 @CA-1 @positivo @automatizable
+  @CP-HU20-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU20-01 El administrador modifica precio y exención de un producto
     Given existe el producto "Pulidor HU20" con precio "300.00", existencias "5" y exento "no"
     And inicié sesión como administrador
@@ -15,7 +15,7 @@ Feature: HU-20 Modificar precio y exención de ITBIS de un producto
     Then veo el mensaje "Cambios guardados en «Pulidor HU20». Solo afectan a las facturas nuevas."
     And la fila "Pulidor HU20" muestra precio "RD$320.00" e ITBIS "Exento"
 
-  @CP-HU20-02 @CA-1 @negativo @permisos @automatizable
+  @CP-HU20-02 @CA-1 @negativo @permisos @automatizable @regression
   Scenario: CP-HU20-02 El cajero no puede modificar precio ni exención
     Given existe el producto "Caj HU20" con precio "300.00", existencias "5" y exento "no"
     And existe el usuario "cajero_hu20_02" de nombre "Caja HU20" con rol "Cajero" y contraseña "Clave-QA-2026"

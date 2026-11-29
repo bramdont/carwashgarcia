@@ -7,7 +7,7 @@ Feature: HU-04 Restablecer contraseña de un usuario
   Background:
     Given inicié sesión como administrador
 
-  @CP-HU04-01 @CA-1 @positivo @automatizable
+  @CP-HU04-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU04-01 El administrador asigna una nueva contraseña y la anterior deja de servir
     Given existe el usuario "cajero_hu04_01" de nombre "Olvido HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
     When abro la edición de la cuenta "cajero_hu04_01"
@@ -44,7 +44,7 @@ Feature: HU-04 Restablecer contraseña de un usuario
     Then la bitácora tiene un registro "Usuario.RestablecerContrasena" de la entidad "Usuario" hecho por el administrador
     And el registro tiene el valor anterior y el valor nuevo vacíos
 
-  @CP-HU04-05 @codigo-fuente @transicion-estados @automatizable
+  @CP-HU04-05 @codigo-fuente @transicion-estados @automatizable @regression
   Scenario: CP-HU04-05 Restablecer la contraseña levanta el bloqueo por intentos fallidos
     Given existe el usuario "cajero_hu04_05" de nombre "Bloq HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
     And la cuenta "cajero_hu04_05" quedó bloqueada tras 10 intentos fallidos

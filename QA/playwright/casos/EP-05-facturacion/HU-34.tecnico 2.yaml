@@ -1,0 +1,140 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-34-imprimir-factura.feature
+historia: SCRUM-217
+casos:
+  CP-HU34-01:
+    estado: automatizable
+    cubre: HU-34 (SCRUM-217) CA-1 CA-3 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And los datos del negocio tienen el logo "logo-valido.png", la dirección "Calle Duarte 10, La Vega" y el RNC "131123456"
+        verificar: los datos del negocio tienen el logo "logo-valido.png", la dirección "Calle Duarte 10, La Vega" y el RNC "131123456"
+        locators_sugeridos:
+          - negocio
+      - paso: And existe el tipo de vehículo "Carro HU34" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU34)
+      - paso: And la combinación "Sencillo" × "Carro HU34" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU34, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU34, 100.00)
+      - paso: And existe el usuario "lavador_hu34" de nombre "Lavador HU34" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu34, Lavador HU34, Lavador, Clave-QA-2026)
+      - paso: And existe el usuario "cajero_hu34" de nombre "Cajera Impresa HU34" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu34, Cajera Impresa HU34, Cajero, Clave-QA-2026)
+      - paso: And "cajero_hu34" generó la factura "F-IMP" para el cliente "Cliente HU34" con ITBIS, la lavada "Sencillo" × "Carro HU34" del lavador "Lavador HU34", pagada con "Tarjeta" y referencia "4321"
+        verificar: '"cajero_hu34" generó la factura "F-IMP" para el cliente "Cliente HU34" con ITBIS, la lavada "Sencillo" × "Carro HU34" del lavador "Lavador HU34", pagada con "Tarjeta" y referencia "4321"'
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: Given inicié sesión como "cajero_hu34" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu34, Clave-QA-2026)
+      - paso: When abro la impresión de la factura "F-IMP" en formato "<formato>"
+        verificar: abro la impresión de la factura "F-IMP" en formato "<formato>"
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+      - paso: 'Then la impresión muestra el logo, "Carwash García", "Calle Duarte 10, La Vega" y "RNC: 131123456"'
+        verificar: 'la impresión muestra el logo, "Carwash García", "Calle Duarte 10, La Vega" y "RNC: 131123456"'
+        locators_sugeridos:
+          - impresion
+          - negocio
+      - paso: And muestra "<etiqueta>" con el número de "F-IMP", la fecha y hora, el cliente "Cliente HU34" y el cajero "Cajera Impresa HU34"
+        verificar: muestra "<etiqueta>" con el número de "F-IMP", la fecha y hora, el cliente "Cliente HU34" y el cajero "Cajera Impresa HU34"
+        locators_sugeridos: []
+      - paso: And muestra la línea "Lavado Sencillo — Carro HU34" con cantidad "1" e importe "RD$300.00"
+        verificar: muestra la línea "Lavado Sencillo — Carro HU34" con cantidad "1" e importe "RD$300.00"
+        locators_sugeridos: []
+      - paso: And muestra "Subtotal RD$300.00", "ITBIS (18 %) RD$54.00" y "TOTAL RD$354.00"
+        verificar: muestra "Subtotal RD$300.00", "ITBIS (18 %) RD$54.00" y "TOTAL RD$354.00"
+        locators_sugeridos:
+          - facturar
+      - paso: And muestra el método de pago "Tarjeta" y la referencia "4321"
+        verificar: muestra el método de pago "Tarjeta" y la referencia "4321"
+        locators_sugeridos:
+          - facturar
+      - paso: And muestra "Montos en pesos dominicanos (RD$)." y "Este documento no es un comprobante fiscal."
+        verificar: muestra "Montos en pesos dominicanos (RD$)." y "Este documento no es un comprobante fiscal."
+        locators_sugeridos: []
+  CP-HU34-02:
+    estado: automatizable
+    cubre: HU-34 (SCRUM-217) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And los datos del negocio tienen el logo "logo-valido.png", la dirección "Calle Duarte 10, La Vega" y el RNC "131123456"
+        verificar: los datos del negocio tienen el logo "logo-valido.png", la dirección "Calle Duarte 10, La Vega" y el RNC "131123456"
+        locators_sugeridos:
+          - negocio
+      - paso: And existe el tipo de vehículo "Carro HU34" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU34)
+      - paso: And la combinación "Sencillo" × "Carro HU34" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU34, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU34, 100.00)
+      - paso: And existe el usuario "lavador_hu34" de nombre "Lavador HU34" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu34, Lavador HU34, Lavador, Clave-QA-2026)
+      - paso: And existe el usuario "cajero_hu34" de nombre "Cajera Impresa HU34" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu34, Cajera Impresa HU34, Cajero, Clave-QA-2026)
+      - paso: And "cajero_hu34" generó la factura "F-IMP" para el cliente "Cliente HU34" con ITBIS, la lavada "Sencillo" × "Carro HU34" del lavador "Lavador HU34", pagada con "Tarjeta" y referencia "4321"
+        verificar: '"cajero_hu34" generó la factura "F-IMP" para el cliente "Cliente HU34" con ITBIS, la lavada "Sencillo" × "Carro HU34" del lavador "Lavador HU34", pagada con "Tarjeta" y referencia "4321"'
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: Given inicié sesión como "cajero_hu34" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu34, Clave-QA-2026)
+      - paso: When abro la impresión de la factura "F-IMP" en formato "<formato>"
+        verificar: abro la impresión de la factura "F-IMP" en formato "<formato>"
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+      - paso: Then la hoja tiene un ancho de <ancho>
+        verificar: la hoja tiene un ancho de <ancho>
+        locators_sugeridos:
+          - impresion
+      - paso: And la regla de página de impresión es "<pagina>"
+        verificar: la regla de página de impresión es "<pagina>"
+        locators_sugeridos:
+          - impresion
+      - paso: And el selector de formato marca "<boton>" como activo
+        verificar: el selector de formato marca "<boton>" como activo
+        locators_sugeridos: []
+  CP-HU34-03:
+    estado: manual
+    cubre: HU-34 (SCRUM-217) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And los datos del negocio tienen el logo "logo-valido.png", la dirección "Calle Duarte 10, La Vega" y el RNC "131123456"
+      - paso: And existe el tipo de vehículo "Carro HU34" sin tarifas ni valores de pago
+      - paso: And la combinación "Sencillo" × "Carro HU34" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: And existe el usuario "lavador_hu34" de nombre "Lavador HU34" con rol "Lavador" y contraseña "Clave-QA-2026"
+      - paso: And existe el usuario "cajero_hu34" de nombre "Cajera Impresa HU34" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And "cajero_hu34" generó la factura "F-IMP" para el cliente "Cliente HU34" con ITBIS, la lavada "Sencillo" × "Carro HU34" del lavador "Lavador HU34", pagada con "Tarjeta" y referencia "4321"
+      - paso: Given la impresora "<impresora>" está conectada al equipo de caja
+      - paso: When imprimo la factura "F-IMP" en formato "<formato>" con el botón "Imprimir"
+      - paso: Then el papel sale completo, sin cortes, con el texto legible y los montos alineados

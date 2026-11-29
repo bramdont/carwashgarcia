@@ -32,7 +32,7 @@ Feature: HU-28 Agregar productos a la factura
       | Mas HU28      | 5           | 6        | veo la advertencia "«Mas HU28»: se facturan 6 y hay 5 en existencias. Actualice la existencia en el almacén; puede continuar."   | -1        |
       | Cero HU28     | 0           | 1        | veo la advertencia "«Cero HU28»: se facturan 1 y hay 0 en existencias. Actualice la existencia en el almacén; puede continuar."  | -1        |
 
-  @CP-HU28-03 @CA-3 @positivo @automatizable
+  @CP-HU28-03 @CA-3 @positivo @automatizable @regression
   Scenario: CP-HU28-03 Una factura solo de productos no requiere lavador
     Given existe el producto "Solo HU28" con precio "75.00", existencias "5" y exento "no"
     When abro "Facturar" desde el menú
@@ -58,7 +58,7 @@ Feature: HU-28 Agregar productos a la factura
       | 1        | la línea "Cant HU28" muestra la cantidad "1"                   |
       | 10000    | la línea "Cant HU28" muestra la cantidad "10000"               |
 
-  @CP-HU28-05 @codigo-fuente @positivo @automatizable
+  @CP-HU28-05 @codigo-fuente @positivo @automatizable @regression
   Scenario: CP-HU28-05 Agregar dos veces el mismo producto acumula la cantidad en una línea
     Given existe el producto "Suma HU28" con precio "10.00", existencias "50" y exento "no"
     When abro "Facturar" desde el menú

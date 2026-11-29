@@ -1,0 +1,153 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature
+historia: SCRUM-185
+casos:
+  CP-HU06-01:
+    estado: automatizable
+    cubre: HU-06 (SCRUM-185) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu06_01" de nombre "Vuelve HU06" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu06_01, Vuelve HU06, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu06_01" está inactiva
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu06_01)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: When abro "Usuarios y roles" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Usuarios y roles)
+      - paso: And pulso "Reactivar" en la fila de "@cajero_hu06_01"
+        acciones:
+          - "clic page.getByRole('row').filter({ hasText: '@cajero_hu06_01' }).getByRole('button'|'link', { name: 'Reactivar' })"
+      - paso: Then veo el mensaje "Cuenta reactivada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cuenta reactivada.)
+      - paso: And la fila de "@cajero_hu06_01" muestra el estado "Activo"
+        verificar: la fila de "@cajero_hu06_01" muestra el estado "Activo"
+        locators_sugeridos:
+          - usuarios
+      - paso: And la cuenta "cajero_hu06_01" puede iniciar sesión con la contraseña "Clave-QA-2026"
+        acciones:
+          - contexto nuevo
+          - macro login(cajero_hu06_01, Clave-QA-2026)
+          - esperar URL distinta de /Login (o L(login.alerta) si "no")
+  CP-HU06-02:
+    estado: automatizable
+    cubre: HU-06 (SCRUM-185) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu06_02" de nombre "Edicion HU06" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu06_02, Edicion HU06, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu06_02" está inactiva
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu06_02)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: When abro la edición de la cuenta "cajero_hu06_02"
+        acciones:
+          - macro editar_usuario(cajero_hu06_02)
+      - paso: And pulso "Reactivar cuenta"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Reactivar cuenta' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Cuenta reactivada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cuenta reactivada.)
+      - paso: And la edición muestra el estado "Activo"
+        verificar: la edición muestra el estado "Activo"
+        locators_sugeridos: []
+  CP-HU06-03:
+    estado: automatizable
+    cubre: HU-06 (SCRUM-185) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "lavador_hu06_03" de nombre "Lola HU06" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu06_03, Lola HU06, Lavador, Clave-QA-2026)
+      - paso: And la cuenta "lavador_hu06_03" está inactiva
+        acciones:
+          - contexto admin
+          - macro editar_usuario(lavador_hu06_03)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: When reactivo la cuenta "lavador_hu06_03"
+        acciones:
+          - contexto admin
+          - macro editar_usuario(lavador_hu06_03)
+          - clic L(usuario.reactivar_cuenta)
+      - paso: And abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Lavador" ofrece a "Lola HU06"
+        acciones:
+          - "esperar page.getByLabel('Lavador', { exact: true }).getByRole('option', { name: 'Lola HU06' }) cantidad 1 (0 si 'no')"
+  CP-HU06-04:
+    estado: pendiente-ui
+    cubre: HU-06 (SCRUM-185) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Given existe el lavador "lavador_hu06_04" de nombre "Lea HU06" con 2 lavadas pendientes de pago
+      - paso: And la cuenta "lavador_hu06_04" está inactiva
+      - paso: When reactivo la cuenta "lavador_hu06_04"
+      - paso: And abro el módulo de pago a lavadores
+      - paso: Then puedo elegir a "Lea HU06"
+      - paso: And el cálculo de su pago incluye sus 2 lavadas pendientes
+  CP-HU06-05:
+    estado: automatizable
+    cubre: HU-06 (SCRUM-185) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu06_05" de nombre "Bita HU06" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu06_05, Bita HU06, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu06_05" está inactiva
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu06_05)
+          - confirmar_dialogo
+          - clic L(usuario.desactivar)
+      - paso: When reactivo la cuenta "cajero_hu06_05"
+        acciones:
+          - contexto admin
+          - macro editar_usuario(cajero_hu06_05)
+          - clic L(usuario.reactivar_cuenta)
+      - paso: Then la bitácora tiene un registro "Usuario.Reactivar" de la entidad "Usuario" hecho por el administrador
+        verificar: la bitácora tiene un registro "Usuario.Reactivar" de la entidad "Usuario" hecho por el administrador
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - usuarios

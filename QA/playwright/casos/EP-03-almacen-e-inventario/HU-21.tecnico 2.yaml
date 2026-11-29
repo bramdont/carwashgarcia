@@ -1,0 +1,199 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature
+historia: SCRUM-202
+casos:
+  CP-HU21-01:
+    estado: automatizable
+    cubre: HU-21 (SCRUM-202) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Retirado HU21" con precio "60.00", existencias "4" y exento "no"
+        acciones:
+          - macro crear_producto(Retirado HU21, 60.00, 4, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: And pulso "Dar de baja" en la fila "Retirado HU21"
+        acciones:
+          - "clic page.getByRole('row').filter({ hasText: 'Retirado HU21' }).getByRole('button'|'link', { name: 'Dar de baja' })"
+      - paso: Then veo el mensaje "Producto dado de baja. Ya no aparecerá para facturar, pero conserva su historial."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Producto dado de baja. Ya no aparecerá para facturar, pero conserva su historial.)
+      - paso: And la fila "Retirado HU21" muestra el estado "Dado de baja"
+        verificar: la fila "Retirado HU21" muestra el estado "Dado de baja"
+        locators_sugeridos: []
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Producto" no ofrece "Retirado HU21"
+        acciones:
+          - "esperar page.getByLabel('Producto', { exact: true }).getByRole('option', { name: 'Retirado HU21' }) cantidad 1 (0 si 'no')"
+  CP-HU21-02:
+    estado: automatizable
+    cubre: HU-21 (SCRUM-202) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Historico HU21" con precio "60.00", existencias "4" y exento "no"
+        acciones:
+          - macro crear_producto(Historico HU21, 60.00, 4, no)
+      - paso: And existe la factura generada "F-HU21" con 1 unidad del producto "Historico HU21"
+        acciones:
+          - macro factura_productos(F-HU21, Historico HU21, 1)
+      - paso: When el administrador da de baja el producto "Historico HU21"
+        verificar: el administrador da de baja el producto "Historico HU21"
+        locators_sugeridos:
+          - almacen
+      - paso: Then el detalle de la factura "F-HU21" sigue mostrando "Historico HU21"
+        verificar: el detalle de la factura "F-HU21" sigue mostrando "Historico HU21"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el historial de "Historico HU21" sigue mostrando la salida de la venta de "F-HU21"
+        verificar: el historial de "Historico HU21" sigue mostrando la salida de la venta de "F-HU21"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+  CP-HU21-03:
+    estado: automatizable
+    cubre: HU-21 (SCRUM-202) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Vuelve HU21" dado de baja
+        acciones:
+          - macro crear_producto(Vuelve HU21, 10.00, 1, no)
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Vuelve HU21, rol=button, accion=Dar de baja)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: And pulso "Reactivar" en la fila "Vuelve HU21"
+        acciones:
+          - "clic page.getByRole('row').filter({ hasText: 'Vuelve HU21' }).getByRole('button'|'link', { name: 'Reactivar' })"
+      - paso: Then veo el mensaje "Producto reactivado."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Producto reactivado.)
+      - paso: And la fila "Vuelve HU21" muestra el estado "Activo"
+        verificar: la fila "Vuelve HU21" muestra el estado "Activo"
+        locators_sugeridos: []
+      - paso: And la lista "Producto" de Facturar ofrece "Vuelve HU21"
+        verificar: la lista "Producto" de Facturar ofrece "Vuelve HU21"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+  CP-HU21-04:
+    estado: automatizable
+    cubre: HU-21 (SCRUM-202) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el producto "Caj HU21" con precio "60.00", existencias "4" y exento "no"
+        acciones:
+          - macro crear_producto(Caj HU21, 60.00, 4, no)
+      - paso: And existe el usuario "cajero_hu21_04" de nombre "Caja HU21" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu21_04, Caja HU21, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu21_04" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu21_04, Clave-QA-2026)
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: Then la fila "Caj HU21" no ofrece "Dar de baja"
+        verificar: la fila "Caj HU21" no ofrece "Dar de baja"
+        locators_sugeridos: []
+      - paso: When envío directamente al servidor la baja del producto "Caj HU21"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la baja del producto "Caj HU21"); comprobar la respuesta
+      - paso: Then veo el error "Solo el administrador puede realizar esta operación."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Solo el administrador puede realizar esta operación.)
+      - paso: And la fila "Caj HU21" sigue con el estado "Activo"
+        verificar: la fila "Caj HU21" sigue con el estado "Activo"
+        locators_sugeridos: []
+  CP-HU21-05:
+    estado: automatizable
+    cubre: HU-21 (SCRUM-202) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el producto "Bita HU21" con precio "60.00", existencias "4" y exento "no"
+        acciones:
+          - macro crear_producto(Bita HU21, 60.00, 4, no)
+      - paso: When el administrador da de baja el producto "Bita HU21"
+        verificar: el administrador da de baja el producto "Bita HU21"
+        locators_sugeridos:
+          - almacen
+      - paso: And el administrador reactiva el producto "Bita HU21"
+        verificar: el administrador reactiva el producto "Bita HU21"
+        locators_sugeridos:
+          - almacen
+      - paso: Then la bitácora tiene un registro "Producto.Baja" y otro "Producto.Reactivar" de la entidad "Producto"
+        verificar: la bitácora tiene un registro "Producto.Baja" y otro "Producto.Reactivar" de la entidad "Producto"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - almacen
+  CP-HU21-06:
+    estado: automatizable
+    cubre: HU-21 (SCRUM-202) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Carrera HU21" con precio "60.00", existencias "4" y exento "no"
+        acciones:
+          - macro crear_producto(Carrera HU21, 60.00, 4, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: And tengo en preparación una factura con 1 unidad del producto "Carrera HU21"
+        verificar: tengo en preparación una factura con 1 unidad del producto "Carrera HU21"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: When en otra ventana el administrador da de baja el producto "Carrera HU21"
+        verificar: en otra ventana el administrador da de baja el producto "Carrera HU21"
+        locators_sugeridos:
+          - almacen
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: 'Then veo el error "Producto 1: «Carrera HU21» está dado de baja y no se puede facturar."'
+        acciones:
+          - "esperar_visible L(mensaje.error, texto=Producto 1: «Carrera HU21» está dado de baja y no se puede facturar.)"
+      - paso: And no se generó ninguna factura nueva
+        acciones:
+          - sql SELECT Ultimo FROM Secuencias WHERE Nombre = 'Factura'  = valor guardado antes (o N)
+          - esperar URL /Facturar

@@ -10,7 +10,7 @@ Feature: HU-29 Aplicar ITBIS a la factura
     And existe el usuario "lavador_hu29" de nombre "Lavador HU29" con rol "Lavador" y contraseña "Clave-QA-2026"
     And inicié sesión como administrador
 
-  @CP-HU29-01 @CA-1 @CA-2 @positivo @automatizable
+  @CP-HU29-01 @CA-1 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU29-01 Con ITBIS activo se calcula el 18 % de cada ítem no exento y se suma al total
     Given existe el producto "Gravado HU29" con precio "150.00", existencias "10" y exento "no"
     When abro "Facturar" desde el menú
@@ -56,7 +56,7 @@ Feature: HU-29 Aplicar ITBIS a la factura
       | la lavada "Exento HU29" × "Carro HU29" con el lavador "Lavador HU29" |
       | 1 unidad del producto "ProdExento HU29"                           |
 
-  @CP-HU29-04 @CA-4 @positivo @automatizable
+  @CP-HU29-04 @CA-4 @positivo @automatizable @regression
   Scenario: CP-HU29-04 Con el checkbox inactivo el total es la suma de los precios base
     Given existe el producto "SinItbis HU29" con precio "150.00", existencias "10" y exento "no"
     When abro "Facturar" desde el menú

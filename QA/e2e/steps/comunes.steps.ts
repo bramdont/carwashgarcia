@@ -282,7 +282,7 @@ When(/^pulso "([^"]+)" en la fila (?:de )?"([^"]+)"$/, async ({ page, ctx }, acc
 When(/^pulso "([^"]+)"$/, async ({ page }, nombre: string) => {
   await page.getByRole('button', { name: nombre }).or(page.getByRole('link', { name: nombre })).first().click();
 });
-When(/^escribo "([^"]+)" en (la tarifa|el pago al lavador) de "([^"]+) × ([^"]+)"$/, async ({ page, ctx }, monto: string, que: string, l: string, v: string) => {
+When(/^escribo "([^"]*)" en (la tarifa|el pago al lavador) de "([^"]+) × ([^"]+)"$/, async ({ page, ctx }, monto: string, que: string, l: string, v: string) => {
   ctx.datos.celda = `${que === 'la tarifa' ? 'Tarifa' : 'ValorPago'} de ${l} × ${v}`;
   await page.getByLabel(ctx.datos.celda).fill(monto);
 });
@@ -363,12 +363,21 @@ Then(/^la cabecera muestra el nombre "([^"]+)" y el rol "([^"]+)"$/, async ({ pa
   await expect(page.getByRole('banner').getByText(r, { exact: true })).toBeVisible();
 });
 Then(/^la alerta no indica cuál de los dos datos falló$/, async ({ page }) => expect(page.getByRole('alert')).toHaveText('Usuario o contraseña incorrectos.'));
+// Compartido (EP-01 y EP-13): fija el tamaño del área visible; el menú lateral es fijo desde 1024 px y panel que se cierra con Escape por debajo.
+Given(/^el área visible del navegador mide (\d+) × (\d+) píxeles con el zoom al 100 %$/, async ({ page }, w: string, h: string) => {
+  await page.setViewportSize({ width: +w, height: +h });
+});
 Then(/^se abre el menú principal$/, async ({ page }) => expect(page.getByRole('dialog', { name: 'Menú principal' })).toBeVisible());
 Then(/^el menú principal se cierra$/, async ({ page }) => expect(page.getByRole('dialog', { name: 'Menú principal' })).toBeHidden());
 Then(/^el menú muestra exactamente estas opciones:$/, async ({ page }, tabla) => {
   const menu = page.getByRole('dialog', { name: 'Menú principal' });
   if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Abrir menú' }).click();
-  const textos = (await menu.getByRole('navigation').getByRole('link').allInnerTexts()).map(t => t.split('\n').pop()!.trim());
+  // El enlace trae ícono, nombre y, con solicitudes pendientes, una insignia numérica: se descarta la insignia y se toma el nombre.
+  const textos = (await menu.getByRole('navigation').getByRole('link').allInnerTexts()).map(t => {
+    const l = t.split('\n').map(x => x.trim()).filter(Boolean);
+    while (l.length > 1 && /^\d+$/.test(l[l.length - 1])) l.pop();
+    return l.pop()!;
+  });
   expect(textos).toEqual(tabla.raw().map((f: string[]) => f[0]));
 });
 Then(/^el menú no muestra la opción "([^"]+)"$/, async ({ page }, o: string) => {

@@ -8,7 +8,7 @@ Feature: HU-19 Registrar movimiento de entrada o salida de existencias
     Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
 
-  @CP-HU19-01 @CA-1 @CA-3 @positivo @automatizable
+  @CP-HU19-01 @CA-1 @CA-3 @positivo @automatizable @regression
   Scenario: CP-HU19-01 Una entrada con motivo suma existencias y guarda todos sus datos
     Given existe el producto "Entrada HU19" con precio "40.00", existencias "10" y exento "no"
     When abro el registro de movimiento del producto "Entrada HU19"
@@ -20,7 +20,7 @@ Feature: HU-19 Registrar movimiento de entrada o salida de existencias
     And la fila "Entrada HU19" muestra existencias "15"
     And el historial de "Entrada HU19" muestra primero un movimiento "Entrada" de "+5", motivo "Compra a proveedor", usuario "cajero_hu19" y fecha y hora de hoy
 
-  @CP-HU19-02 @CA-1 @CA-3 @positivo @automatizable
+  @CP-HU19-02 @CA-1 @CA-3 @positivo @automatizable @regression
   Scenario: CP-HU19-02 Una salida con motivo resta existencias
     Given existe el producto "Salida HU19" con precio "40.00", existencias "10" y exento "no"
     When registro una salida de "3" del producto "Salida HU19" con motivo "Producto dañado"
@@ -43,7 +43,7 @@ Feature: HU-19 Registrar movimiento de entrada o salida de existencias
       | vacío         |              |
       | solo espacios | «3 espacios» |
 
-  @CP-HU19-04 @CA-2 @positivo @automatizable
+  @CP-HU19-04 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU19-04 Una entrada se puede registrar sin motivo
     Given existe el producto "EntradaSin HU19" con precio "40.00", existencias "1" y exento "no"
     When abro el registro de movimiento del producto "EntradaSin HU19"

@@ -39,12 +39,14 @@ QA/
 | `@manual`, `@operacion`, `@despliegue`, `@tecnico` | Fuera de Playwright o solo en release o con `dotnet test` |
 | `@bd-limpia`, `@verificacion-bd`, `@precondicion-bd` | Necesitan base nueva o acceso a SQLite (solo en local) |
 | `@ambigua` | La historia no define el comportamiento; se marca y no se supone |
+| `@regression` | Candidato a regresión: automatizado, estable y con el mismo resultado en local y release (ver «Regresión») |
 
 ## Uso
 
 ```bash
 cd QA/e2e && npm ci && npx playwright install chromium
 python3 iniciar-app-desacoplada.py --bd-limpia   # arranca el portal en http://localhost:5080 con base nueva (sesión propia)
+node semilla-cuentas-local.mjs          # crea qa.cajero y qa.lavador en la base limpia (los casos de EP-04 en adelante los usan)
 npm run verificar-locators             # comprueba el catálogo contra la app (con base limpia)
 npm run e2e                            # genera los tests desde los .feature y los ejecuta
 QA_TAGS='@EP-05 and @automatizable' npm run e2e   # solo un ciclo
@@ -136,3 +138,15 @@ Los `.feature` de EP-13 siguen con `@pendiente-ui` (como EP-07 a EP-11): se ejec
 - Las pruebas bloquean las fuentes de Google: sin Material Symbols los íconos salen como texto y pueden ensanchar tablas (ver SCRUM-805).
 - HU-83 (DSH-08) tiene pasos propios. Los pasos de gráficos esperan a que termine la animación de entrada de Chart.js antes de medir o pasar el
   puntero (a medio animar la dona se ve cortada). Un paso de gráfico aún sin automatizar omite el caso (`pasoPendiente`), nunca pasa en vacío.
+
+## Regresión (`@regression`)
+
+Los casos de EP-01 a EP-11 que sirven como regresión llevan la etiqueta `@regression` en su `.feature`, la etiqueta `regression` en Jira (los casos de QAlity son incidencias de Jira, así que la misma etiqueta sirve en QAlity: filtre por `labels = regression`) y se ejecutan solos con:
+
+```bash
+cd QA/e2e
+QA_TAGS='@regression' npm run e2e                                  # local (base limpia, ./iniciar-app.sh --bd-limpia)
+QA_TAGS='@regression' ./correr-release.sh                          # release (perfil con cuentas reales, ver arriba)
+```
+
+Criterio para etiquetar (2026-11-29): caso automatizado de tipo positivo, de permisos, de seguridad, de transición de estados o de concurrencia, que pasó **todos sus ejemplos** en local y en release en la misma corrida y que no depende de datos que solo existen en local (`@bd-limpia`, `@verificacion-bd`, `@precondicion-bd`, `@tecnico`) ni crea registros con nombre fijo que fallan al repetirse. Se mantienen las demás etiquetas; solo se añade `@regression`. Detalle de la corrida: `qality/registro-ejecucion-2026-11-29-regresion.tsv`.

@@ -8,7 +8,7 @@ Feature: HU-37 Solicitar cancelación de una factura
     And existe el producto "Sol HU37" con precio "100.00", existencias "100" y exento "no"
     And existe el usuario "cajero_hu37" de nombre "Cajero HU37" con rol "Cajero" y contraseña "Clave-QA-2026"
 
-  @CP-HU37-01 @CA-1 @CA-2 @positivo @transicion-estados @automatizable
+  @CP-HU37-01 @CA-1 @CA-2 @positivo @transicion-estados @automatizable @regression
   Scenario: CP-HU37-01 La solicitud llega a la bandeja del administrador y la factura pasa a Cancelación solicitada
     Given existe la factura generada "F-SOL" para el cliente "Sol HU37" con 1 unidad del producto "Sol HU37" pagada con "Efectivo"
     And inicié sesión como "cajero_hu37" con contraseña "Clave-QA-2026"
@@ -20,7 +20,7 @@ Feature: HU-37 Solicitar cancelación de una factura
     When inicio sesión como administrador y abro "Solicitudes de cancelación" desde el menú
     Then la lista incluye la factura "F-SOL" con el cliente "Sol HU37", total "RD$100.00" y solicitada por "cajero_hu37"
 
-  @CP-HU37-02 @CA-3 @transicion-estados @automatizable
+  @CP-HU37-02 @CA-3 @transicion-estados @automatizable @regression
   Scenario: CP-HU37-02 Si se rechaza la solicitud la factura vuelve a Generada
     Given existe la factura "F-REC" con la cancelación solicitada por "cajero_hu37"
     When el administrador rechaza la solicitud de "F-REC"
@@ -45,7 +45,7 @@ Feature: HU-37 Solicitar cancelación de una factura
     When envío directamente al servidor la solicitud de cancelación de "F-DOS"
     Then veo el error "Esta factura ya tiene una solicitud de cancelación pendiente."
 
-  @CP-HU37-05 @codigo-fuente @negativo @permisos @automatizable
+  @CP-HU37-05 @codigo-fuente @negativo @permisos @automatizable @regression
   Scenario: CP-HU37-05 El administrador no solicita cancelaciones, cancela directamente
     Given existe la factura generada "F-ADM" con 1 unidad del producto "Sol HU37"
     And inicié sesión como administrador

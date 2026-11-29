@@ -1,0 +1,3365 @@
+{
+ "/Portal/Administrador": {
+  "titulo": "Panel de administración",
+  "texto": "Panel de administración\n\nBienvenido, Bramdont Garcia. Tiene acceso a las opciones del administrador y del cajero.\n\nlock_open\nCaja abierta\npor cajero1 desde el 21/11/2026 21:40 · fondo inicial RD$ 1,000.00\nchevron_right\nhourglass_top\n1 solicitud de cancelación espera su decisión.\nchevron_right\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\npoint_of_sale\nPanel del cajero\nmanage_accounts\nUsuarios y roles\npayments\nTarifas y pagos\nlock_open\nCaja\nreceipt_long\nFacturar\ndescription\nFacturas\nblock\nSolicitudes de cancelación\ninventory_2\nAlmacén\nlocal_car_wash\nTipos de lavado\ndirections_car\nTipos de vehículo\nstorefront\nDatos del negocio",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Caja",
+   "/Facturas/Solicitudes",
+   "/Almacen?negativos=true",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Portal/Cajero": {
+  "titulo": "Panel del cajero",
+  "texto": "Panel del cajero\n\nBienvenido, Bramdont Garcia.\n\nlock_open\nCaja abierta\npor cajero1 desde el 21/11/2026 21:40 · fondo inicial RD$ 1,000.00\nchevron_right\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\npayments\nTarifas y pagos\nlock_open\nCaja\nreceipt_long\nFacturar\ndescription\nFacturas\ninventory_2\nAlmacén",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Caja",
+   "/Almacen?negativos=true",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Almacen"
+  ]
+ },
+ "/Usuarios": {
+  "titulo": "Usuarios y roles",
+  "texto": "Usuarios y roles\n\nCada cuenta tiene un único rol: administrador, cajero o lavador.\n\nperson_add\nCrear usuario\nTodos\nActivos\nInactivos\nFiltrar\nUSUARIO\tROL\tESTADO\tACCIONES\n\nA\nAlmacen HU19\n@cajero_hu19\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nA\nAna Admin HU01\n@admin_hu01_01\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nB\nBea HU01\n@cajero_hu01_4a\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nB\nBea HU01\n@cajero_hu01_4b\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nB\nBita HU06\n@cajero_hu06_05\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nB\nBloq HU04\n@cajero_hu04_05\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nB\nBramdont Garcia\n@bramdont\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCaja HU16\n@cajero_hu16_06\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCajero de Prueba\n@cajero.demo\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCajero HU33\n@cajero_hu33\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCajero1\n@cajero1\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCarla HU01\n@cajero_hu01_02\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCarlos Caja HU01\n@cajero_hu01_01\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCata HU01\n@cajero_hu01_07\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nG\nGen HU01\n@cajero_hu01_10\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nJ\nJose Garcia\n@admin\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador de Prueba Dos\n@lavador.demo2\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador de Prueba Uno\n@lavador.demo1\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador HU17\n@lavador_hu17_04\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador HU24\n@lavador_hu24_06\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador HU27\n@lavador_hu27\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador HU31\n@lavador_hu31\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLavador1\n@lavador1\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLimite HU02\n@lim_c8\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLimite HU02\n@abc\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLimite HU04\n@cajero_hu04_02\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLimite HU11\n@cajero_hu11_02\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLola HU06\n@lavador_hu06_03\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nL\nLuis Lava HU01\n@lavador_hu01_01\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nM\nMayus HU01\n@cajero_hu01_09\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nM\nMenu HU07\n@cajero_hu07_01\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nM\nMenu HU26\n@cajero_hu26_01\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nM\nMenu HU26\n@admin_hu26_01\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nO\nOlvido HU04\n@cajero_hu04_01\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nR\nRet HU01\n@cajero_hu01_11\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nR\nRol HU01\n@admin_hu01_05\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nR\nRol HU01\n@cajero_hu01_05\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nR\nRol HU01\n@lavador_hu01_05\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nR\nRol HU22\n@cajero_hu22_03\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nR\nRol HU22\n@admin_hu22_03\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nS\nSin Permiso\n@cajero_hu02_08\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nS\nSin Permiso\n@lavador_hu02_08\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nS\nSin Permiso HU09\n@cajero_hu09_03\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nS\nSin Permiso HU09\n@lavador_hu09_03\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nS\nSin Permiso HU10\n@cajero_hu10_03\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nS\nSin Permiso HU10\n@lavador_hu10_03\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@cajero_hu07_5a\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@cajero_hu07_5b\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@cajero_hu07_5c\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@cajero_hu07_5d\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@cajero_hu07_5e\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@cajero_hu07_5f\n\tCAJERO\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@lavador_hu07_5g\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@lavador_hu07_5h\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@lavador_hu07_5i\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@lavador_hu07_5j\n\tLAVADOR\t\nACTIVO\t\nedit\nEditar\n\n\nU\nUrl HU07\n@admin_hu07_5k\n\tADMINISTRADOR\t\nACTIVO\t\nedit\nEditar\n\n\nC\nCiro HU01\n@cajero_hu01_03\n\tCAJERO\t\nINACTIVO\t\nedit\nEditar\nhow_to_reg\nReactivar\n\nMostrando 58 usuario(s).",
+  "tablas": [
+   {
+    "cab": [
+     "USUARIO",
+     "ROL",
+     "ESTADO",
+     "ACCIONES"
+    ],
+    "filas": [
+     [
+      "A Almacen HU19 @cajero_hu19",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "A Ana Admin HU01 @admin_hu01_01",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "B Bea HU01 @cajero_hu01_4a",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "B Bea HU01 @cajero_hu01_4b",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "B Bita HU06 @cajero_hu06_05",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "B Bloq HU04 @cajero_hu04_05",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "B Bramdont Garcia @bramdont",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Caja HU16 @cajero_hu16_06",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Cajero de Prueba @cajero.demo",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Cajero HU33 @cajero_hu33",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Cajero1 @cajero1",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Carla HU01 @cajero_hu01_02",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Carlos Caja HU01 @cajero_hu01_01",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Cata HU01 @cajero_hu01_07",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "G Gen HU01 @cajero_hu01_10",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "J Jose Garcia @admin",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador de Prueba Dos @lavador.demo2",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador de Prueba Uno @lavador.demo1",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador HU17 @lavador_hu17_04",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador HU24 @lavador_hu24_06",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador HU27 @lavador_hu27",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador HU31 @lavador_hu31",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lavador1 @lavador1",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Limite HU02 @lim_c8",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Limite HU02 @abc",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Limite HU04 @cajero_hu04_02",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Limite HU11 @cajero_hu11_02",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Lola HU06 @lavador_hu06_03",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "L Luis Lava HU01 @lavador_hu01_01",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "M Mayus HU01 @cajero_hu01_09",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "M Menu HU07 @cajero_hu07_01",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "M Menu HU26 @cajero_hu26_01",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "M Menu HU26 @admin_hu26_01",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "O Olvido HU04 @cajero_hu04_01",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "R Ret HU01 @cajero_hu01_11",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "R Rol HU01 @admin_hu01_05",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "R Rol HU01 @cajero_hu01_05",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "R Rol HU01 @lavador_hu01_05",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "R Rol HU22 @cajero_hu22_03",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "R Rol HU22 @admin_hu22_03",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "S Sin Permiso @cajero_hu02_08",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "S Sin Permiso @lavador_hu02_08",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "S Sin Permiso HU09 @cajero_hu09_03",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "S Sin Permiso HU09 @lavador_hu09_03",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "S Sin Permiso HU10 @cajero_hu10_03",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "S Sin Permiso HU10 @lavador_hu10_03",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @cajero_hu07_5a",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @cajero_hu07_5b",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @cajero_hu07_5c",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @cajero_hu07_5d",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @cajero_hu07_5e",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @cajero_hu07_5f",
+      "CAJERO",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @lavador_hu07_5g",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @lavador_hu07_5h",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @lavador_hu07_5i",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @lavador_hu07_5j",
+      "LAVADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "U Url HU07 @admin_hu07_5k",
+      "ADMINISTRADOR",
+      "ACTIVO",
+      "edit Editar"
+     ],
+     [
+      "C Ciro HU01 @cajero_hu01_03",
+      "CAJERO",
+      "INACTIVO",
+      "edit Editar how_to_reg Reactivar"
+     ]
+    ]
+   }
+  ],
+  "selects": [
+   {
+    "etiqueta": "Estado",
+    "opciones": [
+     "Todos",
+     "Activos",
+     "Inactivos"
+    ]
+   }
+  ],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Usuarios/Crear",
+   "/Usuarios/Editar?id=50",
+   "/Usuarios/Editar?id=8",
+   "/Usuarios/Editar?id=13",
+   "/Usuarios/Editar?id=14",
+   "/Usuarios/Editar?id=30",
+   "/Usuarios/Editar?id=28",
+   "/Usuarios/Editar?id=5",
+   "/Usuarios/Editar?id=48",
+   "/Usuarios/Editar?id=2",
+   "/Usuarios/Editar?id=58",
+   "/Usuarios/Editar?id=6",
+   "/Usuarios/Editar?id=11",
+   "/Usuarios/Editar?id=9",
+   "/Usuarios/Editar?id=18",
+   "/Usuarios/Editar?id=20",
+   "/Usuarios/Editar?id=1",
+   "/Usuarios/Editar?id=4",
+   "/Usuarios/Editar?id=3",
+   "/Usuarios/Editar?id=49",
+   "/Usuarios/Editar?id=53",
+   "/Usuarios/Editar?id=56",
+   "/Usuarios/Editar?id=57",
+   "/Usuarios/Editar?id=7",
+   "/Usuarios/Editar?id=22",
+   "/Usuarios/Editar?id=23",
+   "/Usuarios/Editar?id=27",
+   "/Usuarios/Editar?id=47",
+   "/Usuarios/Editar?id=29",
+   "/Usuarios/Editar?id=10",
+   "/Usuarios/Editar?id=19",
+   "/Usuarios/Editar?id=31",
+   "/Usuarios/Editar?id=54",
+   "/Usuarios/Editar?id=55",
+   "/Usuarios/Editar?id=26",
+   "/Usuarios/Editar?id=21",
+   "/Usuarios/Editar?id=15",
+   "/Usuarios/Editar?id=16",
+   "/Usuarios/Editar?id=17",
+   "/Usuarios/Editar?id=51",
+   "/Usuarios/Editar?id=52",
+   "/Usuarios/Editar?id=24",
+   "/Usuarios/Editar?id=25",
+   "/Usuarios/Editar?id=43",
+   "/Usuarios/Editar?id=44",
+   "/Usuarios/Editar?id=45",
+   "/Usuarios/Editar?id=46",
+   "/Usuarios/Editar?id=32",
+   "/Usuarios/Editar?id=33",
+   "/Usuarios/Editar?id=34",
+   "/Usuarios/Editar?id=35",
+   "/Usuarios/Editar?id=36",
+   "/Usuarios/Editar?id=37",
+   "/Usuarios/Editar?id=38",
+   "/Usuarios/Editar?id=39",
+   "/Usuarios/Editar?id=40",
+   "/Usuarios/Editar?id=41",
+   "/Usuarios/Editar?id=42",
+   "/Usuarios/Editar?id=12"
+  ]
+ },
+ "/Catalogos/Tarifas": {
+  "titulo": "Tarifas y pagos",
+  "texto": "Tarifas y pagos\n\nCada combinación de tipo de lavado y tipo de vehículo tiene una tarifa (precio fijo en RD$, sin impuestos ni descuentos) y un valor de pago al lavador. Como administrador también puede modificar los valores ya registrados.\n\nMostrar solo combinaciones incompletas\nTIPO DE LAVADO\tTIPO DE VEHÍCULO\tTARIFA (RD$)\tPAGO AL LAVADOR (RD$)\tESTADO\nSencillo\tMotor\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tCarro\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tCamión\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tAutobús\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nSencillo\tCarro HU27\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nSencillo\tCarro HU31\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tMotor\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tCarro\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tCamión\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tAutobús\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nProfundo\tCarro HU27\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nProfundo\tCarro HU31\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tMotor\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tCarro\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tCamión\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tAutobús\t\nGuardar\n\t\nGuardar\n\t\nCOMPLETA\nEspecial\tLim HU11 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 b\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 d\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tLim HU11 e\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tVLim HU13 a\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tVLim HU13 c\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO\nEspecial\tCarro HU27\t\nGuardar\n\t\nRegistrar\n\tFALTA: VALOR DE PAGO\nEspecial\tCarro HU31\t\nRegistrar\n\t\nRegistrar\n\tFALTA: TARIFA Y VALOR DE PAGO",
+  "tablas": [
+   {
+    "cab": [
+     "TIPO DE LAVADO",
+     "TIPO DE VEHÍCULO",
+     "TARIFA (RD$)",
+     "PAGO AL LAVADOR (RD$)",
+     "ESTADO"
+    ],
+    "filas": [
+     [
+      "Sencillo",
+      "Motor",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Sencillo",
+      "Carro",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Sencillo",
+      "Camión",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Sencillo",
+      "Autobús",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Sencillo",
+      "Lim HU11 a",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "Lim HU11 b",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "Lim HU11 c",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "Lim HU11 d",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "Lim HU11 e",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "VLim HU13 a",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "VLim HU13 c",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Sencillo",
+      "Carro HU27",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Sencillo",
+      "Carro HU31",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Profundo",
+      "Motor",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Profundo",
+      "Carro",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Profundo",
+      "Camión",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Profundo",
+      "Autobús",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Profundo",
+      "Lim HU11 a",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "Lim HU11 b",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "Lim HU11 c",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "Lim HU11 d",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "Lim HU11 e",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "VLim HU13 a",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "VLim HU13 c",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Profundo",
+      "Carro HU27",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Profundo",
+      "Carro HU31",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Motor",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Especial",
+      "Carro",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Especial",
+      "Camión",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Especial",
+      "Autobús",
+      "Guardar",
+      "Guardar",
+      "COMPLETA"
+     ],
+     [
+      "Especial",
+      "Lim HU11 a",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Lim HU11 b",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Lim HU11 c",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Lim HU11 d",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Lim HU11 e",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "VLim HU13 a",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "VLim HU13 c",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Carro HU27",
+      "Guardar",
+      "Registrar",
+      "FALTA: VALOR DE PAGO"
+     ],
+     [
+      "Especial",
+      "Carro HU31",
+      "Registrar",
+      "Registrar",
+      "FALTA: TARIFA Y VALOR DE PAGO"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Caja": {
+  "titulo": "Caja",
+  "texto": "Caja\n\nToda factura pertenece a una apertura de caja. Solo puede haber una abierta a la vez, y la siguiente se abre cuando se envía el cierre de la actual.\n\nlock_open\nCaja abierta\nABIERTA\nAbierta el\n21/11/2026 21:40\nAbierta por\ncajero1\nFondo inicial\nRD$ 1,000.00\n\nEl cajero y el administrador facturan sobre esta misma apertura.",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Facturar": {
+  "titulo": "Facturar",
+  "texto": "Facturar\n\nAgregue lavadas y productos, elija el método de pago y genere la factura. El cajero y el administrador facturan sobre la misma apertura de caja.\n\nDatos de la factura\nFecha y hora\n\n22/11/2026 07:42\n\nCliente (opcional)\nLavadas\nTipo de lavado\nSencillo\nProfundo\nEspecial\nTipo de vehículo\n— Seleccione —\nMotor\nCarro\nCamión\nAutobús\nLim HU11 a\nLim HU11 b\nLim HU11 c\nLim HU11 d\nLim HU11 e\nVLim HU13 a\nVLim HU13 c\nCarro HU27\nCarro HU31\nPlaca (opcional)\nLavador\n— Seleccione —\nLavador de Prueba Dos\nLavador de Prueba Uno\nLavador HU17\nLavador HU24\nLavador HU27\nLavador HU31\nLavador1\nLola HU06\nLuis Lava HU01\nRol HU01\nSin Permiso\nSin Permiso HU09\nSin Permiso HU10\nUrl HU07\nUrl HU07\nUrl HU07\nUrl HU07\nadd\nAgregar lavada\n\nAún no hay lavadas. Puede facturar solo productos.\n\nProductos\nProducto\n— Seleccione —\nAgua 500 ml · RD$ 35.00 · existencias 45\nAmbientador · RD$ 150.00 · existencias 18\nCant HU19 · RD$ 40.00 · existencias 1\nCera líquida · RD$ 350.00 · existencias 20\nDiag 40141 · RD$ 10.00 · existencias 5\nDiag 40141b · RD$ 10.00 · existencias 5\nPrec HU18 e · RD$ 0.01 · existencias 0\nPrec HU18 f · RD$ 9,999,999.99 · existencias 0\nRol HU22 · RD$ 20.00 · existencias 1\nSal HU19 a · RD$ 10.00 · existencias 0\nSal HU19 b · RD$ 10.00 · existencias 5\nSal HU19 c · RD$ 10.00 · existencias -2\nShampoo para autos · RD$ 250.00 · existencias 40\nSinMotivo HU19 · RD$ 40.00 · existencias 10\nToalla de microfibra · RD$ 200.00 · existencias 51\nUNICO hu18 · RD$ 10.00 · existencias 0\nVacio HU22 · RD$ 20.00 · existencias 0\nCantidad\nadd\nAgregar producto\n\nAún no hay productos.\n\nPago\nMétodo de pago\nEfectivo\nTarjeta\nTransferencia\nReferencia (opcional, solo tarjeta o transferencia)\nAplicar ITBIS (18 %)\nTotales\nSubtotal\nRD$ 0.00\nITBIS (no aplicado)\nRD$ 0.00\nTotal\nRD$ 0.00\ncalculate\nActualizar totales\nreceipt_long\nGenerar factura",
+  "tablas": [],
+  "selects": [
+   {
+    "etiqueta": "NuevoLavadoId",
+    "opciones": [
+     "Sencillo",
+     "Profundo",
+     "Especial"
+    ]
+   },
+   {
+    "etiqueta": "NuevoVehiculoId",
+    "opciones": [
+     "— Seleccione —",
+     "Motor",
+     "Carro",
+     "Camión",
+     "Autobús",
+     "Lim HU11 a",
+     "Lim HU11 b",
+     "Lim HU11 c",
+     "Lim HU11 d",
+     "Lim HU11 e",
+     "VLim HU13 a",
+     "VLim HU13 c",
+     "Carro HU27",
+     "Carro HU31"
+    ]
+   },
+   {
+    "etiqueta": "NuevoLavadorId",
+    "opciones": [
+     "— Seleccione —",
+     "Lavador de Prueba Dos",
+     "Lavador de Prueba Uno",
+     "Lavador HU17",
+     "Lavador HU24",
+     "Lavador HU27",
+     "Lavador HU31",
+     "Lavador1",
+     "Lola HU06",
+     "Luis Lava HU01",
+     "Rol HU01",
+     "Sin Permiso",
+     "Sin Permiso HU09",
+     "Sin Permiso HU10",
+     "Url HU07",
+     "Url HU07",
+     "Url HU07",
+     "Url HU07"
+    ]
+   },
+   {
+    "etiqueta": "NuevoProductoId",
+    "opciones": [
+     "— Seleccione —",
+     "Agua 500 ml · RD$ 35.00 · existencias 45",
+     "Ambientador · RD$ 150.00 · existencias 18",
+     "Cant HU19 · RD$ 40.00 · existencias 1",
+     "Cera líquida · RD$ 350.00 · existencias 20",
+     "Diag 40141 · RD$ 10.00 · existencias 5",
+     "Diag 40141b · RD$ 10.00 · existencias 5",
+     "Prec HU18 e · RD$ 0.01 · existencias 0",
+     "Prec HU18 f · RD$ 9,999,999.99 · existencias 0",
+     "Rol HU22 · RD$ 20.00 · existencias 1",
+     "Sal HU19 a · RD$ 10.00 · existencias 0",
+     "Sal HU19 b · RD$ 10.00 · existencias 5",
+     "Sal HU19 c · RD$ 10.00 · existencias -2",
+     "Shampoo para autos · RD$ 250.00 · existencias 40",
+     "SinMotivo HU19 · RD$ 40.00 · existencias 10",
+     "Toalla de microfibra · RD$ 200.00 · existencias 51",
+     "UNICO hu18 · RD$ 10.00 · existencias 0",
+     "Vacio HU22 · RD$ 20.00 · existencias 0"
+    ]
+   },
+   {
+    "etiqueta": "Metodo",
+    "opciones": [
+     "Efectivo",
+     "Tarjeta",
+     "Transferencia"
+    ]
+   }
+  ],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Facturas": {
+  "titulo": "Facturas",
+  "texto": "Facturas\n\nConsulte las facturas generadas, imprímalas o reimprímalas. Una factura generada no se puede editar.\n\nreceipt_long\nNueva factura\nNúmero\nDesde\nHasta\nsearch\nBuscar\nLimpiar\nNÚMERO\tFECHA\tCLIENTE\tTOTAL\tPAGO\tESTADO\t\n00000006\t22/11/2026 07:19\tCliente general\tRD$ 20.00\tEfectivo\tGENERADA\tVer Imprimir\n00000005\t21/11/2026 22:00\tFulani 2\tRD$ 354.00\tEfectivo\tGENERADA\tVer Imprimir\n00000004\t21/11/2026 21:48\tCliente general\tRD$ 35.00\tEfectivo\tCANCELACIÓN SOLICITADA\tVer Imprimir\n00000003\t21/11/2026 21:47\tCliente general\tRD$ 1,385.00\tEfectivo\tGENERADA\tVer Imprimir\n00000002\t21/11/2026 21:46\tCliente general\tRD$ 600.00\tEfectivo\tGENERADA\tVer Imprimir\n00000001\t21/11/2026 21:42\tFulano\tRD$ 1,185.00\tEfectivo\tGENERADA\tVer Imprimir",
+  "tablas": [
+   {
+    "cab": [
+     "NÚMERO",
+     "FECHA",
+     "CLIENTE",
+     "TOTAL",
+     "PAGO",
+     "ESTADO",
+     ""
+    ],
+    "filas": [
+     [
+      "00000006",
+      "22/11/2026 07:19",
+      "Cliente general",
+      "RD$ 20.00",
+      "Efectivo",
+      "GENERADA",
+      "Ver Imprimir"
+     ],
+     [
+      "00000005",
+      "21/11/2026 22:00",
+      "Fulani 2",
+      "RD$ 354.00",
+      "Efectivo",
+      "GENERADA",
+      "Ver Imprimir"
+     ],
+     [
+      "00000004",
+      "21/11/2026 21:48",
+      "Cliente general",
+      "RD$ 35.00",
+      "Efectivo",
+      "CANCELACIÓN SOLICITADA",
+      "Ver Imprimir"
+     ],
+     [
+      "00000003",
+      "21/11/2026 21:47",
+      "Cliente general",
+      "RD$ 1,385.00",
+      "Efectivo",
+      "GENERADA",
+      "Ver Imprimir"
+     ],
+     [
+      "00000002",
+      "21/11/2026 21:46",
+      "Cliente general",
+      "RD$ 600.00",
+      "Efectivo",
+      "GENERADA",
+      "Ver Imprimir"
+     ],
+     [
+      "00000001",
+      "21/11/2026 21:42",
+      "Fulano",
+      "RD$ 1,185.00",
+      "Efectivo",
+      "GENERADA",
+      "Ver Imprimir"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Detalle/6",
+   "/Facturas/Imprimir/6",
+   "/Facturas/Detalle/5",
+   "/Facturas/Imprimir/5",
+   "/Facturas/Detalle/4",
+   "/Facturas/Imprimir/4",
+   "/Facturas/Detalle/3",
+   "/Facturas/Imprimir/3",
+   "/Facturas/Detalle/2",
+   "/Facturas/Imprimir/2",
+   "/Facturas/Detalle/1",
+   "/Facturas/Imprimir/1"
+  ]
+ },
+ "/Facturas/Solicitudes": {
+  "titulo": "Solicitudes de cancelación",
+  "texto": "Solicitudes de cancelación\n\nFacturas que el cajero pidió cancelar. Abra cada una para aprobarla, con un motivo, o rechazarla.\n\nFACTURA\tCLIENTE\tTOTAL\tSOLICITADA POR\tFECHA\t\n00000004\tCliente general\tRD$ 35.00\tcajero1\t21/11/2026 21:48\tRevisar",
+  "tablas": [
+   {
+    "cab": [
+     "FACTURA",
+     "CLIENTE",
+     "TOTAL",
+     "SOLICITADA POR",
+     "FECHA",
+     ""
+    ],
+    "filas": [
+     [
+      "00000004",
+      "Cliente general",
+      "RD$ 35.00",
+      "cajero1",
+      "21/11/2026 21:48",
+      "Revisar"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas/Detalle/4"
+  ]
+ },
+ "/Almacen": {
+  "titulo": "Almacén",
+  "texto": "Almacén\n\nProductos que se venden en las facturas, con su precio base (RD$, sin impuestos) y sus existencias.\n\nadd\nNuevo producto\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\nMostrar solo productos con existencias negativas\nPRODUCTO\tPRECIO BASE\tEXISTENCIAS\tITBIS\tESTADO\tACCIONES\nAgua 500 ml\tRD$ 35.00\t45\tExento\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nAmbientador\tRD$ 150.00\t18\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nCant HU19\tRD$ 40.00\t1\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nCera líquida\tRD$ 350.00\t20\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nDiag 40141\tRD$ 10.00\t5\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nDiag 40141b\tRD$ 10.00\t5\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nPrec HU18 e\tRD$ 0.01\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nPrec HU18 f\tRD$ 9,999,999.99\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nRol HU22\tRD$ 20.00\t1\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nSal HU19 a\tRD$ 10.00\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nSal HU19 b\tRD$ 10.00\t5\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nSal HU19 c\tRD$ 10.00\twarning -2\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nShampoo para autos\tRD$ 250.00\t40\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nSinMotivo HU19\tRD$ 40.00\t10\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nToalla de microfibra\tRD$ 200.00\t51\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nUNICO hu18\tRD$ 10.00\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja\n\nVacio HU22\tRD$ 20.00\t0\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja",
+  "tablas": [
+   {
+    "cab": [
+     "PRODUCTO",
+     "PRECIO BASE",
+     "EXISTENCIAS",
+     "ITBIS",
+     "ESTADO",
+     "ACCIONES"
+    ],
+    "filas": [
+     [
+      "Agua 500 ml",
+      "RD$ 35.00",
+      "45",
+      "Exento",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Ambientador",
+      "RD$ 150.00",
+      "18",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Cant HU19",
+      "RD$ 40.00",
+      "1",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Cera líquida",
+      "RD$ 350.00",
+      "20",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Diag 40141",
+      "RD$ 10.00",
+      "5",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Diag 40141b",
+      "RD$ 10.00",
+      "5",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Prec HU18 e",
+      "RD$ 0.01",
+      "0",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Prec HU18 f",
+      "RD$ 9,999,999.99",
+      "0",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Rol HU22",
+      "RD$ 20.00",
+      "1",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Sal HU19 a",
+      "RD$ 10.00",
+      "0",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Sal HU19 b",
+      "RD$ 10.00",
+      "5",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Sal HU19 c",
+      "RD$ 10.00",
+      "warning -2",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Shampoo para autos",
+      "RD$ 250.00",
+      "40",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "SinMotivo HU19",
+      "RD$ 40.00",
+      "10",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Toalla de microfibra",
+      "RD$ 200.00",
+      "51",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "UNICO hu18",
+      "RD$ 10.00",
+      "0",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ],
+     [
+      "Vacio HU22",
+      "RD$ 20.00",
+      "0",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen/Crear",
+   "/Almacen?negativos=true",
+   "/Almacen/Movimiento/5",
+   "/Almacen/Historial/5",
+   "/Almacen/Editar/5",
+   "/Almacen/Movimiento/1",
+   "/Almacen/Historial/1",
+   "/Almacen/Editar/1",
+   "/Almacen/Movimiento/13",
+   "/Almacen/Historial/13",
+   "/Almacen/Editar/13",
+   "/Almacen/Movimiento/2",
+   "/Almacen/Historial/2",
+   "/Almacen/Editar/2",
+   "/Almacen/Movimiento/9",
+   "/Almacen/Historial/9",
+   "/Almacen/Editar/9",
+   "/Almacen/Movimiento/10",
+   "/Almacen/Historial/10",
+   "/Almacen/Editar/10",
+   "/Almacen/Movimiento/6",
+   "/Almacen/Historial/6",
+   "/Almacen/Editar/6",
+   "/Almacen/Movimiento/7",
+   "/Almacen/Historial/7",
+   "/Almacen/Editar/7",
+   "/Almacen/Movimiento/12",
+   "/Almacen/Historial/12",
+   "/Almacen/Editar/12",
+   "/Almacen/Movimiento/15",
+   "/Almacen/Historial/15",
+   "/Almacen/Editar/15",
+   "/Almacen/Movimiento/16",
+   "/Almacen/Historial/16",
+   "/Almacen/Editar/16",
+   "/Almacen/Movimiento/17",
+   "/Almacen/Historial/17",
+   "/Almacen/Editar/17",
+   "/Almacen/Movimiento/3",
+   "/Almacen/Historial/3",
+   "/Almacen/Editar/3",
+   "/Almacen/Movimiento/11",
+   "/Almacen/Historial/11",
+   "/Almacen/Editar/11",
+   "/Almacen/Movimiento/4",
+   "/Almacen/Historial/4",
+   "/Almacen/Editar/4",
+   "/Almacen/Movimiento/8",
+   "/Almacen/Historial/8",
+   "/Almacen/Editar/8",
+   "/Almacen/Movimiento/14",
+   "/Almacen/Historial/14",
+   "/Almacen/Editar/14"
+  ]
+ },
+ "/Catalogos/Tipos/lavado": {
+  "titulo": "Tipos de lavado",
+  "texto": "Tipos de lavado\n\nCree y modifique los servicios de lavado; puede marcar los que están exentos de ITBIS. Cada tipo nuevo genera combinaciones que necesitan tarifa y valor de pago.\n\nCrear tipo de lavado\nNombre *\nExento de ITBIS\nadd\nCrear\nExento de ITBIS\nPOR DEFECTO\nsave\nGuardar\nExento de ITBIS\nsave\nGuardar\nExento de ITBIS\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Catalogos/Tipos/vehiculo": {
+  "titulo": "Tipos de vehículo",
+  "texto": "Tipos de vehículo\n\nCree y modifique los tipos de vehículo sobre los que se cobra. Cada tipo nuevo genera combinaciones que necesitan tarifa y valor de pago.\n\nCrear tipo de vehículo\nNombre *\nadd\nCrear\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Catalogos/Negocio": {
+  "titulo": "Datos del negocio",
+  "texto": "Datos del negocio\n\nEl logo, la dirección y el RNC aparecen en las facturas impresas. Hay un único registro.\n\nLogo\nimage\nPNG o JPG, hasta 2 MB. Si no elige archivo se conserva el actual.\nDirección\nRNC\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio"
+  ]
+ },
+ "/Almacen?negativos=true": {
+  "titulo": "Almacén",
+  "texto": "Almacén\n\nProductos que se venden en las facturas, con su precio base (RD$, sin impuestos) y sus existencias.\n\nadd\nNuevo producto\nwarning\n1 producto tiene existencias negativas: registre las entradas que faltan.\nchevron_right\nMostrar solo productos con existencias negativas\nPRODUCTO\tPRECIO BASE\tEXISTENCIAS\tITBIS\tESTADO\tACCIONES\nSal HU19 c\tRD$ 10.00\twarning -2\tGravado\t\nACTIVO\t\nMovimiento\nHistorial\nEditar\nDar de baja",
+  "tablas": [
+   {
+    "cab": [
+     "PRODUCTO",
+     "PRECIO BASE",
+     "EXISTENCIAS",
+     "ITBIS",
+     "ESTADO",
+     "ACCIONES"
+    ],
+    "filas": [
+     [
+      "Sal HU19 c",
+      "RD$ 10.00",
+      "warning -2",
+      "Gravado",
+      "ACTIVO",
+      "Movimiento Historial Editar Dar de baja"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen/Crear",
+   "/Almacen?negativos=true",
+   "/Almacen/Movimiento/17",
+   "/Almacen/Historial/17",
+   "/Almacen/Editar/17"
+  ]
+ },
+ "/Usuarios/Crear": {
+  "titulo": "Crear usuario",
+  "texto": "arrow_back\nVolver a usuarios\nCrear usuario\n\nLa cuenta se crea activa y con un único rol.\n\nNombre completo *\nNombre de usuario único *\nContraseña *\nMínimo 8 caracteres.\nRol *\nadmin_panel_settings\nAdministrador\nControl total\npoint_of_sale\nCajero\nCaja y facturación\nlocal_car_wash\nLavador\nPortal del lavador\nCancelar\nsave\nGuardar usuario",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Usuarios",
+   "/Usuarios"
+  ]
+ },
+ "/Facturas/Detalle/6": {
+  "titulo": "Factura 00000006",
+  "texto": "arrow_back\nFacturas\nFactura 00000006\n\n22/11/2026 07:19 · atendió Bramdont Garcia · apertura de caja n.º 1\n\nprint\nImprimir (80 mm)\nprint\nImprimir (carta)\nCancelar esta factura (motivo obligatorio)\n\nRegresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.\n\nblock\nCancelar factura\nCliente\nCliente general\nEstado\nGenerada\nMétodo de pago\nEfectivo\nReferencia\n—\nDESCRIPCIÓN\tLAVADOR\tCANT.\tPRECIO BASE\tITBIS\nSal HU19 c\t—\t2\tRD$ 10.00\tRD$ 0.00\nSubtotal\nRD$ 20.00\nITBIS (no aplicado)\nRD$ 0.00\nTotal\nRD$ 20.00\n\nEsta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.",
+  "tablas": [
+   {
+    "cab": [
+     "DESCRIPCIÓN",
+     "LAVADOR",
+     "CANT.",
+     "PRECIO BASE",
+     "ITBIS"
+    ],
+    "filas": [
+     [
+      "Sal HU19 c",
+      "—",
+      "2",
+      "RD$ 10.00",
+      "RD$ 0.00"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas",
+   "/Facturas/Imprimir/6?formato=termico",
+   "/Facturas/Imprimir/6?formato=carta"
+  ]
+ },
+ "/Facturas/Detalle/5": {
+  "titulo": "Factura 00000005",
+  "texto": "arrow_back\nFacturas\nFactura 00000005\n\n21/11/2026 22:00 · atendió Jose Garcia · apertura de caja n.º 1\n\nprint\nImprimir (80 mm)\nprint\nImprimir (carta)\nCancelar esta factura (motivo obligatorio)\n\nRegresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.\n\nblock\nCancelar factura\nCliente\nFulani 2\nEstado\nGenerada\nMétodo de pago\nEfectivo\nReferencia\n—\nDESCRIPCIÓN\tLAVADOR\tCANT.\tPRECIO BASE\tITBIS\nLavado Sencillo — Carro\tLavador1\t1\tRD$ 300.00\tRD$ 54.00\nSubtotal\nRD$ 300.00\nITBIS (18 %)\nRD$ 54.00\nTotal\nRD$ 354.00\n\nEsta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.",
+  "tablas": [
+   {
+    "cab": [
+     "DESCRIPCIÓN",
+     "LAVADOR",
+     "CANT.",
+     "PRECIO BASE",
+     "ITBIS"
+    ],
+    "filas": [
+     [
+      "Lavado Sencillo — Carro",
+      "Lavador1",
+      "1",
+      "RD$ 300.00",
+      "RD$ 54.00"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas",
+   "/Facturas/Imprimir/5?formato=termico",
+   "/Facturas/Imprimir/5?formato=carta"
+  ]
+ },
+ "/Facturas/Detalle/4": {
+  "titulo": "Factura 00000004",
+  "texto": "arrow_back\nFacturas\nFactura 00000004\n\n21/11/2026 21:48 · atendió Cajero1 · apertura de caja n.º 1\n\nprint\nImprimir (80 mm)\nprint\nImprimir (carta)\n\nhourglass_top\nCancelación solicitada\n\nSolicitada por cajero1 el 21/11/2026 21:48. Apruébela con un motivo o recházela.\n\nMotivo (obligatorio al aprobar)\ncheck\nAprobar y cancelar\nclose\nRechazar solicitud\nCliente\nCliente general\nEstado\nCancelación solicitada\nMétodo de pago\nEfectivo\nReferencia\n—\nDESCRIPCIÓN\tLAVADOR\tCANT.\tPRECIO BASE\tITBIS\nAgua 500 ml (exento)\t—\t1\tRD$ 35.00\tRD$ 0.00\nSubtotal\nRD$ 35.00\nITBIS (18 %)\nRD$ 0.00\nTotal\nRD$ 35.00\n\nEsta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.",
+  "tablas": [
+   {
+    "cab": [
+     "DESCRIPCIÓN",
+     "LAVADOR",
+     "CANT.",
+     "PRECIO BASE",
+     "ITBIS"
+    ],
+    "filas": [
+     [
+      "Agua 500 ml (exento)",
+      "—",
+      "1",
+      "RD$ 35.00",
+      "RD$ 0.00"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas",
+   "/Facturas/Imprimir/4?formato=termico",
+   "/Facturas/Imprimir/4?formato=carta"
+  ]
+ },
+ "/Facturas/Detalle/3": {
+  "titulo": "Factura 00000003",
+  "texto": "arrow_back\nFacturas\nFactura 00000003\n\n21/11/2026 21:47 · atendió Cajero1 · apertura de caja n.º 1\n\nprint\nImprimir (80 mm)\nprint\nImprimir (carta)\nCancelar esta factura (motivo obligatorio)\n\nRegresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.\n\nblock\nCancelar factura\nCliente\nCliente general\nEstado\nGenerada\nMétodo de pago\nEfectivo\nReferencia\n—\nDESCRIPCIÓN\tLAVADOR\tCANT.\tPRECIO BASE\tITBIS\nLavado Sencillo — Autobús\tLavador de Prueba Uno\t1\tRD$ 800.00\tRD$ 0.00\nAmbientador\t—\t2\tRD$ 150.00\tRD$ 0.00\nShampoo para autos\t—\t1\tRD$ 250.00\tRD$ 0.00\nAgua 500 ml (exento)\t—\t1\tRD$ 35.00\tRD$ 0.00\nSubtotal\nRD$ 1,385.00\nITBIS (no aplicado)\nRD$ 0.00\nTotal\nRD$ 1,385.00\n\nEsta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.",
+  "tablas": [
+   {
+    "cab": [
+     "DESCRIPCIÓN",
+     "LAVADOR",
+     "CANT.",
+     "PRECIO BASE",
+     "ITBIS"
+    ],
+    "filas": [
+     [
+      "Lavado Sencillo — Autobús",
+      "Lavador de Prueba Uno",
+      "1",
+      "RD$ 800.00",
+      "RD$ 0.00"
+     ],
+     [
+      "Ambientador",
+      "—",
+      "2",
+      "RD$ 150.00",
+      "RD$ 0.00"
+     ],
+     [
+      "Shampoo para autos",
+      "—",
+      "1",
+      "RD$ 250.00",
+      "RD$ 0.00"
+     ],
+     [
+      "Agua 500 ml (exento)",
+      "—",
+      "1",
+      "RD$ 35.00",
+      "RD$ 0.00"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas",
+   "/Facturas/Imprimir/3?formato=termico",
+   "/Facturas/Imprimir/3?formato=carta"
+  ]
+ },
+ "/Facturas/Detalle/2": {
+  "titulo": "Factura 00000002",
+  "texto": "arrow_back\nFacturas\nFactura 00000002\n\n21/11/2026 21:46 · atendió Cajero1 · apertura de caja n.º 1\n\nprint\nImprimir (80 mm)\nprint\nImprimir (carta)\nCancelar esta factura (motivo obligatorio)\n\nRegresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.\n\nblock\nCancelar factura\nCliente\nCliente general\nEstado\nGenerada\nMétodo de pago\nEfectivo\nReferencia\n—\nDESCRIPCIÓN\tLAVADOR\tCANT.\tPRECIO BASE\tITBIS\nLavado Sencillo — Camión · placa G1234567\tLavador1\t1\tRD$ 600.00\tRD$ 0.00\nSubtotal\nRD$ 600.00\nITBIS (no aplicado)\nRD$ 0.00\nTotal\nRD$ 600.00\n\nEsta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.",
+  "tablas": [
+   {
+    "cab": [
+     "DESCRIPCIÓN",
+     "LAVADOR",
+     "CANT.",
+     "PRECIO BASE",
+     "ITBIS"
+    ],
+    "filas": [
+     [
+      "Lavado Sencillo — Camión · placa G1234567",
+      "Lavador1",
+      "1",
+      "RD$ 600.00",
+      "RD$ 0.00"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas",
+   "/Facturas/Imprimir/2?formato=termico",
+   "/Facturas/Imprimir/2?formato=carta"
+  ]
+ },
+ "/Facturas/Detalle/1": {
+  "titulo": "Factura 00000001",
+  "texto": "arrow_back\nFacturas\nFactura 00000001\n\n21/11/2026 21:42 · atendió Cajero1 · apertura de caja n.º 1\n\nprint\nImprimir (80 mm)\nprint\nImprimir (carta)\nCancelar esta factura (motivo obligatorio)\n\nRegresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.\n\nblock\nCancelar factura\nCliente\nFulano\nEstado\nGenerada\nMétodo de pago\nEfectivo\nReferencia\n—\nDESCRIPCIÓN\tLAVADOR\tCANT.\tPRECIO BASE\tITBIS\nLavado Sencillo — Carro\tLavador1\t1\tRD$ 300.00\tRD$ 0.00\nLavado Especial — Carro · placa A12345678\tLavador de Prueba Uno\t1\tRD$ 600.00\tRD$ 0.00\nAgua 500 ml (exento)\t—\t1\tRD$ 35.00\tRD$ 0.00\nShampoo para autos\t—\t1\tRD$ 250.00\tRD$ 0.00\nSubtotal\nRD$ 1,185.00\nITBIS (no aplicado)\nRD$ 0.00\nTotal\nRD$ 1,185.00\n\nEsta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.",
+  "tablas": [
+   {
+    "cab": [
+     "DESCRIPCIÓN",
+     "LAVADOR",
+     "CANT.",
+     "PRECIO BASE",
+     "ITBIS"
+    ],
+    "filas": [
+     [
+      "Lavado Sencillo — Carro",
+      "Lavador1",
+      "1",
+      "RD$ 300.00",
+      "RD$ 0.00"
+     ],
+     [
+      "Lavado Especial — Carro · placa A12345678",
+      "Lavador de Prueba Uno",
+      "1",
+      "RD$ 600.00",
+      "RD$ 0.00"
+     ],
+     [
+      "Agua 500 ml (exento)",
+      "—",
+      "1",
+      "RD$ 35.00",
+      "RD$ 0.00"
+     ],
+     [
+      "Shampoo para autos",
+      "—",
+      "1",
+      "RD$ 250.00",
+      "RD$ 0.00"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Facturas",
+   "/Facturas/Imprimir/1?formato=termico",
+   "/Facturas/Imprimir/1?formato=carta"
+  ]
+ },
+ "/Almacen/Crear": {
+  "titulo": "Nuevo producto",
+  "texto": "arrow_back\nAlmacén\nNuevo producto\n\nLas existencias iniciales generan un movimiento de entrada. La marca de exento de ITBIS se define ahora; solo el administrador puede cambiarla después.\n\nNombre *\nPrecio base (RD$, sin impuestos) *\nExistencias iniciales\nExento de ITBIS\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/5": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Agua 500 ml» · existencias actuales: 45\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/5": {
+  "titulo": "Historial de «Agua 500 ml»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Agua 500 ml»\n\nExistencias actuales: 45\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n21/11/2026 21:48\tSALIDA\t−1\tVenta · factura 00000004\tVenta factura 00000004\tcajero1\n21/11/2026 21:47\tSALIDA\t−1\tVenta · factura 00000003\tVenta factura 00000003\tcajero1\n21/11/2026 21:42\tSALIDA\t−1\tVenta · factura 00000001\tVenta factura 00000001\tcajero1\n21/11/2026 21:23\tENTRADA\t+48\tExistencias iniciales\tExistencias iniciales\tsistema",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "21/11/2026 21:48",
+      "SALIDA",
+      "−1",
+      "Venta · factura 00000004",
+      "Venta factura 00000004",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:47",
+      "SALIDA",
+      "−1",
+      "Venta · factura 00000003",
+      "Venta factura 00000003",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:42",
+      "SALIDA",
+      "−1",
+      "Venta · factura 00000001",
+      "Venta factura 00000001",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:23",
+      "ENTRADA",
+      "+48",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "sistema"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/5",
+   "/Facturas/Detalle/4",
+   "/Facturas/Detalle/3",
+   "/Facturas/Detalle/1"
+  ]
+ },
+ "/Almacen/Editar/5": {
+  "titulo": "Editar «Agua 500 ml»",
+  "texto": "arrow_back\nAlmacén\nEditar «Agua 500 ml»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/1": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Ambientador» · existencias actuales: 18\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/1": {
+  "titulo": "Historial de «Ambientador»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Ambientador»\n\nExistencias actuales: 18\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n21/11/2026 21:47\tSALIDA\t−2\tVenta · factura 00000003\tVenta factura 00000003\tcajero1\n21/11/2026 21:23\tENTRADA\t+20\tExistencias iniciales\tExistencias iniciales\tsistema",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "21/11/2026 21:47",
+      "SALIDA",
+      "−2",
+      "Venta · factura 00000003",
+      "Venta factura 00000003",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:23",
+      "ENTRADA",
+      "+20",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "sistema"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/1",
+   "/Facturas/Detalle/3"
+  ]
+ },
+ "/Almacen/Editar/1": {
+  "titulo": "Editar «Ambientador»",
+  "texto": "arrow_back\nAlmacén\nEditar «Ambientador»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/13": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Cant HU19» · existencias actuales: 1\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/13": {
+  "titulo": "Historial de «Cant HU19»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Cant HU19»\n\nExistencias actuales: 1\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:18\tENTRADA\t+1\tManual\t—\tcajero_hu19",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:18",
+      "ENTRADA",
+      "+1",
+      "Manual",
+      "—",
+      "cajero_hu19"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/13"
+  ]
+ },
+ "/Almacen/Editar/13": {
+  "titulo": "Editar «Cant HU19»",
+  "texto": "arrow_back\nAlmacén\nEditar «Cant HU19»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/2": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Cera líquida» · existencias actuales: 20\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/2": {
+  "titulo": "Historial de «Cera líquida»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Cera líquida»\n\nExistencias actuales: 20\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n21/11/2026 21:44\tENTRADA\t+10\tManual\t—\tcajero1\n21/11/2026 21:23\tENTRADA\t+10\tExistencias iniciales\tExistencias iniciales\tsistema",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "21/11/2026 21:44",
+      "ENTRADA",
+      "+10",
+      "Manual",
+      "—",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:23",
+      "ENTRADA",
+      "+10",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "sistema"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/2"
+  ]
+ },
+ "/Almacen/Editar/2": {
+  "titulo": "Editar «Cera líquida»",
+  "texto": "arrow_back\nAlmacén\nEditar «Cera líquida»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/9": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Diag 40141» · existencias actuales: 5\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/9": {
+  "titulo": "Historial de «Diag 40141»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Diag 40141»\n\nExistencias actuales: 5\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:14\tENTRADA\t+5\tExistencias iniciales\tExistencias iniciales\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:14",
+      "ENTRADA",
+      "+5",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/9"
+  ]
+ },
+ "/Almacen/Editar/9": {
+  "titulo": "Editar «Diag 40141»",
+  "texto": "arrow_back\nAlmacén\nEditar «Diag 40141»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/10": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Diag 40141b» · existencias actuales: 5\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/10": {
+  "titulo": "Historial de «Diag 40141b»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Diag 40141b»\n\nExistencias actuales: 5\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:14\tENTRADA\t+5\tExistencias iniciales\tExistencias iniciales\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:14",
+      "ENTRADA",
+      "+5",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/10"
+  ]
+ },
+ "/Almacen/Editar/10": {
+  "titulo": "Editar «Diag 40141b»",
+  "texto": "arrow_back\nAlmacén\nEditar «Diag 40141b»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/6": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Prec HU18 e» · existencias actuales: 0\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/6": {
+  "titulo": "Historial de «Prec HU18 e»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Prec HU18 e»\n\nExistencias actuales: 0\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\nhistory\n\nEste producto aún no tiene movimientos.",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "history Este producto aún no tiene movimientos."
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/6"
+  ]
+ },
+ "/Almacen/Editar/6": {
+  "titulo": "Editar «Prec HU18 e»",
+  "texto": "arrow_back\nAlmacén\nEditar «Prec HU18 e»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/7": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Prec HU18 f» · existencias actuales: 0\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/7": {
+  "titulo": "Historial de «Prec HU18 f»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Prec HU18 f»\n\nExistencias actuales: 0\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\nhistory\n\nEste producto aún no tiene movimientos.",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "history Este producto aún no tiene movimientos."
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/7"
+  ]
+ },
+ "/Almacen/Editar/7": {
+  "titulo": "Editar «Prec HU18 f»",
+  "texto": "arrow_back\nAlmacén\nEditar «Prec HU18 f»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/12": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Rol HU22» · existencias actuales: 1\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/12": {
+  "titulo": "Historial de «Rol HU22»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Rol HU22»\n\nExistencias actuales: 1\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:16\tENTRADA\t+1\tExistencias iniciales\tExistencias iniciales\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:16",
+      "ENTRADA",
+      "+1",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/12"
+  ]
+ },
+ "/Almacen/Editar/12": {
+  "titulo": "Editar «Rol HU22»",
+  "texto": "arrow_back\nAlmacén\nEditar «Rol HU22»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/15": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Sal HU19 a» · existencias actuales: 0\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/15": {
+  "titulo": "Historial de «Sal HU19 a»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Sal HU19 a»\n\nExistencias actuales: 0\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:19\tSALIDA\t−5\tManual\tAjuste de inventario\tcajero_hu19\n22/11/2026 07:19\tENTRADA\t+5\tExistencias iniciales\tExistencias iniciales\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:19",
+      "SALIDA",
+      "−5",
+      "Manual",
+      "Ajuste de inventario",
+      "cajero_hu19"
+     ],
+     [
+      "22/11/2026 07:19",
+      "ENTRADA",
+      "+5",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/15"
+  ]
+ },
+ "/Almacen/Editar/15": {
+  "titulo": "Editar «Sal HU19 a»",
+  "texto": "arrow_back\nAlmacén\nEditar «Sal HU19 a»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/16": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Sal HU19 b» · existencias actuales: 5\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/16": {
+  "titulo": "Historial de «Sal HU19 b»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Sal HU19 b»\n\nExistencias actuales: 5\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:19\tENTRADA\t+5\tExistencias iniciales\tExistencias iniciales\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:19",
+      "ENTRADA",
+      "+5",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/16"
+  ]
+ },
+ "/Almacen/Editar/16": {
+  "titulo": "Editar «Sal HU19 b»",
+  "texto": "arrow_back\nAlmacén\nEditar «Sal HU19 b»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/17": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Sal HU19 c» · existencias actuales: -2\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/17": {
+  "titulo": "Historial de «Sal HU19 c»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Sal HU19 c»\n\nExistencias actuales: -2\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:19\tSALIDA\t−2\tVenta · factura 00000006\tVenta factura 00000006\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:19",
+      "SALIDA",
+      "−2",
+      "Venta · factura 00000006",
+      "Venta factura 00000006",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/17",
+   "/Facturas/Detalle/6"
+  ]
+ },
+ "/Almacen/Editar/17": {
+  "titulo": "Editar «Sal HU19 c»",
+  "texto": "arrow_back\nAlmacén\nEditar «Sal HU19 c»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/3": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Shampoo para autos» · existencias actuales: 40\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/3": {
+  "titulo": "Historial de «Shampoo para autos»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Shampoo para autos»\n\nExistencias actuales: 40\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n21/11/2026 21:47\tSALIDA\t−1\tVenta · factura 00000003\tVenta factura 00000003\tcajero1\n21/11/2026 21:44\tENTRADA\t+30\tManual\t—\tcajero1\n21/11/2026 21:42\tSALIDA\t−1\tVenta · factura 00000001\tVenta factura 00000001\tcajero1\n21/11/2026 21:23\tENTRADA\t+12\tExistencias iniciales\tExistencias iniciales\tsistema",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "21/11/2026 21:47",
+      "SALIDA",
+      "−1",
+      "Venta · factura 00000003",
+      "Venta factura 00000003",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:44",
+      "ENTRADA",
+      "+30",
+      "Manual",
+      "—",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:42",
+      "SALIDA",
+      "−1",
+      "Venta · factura 00000001",
+      "Venta factura 00000001",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:23",
+      "ENTRADA",
+      "+12",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "sistema"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/3",
+   "/Facturas/Detalle/3",
+   "/Facturas/Detalle/1"
+  ]
+ },
+ "/Almacen/Editar/3": {
+  "titulo": "Editar «Shampoo para autos»",
+  "texto": "arrow_back\nAlmacén\nEditar «Shampoo para autos»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/11": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«SinMotivo HU19» · existencias actuales: 10\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/11": {
+  "titulo": "Historial de «SinMotivo HU19»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «SinMotivo HU19»\n\nExistencias actuales: 10\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n22/11/2026 07:16\tENTRADA\t+10\tExistencias iniciales\tExistencias iniciales\tbramdont",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "22/11/2026 07:16",
+      "ENTRADA",
+      "+10",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "bramdont"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/11"
+  ]
+ },
+ "/Almacen/Editar/11": {
+  "titulo": "Editar «SinMotivo HU19»",
+  "texto": "arrow_back\nAlmacén\nEditar «SinMotivo HU19»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/4": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Toalla de microfibra» · existencias actuales: 51\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/4": {
+  "titulo": "Historial de «Toalla de microfibra»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Toalla de microfibra»\n\nExistencias actuales: 51\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\n21/11/2026 21:45\tENTRADA\t+36\tManual\t—\tcajero1\n21/11/2026 21:23\tENTRADA\t+15\tExistencias iniciales\tExistencias iniciales\tsistema",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "21/11/2026 21:45",
+      "ENTRADA",
+      "+36",
+      "Manual",
+      "—",
+      "cajero1"
+     ],
+     [
+      "21/11/2026 21:23",
+      "ENTRADA",
+      "+15",
+      "Existencias iniciales",
+      "Existencias iniciales",
+      "sistema"
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/4"
+  ]
+ },
+ "/Almacen/Editar/4": {
+  "titulo": "Editar «Toalla de microfibra»",
+  "texto": "arrow_back\nAlmacén\nEditar «Toalla de microfibra»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/8": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«UNICO hu18» · existencias actuales: 0\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/8": {
+  "titulo": "Historial de «UNICO hu18»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «UNICO hu18»\n\nExistencias actuales: 0\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\nhistory\n\nEste producto aún no tiene movimientos.",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "history Este producto aún no tiene movimientos."
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/8"
+  ]
+ },
+ "/Almacen/Editar/8": {
+  "titulo": "Editar «UNICO hu18»",
+  "texto": "arrow_back\nAlmacén\nEditar «UNICO hu18»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Movimiento/14": {
+  "titulo": "Registrar movimiento",
+  "texto": "arrow_back\nAlmacén\nRegistrar movimiento\n\n«Vacio HU22» · existencias actuales: 0\n\nTipo de movimiento\nEntrada\nSalida\nCantidad *\nMotivo (obligatorio en las salidas)\nCancelar\nsave\nRegistrar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ },
+ "/Almacen/Historial/14": {
+  "titulo": "Historial de «Vacio HU22»",
+  "texto": "arrow_back\nAlmacén\nHistorial de «Vacio HU22»\n\nExistencias actuales: 0\n\nswap_vert\nRegistrar movimiento\nFECHA Y HORA\tTIPO\tCANTIDAD\tORIGEN\tMOTIVO\tUSUARIO\nhistory\n\nEste producto aún no tiene movimientos.",
+  "tablas": [
+   {
+    "cab": [
+     "FECHA Y HORA",
+     "TIPO",
+     "CANTIDAD",
+     "ORIGEN",
+     "MOTIVO",
+     "USUARIO"
+    ],
+    "filas": [
+     [
+      "history Este producto aún no tiene movimientos."
+     ]
+    ]
+   }
+  ],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen/Movimiento/14"
+  ]
+ },
+ "/Almacen/Editar/14": {
+  "titulo": "Editar «Vacio HU22»",
+  "texto": "arrow_back\nAlmacén\nEditar «Vacio HU22»\n\nEl cambio de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.\n\nPrecio base (RD$, sin impuestos) *\nExento de ITBIS\nCancelar\nsave\nGuardar",
+  "tablas": [],
+  "selects": [],
+  "enlaces": [
+   "/Portal/Administrador",
+   "/Portal/Administrador",
+   "/Portal/Cajero",
+   "/Usuarios",
+   "/Catalogos/Tarifas",
+   "/Caja",
+   "/Facturar",
+   "/Facturas",
+   "/Facturas/Solicitudes",
+   "/Almacen",
+   "/Catalogos/Tipos/lavado",
+   "/Catalogos/Tipos/vehiculo",
+   "/Catalogos/Negocio",
+   "/Almacen",
+   "/Almacen"
+  ]
+ }
+}

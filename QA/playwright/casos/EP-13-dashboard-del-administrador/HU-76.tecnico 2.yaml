@@ -1,0 +1,205 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-76-estructura-acceso-y-selector-de-periodo.feature
+historia: SCRUM-700
+casos:
+  CP-HU76-01:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: Then estoy en el "Panel de administración"
+      - paso: "And la primera fila del dashboard muestra, en este orden, las tarjetas:"
+      - paso: And la segunda fila muestra, en este orden, "DSH-07 Ventas diarias" y "DSH-08 Ventas por método de pago"
+      - paso: And la tercera fila muestra, en este orden, "DSH-10 Últimos cierres de caja" y "DSH-09 Lavadas por lavador"
+  CP-HU76-02:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el área visible del navegador mide 1920 × 1080 píxeles con el zoom al 100 %
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la página no tiene desplazamiento vertical ni horizontal
+      - paso: And DSH-01 a DSH-10 se ven completos
+  CP-HU76-12:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el área visible del navegador mide <ancho> × <alto> píxeles con el zoom al 100 %
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la página no tiene desplazamiento horizontal
+      - paso: And DSH-01 a DSH-10 se alcanzan desplazando la página verticalmente
+      - paso: And ningún elemento del dashboard queda encima de otro ni tiene textos cortados
+  CP-HU76-03:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then el selector de periodo ofrece exactamente "Hoy", "Últimos 7 días" y "Últimos 30 días"
+      - paso: And el periodo seleccionado es "Hoy"
+      - paso: And el encabezado muestra la fecha de hoy en formato dd/mm/aaaa
+  CP-HU76-04:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then el encabezado muestra el rango desde la fecha de <desde> hasta la fecha de hoy, en formato dd/mm/aaaa
+  CP-HU76-05:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then DSH-01, DSH-02, DSH-07, DSH-08 y DSH-09 llevan la etiqueta "<etiqueta>"
+      - paso: And DSH-03, DSH-04, DSH-05, DSH-06 y DSH-10 llevan la etiqueta "AHORA"
+  CP-HU76-06:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe una factura generada hoy por "1000.00" y una generada hace 20 días por "500.00"
+      - paso: And hay 1 solicitud de cancelación pendiente
+      - paso: And existe el producto "Neg HU76" con existencias "-2"
+      - paso: And existe un cierre de caja aprobado de ayer
+      - paso: And inicié sesión como administrador
+      - paso: When anoto lo que muestran DSH-05, DSH-06 y DSH-10 con el periodo "Hoy"
+      - paso: And elijo el periodo "Últimos 30 días" del dashboard
+      - paso: Then DSH-05, DSH-06 y DSH-10 muestran exactamente lo anotado
+      - paso: And DSH-01 muestra "RD$1,500.00"
+  CP-HU76-07:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And la caja está abierta con fondo inicial "1000.00"
+      - paso: And inicié sesión como administrador
+      - paso: And DSH-01 muestra "RD$0.00" y 0 facturas
+      - paso: When se genera hoy, desde otra sesión, una factura en Efectivo por "500.00"
+      - paso: And pulso "Actualizar"
+      - paso: Then DSH-01 muestra "RD$500.00" y 1 factura
+      - paso: 'And la página no se volvió a cargar: el documento y el menú son los mismos que antes de pulsar "Actualizar"'
+  CP-HU76-08:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Dash HU76" con rol "<rol>" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+      - paso: When abro la dirección del dashboard
+      - paso: Then <resultado>
+  CP-HU76-09:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Consulta HU76" con rol "<rol>" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+      - paso: When envío directamente la consulta de datos que usa el botón "Actualizar" del dashboard, con el periodo "Hoy"
+      - paso: Then el servidor rechaza la consulta por falta de permiso
+      - paso: And la respuesta no contiene montos ni cantidades del dashboard
+  CP-HU76-10:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-7
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión como administrador
+      - paso: When pulso el botón "Abrir menú"
+      - paso: Then el menú no muestra la opción "Reportes"
+  CP-HU76-11:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-8
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given el portal está en modo claro
+      - paso: And inicié sesión como administrador
+      - paso: And el área visible del navegador mide 1920 × 1080 píxeles con el zoom al 100 %
+      - paso: When anoto la posición y el tamaño de DSH-01 a DSH-10
+      - paso: And pulso el botón de cambiar tema del portal
+      - paso: Then el portal está en modo oscuro
+      - paso: And DSH-01 a DSH-10 tienen la misma posición y el mismo tamaño anotados
+  CP-HU76-13:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-9
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el producto "Neg HU76" con existencias "-2"
+      - paso: And existe el usuario "cajero_hu76_13" de nombre "Cajero HU76" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And existen 1 solicitudes de cancelación pendientes de "cajero_hu76_13"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then no se muestra el indicador de existencias negativas
+      - paso: And no se muestra el indicador de solicitudes
+      - paso: And DSH-05 muestra el desglose "Cancelaciones 1 · Cierres 0 · Atrasados 0"
+      - paso: And DSH-06 muestra la cantidad 1 y "Neg HU76 (−2)"
+  CP-HU76-14:
+    estado: pendiente-ui
+    cubre: HU-76 (SCRUM-700) CA-9
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el producto "Neg HU76" con existencias "-2"
+      - paso: And existe el usuario "cajero_hu76_14" de nombre "Cajero HU76" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu76_14" con contraseña "Clave-QA-2026"
+      - paso: When abro "Panel del cajero" desde el menú
+      - paso: 'Then veo el indicador "1 producto tiene existencias negativas: registre las entradas que faltan." en "Panel del cajero"'
