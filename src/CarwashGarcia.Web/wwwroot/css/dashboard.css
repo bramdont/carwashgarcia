@@ -104,8 +104,11 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-lav-scroll { overflow-y: auto; overscroll-behavior: contain; }
 .cg-lav-lienzo { position: relative; min-height: 100%; }
 
-/* DSH-10: tabla de cierres. Con la tarjeta de menos de 520 px: sin columna Cajero, fecha dd/mm y diferencia abreviada (HU-85 CA-5). */
-.cg-cierres { container-type: inline-size; overflow: auto; }
+/* DSH-10: tabla de cierres. Con la tarjeta de menos de 520 px: sin columna Cajero, fecha dd/mm y diferencia abreviada (HU-85 CA-5).
+   El ancho que se mide es el de la tarjeta (.cg-c-cierres), no el del cuerpo, que tiene 24 px menos por sus márgenes (SCRUM-808).
+   La consulta ve el ancho sin el borde de 1 px por lado: «menos de 520 px» de tarjeta es «hasta 517 px» de contenido. */
+.cg-c-cierres { container-type: inline-size; }
+.cg-cierres { overflow: auto; }
 .cg-cierres-tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
 .cg-cierres-tabla th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; text-align: left; padding: 6px 8px;
   color: rgb(var(--c-on-surface-variant)); border-bottom: 1px solid rgb(var(--c-outline-variant)); }
@@ -117,7 +120,7 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-neg { color: rgb(var(--c-error)); font-weight: 650; }
 .cg-pos { color: rgb(var(--c-success)); font-weight: 650; }
 .cg-corto { display: none; }
-@container (max-width: 519px) {
+@container (max-width: 517px) { /* tarjeta de menos de 520 px */
   .cg-cierres-tabla .cg-col-cajero { display: none; }
   .cg-cierres-tabla .cg-largo { display: none; }
   .cg-cierres-tabla .cg-corto { display: inline; }
@@ -130,7 +133,7 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-pill-aviso { background: rgb(var(--c-tertiary) / .14); color: rgb(var(--c-tertiary)); }
 .cg-pill-error { background: rgb(var(--c-error) / .12); color: rgb(var(--c-error)); }
 /* Tarjeta muy angosta (teléfono): la diferencia en dos líneas (Falt. / −RD$500.00) para que el estado no se corte. */
-@container (max-width: 419px) {
+@container (max-width: 417px) { /* tarjeta de menos de 420 px */
   .cg-cierres-tabla { font-size: 11.5px; }
   .cg-cierres-tabla td, .cg-cierres-tabla th { padding-left: 4px; padding-right: 4px; }
   .cg-cierres-tabla .cg-neg .cg-corto, .cg-cierres-tabla .cg-pos .cg-corto { display: block; }
