@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 var a = Argumentos.Leer(args);
 if (a.Ayuda || (a.Sqlite is null && a.SqlServer is null))
 {
-    Console.WriteLine("Uso: --sqlite <archivo.db> | --sqlserver \"<cadena>\"  [--dias 730] [--por-dia 150] [--semilla 2026] [--repeticiones 5] [--solo-medir]");
+    Console.WriteLine("Uso: --sqlite <archivo.db> | --sqlserver \"<cadena>\"  [--dias 730] [--por-dia 150] [--minimo 150] [--semilla 2026] [--repeticiones 5] [--solo-medir]");
     return a.Ayuda ? 0 : 1;
 }
 
@@ -59,19 +59,21 @@ foreach (var periodo in DashboardService.Periodos)
 }
 return 0;
 
-sealed record Argumentos(string? Sqlite, string? SqlServer, int Dias, int PorDia, int Semilla, int Repeticiones, bool SoloMedir, bool Ayuda)
+sealed record Argumentos(string? Sqlite, string? SqlServer, int Dias, int PorDia, int Minimo, int Semilla, int Repeticiones, bool SoloMedir, bool Ayuda)
 {
     public static Argumentos Leer(string[] args)
     {
         string? V(string n) { var i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
         int N(string n, int d) => int.TryParse(V(n), out var x) ? x : d;
-        return new(V("--sqlite"), V("--sqlserver"), N("--dias", 730), N("--por-dia", 150), N("--semilla", 2026), N("--repeticiones", 5),
+        var porDia = N("--por-dia", 150);
+        return new(V("--sqlite"), V("--sqlserver"), N("--dias", 730), porDia, Math.Clamp(N("--minimo", porDia), 0, porDia), N("--semilla", 2026), N("--repeticiones", 5),
             args.Contains("--solo-medir"), args.Contains("--ayuda") || args.Contains("-h"));
     }
 }
 
 /// <summary>
-/// Genera un día por apertura con su cierre aprobado (hoy queda abierta), ~150 facturas por día con 1 o 2 lavadas y productos en
+/// Genera un día por apertura con su cierre aprobado (hoy queda abierta), 150 facturas por día (el tope; --minimo para variar hacia
+/// abajo) con 1 o 2 lavadas y productos en
 /// el 30 %, el 2 % canceladas y el 1 % con cancelación solicitada, y pagos semanales a los lavadores de todo menos la última semana,
 /// como un negocio al día. Inserta por bloques sin seguimiento de cambios para que sea rápido.
 /// </summary>
@@ -105,7 +107,9 @@ sealed class Semilla(AppDbContext db, Argumentos a)
             db.Aperturas.Add(apertura);
             await db.SaveChangesAsync();
 
-            var cantidad = (int)Math.Round(a.PorDia * (0.8 + 0.4 * _r.NextDouble()));
+            // --por-dia es el tope (S-59: hasta 150 por día). Por omisión todos los días llevan el tope, el peor caso; con --minimo
+            // cada día lleva entre el mínimo y el tope, nunca más (SCRUM-809).
+            var cantidad = a.Minimo >= a.PorDia ? a.PorDia : _r.Next(a.Minimo, a.PorDia + 1);
             decimal ef = 0, ta = 0, tr = 0;
             for (var i = 0; i < cantidad; i++)
             {

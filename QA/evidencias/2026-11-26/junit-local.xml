@@ -1,0 +1,2725 @@
+<testsuites id="" name="" tests="219" failures="1" skipped="57" errors="0" time="626.173406">
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-04 Un lavador inactivo no aparece en el módulo de pagos y conserva sus pendientes" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="HU-06 Reactivar cuenta inactiva › CP-HU06-04 Un lavador reactivado vuelve a pagos con sus pendientes previos" classname="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="HU-24 Abrir la caja con fondo inicial › CP-HU24-04 La apertura siguiente se permite en cuanto se envía el cierre de la actual" classname="features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="0" time="27.856" errors="0">
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-01 La solicitud llega a la bandeja del administrador y la factura pasa a Cancelación solicitada" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="6.695">
+<properties>
+<property name="issue-key" value="SCRUM-542">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-d4475-sa-a-Cancelación-solicitada-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-d4475-sa-a-Cancelación-solicitada-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-02 Si se rechaza la solicitud la factura vuelve a Generada" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="5.534">
+<properties>
+<property name="issue-key" value="SCRUM-543">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-1988c-a-factura-vuelve-a-Generada-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-1988c-a-factura-vuelve-a-Generada-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-1988c-a-factura-vuelve-a-Generada-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-03 Una factura con la solicitud rechazada sigue contando en el cierre" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="6.694">
+<properties>
+<property name="issue-key" value="SCRUM-544">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-49191-sigue-contando-en-el-cierre-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-49191-sigue-contando-en-el-cierre-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-49191-sigue-contando-en-el-cierre-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-04 No se puede pedir dos veces la cancelación de la misma factura" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="5.112">
+<properties>
+<property name="issue-key" value="SCRUM-545">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-fef95-elación-de-la-misma-factura-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-fef95-elación-de-la-misma-factura-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-fef95-elación-de-la-misma-factura-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-05 El administrador no solicita cancelaciones, cancela directamente" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="3.821">
+<properties>
+<property name="issue-key" value="SCRUM-546">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-ca585-ciones-cancela-directamente-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-ca585-ciones-cancela-directamente-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="10" failures="0" skipped="6" time="21.208" errors="0">
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-01 Al aprobar, el motivo es obligatorio › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.417">
+<properties>
+<property name="issue-key" value="SCRUM-547">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-ff6fb-vo-es-obligatorio-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-ff6fb-vo-es-obligatorio-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-ff6fb-vo-es-obligatorio-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-01 Al aprobar, el motivo es obligatorio › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.43">
+<properties>
+<property name="issue-key" value="SCRUM-547">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-e7c8d-vo-es-obligatorio-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-e7c8d-vo-es-obligatorio-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-e7c8d-vo-es-obligatorio-Example-2-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-02 Aprobar con motivo cancela la factura" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.024">
+<properties>
+<property name="issue-key" value="SCRUM-549">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-997bd--con-o-sin-motivo-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-997bd--con-o-sin-motivo-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-997bd--con-o-sin-motivo-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.337">
+<properties>
+<property name="issue-key" value="SCRUM-549">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-4a734--con-o-sin-motivo-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-4a734--con-o-sin-motivo-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-4a734--con-o-sin-motivo-Example-2-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-04 Se registra quién solicitó, quién resolvió, la fecha y el motivo al aprobar" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-05 Se registra quién solicitó, quién resolvió, la fecha y el motivo al rechazar" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-06 Dos administradores resolviendo la misma solicitud: solo vale la primera" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-07 El motivo admite hasta 300 caracteres" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-08 El cajero no ve la bandeja de solicitudes ni puede aprobar" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="5" time="0" errors="0">
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-01 Sin motivo no se cancela la factura" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-02 Con motivo la factura se cancela sin solicitud previa" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-04 Una factura con solicitud pendiente se resuelve desde la solicitud, no se cancela directo" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="4" time="11.957" errors="0">
+<testcase name="HU-40 Bloquear cancelación de facturas incluidas en un cierre › CP-HU40-01 No se cancela una factura de un cierre pendiente o aprobado › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-40 Bloquear cancelación de facturas incluidas en un cierre › CP-HU40-01 No se cancela una factura de un cierre pendiente o aprobado › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-40 Bloquear cancelación de facturas incluidas en un cierre › CP-HU40-01 No se cancela una factura de un cierre pendiente o aprobado › Example #3" classname="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-40 Bloquear cancelación de facturas incluidas en un cierre › CP-HU40-02 Una solicitud pendiente no se puede aprobar si su cierre se envió después" classname="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-40 Bloquear cancelación de facturas incluidas en un cierre › CP-HU40-03 El bloqueo funciona con un cierre enviado desde el módulo de cierre" classname="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" time="6.04">
+<properties>
+<property name="issue-key" value="SCRUM-561">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-65cfc-o-desde-el-módulo-de-cierre-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-65cfc-o-desde-el-módulo-de-cierre-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-65cfc-o-desde-el-módulo-de-cierre-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-40 Bloquear cancelación de facturas incluidas en un cierre › CP-HU40-04 Si el cierre fue rechazado la factura queda libre para cancelarse" classname="features/EP-06-cancelacion-de-facturas/HU-40-bloquear-cancelacion-en-cierre.feature.spec.js" time="5.917">
+<properties>
+<property name="issue-key" value="SCRUM-562">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-486e7-queda-libre-para-cancelarse-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-486e7-queda-libre-para-cancelarse-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-486e7-queda-libre-para-cancelarse-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="0" time="17.624" errors="0">
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-01 Sin marcar la casilla se bloquea la cancelación de una factura con lavadas pagadas" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="2.796">
+<properties>
+<property name="issue-key" value="SCRUM-563">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-45160-factura-con-lavadas-pagadas-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-02 Con la casilla marcada se crea un descuento por el valor congelado de cada lavada pagada" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="2.731">
+<properties>
+<property name="issue-key" value="SCRUM-564">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-0af5f-elado-de-cada-lavada-pagada-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-03 La casilla está disponible al solicitar y al cancelar › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="3.381">
+<properties>
+<property name="issue-key" value="SCRUM-565">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-53b6f-tar-y-al-cancelar-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-53b6f-tar-y-al-cancelar-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-03 La casilla está disponible al solicitar y al cancelar › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="1.845">
+<properties>
+<property name="issue-key" value="SCRUM-565">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-799d6-tar-y-al-cancelar-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-03 La casilla está disponible al solicitar y al cancelar › Example #3" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="3.956">
+<properties>
+<property name="issue-key" value="SCRUM-565">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-4ece1-tar-y-al-cancelar-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-4ece1-tar-y-al-cancelar-Example-3-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-41 Cancelar factura con lavadas ya pagadas › CP-HU41-04 Una factura sin lavadas pagadas se cancela sin marcar la casilla" classname="features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature.spec.js" time="2.915">
+<properties>
+<property name="issue-key" value="SCRUM-566">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-19e60-ncela-sin-marcar-la-casilla-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-19e60-ncela-sin-marcar-la-casilla-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="7" failures="0" skipped="6" time="9.599" errors="0">
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-01 Se registra una entrada por cada producto y se regresan las existencias" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-02 Las lavadas no pagadas de la factura cancelada salen de los pendientes de pago" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-03 La factura cancelada se excluye del cierre de caja" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="5.146">
+<properties>
+<property name="issue-key" value="SCRUM-569">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-8d40e--excluye-del-cierre-de-caja-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-06-cancelacion-8d40e--excluye-del-cierre-de-caja-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-04 Las lavadas canceladas se ocultan al lavador pero el administrador las ve" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="4.453">
+<properties>
+<property name="issue-key" value="SCRUM-570">
+</property>
+<property name="skip" value="Depende de las consultas del lavador/administrador (EP-10), sin pantalla todavía.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-05 La factura cancelada se conserva con estado, motivo, solicitante y autorizador" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-06 La cancelación queda en la bitácora" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-07 Un producto dado de baja también recupera sus existencias al cancelar" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="1" time="32.47" errors="0">
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-01 El cierre de caja es un módulo separado de Facturación" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="3.041">
+<properties>
+<property name="issue-key" value="SCRUM-574">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d845f-ulo-separado-de-Facturación-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d845f-ulo-separado-de-Facturación-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-02 El resumen incluye todas las facturas no canceladas de la apertura aunque abarquen varios días" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="7.894">
+<properties>
+<property name="issue-key" value="SCRUM-575">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-4d9b1-aunque-abarquen-varios-días-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-4d9b1-aunque-abarquen-varios-días-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-03 El resumen muestra el total general y los totales por método de pago" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="8.428">
+<properties>
+<property name="issue-key" value="SCRUM-576">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-3d795--totales-por-método-de-pago-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-3d795--totales-por-método-de-pago-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-04 El efectivo esperado es el fondo inicial más el total en efectivo" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="5.045">
+<properties>
+<property name="issue-key" value="SCRUM-577">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-b7388-al-más-el-total-en-efectivo-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-b7388-al-más-el-total-en-efectivo-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-05 El resumen no incluye ni descuenta pagos a lavadores" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="3.145">
+<properties>
+<property name="issue-key" value="SCRUM-578">
+</property>
+<property name="skip" value="Depende del módulo de pagos a lavadores (EP-09), sin pantalla todavía.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-43 Ver resumen del cierre de la apertura › CP-HU43-06 Es un único cierre para todo el negocio" classname="features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature.spec.js" time="4.917">
+<properties>
+<property name="issue-key" value="SCRUM-579">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ce738-cierre-para-todo-el-negocio-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ce738-cierre-para-todo-el-negocio-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="9" failures="0" skipped="0" time="36.011" errors="0">
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #1" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.701">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-2831d-efectivo-esperado-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-2831d-efectivo-esperado-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #2" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.291">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-a849d-efectivo-esperado-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-a849d-efectivo-esperado-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #3" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.337">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-5f13a-efectivo-esperado-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-5f13a-efectivo-esperado-Example-3-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #4" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.807">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-42f21-efectivo-esperado-Example-4-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-42f21-efectivo-esperado-Example-4-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-01 La diferencia es el conteo físico menos el efectivo esperado › Example #5" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.626">
+<properties>
+<property name="issue-key" value="SCRUM-580">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-bca44-efectivo-esperado-Example-5-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-bca44-efectivo-esperado-Example-5-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-02 Con diferencia distinta de cero se exige un comentario antes de enviar › Example #1" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.266">
+<properties>
+<property name="issue-key" value="SCRUM-581">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-8f439-o-antes-de-enviar-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-8f439-o-antes-de-enviar-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-02 Con diferencia distinta de cero se exige un comentario antes de enviar › Example #2" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.001">
+<properties>
+<property name="issue-key" value="SCRUM-581">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-8bfb9-o-antes-de-enviar-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-8bfb9-o-antes-de-enviar-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-03 Con diferencia cero no se exige comentario" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="4.185">
+<properties>
+<property name="issue-key" value="SCRUM-582">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-957a4-cero-no-se-exige-comentario-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-957a4-cero-no-se-exige-comentario-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-44 Registrar conteo físico y justificar diferencia › CP-HU44-04 El cuadre es solo sobre efectivo" classname="features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature.spec.js" time="3.797">
+<properties>
+<property name="issue-key" value="SCRUM-583">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-dd177-adre-es-solo-sobre-efectivo-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-dd177-adre-es-solo-sobre-efectivo-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="0" time="30.026" errors="0">
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-01 No se envía el cierre si hay solicitudes de cancelación pendientes" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="5.053">
+<properties>
+<property name="issue-key" value="SCRUM-584">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d08f4-s-de-cancelación-pendientes-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d08f4-s-de-cancelación-pendientes-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-02 El cierre enviado queda pendiente de aprobación y llega a la bandeja del administrador" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="3.52">
+<properties>
+<property name="issue-key" value="SCRUM-585">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-5168f-a-bandeja-del-administrador-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-5168f-a-bandeja-del-administrador-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-03 Desde el envío se permite la apertura siguiente y las facturas nuevas pertenecen a ella" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="4.56">
+<properties>
+<property name="issue-key" value="SCRUM-586">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-10e8a-as-nuevas-pertenecen-a-ella-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-10e8a-as-nuevas-pertenecen-a-ella-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-04 Se puede enviar aunque haya cierres anteriores pendientes o rechazados › Example #1" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="6.922">
+<properties>
+<property name="issue-key" value="SCRUM-587">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-67968-ntes-o-rechazados-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-67968-ntes-o-rechazados-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-67968-ntes-o-rechazados-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-04 Se puede enviar aunque haya cierres anteriores pendientes o rechazados › Example #2" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="6.44">
+<properties>
+<property name="issue-key" value="SCRUM-587">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-4e54e-ntes-o-rechazados-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-4e54e-ntes-o-rechazados-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-4e54e-ntes-o-rechazados-Example-2-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-45 Enviar cierre a aprobación › CP-HU45-05 El envío queda en la bitácora" classname="features/EP-07-cierre-de-caja/HU-45-enviar-cierre-a-aprobacion.feature.spec.js" time="3.531">
+<properties>
+<property name="issue-key" value="SCRUM-588">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-e6fbb--envío-queda-en-la-bitácora-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-e6fbb--envío-queda-en-la-bitácora-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="0" time="30.132" errors="0">
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-01 Solo se editan los datos que ingresa el cajero" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="4.607">
+<properties>
+<property name="issue-key" value="SCRUM-589">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-84de2-datos-que-ingresa-el-cajero-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-84de2-datos-que-ingresa-el-cajero-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-84de2-datos-que-ingresa-el-cajero-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-02 La diferencia se recalcula al guardar › Example #1" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="5.056">
+<properties>
+<property name="issue-key" value="SCRUM-590">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-70a7d-alcula-al-guardar-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-70a7d-alcula-al-guardar-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-70a7d-alcula-al-guardar-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-02 La diferencia se recalcula al guardar › Example #2" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="5.052">
+<properties>
+<property name="issue-key" value="SCRUM-590">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-c3493-alcula-al-guardar-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-c3493-alcula-al-guardar-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-c3493-alcula-al-guardar-Example-2-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-02 La diferencia se recalcula al guardar › Example #3" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="4.691">
+<properties>
+<property name="issue-key" value="SCRUM-590">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-3f0e0-alcula-al-guardar-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-3f0e0-alcula-al-guardar-Example-3-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-3f0e0-alcula-al-guardar-Example-3-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-03 Las facturas de un cierre pendiente no se pueden cancelar" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="5.986">
+<properties>
+<property name="issue-key" value="SCRUM-591">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-494c6-iente-no-se-pueden-cancelar-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-494c6-iente-no-se-pueden-cancelar-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-494c6-iente-no-se-pueden-cancelar-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-46 Corregir un cierre pendiente › CP-HU46-04 La corrección queda en la bitácora" classname="features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature.spec.js" time="4.74">
+<properties>
+<property name="issue-key" value="SCRUM-592">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-c5319-ección-queda-en-la-bitácora-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-c5319-ección-queda-en-la-bitácora-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-c5319-ección-queda-en-la-bitácora-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="7" failures="0" skipped="0" time="60.733" errors="0">
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-01 Un cierre aprobado es definitivo y sus facturas ya no se pueden cancelar" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="6.315">
+<properties>
+<property name="issue-key" value="SCRUM-593">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-6174d-as-ya-no-se-pueden-cancelar-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-6174d-as-ya-no-se-pueden-cancelar-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-6174d-as-ya-no-se-pueden-cancelar-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-02 No se aprueba un cierre mientras haya uno anterior pendiente o rechazado › Example #1" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="8.254">
+<properties>
+<property name="issue-key" value="SCRUM-594">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-b2448-iente-o-rechazado-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-b2448-iente-o-rechazado-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-b2448-iente-o-rechazado-Example-1-chromium/test-finished-4.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-b2448-iente-o-rechazado-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-02 No se aprueba un cierre mientras haya uno anterior pendiente o rechazado › Example #2" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="8.861">
+<properties>
+<property name="issue-key" value="SCRUM-594">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-9d01b-iente-o-rechazado-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-9d01b-iente-o-rechazado-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-9d01b-iente-o-rechazado-Example-2-chromium/test-finished-3.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-9d01b-iente-o-rechazado-Example-2-chromium/test-finished-4.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-03 Solo un cierre aprobado por día, salvo cierres atrasados" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="9.273">
+<properties>
+<property name="issue-key" value="SCRUM-595">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-fbb10-día-salvo-cierres-atrasados-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-fbb10-día-salvo-cierres-atrasados-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-fbb10-día-salvo-cierres-atrasados-chromium/test-finished-3.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-fbb10-día-salvo-cierres-atrasados-chromium/test-finished-4.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-04 Varios cierres atrasados se aprueban el mismo día, uno por uno y en orden" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="14.009">
+<properties>
+<property name="issue-key" value="SCRUM-596">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ed71d--día-uno-por-uno-y-en-orden-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ed71d--día-uno-por-uno-y-en-orden-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ed71d--día-uno-por-uno-y-en-orden-chromium/test-finished-5.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ed71d--día-uno-por-uno-y-en-orden-chromium/test-finished-3.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-ed71d--día-uno-por-uno-y-en-orden-chromium/test-finished-4.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-05 No existe aprobación masiva" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="8.159">
+<properties>
+<property name="issue-key" value="SCRUM-597">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-f3531-No-existe-aprobación-masiva-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-f3531-No-existe-aprobación-masiva-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-f3531-No-existe-aprobación-masiva-chromium/test-finished-3.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-f3531-No-existe-aprobación-masiva-chromium/test-finished-4.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-47 Aprobar un cierre de caja › CP-HU47-06 La aprobación queda en la bitácora" classname="features/EP-07-cierre-de-caja/HU-47-aprobar-cierre.feature.spec.js" time="5.862">
+<properties>
+<property name="issue-key" value="SCRUM-598">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-6a3e9-bación-queda-en-la-bitácora-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-6a3e9-bación-queda-en-la-bitácora-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-6a3e9-bación-queda-en-la-bitácora-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="4" failures="0" skipped="0" time="26.002" errors="0">
+<testcase name="HU-48 Rechazar un cierre y rehacerlo › CP-HU48-01 Al rechazar, las facturas del cierre quedan libres para cancelarse" classname="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" time="6.094">
+<properties>
+<property name="issue-key" value="SCRUM-599">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-bb18c-edan-libres-para-cancelarse-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-bb18c-edan-libres-para-cancelarse-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-bb18c-edan-libres-para-cancelarse-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-48 Rechazar un cierre y rehacerlo › CP-HU48-02 El cajero hace un cierre nuevo de la misma apertura el mismo día" classname="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" time="5.85">
+<properties>
+<property name="issue-key" value="SCRUM-600">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0d60f-misma-apertura-el-mismo-día-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0d60f-misma-apertura-el-mismo-día-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0d60f-misma-apertura-el-mismo-día-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-48 Rechazar un cierre y rehacerlo › CP-HU48-03 Las facturas de la apertura siguiente no se mezclan con el cierre rehecho" classname="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" time="8.115">
+<properties>
+<property name="issue-key" value="SCRUM-601">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d90df-zclan-con-el-cierre-rehecho-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d90df-zclan-con-el-cierre-rehecho-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d90df-zclan-con-el-cierre-rehecho-chromium/test-finished-4.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-d90df-zclan-con-el-cierre-rehecho-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-48 Rechazar un cierre y rehacerlo › CP-HU48-04 El rechazo queda en la bitácora y el cierre rechazado se conserva" classname="features/EP-07-cierre-de-caja/HU-48-rechazar-cierre.feature.spec.js" time="5.943">
+<properties>
+<property name="issue-key" value="SCRUM-602">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-2c696-ierre-rechazado-se-conserva-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-2c696-ierre-rechazado-se-conserva-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-2c696-ierre-rechazado-se-conserva-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="0" time="22.925" errors="0">
+<testcase name="HU-49 Marcar cierres atrasados › CP-HU49-01 Un cierre es atrasado si pasaron más de 24 horas desde su envío sin aprobarse › Example #1" classname="features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature.spec.js" time="4.725">
+<properties>
+<property name="issue-key" value="SCRUM-603">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-7858e-vío-sin-aprobarse-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-7858e-vío-sin-aprobarse-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-7858e-vío-sin-aprobarse-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-49 Marcar cierres atrasados › CP-HU49-01 Un cierre es atrasado si pasaron más de 24 horas desde su envío sin aprobarse › Example #2" classname="features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature.spec.js" time="4.706">
+<properties>
+<property name="issue-key" value="SCRUM-603">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0f082-vío-sin-aprobarse-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0f082-vío-sin-aprobarse-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0f082-vío-sin-aprobarse-Example-2-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-49 Marcar cierres atrasados › CP-HU49-01 Un cierre es atrasado si pasaron más de 24 horas desde su envío sin aprobarse › Example #3" classname="features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature.spec.js" time="4.384">
+<properties>
+<property name="issue-key" value="SCRUM-603">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-43c1e-vío-sin-aprobarse-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-43c1e-vío-sin-aprobarse-Example-3-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-43c1e-vío-sin-aprobarse-Example-3-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-49 Marcar cierres atrasados › CP-HU49-02 Si se rechazó y reenvió, el atraso cuenta desde el primer envío" classname="features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature.spec.js" time="4.596">
+<properties>
+<property name="issue-key" value="SCRUM-604">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-24ffe-uenta-desde-el-primer-envío-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-24ffe-uenta-desde-el-primer-envío-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-24ffe-uenta-desde-el-primer-envío-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-49 Marcar cierres atrasados › CP-HU49-03 La marca de atrasado se muestra en la bandeja del administrador" classname="features/EP-07-cierre-de-caja/HU-49-cierres-atrasados.feature.spec.js" time="4.514">
+<properties>
+<property name="issue-key" value="SCRUM-605">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-1fa8b-a-bandeja-del-administrador-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-1fa8b-a-bandeja-del-administrador-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-1fa8b-a-bandeja-del-administrador-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="3" failures="0" skipped="0" time="9.68" errors="0">
+<testcase name="HU-50 Advertir días anteriores sin cierre aprobado › CP-HU50-01 Al abrir el módulo se advierten los días o aperturas pendientes" classname="features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature.spec.js" time="2.407">
+<properties>
+<property name="issue-key" value="SCRUM-606">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-61b81-días-o-aperturas-pendientes-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-61b81-días-o-aperturas-pendientes-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-50 Advertir días anteriores sin cierre aprobado › CP-HU50-02 Sin días anteriores pendientes no hay advertencia" classname="features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature.spec.js" time="2.27">
+<properties>
+<property name="issue-key" value="SCRUM-607">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-fb084-ndientes-no-hay-advertencia-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-fb084-ndientes-no-hay-advertencia-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-50 Advertir días anteriores sin cierre aprobado › CP-HU50-03 El cierre de la apertura incluye las facturas de todos esos días" classname="features/EP-07-cierre-de-caja/HU-50-advertir-dias-sin-cierre.feature.spec.js" time="5.003">
+<properties>
+<property name="issue-key" value="SCRUM-608">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0734f-facturas-de-todos-esos-días-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-07-cierre-de-c-0734f-facturas-de-todos-esos-días-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="7" failures="0" skipped="0" time="33.381" errors="0">
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-01 La bandeja lista las solicitudes de cancelación con fecha, solicitante y detalle" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="5.142">
+<properties>
+<property name="issue-key" value="SCRUM-609">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-fc480-fecha-solicitante-y-detalle-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-fc480-fecha-solicitante-y-detalle-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-fc480-fecha-solicitante-y-detalle-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-02 La bandeja lista también los cierres pendientes" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="4.036">
+<properties>
+<property name="issue-key" value="SCRUM-610">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-0664d-bién-los-cierres-pendientes-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-0664d-bién-los-cierres-pendientes-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-0664d-bién-los-cierres-pendientes-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-03 Desde la bandeja se aprueba o rechaza cada elemento › Example #1" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="4.745">
+<properties>
+<property name="issue-key" value="SCRUM-611">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-e24bb-aza-cada-elemento-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-e24bb-aza-cada-elemento-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-e24bb-aza-cada-elemento-Example-1-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-03 Desde la bandeja se aprueba o rechaza cada elemento › Example #2" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="4.679">
+<properties>
+<property name="issue-key" value="SCRUM-611">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-c5121-aza-cada-elemento-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-c5121-aza-cada-elemento-Example-2-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-c5121-aza-cada-elemento-Example-2-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-03 Desde la bandeja se aprueba o rechaza cada elemento › Example #3" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="4.823">
+<properties>
+<property name="issue-key" value="SCRUM-611">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-5926c-aza-cada-elemento-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-5926c-aza-cada-elemento-Example-3-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-5926c-aza-cada-elemento-Example-3-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-03 Desde la bandeja se aprueba o rechaza cada elemento › Example #4" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="5.261">
+<properties>
+<property name="issue-key" value="SCRUM-611">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-3a890-aza-cada-elemento-Example-4-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-3a890-aza-cada-elemento-Example-4-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-3a890-aza-cada-elemento-Example-4-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-04 Los cierres atrasados se muestran marcados en la bandeja" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="4.695">
+<properties>
+<property name="issue-key" value="SCRUM-612">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-b1b09-tran-marcados-en-la-bandeja-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-b1b09-tran-marcados-en-la-bandeja-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-b1b09-tran-marcados-en-la-bandeja-chromium/test-finished-3.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="5" time="7.477" errors="0">
+<testcase name="HU-52 Indicador de solicitudes pendientes › CP-HU52-01 El indicador está visible en la sesión del administrador › Example #1" classname="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-52 Indicador de solicitudes pendientes › CP-HU52-01 El indicador está visible en la sesión del administrador › Example #2" classname="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-52 Indicador de solicitudes pendientes › CP-HU52-01 El indicador está visible en la sesión del administrador › Example #3" classname="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-52 Indicador de solicitudes pendientes › CP-HU52-02 El indicador se actualiza al llegar o resolverse una solicitud" classname="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-52 Indicador de solicitudes pendientes › CP-HU52-03 El cajero no ve el indicador de solicitudes" classname="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-52 Indicador de solicitudes pendientes › CP-HU52-04 El indicador cuenta también los cierres pendientes" classname="features/EP-08-solicitudes-y-notificaciones/HU-52-indicador-de-solicitudes.feature.spec.js" time="7.477">
+<properties>
+<property name="issue-key" value="SCRUM-616">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-59200-bién-los-cierres-pendientes-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-59200-bién-los-cierres-pendientes-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-59200-bién-los-cierres-pendientes-chromium/test-finished-3.png]]
+
+[[ATTACHMENT|artefactos/features-EP-08-solicitudes-59200-bién-los-cierres-pendientes-chromium/test-finished-4.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="9" failures="0" skipped="9" time="12.127" errors="0">
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-01 Se lista cada solicitud y cierre con su estado y fecha de resolución › Example #1" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="3.506">
+<properties>
+<property name="issue-key" value="SCRUM-617">
+</property>
+<property name="skip" value="La vista «Mis solicitudes» del cajero aún no existe en el portal.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-01 Se lista cada solicitud y cierre con su estado y fecha de resolución › Example #2" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="3.873">
+<properties>
+<property name="issue-key" value="SCRUM-617">
+</property>
+<property name="skip" value="La vista «Mis solicitudes» del cajero aún no existe en el portal.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-01 Se lista cada solicitud y cierre con su estado y fecha de resolución › Example #3" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="4.747">
+<properties>
+<property name="issue-key" value="SCRUM-617">
+</property>
+<property name="skip" value="La vista «Mis solicitudes» del cajero aún no existe en el portal.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-01 Se lista cada solicitud y cierre con su estado y fecha de resolución › Example #4" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-01 Se lista cada solicitud y cierre con su estado y fecha de resolución › Example #5" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-01 Se lista cada solicitud y cierre con su estado y fecha de resolución › Example #6" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-02 En las rechazadas se ve el motivo si existe › Example #1" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-02 En las rechazadas se ve el motivo si existe › Example #2" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-53 Ver el estado de mis solicitudes y cierres › CP-HU53-03 El cajero solo ve sus propias solicitudes" classname="features/EP-08-solicitudes-y-notificaciones/HU-53-estado-de-mis-solicitudes.feature.spec.js" time="0.001">
+<properties>
+<property name="issue-key" value="SCRUM-619">
+</property>
+<property name="skip" value="La vista «Mis solicitudes» del cajero aún no existe en el portal.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="11" failures="0" skipped="2" time="11.945" errors="0">
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-01 El módulo de pago a lavadores es exclusivo del administrador › Example #1" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.157">
+<properties>
+<property name="issue-key" value="SCRUM-620">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-f921c-del-administrador-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-01 El módulo de pago a lavadores es exclusivo del administrador › Example #2" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.051">
+<properties>
+<property name="issue-key" value="SCRUM-620">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-577bb-del-administrador-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-01 El módulo de pago a lavadores es exclusivo del administrador › Example #3" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.159">
+<properties>
+<property name="issue-key" value="SCRUM-620">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-2fbb1-del-administrador-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-02 Solo aparecen lavadores activos y el pago se calcula de uno en uno" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-03 Los atajos cuentan el día de hoy › Example #1" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.431">
+<properties>
+<property name="issue-key" value="SCRUM-622">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-e5202-tan-el-día-de-hoy-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-03 Los atajos cuentan el día de hoy › Example #2" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.454">
+<properties>
+<property name="issue-key" value="SCRUM-622">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-eecd9-tan-el-día-de-hoy-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-03 Los atajos cuentan el día de hoy › Example #3" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.466">
+<properties>
+<property name="issue-key" value="SCRUM-622">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-2837e-tan-el-día-de-hoy-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-04 Se rechaza un rango con la fecha de inicio posterior a la final › Example #1" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.408">
+<properties>
+<property name="issue-key" value="SCRUM-623">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-7a560-terior-a-la-final-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-04 Se rechaza un rango con la fecha de inicio posterior a la final › Example #2" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.394">
+<properties>
+<property name="issue-key" value="SCRUM-623">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-10ed7-terior-a-la-final-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-04 Se rechaza un rango con la fecha de inicio posterior a la final › Example #3" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="1.425">
+<properties>
+<property name="issue-key" value="SCRUM-623">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-0a738-terior-a-la-final-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-54 Seleccionar lavador y periodo de pago › CP-HU54-05 El selector de periodo es el mismo componente que el historial del lavador" classname="features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="11" failures="0" skipped="0" time="23.654" errors="0">
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-01 Se incluyen solo las lavadas del periodo, no pagadas y no canceladas" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.814">
+<properties>
+<property name="issue-key" value="SCRUM-625">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-2fb57--no-pagadas-y-no-canceladas-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-2fb57--no-pagadas-y-no-canceladas-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #1" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.037">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-251d2-riodo-se-incluyen-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-251d2-riodo-se-incluyen-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #2" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.072">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-11d9b-riodo-se-incluyen-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-11d9b-riodo-se-incluyen-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #3" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="1.922">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-61819-riodo-se-incluyen-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-61819-riodo-se-incluyen-Example-3-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-02 Las lavadas de los días límite del periodo se incluyen › Example #4" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.027">
+<properties>
+<property name="issue-key" value="SCRUM-626">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8a0a4-riodo-se-incluyen-Example-4-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8a0a4-riodo-se-incluyen-Example-4-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #1" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.137">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8854f-uentos-reintegros-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8854f-uentos-reintegros-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #2" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.043">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-24ae8-uentos-reintegros-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-24ae8-uentos-reintegros-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #3" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.149">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-6a6c0-uentos-reintegros-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-6a6c0-uentos-reintegros-Example-3-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-03 Bruto = suma de valores congelados; neto = bruto − descuentos + reintegros › Example #4" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.146">
+<properties>
+<property name="issue-key" value="SCRUM-627">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-ce46f-uentos-reintegros-Example-4-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-ce46f-uentos-reintegros-Example-4-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-04 Se muestra el detalle de lavadas, descuentos y reintegros" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="2.389">
+<properties>
+<property name="issue-key" value="SCRUM-628">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-74f12-das-descuentos-y-reintegros-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-74f12-das-descuentos-y-reintegros-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-55 Calcular el pago del lavador › CP-HU55-05 Sin lavadas ni ajustes se informa monto 0 y no se registra pago" classname="features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature.spec.js" time="1.918">
+<properties>
+<property name="issue-key" value="SCRUM-629">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-896f2-nto-0-y-no-se-registra-pago-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-896f2-nto-0-y-no-se-registra-pago-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="0" time="9.594" errors="0">
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #1" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.908">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-a43e4-ero-o-positivo-sí-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #2" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.339">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-d7448-ero-o-positivo-sí-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #3" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.703">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-0425f-ero-o-positivo-sí-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-01 Neto negativo no se registra; neto cero o positivo sí › Example #4" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.609">
+<properties>
+<property name="issue-key" value="SCRUM-630">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-04c8e-ero-o-positivo-sí-Example-4-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-02 Tras el rechazo por neto negativo todo sigue pendiente" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.365">
+<properties>
+<property name="issue-key" value="SCRUM-631">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-76f90-gativo-todo-sigue-pendiente-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-56 Impedir pagos con monto neto negativo › CP-HU56-03 Un pago en RD$ 0 deja pagadas las lavadas y aplicados los descuentos" classname="features/EP-09-pago-a-lavadores/HU-56-impedir-neto-negativo.feature.spec.js" time="1.67">
+<properties>
+<property name="issue-key" value="SCRUM-632">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-712b6--y-aplicados-los-descuentos-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="0" time="13.996" errors="0">
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-01 El pago guarda todos sus datos" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="3.245">
+<properties>
+<property name="issue-key" value="SCRUM-633">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-dec58-pago-guarda-todos-sus-datos-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-dec58-pago-guarda-todos-sus-datos-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-02 Las lavadas quedan pagadas y los ajustes aplicados" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="2.355">
+<properties>
+<property name="issue-key" value="SCRUM-634">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-d8541-das-y-los-ajustes-aplicados-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-d8541-das-y-los-ajustes-aplicados-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-03 Una lavada no puede pagarse dos veces" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="2.571">
+<properties>
+<property name="issue-key" value="SCRUM-635">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-edb85--no-puede-pagarse-dos-veces-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-edb85--no-puede-pagarse-dos-veces-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-04 El pago no afecta el cierre de caja" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="3.488">
+<properties>
+<property name="issue-key" value="SCRUM-636">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-f53f8-no-afecta-el-cierre-de-caja-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-f53f8-no-afecta-el-cierre-de-caja-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-57 Confirmar y registrar el pago › CP-HU57-05 El pago queda en la bitácora" classname="features/EP-09-pago-a-lavadores/HU-57-confirmar-y-registrar-pago.feature.spec.js" time="2.337">
+<properties>
+<property name="issue-key" value="SCRUM-637">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-81b25-l-pago-queda-en-la-bitácora-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-81b25-l-pago-queda-en-la-bitácora-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="6" failures="0" skipped="4" time="7.838" errors="0">
+<testcase name="HU-58 Consultar historial de pagos a lavadores › CP-HU58-01 Se filtra por lavador y por fechas › Example #1" classname="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-58 Consultar historial de pagos a lavadores › CP-HU58-01 Se filtra por lavador y por fechas › Example #2" classname="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-58 Consultar historial de pagos a lavadores › CP-HU58-01 Se filtra por lavador y por fechas › Example #3" classname="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-58 Consultar historial de pagos a lavadores › CP-HU58-01 Se filtra por lavador y por fechas › Example #4" classname="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-58 Consultar historial de pagos a lavadores › CP-HU58-02 Cada pago muestra su detalle de lavadas, descuentos y reintegros" classname="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" time="4.615">
+<properties>
+<property name="issue-key" value="SCRUM-639">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-10fbd-das-descuentos-y-reintegros-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-10fbd-das-descuentos-y-reintegros-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-58 Consultar historial de pagos a lavadores › CP-HU58-03 Los pagos revertidos se consultan aparte" classname="features/EP-09-pago-a-lavadores/HU-58-historial-de-pagos.feature.spec.js" time="3.223">
+<properties>
+<property name="issue-key" value="SCRUM-640">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8c368-ertidos-se-consultan-aparte-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8c368-ertidos-se-consultan-aparte-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="4" failures="0" skipped="0" time="11.668" errors="0">
+<testcase name="HU-59 Revertir un pago › CP-HU59-01 El pago revertido pasa a la tabla de pagos revertidos con fecha y administrador" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="4.048">
+<properties>
+<property name="issue-key" value="SCRUM-641">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-759b1-s-con-fecha-y-administrador-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-759b1-s-con-fecha-y-administrador-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-59 Revertir un pago › CP-HU59-02 Vuelven a pendientes solo las lavadas de facturas no canceladas" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="2.885">
+<properties>
+<property name="issue-key" value="SCRUM-642">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-c34b7-s-de-facturas-no-canceladas-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-c34b7-s-de-facturas-no-canceladas-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-59 Revertir un pago › CP-HU59-03 Los descuentos que el pago restó vuelven a pendientes" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="2.244">
+<properties>
+<property name="issue-key" value="SCRUM-643">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-1d509--restó-vuelven-a-pendientes-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-1d509--restó-vuelven-a-pendientes-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-59 Revertir un pago › CP-HU59-04 La reversión queda en la bitácora" classname="features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature.spec.js" time="2.491">
+<properties>
+<property name="issue-key" value="SCRUM-644">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-71be9-ersión-queda-en-la-bitácora-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-71be9-ersión-queda-en-la-bitácora-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="0" time="15.342" errors="0">
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-01 Si el descuento sigue pendiente se anula de forma lógica" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="3.325">
+<properties>
+<property name="issue-key" value="SCRUM-645">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-c42a3-te-se-anula-de-forma-lógica-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-c42a3-te-se-anula-de-forma-lógica-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-02 Si el descuento ya se restó en otro pago se crea un reintegro pendiente por el mismo monto" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="2.586">
+<properties>
+<property name="issue-key" value="SCRUM-646">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8f87d-endiente-por-el-mismo-monto-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8f87d-endiente-por-el-mismo-monto-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-03 En reversiones encadenadas se anula el ajuste pendiente o se crea uno contrario › Example #1" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="3.11">
+<properties>
+<property name="issue-key" value="SCRUM-647">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-20aa0-rea-uno-contrario-Example-1-chromium/test-finished-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-20aa0-rea-uno-contrario-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-03 En reversiones encadenadas se anula el ajuste pendiente o se crea uno contrario › Example #2" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="3.983">
+<properties>
+<property name="issue-key" value="SCRUM-647">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-59f5a-rea-uno-contrario-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-59f5a-rea-uno-contrario-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-60 Ajustar descuentos y reintegros al revertir › CP-HU60-04 Las anulaciones son lógicas" classname="features/EP-09-pago-a-lavadores/HU-60-ajustes-al-revertir.feature.spec.js" time="2.338">
+<properties>
+<property name="issue-key" value="SCRUM-648">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8d50d-Las-anulaciones-son-lógicas-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-09-pago-a-lava-8d50d-Las-anulaciones-son-lógicas-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-61-mi-historial-de-lavadas.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="3" failures="0" skipped="0" time="7.886" errors="0">
+<testcase name="HU-61 Consultar mi historial de lavadas › CP-HU61-01 El lavador ve solo sus lavadas con fecha, vehículo, lavado y placa" classname="features/EP-10-portal-del-lavador-y-consultas/HU-61-mi-historial-de-lavadas.feature.spec.js" time="3.671">
+<properties>
+<property name="issue-key" value="SCRUM-649">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--6ea6d-cha-vehículo-lavado-y-placa-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--6ea6d-cha-vehículo-lavado-y-placa-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-61 Consultar mi historial de lavadas › CP-HU61-02 No se puede ver el historial de otro lavador cambiando la dirección" classname="features/EP-10-portal-del-lavador-y-consultas/HU-61-mi-historial-de-lavadas.feature.spec.js" time="2.109">
+<properties>
+<property name="issue-key" value="SCRUM-650">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--f20cd-ador-cambiando-la-dirección-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--f20cd-ador-cambiando-la-dirección-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-61 Consultar mi historial de lavadas › CP-HU61-03 No se muestran las lavadas de facturas canceladas" classname="features/EP-10-portal-del-lavador-y-consultas/HU-61-mi-historial-de-lavadas.feature.spec.js" time="2.106">
+<properties>
+<property name="issue-key" value="SCRUM-651">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--9b812-adas-de-facturas-canceladas-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--9b812-adas-de-facturas-canceladas-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="10" failures="0" skipped="2" time="13.287" errors="0">
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-01 Cada filtro cuenta el día de hoy › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="1.234">
+<properties>
+<property name="issue-key" value="SCRUM-652">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--7cbe2-nta-el-día-de-hoy-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-01 Cada filtro cuenta el día de hoy › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="1.235">
+<properties>
+<property name="issue-key" value="SCRUM-652">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--b4404-nta-el-día-de-hoy-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-01 Cada filtro cuenta el día de hoy › Example #3" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="1.31">
+<properties>
+<property name="issue-key" value="SCRUM-652">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--fa455-nta-el-día-de-hoy-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-01 Cada filtro cuenta el día de hoy › Example #4" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="1.306">
+<properties>
+<property name="issue-key" value="SCRUM-652">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--8191e-nta-el-día-de-hoy-Example-4-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-01 Cada filtro cuenta el día de hoy › Example #5" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="1.376">
+<properties>
+<property name="issue-key" value="SCRUM-652">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--88d42-nta-el-día-de-hoy-Example-5-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-02 Las lavadas del primer día del periodo se incluyen y las del día anterior no › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="2.68">
+<properties>
+<property name="issue-key" value="SCRUM-653">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--0e5c6-l-día-anterior-no-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--0e5c6-l-día-anterior-no-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-02 Las lavadas del primer día del periodo se incluyen y las del día anterior no › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="2.124">
+<properties>
+<property name="issue-key" value="SCRUM-653">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--0eda7-l-día-anterior-no-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--0eda7-l-día-anterior-no-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-02 Las lavadas del primer día del periodo se incluyen y las del día anterior no › Example #3" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="2.022">
+<properties>
+<property name="issue-key" value="SCRUM-653">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--9b2db-l-día-anterior-no-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--9b2db-l-día-anterior-no-Example-3-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-03 Fecha de inicio de 3 meses cuando el día no existe" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-62 Filtrar mi historial por periodo › CP-HU62-04 El filtro usa el mismo componente de rango que el pago a lavadores" classname="features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-63-lavadas-pendientes-de-pago.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="3" failures="0" skipped="0" time="7.352" errors="0">
+<testcase name="HU-63 Ver cantidad de lavadas pendientes de pago › CP-HU63-01 Se cuentan las lavadas no pagadas y no canceladas" classname="features/EP-10-portal-del-lavador-y-consultas/HU-63-lavadas-pendientes-de-pago.feature.spec.js" time="1.869">
+<properties>
+<property name="issue-key" value="SCRUM-656">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--c9236--no-pagadas-y-no-canceladas-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--c9236--no-pagadas-y-no-canceladas-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-63 Ver cantidad de lavadas pendientes de pago › CP-HU63-02 La cantidad siempre está visible, sin depender de la configuración de montos › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-63-lavadas-pendientes-de-pago.feature.spec.js" time="2.762">
+<properties>
+<property name="issue-key" value="SCRUM-657">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--d3e08-uración-de-montos-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--d3e08-uración-de-montos-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-63 Ver cantidad de lavadas pendientes de pago › CP-HU63-02 La cantidad siempre está visible, sin depender de la configuración de montos › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-63-lavadas-pendientes-de-pago.feature.spec.js" time="2.721">
+<properties>
+<property name="issue-key" value="SCRUM-657">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--8c2f3-uración-de-montos-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--8c2f3-uración-de-montos-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="3" failures="0" skipped="0" time="7.136" errors="0">
+<testcase name="HU-64 Ver montos acumulados, descuentos y reintegros › CP-HU64-01 Los montos solo se muestran si el administrador habilitó su visibilidad › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" time="2.308">
+<properties>
+<property name="issue-key" value="SCRUM-658">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--3fafe-tó-su-visibilidad-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--3fafe-tó-su-visibilidad-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-64 Ver montos acumulados, descuentos y reintegros › CP-HU64-01 Los montos solo se muestran si el administrador habilitó su visibilidad › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" time="2.487">
+<properties>
+<property name="issue-key" value="SCRUM-658">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--3726c-tó-su-visibilidad-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--3726c-tó-su-visibilidad-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-64 Ver montos acumulados, descuentos y reintegros › CP-HU64-02 Se muestra el bruto pendiente y, por separado, descuentos y reintegros" classname="features/EP-10-portal-del-lavador-y-consultas/HU-64-montos-acumulados.feature.spec.js" time="2.341">
+<properties>
+<property name="issue-key" value="SCRUM-659">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--2324f-ado-descuentos-y-reintegros-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--2324f-ado-descuentos-y-reintegros-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="3" failures="0" skipped="0" time="6.395" errors="0">
+<testcase name="HU-65 Consultar mis pagos recibidos › CP-HU65-01 Se listan los pagos vigentes, no los revertidos" classname="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" time="1.902">
+<properties>
+<property name="issue-key" value="SCRUM-660">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--4233b--vigentes-no-los-revertidos-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--4233b--vigentes-no-los-revertidos-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-65 Consultar mis pagos recibidos › CP-HU65-02 Los montos solo se muestran si la configuración lo permite › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" time="2.158">
+<properties>
+<property name="issue-key" value="SCRUM-661">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--45615-ración-lo-permite-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--45615-ración-lo-permite-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-65 Consultar mis pagos recibidos › CP-HU65-02 Los montos solo se muestran si la configuración lo permite › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature.spec.js" time="2.335">
+<properties>
+<property name="issue-key" value="SCRUM-661">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--b20db-ración-lo-permite-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--b20db-ración-lo-permite-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="0" time="12.261" errors="0">
+<testcase name="HU-66 Configurar si los lavadores ven montos › CP-HU66-01 Es una configuración global para todos los lavadores" classname="features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature.spec.js" time="5.342">
+<properties>
+<property name="issue-key" value="SCRUM-662">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--ec9d5-al-para-todos-los-lavadores-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--ec9d5-al-para-todos-los-lavadores-chromium/test-finished-3.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--ec9d5-al-para-todos-los-lavadores-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-66 Configurar si los lavadores ven montos › CP-HU66-02 El cambio aplica de inmediato al portal del lavador" classname="features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature.spec.js" time="3.259">
+<properties>
+<property name="issue-key" value="SCRUM-663">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--06b64-diato-al-portal-del-lavador-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--06b64-diato-al-portal-del-lavador-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-66 Configurar si los lavadores ven montos › CP-HU66-03 El cambio queda en la bitácora" classname="features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature.spec.js" time="1.744">
+<properties>
+<property name="issue-key" value="SCRUM-664">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--43a05-cambio-queda-en-la-bitácora-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-66 Configurar si los lavadores ven montos › CP-HU66-04 Solo el administrador cambia la visibilidad de montos › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature.spec.js" time="1.021">
+<properties>
+<property name="issue-key" value="SCRUM-665">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--8b426-bilidad-de-montos-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-66 Configurar si los lavadores ven montos › CP-HU66-04 Solo el administrador cambia la visibilidad de montos › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature.spec.js" time="0.895">
+<properties>
+<property name="issue-key" value="SCRUM-665">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--eb146-bilidad-de-montos-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="5" failures="0" skipped="0" time="11.896" errors="0">
+<testcase name="HU-67 Consultar todas las lavadas de un lavador › CP-HU67-01 Se muestran lavadas pagadas, pendientes y canceladas" classname="features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature.spec.js" time="2.574">
+<properties>
+<property name="issue-key" value="SCRUM-666">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--2dd05-das-pendientes-y-canceladas-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--2dd05-das-pendientes-y-canceladas-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-67 Consultar todas las lavadas de un lavador › CP-HU67-02 Las canceladas muestran motivo y factura" classname="features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature.spec.js" time="1.859">
+<properties>
+<property name="issue-key" value="SCRUM-667">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--df2ad-s-muestran-motivo-y-factura-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--df2ad-s-muestran-motivo-y-factura-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-67 Consultar todas las lavadas de un lavador › CP-HU67-03 Se puede filtrar por periodo" classname="features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature.spec.js" time="2.086">
+<properties>
+<property name="issue-key" value="SCRUM-668">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--87c20-e-puede-filtrar-por-periodo-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--87c20-e-puede-filtrar-por-periodo-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-67 Consultar todas las lavadas de un lavador › CP-HU67-04 Solo el administrador consulta las lavadas de cualquier lavador › Example #1" classname="features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature.spec.js" time="2.712">
+<properties>
+<property name="issue-key" value="SCRUM-669">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--7fd1c-cualquier-lavador-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--7fd1c-cualquier-lavador-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-67 Consultar todas las lavadas de un lavador › CP-HU67-04 Solo el administrador consulta las lavadas de cualquier lavador › Example #2" classname="features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature.spec.js" time="2.665">
+<properties>
+<property name="issue-key" value="SCRUM-669">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--2955e-cualquier-lavador-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-10-portal-del--2955e-cualquier-lavador-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="10" failures="1" skipped="1" time="30.384" errors="0">
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #1" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.303">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-b705e--anterior-y-nuevo-Example-1-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-b705e--anterior-y-nuevo-Example-1-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #2" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="2.946">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-108b6--anterior-y-nuevo-Example-2-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-108b6--anterior-y-nuevo-Example-2-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #3" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.549">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-8586c--anterior-y-nuevo-Example-3-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-8586c--anterior-y-nuevo-Example-3-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #4" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="2.997">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-503fe--anterior-y-nuevo-Example-4-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-503fe--anterior-y-nuevo-Example-4-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #5" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.182">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-f5534--anterior-y-nuevo-Example-5-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-f5534--anterior-y-nuevo-Example-5-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #6" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.324">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-ee318--anterior-y-nuevo-Example-6-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-ee318--anterior-y-nuevo-Example-6-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #7" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.939">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-34bb9--anterior-y-nuevo-Example-7-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-34bb9--anterior-y-nuevo-Example-7-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-02 El cambio de visibilidad de montos también queda en la bitácora" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-03 El registro se hace en la misma operación: si el cambio falla no hay registro" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="2.835">
+<properties>
+<property name="issue-key" value="SCRUM-672">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-0af60-ambio-falla-no-hay-registro-chromium/test-finished-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-0af60-ambio-falla-no-hay-registro-chromium/test-finished-2.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-04 Un guardado sin cambios no genera registro" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="4.309">
+<properties>
+<property name="issue-key" value="SCRUM-673">
+</property>
+</properties>
+<failure message="HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js:80:7 CP-HU68-04 Un guardado sin cambios no genera registro" type="FAILURE">
+<![CDATA[  [chromium] › features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js:80:7 › HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-04 Un guardado sin cambios no genera registro @EP-11 @SCRUM-256 @HU-68 @SCRUM-257 @CP-HU68-04 @CA-2 @positivo @verificacion-bd @automatizable › Then la bitácora tiene la misma cantidad de registros 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 353
+    Received: 354
+
+       at ../steps/ep-11-auditoria.steps.ts:198
+
+      196 |   await admin.waitForLoadState();
+      197 | });
+    > 198 | Then(/^la bitácora tiene la misma cantidad de registros$/, async ({ admin, ctx }) => expect(await totalRegistros(admin)).toBe(+ctx.datos.conteo));
+          |                                                                                                                          ^
+      199 |
+      200 | // ---------- HU-69 · operaciones (base recién creada: ver «la base de datos está recién creada» en comunes) ----------
+      201 | When(/^registro una entrada de "([^"]+)" de un producto nuevo con motivo "([^"]+)"$/, async ({ page }, n: string, motivo: string) => {
+        at Object.<anonymous> (/Users/bramdont/Documents/Programacion1/Carwash Garcia/QA/e2e/steps/ep-11-auditoria.steps.ts:198:122)
+        at /Users/bramdont/Documents/Programacion1/Carwash Garcia/QA/e2e/.features-gen/features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js:84:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../../../../private/tmp/claude-501/-Users-bramdont-Documents-Programacion1-Carwash-Garcia/d2451b71-7ab4-49f8-92e8-475f78d42858/scratchpad/res-local/artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../../../../private/tmp/claude-501/-Users-bramdont-Documents-Programacion1-Carwash-Garcia/d2451b71-7ab4-49f8-92e8-475f78d42858/scratchpad/res-local/artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../../../../private/tmp/claude-501/-Users-bramdont-Documents-Programacion1-Carwash-Garcia/d2451b71-7ab4-49f8-92e8-475f78d42858/scratchpad/res-local/artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../../../private/tmp/claude-501/-Users-bramdont-Documents-Programacion1-Carwash-Garcia/d2451b71-7ab4-49f8-92e8-475f78d42858/scratchpad/res-local/artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../../../private/tmp/claude-501/-Users-bramdont-Documents-Programacion1-Carwash-Garcia/d2451b71-7ab4-49f8-92e8-475f78d42858/scratchpad/res-local/artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/test-failed-1.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/test-failed-2.png]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/error-context.md]]
+
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-53212--cambios-no-genera-registro-chromium/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="10" failures="0" skipped="6" time="8.287" errors="0">
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-01 Se registran envío, corrección, aprobación y rechazo de cierres › Example #1" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-01 Se registran envío, corrección, aprobación y rechazo de cierres › Example #2" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-01 Se registran envío, corrección, aprobación y rechazo de cierres › Example #3" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-01 Se registran envío, corrección, aprobación y rechazo de cierres › Example #4" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-02 Se registran pagos y reversiones de pagos a lavadores › Example #1" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-02 Se registran pagos y reversiones de pagos a lavadores › Example #2" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-03 Se registran movimientos de inventario, cancelaciones y aperturas › Example #1" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="1.409">
+<properties>
+<property name="issue-key" value="SCRUM-676">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-3a7ec-iones-y-aperturas-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-03 Se registran movimientos de inventario, cancelaciones y aperturas › Example #2" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="2.006">
+<properties>
+<property name="issue-key" value="SCRUM-676">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-d39ae-iones-y-aperturas-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-03 Se registran movimientos de inventario, cancelaciones y aperturas › Example #3" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="2.645">
+<properties>
+<property name="issue-key" value="SCRUM-676">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-dde76-iones-y-aperturas-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-69 Registrar operaciones en la bitácora › CP-HU69-03 Se registran movimientos de inventario, cancelaciones y aperturas › Example #4" classname="features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature.spec.js" time="2.227">
+<properties>
+<property name="issue-key" value="SCRUM-676">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-f6004-iones-y-aperturas-Example-4-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" timestamp="2026-11-26T23:32:21.417Z" hostname="chromium" tests="9" failures="0" skipped="3" time="31.515" errors="0">
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-01 Solo el administrador puede consultar la bitácora › Example #1" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="3.057">
+<properties>
+<property name="issue-key" value="SCRUM-677">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-dc889-ultar-la-bitácora-Example-1-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-01 Solo el administrador puede consultar la bitácora › Example #2" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="1.303">
+<properties>
+<property name="issue-key" value="SCRUM-677">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-91cdb-ultar-la-bitácora-Example-2-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-01 Solo el administrador puede consultar la bitácora › Example #3" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="1.045">
+<properties>
+<property name="issue-key" value="SCRUM-677">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-6604c-ultar-la-bitácora-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-02 Se puede filtrar por fecha, usuario, acción y entidad › Example #1" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="6.661">
+<properties>
+<property name="issue-key" value="SCRUM-678">
+</property>
+<property name="skip" value="El ambiente no tiene registros con fecha &quot;2026-11-21 a 2026-11-21&quot;: la prueba sería vacía.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-02 Se puede filtrar por fecha, usuario, acción y entidad › Example #2" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="5.794">
+<properties>
+<property name="issue-key" value="SCRUM-678">
+</property>
+<property name="skip" value="El ambiente no tiene registros con usuario &quot;cajero_hu70&quot;: la prueba sería vacía.">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-02 Se puede filtrar por fecha, usuario, acción y entidad › Example #3" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="6.745">
+<properties>
+<property name="issue-key" value="SCRUM-678">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-41816--acción-y-entidad-Example-3-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-02 Se puede filtrar por fecha, usuario, acción y entidad › Example #4" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="5.87">
+<properties>
+<property name="issue-key" value="SCRUM-678">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-9133f--acción-y-entidad-Example-4-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-03 La bitácora no se puede modificar ni borrar desde el sistema" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="1.04">
+<properties>
+<property name="issue-key" value="SCRUM-679">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artefactos/features-EP-11-auditoria-H-35989--ni-borrar-desde-el-sistema-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-04 El contexto de datos solo permite insertar en la bitácora" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

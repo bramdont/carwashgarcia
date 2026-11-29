@@ -1,0 +1,127 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-81-aprobaciones-pendientes-y-existencias-negativas.feature
+historia: SCRUM-705
+casos:
+  CP-HU81-01:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-1 CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given hay 2 solicitudes de cancelación pendientes
+      - paso: And hay 3 cierres pendientes de aprobación, enviados por primera vez hace 25 horas, hace 23 horas y hace 1 hora
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-05 muestra "5 solicitudes"
+      - paso: And DSH-05 muestra el desglose "Cancelaciones 2 · Cierres 3 · Atrasados 1"
+      - paso: And DSH-05 lleva la etiqueta "AHORA"
+  CP-HU81-02:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given hay 1 cierre pendiente de aprobación con <envios>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-05 muestra "Atrasados <atrasados>"
+  CP-HU81-03:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given hay 1 solicitud de cancelación pendiente
+      - paso: And inicié sesión como administrador
+      - paso: When pulso la tarjeta DSH-05
+      - paso: Then veo la página "Bandeja de solicitudes"
+  CP-HU81-04:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: "Given existen estos productos:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-06 muestra "4 productos"
+      - paso: And DSH-06 muestra, en este orden, "Ambientador HU81 (−5)", "Cera líquida 16 oz HU81 (−3)" y "Toalla HU81 (−2)"
+      - paso: And DSH-06 no muestra "Shampoo HU81", "Pulidor HU81" ni "Silicona HU81"
+      - paso: And DSH-06 lleva la etiqueta "AHORA"
+  CP-HU81-05:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen <negativos> productos activos con existencias negativas
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-06 muestra "<negativos> productos"
+      - paso: And DSH-06 muestra los nombres de <mostrados> productos con sus existencias
+  CP-HU81-06:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe el producto "Menos Tres HU81" con existencias "-3"
+      - paso: And existe el producto "Cinco HU81" con existencias "5"
+      - paso: And inicié sesión como administrador
+      - paso: When pulso la tarjeta DSH-06
+      - paso: Then estoy en "Almacén" y la casilla "Mostrar solo productos con existencias negativas" está marcada
+      - paso: "And veo solo estas filas de productos:"
+  CP-HU81-07:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given no hay solicitudes de cancelación ni cierres pendientes
+      - paso: And no hay productos con existencias negativas
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-05 muestra "0 solicitudes" y el desglose "Cancelaciones 0 · Cierres 0 · Atrasados 0"
+      - paso: And DSH-06 muestra "0 productos"
+      - paso: And la página no muestra mensajes de error
+  CP-HU81-08:
+    estado: pendiente-ui
+    cubre: HU-81 (SCRUM-705) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: "Given existen estos productos:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-06 muestra "4 productos"
+      - paso: And DSH-06 muestra, en este orden, "Delta HU81 (−4)", "Alfa HU81 (−2)" y "Bravo HU81 (−2)"
+      - paso: And DSH-06 no muestra "Charlie HU81"

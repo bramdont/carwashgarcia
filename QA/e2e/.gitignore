@@ -1,0 +1,6 @@
+.env
+.qa-data/
+node_modules/
+test-results/
+playwright-report/
+.features-gen/

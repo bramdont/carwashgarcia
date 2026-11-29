@@ -1,0 +1,110 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature
+historia: SCRUM-198
+casos:
+  CP-HU17-01:
+    estado: automatizable
+    cubre: HU-17 (SCRUM-198) CA-1 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el producto "Cera HU17" con precio "250.00", existencias "8" y exento "no"
+        acciones:
+          - macro crear_producto(Cera HU17, 250.00, 8, no)
+      - paso: And existe el producto "Agua HU17" con precio "35.50", existencias "20" y exento "sí"
+        acciones:
+          - macro crear_producto(Agua HU17, 35.50, 20, sí)
+      - paso: And existe el usuario "<usuario>" de nombre "Consulta HU17" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Consulta HU17, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: "Then veo estas filas de productos:"
+        verificar: "veo estas filas de productos:"
+        locators_sugeridos:
+          - almacen
+  CP-HU17-02:
+    estado: automatizable
+    cubre: HU-17 (SCRUM-198) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Cero HU17" con precio "90.00", existencias "0" y exento "no"
+        acciones:
+          - macro crear_producto(Cero HU17, 90.00, 0, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: Then la fila "Cero HU17" muestra existencias "0" y el estado "Activo"
+        verificar: la fila "Cero HU17" muestra existencias "0" y el estado "Activo"
+        locators_sugeridos:
+          - almacen
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Producto" ofrece "Cero HU17"
+        acciones:
+          - "esperar page.getByLabel('Producto', { exact: true }).getByRole('option', { name: 'Cero HU17' }) cantidad 1 (0 si 'no')"
+  CP-HU17-03:
+    estado: automatizable
+    cubre: HU-17 (SCRUM-198) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el producto "Negativo HU17" con existencias "-3"
+        acciones:
+          - macro crear_producto(Negativo HU17, 10.00, -3, no)
+      - paso: And existe el producto "Positivo HU17" con existencias "3"
+        acciones:
+          - macro crear_producto(Positivo HU17, 10.00, 3, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: Then la fila "Negativo HU17" se muestra resaltada con el aviso "Existencias negativas" y existencias "-3"
+        verificar: la fila "Negativo HU17" se muestra resaltada con el aviso "Existencias negativas" y existencias "-3"
+        locators_sugeridos:
+          - almacen
+      - paso: And la fila "Positivo HU17" no se muestra resaltada
+        verificar: la fila "Positivo HU17" no se muestra resaltada
+        locators_sugeridos: []
+  CP-HU17-04:
+    estado: automatizable
+    cubre: HU-17 (SCRUM-198) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "lavador_hu17_04" de nombre "Lavador HU17" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu17_04, Lavador HU17, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como "lavador_hu17_04" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(lavador_hu17_04, Clave-QA-2026)
+      - paso: When abro la dirección "/Almacen"
+        acciones:
+          - ir /Almacen
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)

@@ -1,0 +1,120 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-85-tabla-de-ultimos-cierres-de-caja.feature
+historia: SCRUM-709
+casos:
+  CP-HU85-01:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given existen <cierres> cierres de caja de "cajero_hu85", uno por cada apertura de los últimos <cierres> días
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-10 muestra <filas> filas
+      - paso: And las filas de DSH-10 son las de las <filas> aperturas más recientes
+  CP-HU85-02:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given existe un cierre "Aprobado" de "cajero_hu85" de la apertura de ayer con total general "35340.00" y diferencia "0.00"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-10 tiene las columnas "Apertura", "Cajero", "Total", "Diferencia" y "Estado"
+      - paso: And la fila de DSH-10 muestra la fecha de ayer en formato dd/mm/aaaa, "Cajero HU85", "RD$35,340.00", "RD$0.00" y "Aprobado"
+      - paso: And DSH-10 lleva la etiqueta "AHORA"
+  CP-HU85-03:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given existe un cierre "Aprobado" de "cajero_hu85" de la apertura de ayer con diferencia "<diferencia>"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la columna "Diferencia" de DSH-10 muestra "<texto>"
+  CP-HU85-04:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given existe un cierre "<estado>" de "cajero_hu85" enviado por primera vez hace <horas> horas
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la columna "Estado" de DSH-10 muestra una etiqueta con ícono y el texto "<estado>"
+      - paso: And <marca>
+  CP-HU85-05:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given la apertura de ayer de "cajero_hu85" tiene una factura "Generada" por "800.00"
+      - paso: And su cierre fue "Rechazado" y se rehizo, y el cierre rehecho está "Pendiente"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: 'Then DSH-10 muestra dos filas con la fecha de ayer: una "Rechazado" y otra "Pendiente"'
+      - paso: And con el periodo "Últimos 7 días" DSH-01 muestra "RD$800.00"
+  CP-HU85-06:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given existen cierres "Aprobado" de "cajero_hu85" con diferencias "-150.00" y "50.00"
+      - paso: And inicié sesión como administrador
+      - paso: And el ancho de la ventana hace que la tarjeta DSH-10 mida <ancho> píxeles
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then <resultado>
+      - paso: And ningún texto de DSH-10 está cortado
+  CP-HU85-07:
+    estado: pendiente-ui
+    cubre: HU-85 (SCRUM-709) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existe el usuario "cajero_hu85" de nombre "Cajero HU85" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: Given no existe ningún cierre de caja
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-10 muestra "Sin cierres registrados"

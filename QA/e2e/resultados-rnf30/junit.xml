@@ -1,0 +1,2016 @@
+<testsuites id="" name="" tests="322" failures="0" skipped="4" errors="0" time="1429.067763">
+<testsuite name="e2e/smoke/login-roles.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="3" failures="0" skipped="0" time="4.286" errors="0">
+<testcase name="Inicio de sesión con las cuentas existentes de QA › El administrador accede a su portal" classname="e2e/smoke/login-roles.feature.spec.js" time="1.52">
+</testcase>
+<testcase name="Inicio de sesión con las cuentas existentes de QA › El cajero accede a su portal" classname="e2e/smoke/login-roles.feature.spec.js" time="1.028">
+</testcase>
+<testcase name="Inicio de sesión con las cuentas existentes de QA › El lavador accede a su portal" classname="e2e/smoke/login-roles.feature.spec.js" time="1.738">
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="17" failures="0" skipped="0" time="71.956" errors="0">
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="3.554">
+<properties>
+<property name="issue-key" value="SCRUM-353">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="2.488">
+<properties>
+<property name="issue-key" value="SCRUM-353">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="2.88">
+<properties>
+<property name="issue-key" value="SCRUM-353">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-02 Credenciales incorrectas muestran un mensaje genérico › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="2.861">
+<properties>
+<property name="issue-key" value="SCRUM-354">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-02 Credenciales incorrectas muestran un mensaje genérico › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="2.558">
+<properties>
+<property name="issue-key" value="SCRUM-354">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-02 Credenciales incorrectas muestran un mensaje genérico › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="2.766">
+<properties>
+<property name="issue-key" value="SCRUM-354">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="4.196">
+<properties>
+<property name="issue-key" value="SCRUM-355">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="6.199">
+<properties>
+<property name="issue-key" value="SCRUM-356">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="7.001">
+<properties>
+<property name="issue-key" value="SCRUM-356">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-05 El bloqueo por intentos fallidos aplica a todos los roles › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="6.587">
+<properties>
+<property name="issue-key" value="SCRUM-357">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-05 El bloqueo por intentos fallidos aplica a todos los roles › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="5.813">
+<properties>
+<property name="issue-key" value="SCRUM-357">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-05 El bloqueo por intentos fallidos aplica a todos los roles › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="5.858">
+<properties>
+<property name="issue-key" value="SCRUM-357">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-07 La cantidad de intentos se lee de la tabla de configuración" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="3.089">
+<properties>
+<property name="issue-key" value="SCRUM-359">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-08 Las contraseñas se guardan con hash y sal, nunca en texto plano" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="3.155">
+<properties>
+<property name="issue-key" value="SCRUM-360">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-09 El usuario se acepta sin distinguir mayúsculas ni espacios alrededor" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="2.507">
+<properties>
+<property name="issue-key" value="SCRUM-361">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-10 Una cuenta bloqueada con contraseña incorrecta recibe el mensaje genérico" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="7.309">
+<properties>
+<property name="issue-key" value="SCRUM-362">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión" classname="features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js" time="3.135">
+<properties>
+<property name="issue-key" value="SCRUM-363">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="20" failures="0" skipped="0" time="49.253" errors="0">
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-01 Crear una cuenta activa con cada uno de los roles › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.341">
+<properties>
+<property name="issue-key" value="SCRUM-364">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-01 Crear una cuenta activa con cada uno de los roles › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.051">
+<properties>
+<property name="issue-key" value="SCRUM-364">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-01 Crear una cuenta activa con cada uno de los roles › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.147">
+<properties>
+<property name="issue-key" value="SCRUM-364">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="2.277">
+<properties>
+<property name="issue-key" value="SCRUM-365">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="2.644">
+<properties>
+<property name="issue-key" value="SCRUM-365">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.126">
+<properties>
+<property name="issue-key" value="SCRUM-365">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #4" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="2.944">
+<properties>
+<property name="issue-key" value="SCRUM-365">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-03 El selector de rol solo permite un rol por cuenta" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.231">
+<properties>
+<property name="issue-key" value="SCRUM-366">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-04 No se crea una cuenta con un nombre de usuario que ya existe › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.373">
+<properties>
+<property name="issue-key" value="SCRUM-367">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-04 No se crea una cuenta con un nombre de usuario que ya existe › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="2.956">
+<properties>
+<property name="issue-key" value="SCRUM-367">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-05 La contraseña de la cuenta nueva se guarda con hash y sal" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="2.391">
+<properties>
+<property name="issue-key" value="SCRUM-368">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-06 La creación de la cuenta queda en la bitácora sin la contraseña" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="2.322">
+<properties>
+<property name="issue-key" value="SCRUM-369">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.604">
+<properties>
+<property name="issue-key" value="SCRUM-370">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.75">
+<properties>
+<property name="issue-key" value="SCRUM-370">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.348">
+<properties>
+<property name="issue-key" value="SCRUM-370">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #4" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.667">
+<properties>
+<property name="issue-key" value="SCRUM-370">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #5" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.434">
+<properties>
+<property name="issue-key" value="SCRUM-370">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #6" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="1.661">
+<properties>
+<property name="issue-key" value="SCRUM-370">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-08 Solo el administrador puede crear cuentas › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.536">
+<properties>
+<property name="issue-key" value="SCRUM-371">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-02 Crear cuenta de usuario › CP-HU02-08 Solo el administrador puede crear cuentas › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js" time="3.45">
+<properties>
+<property name="issue-key" value="SCRUM-371">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="5" failures="0" skipped="0" time="26.42" errors="0">
+<testcase name="HU-03 Editar cuenta de usuario › CP-HU03-01 Modificar nombre, usuario y rol de una cuenta" classname="features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature.spec.js" time="7.719">
+<properties>
+<property name="issue-key" value="SCRUM-372">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-03 Editar cuenta de usuario › CP-HU03-02 No se puede cambiar el usuario por uno que ya usa otra cuenta" classname="features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature.spec.js" time="4.533">
+<properties>
+<property name="issue-key" value="SCRUM-373">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-03 Editar cuenta de usuario › CP-HU03-03 Al cambiar el rol la cuenta conserva un único rol y ve solo su menú" classname="features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature.spec.js" time="5.065">
+<properties>
+<property name="issue-key" value="SCRUM-374">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-03 Editar cuenta de usuario › CP-HU03-04 La edición queda en la bitácora con valor anterior y nuevo" classname="features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature.spec.js" time="4.143">
+<properties>
+<property name="issue-key" value="SCRUM-375">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-03 Editar cuenta de usuario › CP-HU03-06 Una sesión abierta pierde el acceso en cuanto cambia su rol" classname="features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature.spec.js" time="4.96">
+<properties>
+<property name="issue-key" value="SCRUM-377">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="7" failures="0" skipped="0" time="32.769" errors="0">
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-01 El administrador asigna una nueva contraseña y la anterior deja de servir" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="5.239">
+<properties>
+<property name="issue-key" value="SCRUM-378">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-02 La nueva contraseña debe cumplir la longitud mínima › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="3.734">
+<properties>
+<property name="issue-key" value="SCRUM-379">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-02 La nueva contraseña debe cumplir la longitud mínima › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="3.084">
+<properties>
+<property name="issue-key" value="SCRUM-379">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-02 La nueva contraseña debe cumplir la longitud mínima › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="2.997">
+<properties>
+<property name="issue-key" value="SCRUM-379">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-03 La contraseña restablecida se guarda con hash y sal" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="3.183">
+<properties>
+<property name="issue-key" value="SCRUM-380">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-04 El restablecimiento queda en la bitácora sin guardar la contraseña" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="3.837">
+<properties>
+<property name="issue-key" value="SCRUM-381">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-04 Restablecer contraseña de un usuario › CP-HU04-05 Restablecer la contraseña levanta el bloqueo por intentos fallidos" classname="features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature.spec.js" time="10.695">
+<properties>
+<property name="issue-key" value="SCRUM-382">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="6" failures="0" skipped="0" time="27.303" errors="0">
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-01 Desactivar una cuenta la deja inactiva sin borrarla" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="3.579">
+<properties>
+<property name="issue-key" value="SCRUM-383">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-02 Una cuenta desactivada no puede iniciar sesión" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="5.829">
+<properties>
+<property name="issue-key" value="SCRUM-384">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-03 Un lavador inactivo deja de aparecer para asignar lavadas y conserva sus lavadas facturadas" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="7.021">
+<properties>
+<property name="issue-key" value="SCRUM-385">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-05 La desactivación queda en la bitácora" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="3.725">
+<properties>
+<property name="issue-key" value="SCRUM-387">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-06 El administrador no puede desactivar su propia cuenta" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="2.282">
+<properties>
+<property name="issue-key" value="SCRUM-388">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-05 Eliminar cuenta con borrado lógico › CP-HU05-07 Una sesión abierta se cierra en cuanto se desactiva la cuenta" classname="features/EP-01-usuarios-roles-y-acceso/HU-05-eliminar-cuenta-borrado-logico.feature.spec.js" time="4.867">
+<properties>
+<property name="issue-key" value="SCRUM-389">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="4" failures="0" skipped="0" time="23.278" errors="0">
+<testcase name="HU-06 Reactivar cuenta inactiva › CP-HU06-01 Reactivar desde la lista de usuarios devuelve el acceso" classname="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" time="5.349">
+<properties>
+<property name="issue-key" value="SCRUM-390">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-06 Reactivar cuenta inactiva › CP-HU06-02 Reactivar desde la edición de la cuenta" classname="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" time="4.015">
+<properties>
+<property name="issue-key" value="SCRUM-391">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-06 Reactivar cuenta inactiva › CP-HU06-03 Un lavador reactivado vuelve a aparecer para asignar lavadas" classname="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" time="4.782">
+<properties>
+<property name="issue-key" value="SCRUM-392">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-06 Reactivar cuenta inactiva › CP-HU06-05 La reactivación queda en la bitácora" classname="features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature.spec.js" time="9.132">
+<properties>
+<property name="issue-key" value="SCRUM-394">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="17" failures="0" skipped="0" time="42.855" errors="0">
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-01 La navegación principal es un menú de hamburguesa" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="3.017">
+<properties>
+<property name="issue-key" value="SCRUM-395">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="0.946">
+<properties>
+<property name="issue-key" value="SCRUM-396">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-03 El cajero no ve usuarios, pago a lavadores ni bitácora" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.044">
+<properties>
+<property name="issue-key" value="SCRUM-397">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-04 El lavador solo ve su propia información" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.126">
+<properties>
+<property name="issue-key" value="SCRUM-398">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #1" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.497">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #2" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="4.318">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #3" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="3.563">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #4" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.544">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #5" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.684">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #6" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.499">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #7" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.762">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #8" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.607">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #9" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.541">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #10" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.681">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #11" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="2.447">
+<properties>
+<property name="issue-key" value="SCRUM-399">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-06 Un envío directo al servidor sin permiso se rechaza" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="3.026">
+<properties>
+<property name="issue-key" value="SCRUM-400">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-07 Menú y permisos según el rol › CP-HU07-07 Sin sesión cualquier página lleva al inicio de sesión" classname="features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js" time="0.553">
+<properties>
+<property name="issue-key" value="SCRUM-401">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="11" failures="0" skipped="0" time="26.951" errors="0">
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-02 El administrador crea un tipo de lavado indicando si es exento de ITBIS › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="1.744">
+<properties>
+<property name="issue-key" value="SCRUM-409">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-02 El administrador crea un tipo de lavado indicando si es exento de ITBIS › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="1.574">
+<properties>
+<property name="issue-key" value="SCRUM-409">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-03 Solo el administrador crea y modifica tipos de lavado › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="2.762">
+<properties>
+<property name="issue-key" value="SCRUM-410">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-03 Solo el administrador crea y modifica tipos de lavado › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="3.11">
+<properties>
+<property name="issue-key" value="SCRUM-410">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-04 El administrador modifica el nombre y la marca de exento de un tipo existente" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="3.112">
+<properties>
+<property name="issue-key" value="SCRUM-411">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-05 Al crear un tipo de lavado se avisan las combinaciones sin tarifa o valor de pago" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="2.653">
+<properties>
+<property name="issue-key" value="SCRUM-412">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-06 La creación y la modificación de tipos de lavado quedan en la bitácora" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="3.528">
+<properties>
+<property name="issue-key" value="SCRUM-413">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-07 Validaciones del nombre del tipo de lavado › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="2.186">
+<properties>
+<property name="issue-key" value="SCRUM-414">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-07 Validaciones del nombre del tipo de lavado › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="2.624">
+<properties>
+<property name="issue-key" value="SCRUM-414">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-07 Validaciones del nombre del tipo de lavado › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="1.784">
+<properties>
+<property name="issue-key" value="SCRUM-414">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-09 Gestionar tipos de lavado › CP-HU09-08 El nombre del tipo de lavado admite como máximo 50 caracteres" classname="features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature.spec.js" time="1.874">
+<properties>
+<property name="issue-key" value="SCRUM-415">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="7" failures="0" skipped="0" time="18.096" errors="0">
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-02 El administrador crea y modifica un tipo de vehículo" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="1.85">
+<properties>
+<property name="issue-key" value="SCRUM-417">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-03 Solo el administrador crea y modifica tipos de vehículo › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="3.574">
+<properties>
+<property name="issue-key" value="SCRUM-418">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-03 Solo el administrador crea y modifica tipos de vehículo › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="3.245">
+<properties>
+<property name="issue-key" value="SCRUM-418">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-04 Al crear un tipo de vehículo se avisan las combinaciones incompletas" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="3.287">
+<properties>
+<property name="issue-key" value="SCRUM-419">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-05 La creación y la modificación de tipos de vehículo quedan en la bitácora" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="2.818">
+<properties>
+<property name="issue-key" value="SCRUM-420">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-06 Validaciones del nombre del tipo de vehículo › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="1.594">
+<properties>
+<property name="issue-key" value="SCRUM-421">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-10 Gestionar tipos de vehículo › CP-HU10-06 Validaciones del nombre del tipo de vehículo › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature.spec.js" time="1.728">
+<properties>
+<property name="issue-key" value="SCRUM-421">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="12" failures="0" skipped="0" time="44.218" errors="0">
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-01 El cajero y el administrador registran la tarifa de una combinación sin tarifa › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="4.29">
+<properties>
+<property name="issue-key" value="SCRUM-422">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-01 El cajero y el administrador registran la tarifa de una combinación sin tarifa › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="4.056">
+<properties>
+<property name="issue-key" value="SCRUM-422">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="4.251">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.526">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.409">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #4" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.181">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #5" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.132">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #6" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.256">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #7" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.294">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales › Example #8" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="3.752">
+<properties>
+<property name="issue-key" value="SCRUM-423">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-03 El cajero no puede registrar otra tarifa en una combinación que ya la tiene" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="5.761">
+<properties>
+<property name="issue-key" value="SCRUM-424">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-11 Registrar tarifa de una combinación › CP-HU11-04 Cualquier tipo de vehículo puede recibir cualquier tipo de lavado" classname="features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature.spec.js" time="2.31">
+<properties>
+<property name="issue-key" value="SCRUM-425">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="4" failures="0" skipped="0" time="21.151" errors="0">
+<testcase name="HU-12 Modificar tarifa registrada › CP-HU12-01 El administrador modifica una tarifa registrada" classname="features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature.spec.js" time="3.771">
+<properties>
+<property name="issue-key" value="SCRUM-426">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-12 Modificar tarifa registrada › CP-HU12-02 Si el cajero intenta modificar una tarifa se rechaza" classname="features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature.spec.js" time="5.31">
+<properties>
+<property name="issue-key" value="SCRUM-427">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-12 Modificar tarifa registrada › CP-HU12-03 El cambio de tarifa solo afecta a las facturas nuevas" classname="features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature.spec.js" time="8.258">
+<properties>
+<property name="issue-key" value="SCRUM-428">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-12 Modificar tarifa registrada › CP-HU12-04 El cambio de tarifa queda en la bitácora con valor anterior y nuevo" classname="features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature.spec.js" time="3.812">
+<properties>
+<property name="issue-key" value="SCRUM-429">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="7" failures="0" skipped="1" time="24.816" errors="0">
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-01 El cajero y el administrador registran el valor de pago en RD$ › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="4.135">
+<properties>
+<property name="issue-key" value="SCRUM-430">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-01 El cajero y el administrador registran el valor de pago en RD$ › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="4.07">
+<properties>
+<property name="issue-key" value="SCRUM-430">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-02 El valor de pago es el mismo para todos los lavadores" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="4.975">
+<properties>
+<property name="issue-key" value="SCRUM-431">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-03 No se registra un valor de pago en una combinación que ya lo tiene" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="5.118">
+<properties>
+<property name="issue-key" value="SCRUM-432">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-04 El valor de pago debe ser un monto válido en RD$ › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="3.648">
+<properties>
+<property name="issue-key" value="SCRUM-433">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-04 El valor de pago debe ser un monto válido en RD$ › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-13 Registrar valor de pago a lavador de una combinación › CP-HU13-04 El valor de pago debe ser un monto válido en RD$ › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature.spec.js" time="2.87">
+<properties>
+<property name="issue-key" value="SCRUM-433">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="4" failures="0" skipped="0" time="21.316" errors="0">
+<testcase name="HU-14 Modificar valor de pago a lavador › CP-HU14-01 El administrador modifica un valor de pago registrado" classname="features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature.spec.js" time="3.704">
+<properties>
+<property name="issue-key" value="SCRUM-434">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-14 Modificar valor de pago a lavador › CP-HU14-02 El cajero no puede modificar un valor de pago" classname="features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature.spec.js" time="6.806">
+<properties>
+<property name="issue-key" value="SCRUM-435">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-14 Modificar valor de pago a lavador › CP-HU14-03 Las lavadas facturadas antes conservan el valor de pago congelado" classname="features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature.spec.js" time="7.765">
+<properties>
+<property name="issue-key" value="SCRUM-436">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-14 Modificar valor de pago a lavador › CP-HU14-04 El cambio de valor de pago queda en la bitácora" classname="features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature.spec.js" time="3.041">
+<properties>
+<property name="issue-key" value="SCRUM-437">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="9" failures="0" skipped="0" time="34.228" errors="0">
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-01 La lista de combinaciones incompletas indica qué falta › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="3.877">
+<properties>
+<property name="issue-key" value="SCRUM-438">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-01 La lista de combinaciones incompletas indica qué falta › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="3.898">
+<properties>
+<property name="issue-key" value="SCRUM-438">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-01 La lista de combinaciones incompletas indica qué falta › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="3.607">
+<properties>
+<property name="issue-key" value="SCRUM-438">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-02 Una combinación completa no aparece entre las incompletas" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="4.655">
+<properties>
+<property name="issue-key" value="SCRUM-439">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-03 El aviso aparece al crear un tipo de lavado o de vehículo › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="1.977">
+<properties>
+<property name="issue-key" value="SCRUM-440">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-03 El aviso aparece al crear un tipo de lavado o de vehículo › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="1.648">
+<properties>
+<property name="issue-key" value="SCRUM-440">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-04 En facturación no se agrega una lavada de una combinación incompleta › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="4.48">
+<properties>
+<property name="issue-key" value="SCRUM-441">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-04 En facturación no se agrega una lavada de una combinación incompleta › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="5.024">
+<properties>
+<property name="issue-key" value="SCRUM-441">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-15 Aviso de combinaciones sin tarifa o sin valor de pago › CP-HU15-04 En facturación no se agrega una lavada de una combinación incompleta › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature.spec.js" time="5.062">
+<properties>
+<property name="issue-key" value="SCRUM-441">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="15" failures="0" skipped="0" time="34.308" errors="0">
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-01 Existe un único registro de datos del negocio" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="2.11">
+<properties>
+<property name="issue-key" value="SCRUM-442">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-02 Subir el logo y editar dirección y RNC se refleja en la factura impresa" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="5.467">
+<properties>
+<property name="issue-key" value="SCRUM-443">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-03 Solo se acepta un logo PNG o JPG de hasta 2 MB › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="2.235">
+<properties>
+<property name="issue-key" value="SCRUM-444">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-03 Solo se acepta un logo PNG o JPG de hasta 2 MB › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.906">
+<properties>
+<property name="issue-key" value="SCRUM-444">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-03 Solo se acepta un logo PNG o JPG de hasta 2 MB › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.88">
+<properties>
+<property name="issue-key" value="SCRUM-444">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-03 Solo se acepta un logo PNG o JPG de hasta 2 MB › Example #4" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.536">
+<properties>
+<property name="issue-key" value="SCRUM-444">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-03 Solo se acepta un logo PNG o JPG de hasta 2 MB › Example #5" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.907">
+<properties>
+<property name="issue-key" value="SCRUM-444">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-04 El RNC tiene 9 dígitos, u 11 si es cédula, y puede llevar guiones › Example #1" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.545">
+<properties>
+<property name="issue-key" value="SCRUM-445">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-04 El RNC tiene 9 dígitos, u 11 si es cédula, y puede llevar guiones › Example #2" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.944">
+<properties>
+<property name="issue-key" value="SCRUM-445">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-04 El RNC tiene 9 dígitos, u 11 si es cédula, y puede llevar guiones › Example #3" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.728">
+<properties>
+<property name="issue-key" value="SCRUM-445">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-04 El RNC tiene 9 dígitos, u 11 si es cédula, y puede llevar guiones › Example #4" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.849">
+<properties>
+<property name="issue-key" value="SCRUM-445">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-04 El RNC tiene 9 dígitos, u 11 si es cédula, y puede llevar guiones › Example #5" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="2.096">
+<properties>
+<property name="issue-key" value="SCRUM-445">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-04 El RNC tiene 9 dígitos, u 11 si es cédula, y puede llevar guiones › Example #6" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="1.719">
+<properties>
+<property name="issue-key" value="SCRUM-445">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-05 Los cambios de los datos del negocio quedan en la bitácora" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="2.702">
+<properties>
+<property name="issue-key" value="SCRUM-446">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-16 Registrar datos del negocio para la factura › CP-HU16-06 El cajero no puede cambiar los datos del negocio" classname="features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature.spec.js" time="3.684">
+<properties>
+<property name="issue-key" value="SCRUM-447">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="5" failures="0" skipped="0" time="19.525" errors="0">
+<testcase name="HU-17 Consultar disponibilidad de productos › CP-HU17-01 Cajero y administrador ven nombre, precio, existencias, ITBIS y estado › Example #1" classname="features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature.spec.js" time="4.356">
+<properties>
+<property name="issue-key" value="SCRUM-448">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-17 Consultar disponibilidad de productos › CP-HU17-01 Cajero y administrador ven nombre, precio, existencias, ITBIS y estado › Example #2" classname="features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature.spec.js" time="3.432">
+<properties>
+<property name="issue-key" value="SCRUM-448">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-17 Consultar disponibilidad de productos › CP-HU17-02 Un producto activo puede tener cero existencias y sigue disponible para facturar" classname="features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature.spec.js" time="3.815">
+<properties>
+<property name="issue-key" value="SCRUM-449">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-17 Consultar disponibilidad de productos › CP-HU17-03 Las existencias negativas se muestran resaltadas" classname="features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature.spec.js" time="4.854">
+<properties>
+<property name="issue-key" value="SCRUM-450">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-17 Consultar disponibilidad de productos › CP-HU17-04 El lavador no consulta el almacén" classname="features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature.spec.js" time="3.068">
+<properties>
+<property name="issue-key" value="SCRUM-451">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="19" failures="0" skipped="0" time="38.934" errors="0">
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-01 Cajero y administrador registran un producto con precio en RD$ sin impuestos › Example #1" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="3.562">
+<properties>
+<property name="issue-key" value="SCRUM-452">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-01 Cajero y administrador registran un producto con precio en RD$ sin impuestos › Example #2" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="3.742">
+<properties>
+<property name="issue-key" value="SCRUM-452">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales › Example #1" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.414">
+<properties>
+<property name="issue-key" value="SCRUM-453">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales › Example #2" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.58">
+<properties>
+<property name="issue-key" value="SCRUM-453">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales › Example #3" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.496">
+<properties>
+<property name="issue-key" value="SCRUM-453">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales › Example #4" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.568">
+<properties>
+<property name="issue-key" value="SCRUM-453">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales › Example #5" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.598">
+<properties>
+<property name="issue-key" value="SCRUM-453">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales › Example #6" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.525">
+<properties>
+<property name="issue-key" value="SCRUM-453">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-03 La marca de exento de ITBIS se define al registrar › Example #1" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.529">
+<properties>
+<property name="issue-key" value="SCRUM-454">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-03 La marca de exento de ITBIS se define al registrar › Example #2" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.548">
+<properties>
+<property name="issue-key" value="SCRUM-454">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-04 Las existencias iniciales generan un movimiento de entrada" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="3.897">
+<properties>
+<property name="issue-key" value="SCRUM-455">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-05 Límites de las existencias iniciales › Example #1" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.72">
+<properties>
+<property name="issue-key" value="SCRUM-456">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-05 Límites de las existencias iniciales › Example #2" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.738">
+<properties>
+<property name="issue-key" value="SCRUM-456">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-05 Límites de las existencias iniciales › Example #3" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.788">
+<properties>
+<property name="issue-key" value="SCRUM-456">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-05 Límites de las existencias iniciales › Example #4" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.323">
+<properties>
+<property name="issue-key" value="SCRUM-456">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-05 Límites de las existencias iniciales › Example #5" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.998">
+<properties>
+<property name="issue-key" value="SCRUM-456">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-05 Límites de las existencias iniciales › Example #6" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="1.623">
+<properties>
+<property name="issue-key" value="SCRUM-456">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-06 El nombre del producto es obligatorio y único › Example #1" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="2.722">
+<properties>
+<property name="issue-key" value="SCRUM-457">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-18 Registrar producto nuevo › CP-HU18-06 El nombre del producto es obligatorio y único › Example #2" classname="features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature.spec.js" time="2.563">
+<properties>
+<property name="issue-key" value="SCRUM-457">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="14" failures="0" skipped="0" time="67.932" errors="0">
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-01 Una entrada con motivo suma existencias y guarda todos sus datos" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="5.254">
+<properties>
+<property name="issue-key" value="SCRUM-458">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-02 Una salida con motivo resta existencias" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="4.896">
+<properties>
+<property name="issue-key" value="SCRUM-459">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-03 Una salida manual sin motivo no se registra › Example #1" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="4.699">
+<properties>
+<property name="issue-key" value="SCRUM-460">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-03 Una salida manual sin motivo no se registra › Example #2" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="3.35">
+<properties>
+<property name="issue-key" value="SCRUM-460">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-04 Una entrada se puede registrar sin motivo" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="3.964">
+<properties>
+<property name="issue-key" value="SCRUM-461">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-05 El movimiento queda en la bitácora" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="8.264">
+<properties>
+<property name="issue-key" value="SCRUM-462">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-06 La cantidad es un entero mayor que cero y de hasta 1,000,000 › Example #1" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="5.124">
+<properties>
+<property name="issue-key" value="SCRUM-463">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-06 La cantidad es un entero mayor que cero y de hasta 1,000,000 › Example #2" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="4.737">
+<properties>
+<property name="issue-key" value="SCRUM-463">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-06 La cantidad es un entero mayor que cero y de hasta 1,000,000 › Example #3" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="5.291">
+<properties>
+<property name="issue-key" value="SCRUM-463">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-06 La cantidad es un entero mayor que cero y de hasta 1,000,000 › Example #4" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="5.485">
+<properties>
+<property name="issue-key" value="SCRUM-463">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-06 La cantidad es un entero mayor que cero y de hasta 1,000,000 › Example #5" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="3.775">
+<properties>
+<property name="issue-key" value="SCRUM-463">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-07 Una salida manual no puede superar las existencias disponibles › Example #1" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="4.255">
+<properties>
+<property name="issue-key" value="SCRUM-464">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-07 Una salida manual no puede superar las existencias disponibles › Example #2" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="3.8">
+<properties>
+<property name="issue-key" value="SCRUM-464">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-19 Registrar movimiento de entrada o salida de existencias › CP-HU19-07 Una salida manual no puede superar las existencias disponibles › Example #3" classname="features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature.spec.js" time="5.038">
+<properties>
+<property name="issue-key" value="SCRUM-464">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="4" failures="0" skipped="0" time="15.65" errors="0">
+<testcase name="HU-20 Modificar precio y exención de ITBIS de un producto › CP-HU20-01 El administrador modifica precio y exención de un producto" classname="features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature.spec.js" time="3.231">
+<properties>
+<property name="issue-key" value="SCRUM-465">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-20 Modificar precio y exención de ITBIS de un producto › CP-HU20-02 El cajero no puede modificar precio ni exención" classname="features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature.spec.js" time="4.321">
+<properties>
+<property name="issue-key" value="SCRUM-466">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-20 Modificar precio y exención de ITBIS de un producto › CP-HU20-03 El cambio de precio solo afecta a las facturas nuevas" classname="features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature.spec.js" time="5.192">
+<properties>
+<property name="issue-key" value="SCRUM-467">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-20 Modificar precio y exención de ITBIS de un producto › CP-HU20-04 El cambio queda en la bitácora con valor anterior y nuevo" classname="features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature.spec.js" time="2.906">
+<properties>
+<property name="issue-key" value="SCRUM-468">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="6" failures="0" skipped="0" time="28.15" errors="0">
+<testcase name="HU-21 Dar de baja y reactivar productos › CP-HU21-01 Un producto dado de baja no aparece para facturar" classname="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" time="3.662">
+<properties>
+<property name="issue-key" value="SCRUM-469">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-21 Dar de baja y reactivar productos › CP-HU21-02 El producto dado de baja sigue visible en facturas y movimientos anteriores" classname="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" time="4.17">
+<properties>
+<property name="issue-key" value="SCRUM-470">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-21 Dar de baja y reactivar productos › CP-HU21-03 La baja es reversible" classname="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" time="4.762">
+<properties>
+<property name="issue-key" value="SCRUM-471">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-21 Dar de baja y reactivar productos › CP-HU21-04 El cajero no puede dar de baja ni reactivar productos" classname="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" time="4.703">
+<properties>
+<property name="issue-key" value="SCRUM-472">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-21 Dar de baja y reactivar productos › CP-HU21-05 La baja y la reactivación quedan en la bitácora" classname="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" time="5.627">
+<properties>
+<property name="issue-key" value="SCRUM-473">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-21 Dar de baja y reactivar productos › CP-HU21-06 Un producto dado de baja mientras se arma la factura impide generarla" classname="features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature.spec.js" time="5.226">
+<properties>
+<property name="issue-key" value="SCRUM-474">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="5" failures="0" skipped="0" time="25.417" errors="0">
+<testcase name="HU-22 Consultar historial de movimientos de un producto › CP-HU22-01 El historial lista entradas y salidas con fecha, tipo, cantidad, motivo y usuario" classname="features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature.spec.js" time="6.298">
+<properties>
+<property name="issue-key" value="SCRUM-475">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-22 Consultar historial de movimientos de un producto › CP-HU22-02 Los movimientos de ventas y cancelaciones muestran la factura vinculada" classname="features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature.spec.js" time="6.171">
+<properties>
+<property name="issue-key" value="SCRUM-476">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-22 Consultar historial de movimientos de un producto › CP-HU22-03 El historial está disponible para cajero y administrador › Example #1" classname="features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature.spec.js" time="5.694">
+<properties>
+<property name="issue-key" value="SCRUM-477">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-22 Consultar historial de movimientos de un producto › CP-HU22-03 El historial está disponible para cajero y administrador › Example #2" classname="features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature.spec.js" time="4.146">
+<properties>
+<property name="issue-key" value="SCRUM-477">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-22 Consultar historial de movimientos de un producto › CP-HU22-04 Un producto sin movimientos muestra el historial vacío" classname="features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature.spec.js" time="3.108">
+<properties>
+<property name="issue-key" value="SCRUM-478">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="2" failures="0" skipped="0" time="7.519" errors="0">
+<testcase name="HU-24 Abrir la caja con fondo inicial › CP-HU24-03 Con una apertura sin cierre enviado no se puede abrir otra" classname="features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature.spec.js" time="3.586">
+<properties>
+<property name="issue-key" value="SCRUM-485">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-24 Abrir la caja con fondo inicial › CP-HU24-06 El lavador no abre la caja" classname="features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature.spec.js" time="3.933">
+<properties>
+<property name="issue-key" value="SCRUM-488">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-04-apertura-de-caja/HU-25-impedir-facturar-sin-caja.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="2" failures="0" skipped="0" time="11.274" errors="0">
+<testcase name="HU-25 Impedir facturar sin caja abierta › CP-HU25-02 La factura queda asociada a la apertura vigente" classname="features/EP-04-apertura-de-caja/HU-25-impedir-facturar-sin-caja.feature.spec.js" time="3.892">
+<properties>
+<property name="issue-key" value="SCRUM-490">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-25 Impedir facturar sin caja abierta › CP-HU25-03 El administrador y el cajero facturan sobre la misma apertura" classname="features/EP-04-apertura-de-caja/HU-25-impedir-facturar-sin-caja.feature.spec.js" time="7.382">
+<properties>
+<property name="issue-key" value="SCRUM-491">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="7" failures="0" skipped="0" time="25.177" errors="0">
+<testcase name="HU-26 Iniciar una factura › CP-HU26-01 La opción Facturar está en el menú de hamburguesa › Example #1" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="5.01">
+<properties>
+<property name="issue-key" value="SCRUM-492">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-26 Iniciar una factura › CP-HU26-01 La opción Facturar está en el menú de hamburguesa › Example #2" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="3.956">
+<properties>
+<property name="issue-key" value="SCRUM-492">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-26 Iniciar una factura › CP-HU26-02 El formulario muestra la fecha y hora actuales" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="2.999">
+<properties>
+<property name="issue-key" value="SCRUM-493">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-26 Iniciar una factura › CP-HU26-03 El cliente es opcional y vacío se guarda como &quot;Cliente general&quot; › Example #1" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="3.479">
+<properties>
+<property name="issue-key" value="SCRUM-494">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-26 Iniciar una factura › CP-HU26-03 El cliente es opcional y vacío se guarda como &quot;Cliente general&quot; › Example #2" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="3.548">
+<properties>
+<property name="issue-key" value="SCRUM-494">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-26 Iniciar una factura › CP-HU26-03 El cliente es opcional y vacío se guarda como &quot;Cliente general&quot; › Example #3" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="3.037">
+<properties>
+<property name="issue-key" value="SCRUM-494">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-26 Iniciar una factura › CP-HU26-04 El nombre del cliente admite hasta 100 caracteres" classname="features/EP-05-facturacion/HU-26-iniciar-una-factura.feature.spec.js" time="3.148">
+<properties>
+<property name="issue-key" value="SCRUM-495">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="12" failures="0" skipped="0" time="103.87" errors="0">
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-01 Se pueden facturar cero, una o varias lavadas › Example #1" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="8.777">
+<properties>
+<property name="issue-key" value="SCRUM-496">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-01 Se pueden facturar cero, una o varias lavadas › Example #2" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.909">
+<properties>
+<property name="issue-key" value="SCRUM-496">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-01 Se pueden facturar cero, una o varias lavadas › Example #3" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="9.165">
+<properties>
+<property name="issue-key" value="SCRUM-496">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-02 El tipo de lavado por defecto es Sencillo" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="13.107">
+<properties>
+<property name="issue-key" value="SCRUM-497">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-03 La placa es opcional › Example #1" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="9.612">
+<properties>
+<property name="issue-key" value="SCRUM-498">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-03 La placa es opcional › Example #2" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.265">
+<properties>
+<property name="issue-key" value="SCRUM-498">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-04 Sin lavador no se genera la factura y se indica qué lavada está incompleta" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.101">
+<properties>
+<property name="issue-key" value="SCRUM-499">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-05 Solo se listan lavadores activos" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="11.557">
+<properties>
+<property name="issue-key" value="SCRUM-500">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-06 El precio de la lavada se toma de la tarifa de la combinación › Example #1" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.174">
+<properties>
+<property name="issue-key" value="SCRUM-501">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-06 El precio de la lavada se toma de la tarifa de la combinación › Example #2" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.346">
+<properties>
+<property name="issue-key" value="SCRUM-501">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-07 No se agrega una lavada de una combinación sin valor de pago e indica qué falta" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.643">
+<properties>
+<property name="issue-key" value="SCRUM-502">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-27 Agregar lavadas a la factura › CP-HU27-08 Se exige el tipo de vehículo y se pueden quitar lavadas del borrador" classname="features/EP-05-facturacion/HU-27-agregar-lavadas.feature.spec.js" time="7.214">
+<properties>
+<property name="issue-key" value="SCRUM-503">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="11" failures="0" skipped="0" time="45.489" errors="0">
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-01 Solo aparecen productos activos" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="4.265">
+<properties>
+<property name="issue-key" value="SCRUM-504">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-02 Si la cantidad supera las existencias se advierte pero se permite continuar › Example #1" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="3.928">
+<properties>
+<property name="issue-key" value="SCRUM-505">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-02 Si la cantidad supera las existencias se advierte pero se permite continuar › Example #2" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="4.061">
+<properties>
+<property name="issue-key" value="SCRUM-505">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-02 Si la cantidad supera las existencias se advierte pero se permite continuar › Example #3" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="4.054">
+<properties>
+<property name="issue-key" value="SCRUM-505">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-03 Una factura solo de productos no requiere lavador" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="6.854">
+<properties>
+<property name="issue-key" value="SCRUM-506">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-04 La cantidad es un entero entre 1 y 10,000 › Example #1" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="4.115">
+<properties>
+<property name="issue-key" value="SCRUM-507">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-04 La cantidad es un entero entre 1 y 10,000 › Example #2" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="3.137">
+<properties>
+<property name="issue-key" value="SCRUM-507">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-04 La cantidad es un entero entre 1 y 10,000 › Example #3" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="3.769">
+<properties>
+<property name="issue-key" value="SCRUM-507">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-04 La cantidad es un entero entre 1 y 10,000 › Example #4" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="2.753">
+<properties>
+<property name="issue-key" value="SCRUM-507">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-04 La cantidad es un entero entre 1 y 10,000 › Example #5" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="2.967">
+<properties>
+<property name="issue-key" value="SCRUM-507">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-28 Agregar productos a la factura › CP-HU28-05 Agregar dos veces el mismo producto acumula la cantidad en una línea" classname="features/EP-05-facturacion/HU-28-agregar-productos.feature.spec.js" time="5.586">
+<properties>
+<property name="issue-key" value="SCRUM-508">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-29-aplicar-itbis.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="5" failures="0" skipped="0" time="39.98" errors="0">
+<testcase name="HU-29 Aplicar ITBIS a la factura › CP-HU29-01 Con ITBIS activo se calcula el 18 % de cada ítem no exento y se suma al total" classname="features/EP-05-facturacion/HU-29-aplicar-itbis.feature.spec.js" time="8.908">
+<properties>
+<property name="issue-key" value="SCRUM-509">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-29 Aplicar ITBIS a la factura › CP-HU29-02 El ITBIS se redondea a 2 decimales en cada ítem, no sobre el total" classname="features/EP-05-facturacion/HU-29-aplicar-itbis.feature.spec.js" time="7.395">
+<properties>
+<property name="issue-key" value="SCRUM-510">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-29 Aplicar ITBIS a la factura › CP-HU29-03 Los productos y tipos de lavado exentos no generan ITBIS › Example #1" classname="features/EP-05-facturacion/HU-29-aplicar-itbis.feature.spec.js" time="7.743">
+<properties>
+<property name="issue-key" value="SCRUM-511">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-29 Aplicar ITBIS a la factura › CP-HU29-03 Los productos y tipos de lavado exentos no generan ITBIS › Example #2" classname="features/EP-05-facturacion/HU-29-aplicar-itbis.feature.spec.js" time="10.122">
+<properties>
+<property name="issue-key" value="SCRUM-511">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-29 Aplicar ITBIS a la factura › CP-HU29-04 Con el checkbox inactivo el total es la suma de los precios base" classname="features/EP-05-facturacion/HU-29-aplicar-itbis.feature.spec.js" time="5.812">
+<properties>
+<property name="issue-key" value="SCRUM-512">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="6" failures="0" skipped="0" time="20.473" errors="0">
+<testcase name="HU-30 Elegir método de pago y referencia › CP-HU30-01 Hay un único método por factura y el predeterminado es Efectivo" classname="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" time="3.1">
+<properties>
+<property name="issue-key" value="SCRUM-513">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-30 Elegir método de pago y referencia › CP-HU30-02 Con tarjeta o transferencia se registra la referencia › Example #1" classname="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" time="2.918">
+<properties>
+<property name="issue-key" value="SCRUM-514">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-30 Elegir método de pago y referencia › CP-HU30-02 Con tarjeta o transferencia se registra la referencia › Example #2" classname="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" time="3.823">
+<properties>
+<property name="issue-key" value="SCRUM-514">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-30 Elegir método de pago y referencia › CP-HU30-02 Con tarjeta o transferencia se registra la referencia › Example #3" classname="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" time="4.656">
+<properties>
+<property name="issue-key" value="SCRUM-514">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-30 Elegir método de pago y referencia › CP-HU30-03 Con efectivo la referencia escrita no se guarda" classname="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" time="3.586">
+<properties>
+<property name="issue-key" value="SCRUM-515">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-30 Elegir método de pago y referencia › CP-HU30-04 La referencia admite hasta 50 caracteres" classname="features/EP-05-facturacion/HU-30-metodo-de-pago.feature.spec.js" time="2.39">
+<properties>
+<property name="issue-key" value="SCRUM-516">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="8" failures="0" skipped="0" time="61.686" errors="0">
+<testcase name="HU-31 Generar la factura › CP-HU31-01 No se genera una factura sin lavadas ni productos" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="4.924">
+<properties>
+<property name="issue-key" value="SCRUM-517">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-02 Cada factura recibe el siguiente número consecutivo de 8 dígitos" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="7.574">
+<properties>
+<property name="issue-key" value="SCRUM-518">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-03 Los números de factura no se reutilizan, aunque la factura se cancele" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="8.981">
+<properties>
+<property name="issue-key" value="SCRUM-519">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-04 Por cada producto se registra una salida vinculada y se descuentan existencias aunque queden negativas" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="9.488">
+<properties>
+<property name="issue-key" value="SCRUM-520">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-05 Cada lavada queda asociada a su lavador como pendiente de pago" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="5.651">
+<properties>
+<property name="issue-key" value="SCRUM-521">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-06 Se congelan precio base, ITBIS y valor de pago vigentes al generar" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="10.518">
+<properties>
+<property name="issue-key" value="SCRUM-522">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-07 Si la generación falla no queda nada registrado" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="7.672">
+<properties>
+<property name="issue-key" value="SCRUM-523">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-31 Generar la factura › CP-HU31-08 Al generar se abre el detalle con el aviso de existencias insuficientes" classname="features/EP-05-facturacion/HU-31-generar-la-factura.feature.spec.js" time="6.878">
+<properties>
+<property name="issue-key" value="SCRUM-524">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-32-facturacion-simultanea.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="3" failures="0" skipped="0" time="22.414" errors="0">
+<testcase name="HU-32 Facturación simultánea de administrador y cajero › CP-HU32-01 Administrador y cajero generan facturas a la vez con números distintos y sin saltos" classname="features/EP-05-facturacion/HU-32-facturacion-simultanea.feature.spec.js" time="6.451">
+<properties>
+<property name="issue-key" value="SCRUM-525">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-32 Facturación simultánea de administrador y cajero › CP-HU32-02 Vender el mismo producto a la vez no pierde movimientos" classname="features/EP-05-facturacion/HU-32-facturacion-simultanea.feature.spec.js" time="7.367">
+<properties>
+<property name="issue-key" value="SCRUM-526">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-32 Facturación simultánea de administrador y cajero › CP-HU32-03 La prueba de concurrencia con dos usuarios y el mismo producto forma parte del plan" classname="features/EP-05-facturacion/HU-32-facturacion-simultanea.feature.spec.js" time="8.596">
+<properties>
+<property name="issue-key" value="SCRUM-527">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="11" failures="0" skipped="0" time="53.193" errors="0">
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-01 La lista muestra número, fecha, cliente, total, método de pago y estado" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="10.027">
+<properties>
+<property name="issue-key" value="SCRUM-528">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-02 Búsqueda por número › Example #1" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="3.785">
+<properties>
+<property name="issue-key" value="SCRUM-529">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-02 Búsqueda por número › Example #2" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="3.605">
+<properties>
+<property name="issue-key" value="SCRUM-529">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-02 Búsqueda por número › Example #3" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="4.664">
+<properties>
+<property name="issue-key" value="SCRUM-529">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-02 Búsqueda por número › Example #4" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="3.614">
+<properties>
+<property name="issue-key" value="SCRUM-529">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-03 Búsqueda por rango de fechas › Example #1" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="4.438">
+<properties>
+<property name="issue-key" value="SCRUM-530">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-03 Búsqueda por rango de fechas › Example #2" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="3.614">
+<properties>
+<property name="issue-key" value="SCRUM-530">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-03 Búsqueda por rango de fechas › Example #3" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="3.933">
+<properties>
+<property name="issue-key" value="SCRUM-530">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-03 Búsqueda por rango de fechas › Example #4" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="4.417">
+<properties>
+<property name="issue-key" value="SCRUM-530">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-03 Búsqueda por rango de fechas › Example #5" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="4.021">
+<properties>
+<property name="issue-key" value="SCRUM-530">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-33 Consultar facturas generadas › CP-HU33-04 Al abrir una factura se ve su detalle y no hay opción de editarla" classname="features/EP-05-facturacion/HU-33-consultar-facturas.feature.spec.js" time="7.075">
+<properties>
+<property name="issue-key" value="SCRUM-531">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-34-imprimir-factura.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="4" failures="0" skipped="0" time="33.156" errors="0">
+<testcase name="HU-34 Imprimir factura en formato térmico o carta › CP-HU34-01 La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal › Example #1" classname="features/EP-05-facturacion/HU-34-imprimir-factura.feature.spec.js" time="8.135">
+<properties>
+<property name="issue-key" value="SCRUM-532">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-34 Imprimir factura en formato térmico o carta › CP-HU34-01 La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal › Example #2" classname="features/EP-05-facturacion/HU-34-imprimir-factura.feature.spec.js" time="8.323">
+<properties>
+<property name="issue-key" value="SCRUM-532">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-34 Imprimir factura en formato térmico o carta › CP-HU34-02 El formato de impresión corresponde a 58 mm o a carta › Example #1" classname="features/EP-05-facturacion/HU-34-imprimir-factura.feature.spec.js" time="8.348">
+<properties>
+<property name="issue-key" value="SCRUM-533">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-34 Imprimir factura en formato térmico o carta › CP-HU34-02 El formato de impresión corresponde a 58 mm o a carta › Example #2" classname="features/EP-05-facturacion/HU-34-imprimir-factura.feature.spec.js" time="8.35">
+<properties>
+<property name="issue-key" value="SCRUM-533">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-35-reimprimir-factura.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="3" failures="0" skipped="0" time="10.59" errors="0">
+<testcase name="HU-35 Reimprimir una factura › CP-HU35-01 Cajero y administrador reimprimen desde la lista de facturas › Example #1" classname="features/EP-05-facturacion/HU-35-reimprimir-factura.feature.spec.js" time="4.395">
+<properties>
+<property name="issue-key" value="SCRUM-535">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-35 Reimprimir una factura › CP-HU35-01 Cajero y administrador reimprimen desde la lista de facturas › Example #2" classname="features/EP-05-facturacion/HU-35-reimprimir-factura.feature.spec.js" time="3.338">
+<properties>
+<property name="issue-key" value="SCRUM-535">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-35 Reimprimir una factura › CP-HU35-02 La reimpresión no lleva marca de copia y es igual a la original" classname="features/EP-05-facturacion/HU-35-reimprimir-factura.feature.spec.js" time="2.857">
+<properties>
+<property name="issue-key" value="SCRUM-536">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="9" failures="0" skipped="0" time="53.225" errors="0">
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-01 No existe la opción de editar una factura generada › Example #1" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="4.635">
+<properties>
+<property name="issue-key" value="SCRUM-538">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-01 No existe la opción de editar una factura generada › Example #2" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="5.351">
+<properties>
+<property name="issue-key" value="SCRUM-538">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-02 El servidor rechaza cualquier intento de modificar una factura generada" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="13.59">
+<properties>
+<property name="issue-key" value="SCRUM-539">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-03 Transiciones de estado permitidas de una factura › Example #1" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="5.381">
+<properties>
+<property name="issue-key" value="SCRUM-540">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-03 Transiciones de estado permitidas de una factura › Example #2" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="5.099">
+<properties>
+<property name="issue-key" value="SCRUM-540">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-03 Transiciones de estado permitidas de una factura › Example #3" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="6.137">
+<properties>
+<property name="issue-key" value="SCRUM-540">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-03 Transiciones de estado permitidas de una factura › Example #4" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="3.663">
+<properties>
+<property name="issue-key" value="SCRUM-540">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-04 Una factura cancelada no admite más cambios de estado › Example #1" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="4.457">
+<properties>
+<property name="issue-key" value="SCRUM-541">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-36 Factura inmutable una vez generada › CP-HU36-04 Una factura cancelada no admite más cambios de estado › Example #2" classname="features/EP-05-facturacion/HU-36-factura-inmutable.feature.spec.js" time="4.912">
+<properties>
+<property name="issue-key" value="SCRUM-541">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="4" failures="0" skipped="0" time="25.767" errors="0">
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-01 La solicitud llega a la bandeja del administrador y la factura pasa a Cancelación solicitada" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="6.833">
+<properties>
+<property name="issue-key" value="SCRUM-542">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-02 Si se rechaza la solicitud la factura vuelve a Generada" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="5.973">
+<properties>
+<property name="issue-key" value="SCRUM-543">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-04 No se puede pedir dos veces la cancelación de la misma factura" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="6.141">
+<properties>
+<property name="issue-key" value="SCRUM-545">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-37 Solicitar cancelación de una factura › CP-HU37-05 El administrador no solicita cancelaciones, cancela directamente" classname="features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature.spec.js" time="6.82">
+<properties>
+<property name="issue-key" value="SCRUM-546">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="10" failures="0" skipped="0" time="64.625" errors="0">
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-01 Al aprobar, el motivo es obligatorio › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="7.205">
+<properties>
+<property name="issue-key" value="SCRUM-547">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-01 Al aprobar, el motivo es obligatorio › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.735">
+<properties>
+<property name="issue-key" value="SCRUM-547">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-02 Aprobar con motivo cancela la factura" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="6.392">
+<properties>
+<property name="issue-key" value="SCRUM-548">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.348">
+<properties>
+<property name="issue-key" value="SCRUM-549">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="6.044">
+<properties>
+<property name="issue-key" value="SCRUM-549">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-04 Se registra quién solicitó, quién resolvió, la fecha y el motivo al aprobar" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="5.791">
+<properties>
+<property name="issue-key" value="SCRUM-550">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-05 Se registra quién solicitó, quién resolvió, la fecha y el motivo al rechazar" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="6.81">
+<properties>
+<property name="issue-key" value="SCRUM-551">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-06 Dos administradores resolviendo la misma solicitud: solo vale la primera" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="7.921">
+<properties>
+<property name="issue-key" value="SCRUM-552">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-07 El motivo admite hasta 300 caracteres" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="6.278">
+<properties>
+<property name="issue-key" value="SCRUM-553">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-38 Aprobar o rechazar solicitud de cancelación › CP-HU38-08 El cajero no ve la bandeja de solicitudes ni puede aprobar" classname="features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature.spec.js" time="7.101">
+<properties>
+<property name="issue-key" value="SCRUM-554">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="5" failures="0" skipped="0" time="37.455" errors="0">
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-01 Sin motivo no se cancela la factura" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="6.592">
+<properties>
+<property name="issue-key" value="SCRUM-555">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-02 Con motivo la factura se cancela sin solicitud previa" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="5.487">
+<properties>
+<property name="issue-key" value="SCRUM-556">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada › Example #1" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="7.107">
+<properties>
+<property name="issue-key" value="SCRUM-557">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada › Example #2" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="9.188">
+<properties>
+<property name="issue-key" value="SCRUM-557">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-39 Cancelar una factura directamente › CP-HU39-04 Una factura con solicitud pendiente se resuelve desde la solicitud, no se cancela directo" classname="features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature.spec.js" time="9.081">
+<properties>
+<property name="issue-key" value="SCRUM-558">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="5" failures="0" skipped="0" time="51.632" errors="0">
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-01 Se registra una entrada por cada producto y se regresan las existencias" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="13.124">
+<properties>
+<property name="issue-key" value="SCRUM-567">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-02 Las lavadas no pagadas de la factura cancelada salen de los pendientes de pago" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="6.502">
+<properties>
+<property name="issue-key" value="SCRUM-568">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-05 La factura cancelada se conserva con estado, motivo, solicitante y autorizador" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="11.847">
+<properties>
+<property name="issue-key" value="SCRUM-571">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-06 La cancelación queda en la bitácora" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="12.006">
+<properties>
+<property name="issue-key" value="SCRUM-572">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-42 Aplicar los efectos de la cancelación › CP-HU42-07 Un producto dado de baja también recupera sus existencias al cancelar" classname="features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature.spec.js" time="8.153">
+<properties>
+<property name="issue-key" value="SCRUM-573">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="1" failures="0" skipped="0" time="7.308" errors="0">
+<testcase name="HU-51 Bandeja de solicitudes del administrador › CP-HU51-01 La bandeja lista las solicitudes de cancelación con fecha, solicitante y detalle" classname="features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature.spec.js" time="7.308">
+<properties>
+<property name="issue-key" value="SCRUM-609">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="9" failures="0" skipped="0" time="37.535" errors="0">
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #1" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="5.034">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #2" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="4.555">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #3" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="4.505">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #4" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.806">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #5" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.814">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #6" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.223">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-01 Cada cambio guarda usuario, fecha y hora, acción, entidad, id, valor anterior y nuevo › Example #7" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="5.7">
+<properties>
+<property name="issue-key" value="SCRUM-670">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-03 El registro se hace en la misma operación: si el cambio falla no hay registro" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.242">
+<properties>
+<property name="issue-key" value="SCRUM-672">
+</property>
+</properties>
+</testcase>
+<testcase name="HU-68 Registrar cambios de configuración y usuarios en la bitácora › CP-HU68-04 Un guardado sin cambios no genera registro" classname="features/EP-11-auditoria/HU-68-bitacora-de-configuracion-y-usuarios.feature.spec.js" time="3.656">
+<properties>
+<property name="issue-key" value="SCRUM-673">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="1" failures="0" skipped="0" time="7.978" errors="0">
+<testcase name="HU-70 Consultar la bitácora de auditoría › CP-HU70-04 El contexto de datos solo permite insertar en la bitácora" classname="features/EP-11-auditoria/HU-70-consultar-bitacora.feature.spec.js" time="7.978">
+<properties>
+<property name="issue-key" value="SCRUM-680">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="features/EP-12-plataforma-seguridad-y-respaldos/HU-71-base-tecnica-del-portal.feature.spec.js" timestamp="2026-11-28T18:09:18.867Z" hostname="chromium" tests="3" failures="0" skipped="3" time="0" errors="0">
+<testcase name="HU-71 Base técnica del portal web › CP-HU71-01 El portal es accesible desde el navegador" classname="features/EP-12-plataforma-seguridad-y-respaldos/HU-71-base-tecnica-del-portal.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-71 Base técnica del portal web › CP-HU71-03 Todo el tráfico va por HTTPS" classname="features/EP-12-plataforma-seguridad-y-respaldos/HU-71-base-tecnica-del-portal.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="HU-71 Base técnica del portal web › CP-HU71-06 Ningún registro se borra físicamente" classname="features/EP-12-plataforma-seguridad-y-respaldos/HU-71-base-tecnica-del-portal.feature.spec.js" time="0">
+<properties>
+<property name="fixme" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

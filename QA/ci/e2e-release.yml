@@ -1,0 +1,72 @@
+# Plantilla de GitHub Actions: ejecuta los .feature con Playwright después de cada despliegue a release.
+# Para activarla, copie la carpeta QA al repositorio y este archivo a .github/workflows/e2e-release.yml.
+#
+# Secretos del repositorio (Settings → Secrets and variables → Actions):
+#   QA_BASE_URL          URL del entorno de release donde se acaba de desplegar (con base de datos de QA)
+#   QA_ADMIN_USUARIO     administrador de pruebas sembrado en ese entorno (Seed:Admin)
+#   QA_ADMIN_CONTRASENA  su contraseña de prueba
+#   QALITY_API_TOKEN     (opcional) token de QAlity Plus Advanced para importar los resultados JUnit
+name: E2E tras despliegue a release
+
+on:
+  # 1) Al terminar el workflow que despliega a release (ajuste el nombre al de su despliegue):
+  workflow_run:
+    workflows: ["Despliegue a release"]
+    types: [completed]
+  # 2) O manualmente, eligiendo qué ciclo (épica) ejecutar:
+  workflow_dispatch:
+    inputs:
+      ciclo:
+        description: "Etiqueta de la épica a ejecutar (p. ej. @EP-05) o vacío para todas"
+        required: false
+        default: ""
+
+jobs:
+  e2e:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: QA/e2e
+    env:
+      CI: "true"
+      QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
+      QA_ADMIN_USUARIO: ${{ secrets.QA_ADMIN_USUARIO }}
+      QA_ADMIN_CONTRASENA: ${{ secrets.QA_ADMIN_CONTRASENA }}
+      QA_CLAVE_USUARIOS: Clave-QA-2026
+      # En release no hay acceso a la base: se excluyen los casos que preparan o verifican datos en SQLite.
+      QA_TAGS: >-
+        @automatizable and not @pendiente-ui and not @manual and not @lento and not @bd-limpia
+        and not @verificacion-bd and not @precondicion-bd and not @tecnico
+        ${{ github.event.inputs.ciclo && format('and {0}', github.event.inputs.ciclo) || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: QA/e2e/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Esperar a que el despliegue responda
+        run: |
+          for i in $(seq 1 30); do curl -fsS "$QA_BASE_URL/Login" >/dev/null && exit 0; sleep 10; done; exit 1
+      - name: Ejecutar escenarios
+        run: npx bddgen && npx playwright test
+      - name: Publicar informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-e2e
+          path: |
+            QA/e2e/playwright-report
+            QA/e2e/test-results/junit.xml
+      - name: Importar resultados en QAlity (solo QAlity Plus Advanced)
+        if: ${{ always() && env.QALITY_API_TOKEN != '' }}
+        env:
+          QALITY_API_TOKEN: ${{ secrets.QALITY_API_TOKEN }}
+        run: |
+          curl -fsS -X POST "https://apps-qalityplus.soldevelo.com/api/executions/import/xml?projectKey=SCRUM&testCycleName=Release%20${GITHUB_RUN_NUMBER}" \
+            -H "Authorization: Bearer $QALITY_API_TOKEN" -H "Accept: application/json" \
+            -F "file=@test-results/junit.xml"

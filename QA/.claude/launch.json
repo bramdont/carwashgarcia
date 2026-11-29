@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "carwash-qa",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["e2e/iniciar-app.sh", "--bd-limpia"],
+      "port": 5080
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+# Diccionario de pasos Gherkin → acciones para el MCP de Playwright (sección técnica de los casos).
+# Cada patrón es una expresión regular sobre el texto del paso (sin la palabra clave). Los grupos
+# capturados se usan como $1, $2… en las acciones. Las claves L(...) son locators de locators.yaml.
+# Acciones:
+#   ir <ruta>                      → browser_navigate a QA_BASE_URL + ruta
+#   clic L(clave, params)          → browser_click sobre el locator
+#   llenar L(...) = valor          → browser_type / fill
+#   elegir L(...) = etiqueta       → browser_select_option por etiqueta visible
+#   marcar / desmarcar L(...)      → check / uncheck
+#   esperar_visible L(...) [texto] → expect(...).toBeVisible() / toContainText
+#   esperar_oculto L(...)          → expect(...).toHaveCount(0)
+#   confirmar_dialogo              → aceptar el próximo confirm() (antes del clic)
+#   sql <consulta>                 → sqlite3 sobre QA_DB (preparación o verificación en base de datos)
+#   shell <comando>                → comando en QA/e2e (p. ej. reiniciar con base limpia)
+#   contexto <nombre>              → usar otra ventana/contexto de navegador (admin, cajero, otra)
+#   guardar <alias> = <expr>       → recordar un dato (p. ej. id de factura desde la URL)
+#   macro <nombre>(args)           → secuencia definida en "macros"
+# Las contraseñas del administrador se leen de QA/e2e/.env.example (QA_ADMIN_*), nunca del caso.
+
+macros:
+  login(usuario, clave):
+    - ir /Login
+    - llenar L(login.usuario) = $usuario
+    - llenar L(login.contrasena) = $clave
+    - clic L(login.entrar)
+  login_admin():
+    - macro login(${QA_ADMIN_USUARIO}, ${QA_ADMIN_CONTRASENA})
+  crear_usuario(usuario, nombre, rol, clave):
+    - contexto admin
+    - macro login_admin()
+    - ir /Usuarios/Crear
+    - llenar L(usuario.nombre) = $nombre
+    - llenar L(usuario.usuario) = $usuario
+    - llenar L(usuario.contrasena) = $clave
+    - clic L(usuario.rol, rol=$rol)
+    - clic L(usuario.guardar)
+    - esperar_visible L(mensaje.ok, texto=Cuenta @$usuario creada.)   # si ya existe: "Ese nombre de usuario ya existe." también es válido
+  editar_usuario(usuario):
+    - ir /Usuarios?Q=$usuario
+    - clic L(usuarios.fila.editar, usuario=$usuario)
+  crear_producto(producto, precio, existencias, exento):
+    - contexto admin
+    - macro login_admin()
+    - ir /Almacen/Crear
+    - llenar L(producto.nombre) = $producto
+    - llenar L(producto.precio) = $precio
+    - llenar L(producto.existencias) = $existencias      # si es negativa: crear con 0 y vender |n| unidades (macro factura_productos)
+    - marcar L(producto.exento) si $exento = sí
+    - clic L(producto.registrar)
+  abrir_caja(fondo):
+    - contexto admin
+    - macro login_admin()
+    - ir /Caja
+    - si visible L(caja.cerrada) → llenar L(caja.fondo) = $fondo ; clic L(caja.abrir)
+    - esperar_visible L(caja.abierta)
+  crear_tipo(tipo, nombre):
+    - contexto admin
+    - macro login_admin()
+    - ir /Catalogos/Tipos/$tipo                       # tipo = lavado | vehiculo
+    - llenar L(tipos.crear.nombre) = $nombre
+    - clic L(tipos.crear.boton)
+  registrar_combinacion(campo, lavado, vehiculo, monto):
+    - contexto admin
+    - macro login_admin()
+    - ir /Catalogos/Tarifas
+    - llenar L(tarifas.campo, campo=$campo, lavado=$lavado, vehiculo=$vehiculo) = $monto
+    - clic L(tarifas.campo.boton, campo=$campo, lavado=$lavado, vehiculo=$vehiculo)
+  agregar_producto(producto, cantidad):
+    - elegir L(facturar.producto) = opción que empieza con "$producto ·"
+    - llenar L(facturar.cantidad) = $cantidad
+    - clic L(facturar.agregar_producto)
+  agregar_lavada(lavado, vehiculo, lavador):
+    - elegir L(facturar.tipo_lavado) = $lavado
+    - elegir L(facturar.tipo_vehiculo) = $vehiculo
+    - elegir L(facturar.lavador) = $lavador
+    - clic L(facturar.agregar_lavada)
+  generar_factura(alias):
+    - clic L(facturar.generar)
+    - guardar $alias.id = número final de la URL /Facturas/Detalle/{id}
+    - guardar $alias.numero = texto de L(detalle.titulo) sin "Factura "
+  factura_productos(alias, producto, cantidad):
+    - contexto admin
+    - macro login_admin()
+    - ir /Facturar
+    - macro agregar_producto($producto, $cantidad)
+    - macro generar_factura($alias)
+  solicitar_cancelacion(alias, cajero):
+    - contexto cajero
+    - macro login($cajero, ${QA_CLAVE_USUARIOS})
+    - ir /Facturas/Detalle/${$alias.id}
+    - clic L(detalle.solicitar)
+  cancelar_directo(alias, motivo):
+    - contexto admin
+    - ir /Facturas/Detalle/${$alias.id}
+    - llenar L(detalle.motivo_cancelar) = $motivo
+    - clic L(detalle.cancelar)
+  bitacora(accion):
+    - sql SELECT Usuario, FechaUtc, Accion, Entidad, EntidadId, ValorAnterior, ValorNuevo FROM AuditLogs WHERE Accion = '$accion' ORDER BY Id DESC LIMIT 1
+
+pasos:
+  # ---------- Preparación ----------
+  - re: 'la base de datos está recién creada'
+    acciones: ['shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)']
+  - re: 'existe el usuario "([^"]+)" de nombre "([^"]+)" con rol "([^"]+)" y contraseña "([^"]+)"'
+    acciones: ['macro crear_usuario($1, $2, $3, $4)']
+  - re: 'existe (?:un segundo administrador|el lavador) "([^"]+)"'
+    acciones: ['macro crear_usuario($1, $1, Administrador|Lavador, ${QA_CLAVE_USUARIOS})']
+  - re: 'inicié sesión como administrador'
+    acciones: ['macro login_admin()']
+  - re: 'inicié sesión como "([^"]+)" con contraseña "([^"]+)"'
+    acciones: ['macro login($1, $2)']
+  - re: 'no tengo una sesión iniciada'
+    acciones: ['contexto nuevo (sin cookies)']
+  - re: 'la cuenta "([^"]+)" está inactiva|desactivo la cuenta "([^"]+)"'
+    acciones: ['contexto admin', 'macro editar_usuario($1$2)', 'confirmar_dialogo', 'clic L(usuario.desactivar)']
+  - re: 'reactivo la cuenta "([^"]+)"'
+    acciones: ['contexto admin', 'macro editar_usuario($1)', 'clic L(usuario.reactivar_cuenta)']
+  - re: 'la cuenta "([^"]+)" quedó bloqueada tras (\d+) intentos fallidos'
+    acciones: ['repetir $2 veces: macro login($1, Clave-Erronea1)']
+  - re: 'el parámetro de configuración "([^"]+)" vale "([^"]+)"'
+    acciones: ["sql UPDATE Configuracion SET Valor = '$2' WHERE Clave = '$1'   # en Then: SELECT Valor … = '$2'"]
+  - re: 'la caja está abierta con fondo inicial "([^"]+)"'
+    acciones: ['macro abrir_caja($1)', 'guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0']
+  - re: 'existe el tipo de vehículo "([^"]+)" sin tarifas ni valores de pago'
+    acciones: ['macro crear_tipo(vehiculo, $1)']
+  - re: 'existe el tipo de lavado "([^"]+)" (no )?exento de ITBIS'
+    acciones: ['macro crear_tipo(lavado, $1)   # marcar L(tipos.crear.exento) si es exento']
+  - re: 'la combinación "([^"]+)" × "([^"]+)" tiene tarifa "([^"]+)" y valor de pago "([^"]+)"'
+    acciones: ['macro registrar_combinacion(Tarifa, $1, $2, $3)', 'macro registrar_combinacion(ValorPago, $1, $2, $4)']
+  - re: 'la combinación "([^"]+)" × "([^"]+)" tiene (?:solo la )?tarifa "([^"]+)"'
+    acciones: ['macro registrar_combinacion(Tarifa, $1, $2, $3)']
+  - re: 'la combinación "([^"]+)" × "([^"]+)" tiene (?:solo el )?valor de pago "([^"]+)"'
+    acciones: ['macro registrar_combinacion(ValorPago, $1, $2, $3)']
+  - re: 'existe el producto "([^"]+)" con precio "([^"]+)", existencias "([^"]+)" y exento "([^"]+)"'
+    acciones: ['macro crear_producto($1, $2, $3, $4)']
+  - re: 'existe el producto "([^"]+)" con existencias "([^"]+)"'
+    acciones: ['macro crear_producto($1, 10.00, $2, no)']
+  - re: 'existe el producto "([^"]+)" dado de baja'
+    acciones: ['macro crear_producto($1, 10.00, 1, no)', 'ir /Almacen', 'clic L(almacen.fila.accion, producto=$1, rol=button, accion=Dar de baja)']
+  - re: 'existe la factura generada "([^"]+)" con (\d+) unidad(?:es)? del producto "([^"]+)"'
+    acciones: ['macro factura_productos($1, $3, $2)']
+  - re: 'existe la factura generada "([^"]+)" (?:para el cliente "([^"]+)" )?con (\d+) unidad(?:es)? del producto "([^"]+)" pagada con "([^"]+)"'
+    acciones: ['contexto admin', 'ir /Facturar', 'llenar L(facturar.cliente) = $2', 'macro agregar_producto($4, $3)', 'elegir L(facturar.metodo) = $5', 'macro generar_factura($1)']
+  - re: 'existe la factura generada "([^"]+)" con la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)"'
+    acciones: ['contexto admin', 'ir /Facturar', 'macro agregar_lavada($2, $3, $4)', 'macro generar_factura($1)']
+  - re: 'existe la factura "([^"]+)".*con la cancelación solicitada por "([^"]+)"'
+    acciones: ['macro factura_productos($1, Aux-$1, 1)   # producto auxiliar con existencias', 'macro solicitar_cancelacion($1, $2)']
+  - re: 'existe la factura "([^"]+)".*cancelada por el administrador|el administrador canceló la factura "([^"]+)" con el motivo "([^"]+)"'
+    acciones: ['macro factura_productos($1$2, Aux-$1$2, 1)', 'macro cancelar_directo($1$2, $3)']
+  - re: 'la apertura de "([^"]+)" está en el estado de cierre "([^"]+)"'
+    acciones: ["sql UPDATE Aperturas SET Estado = (1 si 'pendiente de aprobación', 2 si 'aprobado') WHERE Id = (SELECT AperturaId FROM Facturas WHERE Id = ${$1.id})"]
+  - re: 'el último número de factura es N'
+    acciones: ["guardar N = sql SELECT COALESCE(MAX(Ultimo),0) FROM Secuencias WHERE Nombre = 'Factura'"]
+  - re: 'cuento los registros de la bitácora'
+    acciones: ['guardar bitacora.total = sql SELECT COUNT(*) FROM AuditLogs']
+
+  # ---------- Acciones ----------
+  - re: 'abro "([^"]+)" desde el menú'
+    acciones: ['clic L(menu.abrir)', 'clic L(menu.opcion, texto=$1)']
+  - re: 'pulso el botón "Abrir menú"'
+    acciones: ['clic L(menu.abrir)']
+  - re: 'pulso la opción "([^"]+)"'
+    acciones: ['clic L(menu.opcion, texto=$1)']
+  - re: 'pulso la tecla Escape'
+    acciones: ['tecla Escape']
+  - re: 'abro la dirección "([^"]+)"'
+    acciones: ['ir $1']
+  - re: 'inicio sesión con usuario "([^"]*)" y contraseña "([^"]*)"'
+    acciones: ['macro login($1, $2)']
+  - re: 'inicio sesión (\d+|<fallos>) veces con usuario "([^"]+)" y contraseña "([^"]+)"'
+    acciones: ['repetir $1 veces: macro login($2, $3)']
+  - re: 'abro la edición de la cuenta "([^"]+)"'
+    acciones: ['macro editar_usuario($1)']
+  - re: 'abro la edición de mi propia cuenta'
+    acciones: ['macro editar_usuario(${QA_ADMIN_USUARIO})']
+  - re: 'elijo el rol "([^"]+)"'
+    acciones: ['clic L(usuario.rol, rol=$1)   # "ninguno": no pulsar nada']
+  - re: 'escribo "([^"]*)" en "Nombre completo"'
+    acciones: ['llenar L(usuario.nombre) = $1']
+  - re: 'escribo "([^"]*)" en "Nombre de usuario único"'
+    acciones: ['llenar L(usuario.usuario) = $1']
+  - re: 'escribo "([^"]*)" en "Contraseña"'
+    acciones: ['llenar L(usuario.contrasena) = $1']
+  - re: 'escribo "([^"]*)" en "Nueva contraseña"'
+    acciones: ['llenar L(usuario.nueva_contrasena) = $1']
+  - re: 'escribo "([^"]*)" en "Nombre \*"'
+    acciones: ['llenar L(tipos.crear.nombre) = $1']
+  - re: 'escribo "([^"]*)" en "Precio base"'
+    acciones: ['llenar L(producto.precio) = $1']
+  - re: 'escribo "([^"]*)" en "Fondo inicial \(RD\$\)"'
+    acciones: ['llenar L(caja.fondo) = $1']
+  - re: 'escribo "([^"]*)" en "Cancelar esta factura"'
+    acciones: ['llenar L(detalle.motivo_cancelar) = $1']
+  - re: 'escribo "([^"]*)" en "([^"]+)"'
+    acciones: ["llenar page.getByLabel('$2') = $1   # «3 espacios» = tres espacios"]
+  - re: 'elijo "([^"]+)" en "([^"]+)"'
+    acciones: ["elegir page.getByLabel('$2') = $1"]
+  - re: 'elijo el tipo "([^"]+)"'
+    acciones: ['marcar L(movimiento.tipo, tipo=$1)']
+  - re: '(?:marco|dejo sin marcar) (?:la casilla )?"([^"]+)"'
+    acciones: ["marcar|desmarcar page.getByLabel('$1')"]
+  - re: 'pulso "([^"]+)" y acepto la confirmación'
+    acciones: ['confirmar_dialogo', "clic page.getByRole('button', { name: '$1' })"]
+  - re: 'pulso "([^"]+)" en esa celda'
+    acciones: ['clic L(tarifas.campo.boton, …celda anterior)']
+  - re: 'pulso "([^"]+)" en la fila (?:de )?"([^"]+)"'
+    acciones: ["clic page.getByRole('row').filter({ hasText: '$2' }).getByRole('button'|'link', { name: '$1' })"]
+  - re: 'pulso "([^"]+)"'
+    acciones: ["clic page.getByRole('button', { name: '$1' })   # si no es botón: getByRole('link')"]
+  - re: 'escribo "([^"]+)" en la tarifa de "([^"]+) × ([^"]+)"'
+    acciones: ['llenar L(tarifas.campo, campo=Tarifa, lavado=$2, vehiculo=$3) = $1']
+  - re: 'escribo "([^"]+)" en el pago al lavador de "([^"]+) × ([^"]+)"'
+    acciones: ['llenar L(tarifas.campo, campo=ValorPago, lavado=$2, vehiculo=$3) = $1']
+  - re: 'abro el detalle de la factura "([^"]+)"'
+    acciones: ['ir /Facturas/Detalle/${$1.id}']
+  - re: 'abro el historial del producto "([^"]+)"'
+    acciones: ['ir /Almacen', 'clic L(almacen.fila.accion, producto=$1, rol=link, accion=Historial)']
+  - re: 'abro el registro de movimiento del producto "([^"]+)"'
+    acciones: ['ir /Almacen', 'clic L(almacen.fila.accion, producto=$1, rol=link, accion=Movimiento)']
+  - re: 'abro la edición del producto "([^"]+)"'
+    acciones: ['ir /Almacen', 'clic L(almacen.fila.accion, producto=$1, rol=link, accion=Editar)']
+  - re: 'registro una (salida|entrada) de "([^"]+)" del producto "([^"]+)" con motivo "([^"]+)"'
+    acciones: ['ir /Almacen', 'clic L(almacen.fila.accion, producto=$3, rol=link, accion=Movimiento)', 'marcar L(movimiento.tipo, tipo=Salida|Entrada)', 'llenar L(movimiento.cantidad) = $2', 'llenar L(movimiento.motivo) = $4', 'clic L(movimiento.registrar)']
+  - re: 'registro el producto "([^"]+)" con precio "([^"]+)" y existencias iniciales "([^"]+)"'
+    acciones: ['ir /Almacen/Crear', 'llenar L(producto.nombre) = $1', 'llenar L(producto.precio) = $2', 'llenar L(producto.existencias) = $3', 'clic L(producto.registrar)']
+  - re: 'agrego (\d+|<[^>]+>) unidad(?:es)? del producto "([^"]+)"'
+    acciones: ['macro agregar_producto($2, $1)']
+  - re: 'agrego la lavada "([^"]+)" × "([^"]+)" con el lavador "([^"]+)"'
+    acciones: ['macro agregar_lavada($1, $2, $3)']
+  - re: 'genero una factura con (\d+) unidad(?:es)? del producto "([^"]+)"'
+    acciones: ['ir /Facturar', 'macro agregar_producto($2, $1)', 'macro generar_factura(F-generada)']
+  - re: 'cancelo directamente "([^"]+)" con el motivo "([^"]+)"'
+    acciones: ['macro cancelar_directo($1, $2)']
+  - re: 'apruebo la solicitud de "([^"]+)" con el motivo "([^"]+)"'
+    acciones: ['ir /Facturas/Detalle/${$1.id}', 'llenar L(detalle.motivo_resolver) = $2', 'clic L(detalle.aprobar)']
+  - re: '(?:el administrador )?rechazo? la solicitud de "([^"]+)"(?: con el motivo "([^"]+)")?'
+    acciones: ['contexto admin', 'ir /Facturas/Detalle/${$1.id}', 'llenar L(detalle.motivo_resolver) = $2', 'clic L(detalle.rechazar)']
+  - re: 'restablezco la contraseña de "([^"]+)" a "([^"]+)"'
+    acciones: ['macro editar_usuario($1)', 'llenar L(usuario.nueva_contrasena) = $2', 'clic L(usuario.restablecer)']
+  - re: 'cambio el rol de la cuenta "([^"]+)" a "([^"]+)"'
+    acciones: ['contexto admin', 'macro editar_usuario($1)', 'clic L(usuario.rol, rol=$2)', 'clic L(usuario.guardar_cambios)']
+  - re: 'espero (\d+) segundos'
+    acciones: ['esperar $1 s (sin interactuar con la página)']
+  - re: 'recargo la página|en la otra ventana se recarga la página'
+    acciones: ['recargar']
+  - re: 'envío directamente al servidor (.+)'
+    acciones: ["request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente ($1); comprobar la respuesta"]
+
+  # ---------- Verificaciones ----------
+  - re: 'veo el mensaje "([^"]+)"'
+    acciones: ['esperar_visible L(mensaje.ok, texto=$1)']
+  - re: 'veo el error "([^"]+)"'
+    acciones: ['esperar_visible L(mensaje.error, texto=$1)']
+  - re: 'veo la alerta "([^"]+)"'
+    acciones: ['esperar_visible L(login.alerta) con texto $1']
+  - re: 'veo el aviso "([^"]+)"'
+    acciones: ["esperar_visible page.getByRole('status').filter({ hasText: '$1' })"]
+  - re: 'veo la página "Acceso denegado"'
+    acciones: ['esperar_visible L(acceso_denegado)']
+  - re: '(?:veo|sigo viendo) la página "([^"]+)"'
+    acciones: ['esperar_visible L(pagina.titulo, titulo=$1)']
+  - re: '(?:veo|sigo en) la página de inicio de sesión'
+    acciones: ['esperar URL /Login', 'esperar_visible L(login.entrar)']
+  - re: 'veo el indicador "([^"]+)"'
+    acciones: ["esperar_visible page.getByRole('link', { name: '$1' })"]
+  - re: 'veo el texto "([^"]+)"'
+    acciones: ["esperar_visible page.getByText('$1')"]
+  - re: 'la bitácora tiene un registro "([^"]+)"'
+    acciones: ['macro bitacora($1)   # comprobar usuario, entidad y valores del paso']
+  - re: 'la bitácora tiene la misma cantidad de registros'
+    acciones: ['sql SELECT COUNT(*) FROM AuditLogs  = ${bitacora.total}']
+  - re: 'el menú muestra exactamente estas opciones'
+    acciones: ['clic L(menu.abrir) si está cerrado', 'esperar L(menu.opciones) toHaveText([tabla])']
+  - re: 'el menú no muestra la opción "([^"]+)"'
+    acciones: ['esperar_oculto L(menu.opcion, texto=$1)']
+  - re: 'la fila "([^"]+)" muestra existencias "([^"]+)"'
+    acciones: ['ir /Almacen', 'esperar L(almacen.fila.existencias, producto=$1) toHaveText $2']
+  - re: 'el producto "([^"]+)" (?:queda|sigue|vuelve a tener) (?:con )?existencias "([^"]+)"'
+    acciones: ['ir /Almacen', 'esperar L(almacen.fila.existencias, producto=$1) toHaveText $2']
+  - re: 'el detalle (?:sigue mostrando|muestra) el estado "([^"]+)"'
+    acciones: ['esperar L(detalle.dato, etiqueta=Estado) toHaveText $1']
+  - re: 'no se generó ninguna factura nueva'
+    acciones: ["sql SELECT Ultimo FROM Secuencias WHERE Nombre = 'Factura'  = valor guardado antes (o N)", 'esperar URL /Facturar']
+  - re: 'la lista "([^"]+)" (no )?ofrece (?:a )?"([^"]+)"'
+    acciones: ["esperar page.getByLabel('$1', { exact: true }).getByRole('option', { name: '$3' }) cantidad 1 (0 si 'no')"]
+  - re: 'la cuenta "([^"]+)" (no )?puede iniciar sesión con la contraseña "([^"]+)"'
+    acciones: ['contexto nuevo', 'macro login($1, $3)', 'esperar URL distinta de /Login (o L(login.alerta) si "no")']
+  - re: 'en la base de datos (.+)'
+    acciones: ['sql consulta de Usuarios / FacturaLavadas según el paso ($1)']
+
+# Pasos no listados: el generador los deja como "verificar: <texto del paso>" con los locators
+# candidatos de la pantalla en curso (locators.yaml), para que el MCP los resuelva.

@@ -1,0 +1,38 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-12-plataforma-seguridad-y-respaldos/HU-72-respaldos-automaticos.feature
+historia: SCRUM-262
+casos:
+  CP-HU72-01:
+    estado: manual
+    cubre: HU-72 (SCRUM-262) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given el plan de respaldos está configurado en el servidor
+      - paso: When pasa una semana
+      - paso: Then existe un respaldo completo nuevo con su fecha
+      - paso: And la política de retención conserva los respaldos completos durante 5 años
+  CP-HU72-02:
+    estado: manual
+    cubre: HU-72 (SCRUM-262) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When pasa un día sin respaldo completo
+      - paso: Then existe un respaldo diferencial (o de log) nuevo
+      - paso: And los diferenciales anteriores al último completo se eliminan según la política
+  CP-HU72-03:
+    estado: manual
+    cubre: HU-72 (SCRUM-262) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given el último respaldo completo y el último diferencial
+      - paso: When los restauro en un servidor de prueba
+      - paso: Then el portal arranca con los datos hasta el último diferencial

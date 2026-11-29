@@ -1,0 +1,127 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature
+historia: SCRUM-191
+casos:
+  CP-HU11-01:
+    estado: automatizable
+    cubre: HU-11 (SCRUM-191) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, <vehiculo>)
+      - paso: And existe el usuario "<usuario>" de nombre "Tarifa HU11" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Tarifa HU11, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And escribo "450.00" en la tarifa de "Sencillo × <vehiculo>"
+        acciones:
+          - llenar L(tarifas.campo, campo=Tarifa, lavado=Sencillo, vehiculo=<vehiculo>) = 450.00
+      - paso: And pulso "Registrar" en esa celda
+        acciones:
+          - clic L(tarifas.campo.boton, …celda anterior)
+      - paso: Then veo el mensaje "Tarifa guardada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Tarifa guardada.)
+      - paso: And la tarifa de "Sencillo × <vehiculo>" muestra "RD$450.00"
+        verificar: la tarifa de "Sencillo × <vehiculo>" muestra "RD$450.00"
+        locators_sugeridos:
+          - tarifas
+  CP-HU11-02:
+    estado: automatizable
+    cubre: HU-11 (SCRUM-191) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 8 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, <vehiculo>)
+      - paso: And existe el usuario "cajero_hu11_02" de nombre "Limite HU11" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu11_02, Limite HU11, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu11_02" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu11_02, Clave-QA-2026)
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And escribo "<monto>" en la tarifa de "Sencillo × <vehiculo>"
+        acciones:
+          - llenar L(tarifas.campo, campo=Tarifa, lavado=Sencillo, vehiculo=<vehiculo>) = <monto>
+      - paso: And pulso "Registrar" en esa celda
+        acciones:
+          - clic L(tarifas.campo.boton, …celda anterior)
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU11-03:
+    estado: automatizable
+    cubre: HU-11 (SCRUM-191) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Doble HU11" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Doble HU11)
+      - paso: And la combinación "Sencillo" × "Doble HU11" tiene tarifa "300.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Doble HU11, 300.00)
+      - paso: And existe el usuario "cajero_hu11_03" de nombre "Doble HU11" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu11_03, Doble HU11, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu11_03" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu11_03, Clave-QA-2026)
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: Then la tarifa de "Sencillo × Doble HU11" se muestra como "RD$300.00" sin campo editable
+        verificar: la tarifa de "Sencillo × Doble HU11" se muestra como "RD$300.00" sin campo editable
+        locators_sugeridos:
+          - tarifas
+      - paso: When envío directamente al servidor la tarifa "500.00" para "Sencillo × Doble HU11"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la tarifa "500.00" para "Sencillo × Doble HU11"); comprobar la respuesta
+      - paso: Then veo el error "Esta combinación ya tiene tarifa; solo el administrador puede modificarla."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Esta combinación ya tiene tarifa; solo el administrador puede modificarla.)
+      - paso: And la tarifa de "Sencillo × Doble HU11" sigue en "RD$300.00"
+        verificar: la tarifa de "Sencillo × Doble HU11" sigue en "RD$300.00"
+        locators_sugeridos:
+          - tarifas
+  CP-HU11-04:
+    estado: automatizable
+    cubre: HU-11 (SCRUM-191) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: Then la tabla tiene una fila por cada par de tipo de lavado y tipo de vehículo existentes
+        verificar: la tabla tiene una fila por cada par de tipo de lavado y tipo de vehículo existentes
+        locators_sugeridos:
+          - tipos
+      - paso: And la cantidad de filas es igual a tipos de lavado × tipos de vehículo
+        verificar: la cantidad de filas es igual a tipos de lavado × tipos de vehículo
+        locators_sugeridos:
+          - tipos

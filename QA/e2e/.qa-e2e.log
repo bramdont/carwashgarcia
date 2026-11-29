@@ -1,0 +1,151 @@
+
+Running 54 tests using 1 worker
+
+[1A[2K[1/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:8:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol › Example #1 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable
+[1A[2K[2/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:15:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol › Example #2 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable
+[1A[2K[3/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:22:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol › Example #3 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable
+[1A[2K[4/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:33:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-02 Credenciales incorrectas muestran un mensaje genérico › Example #1 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-02 @CA-2 @negativo @particion-equivalencia @automatizable
+[1A[2K[5/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:41:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-02 Credenciales incorrectas muestran un mensaje genérico › Example #2 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-02 @CA-2 @negativo @particion-equivalencia @automatizable
+[1A[2K[6/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:49:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-02 Credenciales incorrectas muestran un mensaje genérico › Example #3 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-02 @CA-2 @negativo @particion-equivalencia @automatizable
+[1A[2K[7/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:59:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable
+[1A[2K  1) [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:59:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable › Then sigo en la página de inicio de sesión 
+
+    Error: [2mexpect([22m[31mpage[39m[2m).[22mtoHaveURL[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Expected pattern: [32m/\/Login/[39m
+    Received string:  [31m"http://localhost:5080/Portal/Cajero"[39m
+    Timeout: 5000ms
+
+    Call log:
+    [2m  - Expect "toHaveURL" with timeout 5000ms[22m
+    [2m    9 × unexpected value "http://localhost:5080/Portal/Cajero"[22m
+
+
+       at ../steps/comunes.steps.ts:247
+
+      245 | Then(/^(?:veo|sigo viendo) la página "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('heading', { level: 1, name: t })).toBeVisible());
+      246 | Then(/^(?:veo|sigo en) la página de inicio de sesión$/, async ({ page }) => {
+    > 247 |   await expect(page).toHaveURL(/\/Login/); await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
+          |                      ^
+      248 | });
+      249 | Then(/^veo el indicador "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('link', { name: t })).toBeVisible());
+      250 | Then(/^veo el texto "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByText(t)).toBeVisible());
+        at Object.<anonymous> (/Users/bramdont/Documents/Programacion1/Carwash Garcia/QA/e2e/steps/comunes.steps.ts:247:22)
+        at /Users/bramdont/Documents/Programacion1/Carwash Garcia/QA/e2e/.features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:63:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/features-EP-01-usuarios-ro-b788a--la-contraseña-sea-correcta-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/features-EP-01-usuarios-ro-b788a--la-contraseña-sea-correcta-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/features-EP-01-usuarios-ro-b788a--la-contraseña-sea-correcta-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/features-EP-01-usuarios-ro-b788a--la-contraseña-sea-correcta-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/features-EP-01-usuarios-ro-b788a--la-contraseña-sea-correcta-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K[8/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:69:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos › Example #1 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-04 @CA-4 @valores-limite @transicion-estados @automatizable
+[1A[2K[9/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:78:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos › Example #2 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-04 @CA-4 @valores-limite @transicion-estados @automatizable
+[1A[2K[10/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:91:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-05 El bloqueo por intentos fallidos aplica a todos los roles › Example #1 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-05 @CA-4 @negativo @particion-equivalencia @automatizable
+[1A[2K[11/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:98:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-05 El bloqueo por intentos fallidos aplica a todos los roles › Example #2 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-05 @CA-4 @negativo @particion-equivalencia @automatizable
+[1A[2K[12/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:105:9 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-05 El bloqueo por intentos fallidos aplica a todos los roles › Example #3 @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-05 @CA-4 @negativo @particion-equivalencia @automatizable
+[1A[2K[13/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:114:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-07 La cantidad de intentos se lee de la tabla de configuración @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-07 @CA-5 @valores-limite @automatizable
+[1A[2K[14/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:125:10 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-08 Las contraseñas se guardan con hash y sal, nunca en texto plano @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-08 @CA-6 @positivo @verificacion-bd @automatizable
+[1A[2K[15/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:135:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-09 El usuario se acepta sin distinguir mayúsculas ni espacios alrededor @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-09 @codigo-fuente @positivo @particion-equivalencia @automatizable
+[1A[2K[16/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:141:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-10 Una cuenta bloqueada con contraseña incorrecta recibe el mensaje genérico @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-10 @codigo-fuente @negativo @automatizable
+[1A[2K[17/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:148:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-11 @codigo-fuente @positivo @automatizable
+[1A[2K  2) [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:148:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-11 @codigo-fuente @positivo @automatizable › Then veo la página "Almacén" 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('heading', { name: 'Almacén', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('heading', { name: 'Almacén', level: 1 })[22m
+
+
+       at ../steps/comunes.steps.ts:245
+
+      243 | Then(/^veo la alerta "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('alert')).toHaveText(t));
+      244 | Then(/^veo el aviso "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('status').filter({ hasText: t })).toBeVisible());
+    > 245 | Then(/^(?:veo|sigo viendo) la página "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('heading', { level: 1, name: t })).toBeVisible());
+          |                                                                                                                                           ^
+      246 | Then(/^(?:veo|sigo en) la página de inicio de sesión$/, async ({ page }) => {
+      247 |   await expect(page).toHaveURL(/\/Login/); await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
+      248 | });
+        at Object.<anonymous> (/Users/bramdont/Documents/Programacion1/Carwash Garcia/QA/e2e/steps/comunes.steps.ts:245:139)
+        at /Users/bramdont/Documents/Programacion1/Carwash Garcia/QA/e2e/.features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:154:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/features-EP-01-usuarios-ro-a05e9-la-página-pedida-sin-sesión-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/features-EP-01-usuarios-ro-a05e9-la-página-pedida-sin-sesión-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/features-EP-01-usuarios-ro-a05e9-la-página-pedida-sin-sesión-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/features-EP-01-usuarios-ro-a05e9-la-página-pedida-sin-sesión-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/features-EP-01-usuarios-ro-a05e9-la-página-pedida-sin-sesión-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K[18/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:15:12 › HU-02 Crear cuenta de usuario › CP-HU02-01 Crear una cuenta activa con cada uno de los roles › Example #1 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-01 @CA-1 @CA-2 @CA-5 @positivo @particion-equivalencia @automatizable
+[1A[2K[19/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:33:12 › HU-02 Crear cuenta de usuario › CP-HU02-01 Crear una cuenta activa con cada uno de los roles › Example #2 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-01 @CA-1 @CA-2 @CA-5 @positivo @particion-equivalencia @automatizable
+[1A[2K[20/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:51:12 › HU-02 Crear cuenta de usuario › CP-HU02-01 Crear una cuenta activa con cada uno de los roles › Example #3 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-01 @CA-1 @CA-2 @CA-5 @positivo @particion-equivalencia @automatizable
+[1A[2K[21/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:73:12 › HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #1 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-02 @CA-1 @negativo @particion-equivalencia @automatizable
+[1A[2K[22/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:89:12 › HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #2 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-02 @CA-1 @negativo @particion-equivalencia @automatizable
+[1A[2K[23/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:105:12 › HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #3 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-02 @CA-1 @negativo @particion-equivalencia @automatizable
+[1A[2K[24/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:121:12 › HU-02 Crear cuenta de usuario › CP-HU02-02 El formulario exige nombre, usuario, contraseña y rol › Example #4 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-02 @CA-1 @negativo @particion-equivalencia @automatizable
+[1A[2K[25/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:136:7 › HU-02 Crear cuenta de usuario › CP-HU02-03 El selector de rol solo permite un rol por cuenta @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-03 @CA-2 @positivo @automatizable
+[1A[2K[26/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:148:12 › HU-02 Crear cuenta de usuario › CP-HU02-04 No se crea una cuenta con un nombre de usuario que ya existe › Example #1 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-04 @CA-3 @negativo @particion-equivalencia @automatizable
+[1A[2K[27/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:165:12 › HU-02 Crear cuenta de usuario › CP-HU02-04 No se crea una cuenta con un nombre de usuario que ya existe › Example #2 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-04 @CA-3 @negativo @particion-equivalencia @automatizable
+[1A[2K[28/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:184:10 › HU-02 Crear cuenta de usuario › CP-HU02-05 La contraseña de la cuenta nueva se guarda con hash y sal @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-05 @CA-4 @positivo @verificacion-bd @automatizable
+[1A[2K[29/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:194:10 › HU-02 Crear cuenta de usuario › CP-HU02-06 La creación de la cuenta queda en la bitácora sin la contraseña @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-06 @CA-6 @positivo @verificacion-bd @automatizable
+[1A[2K[30/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:205:9 › HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #1 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-07 @codigo-fuente @valores-limite @automatizable
+[1A[2K[31/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:215:9 › HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #2 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-07 @codigo-fuente @valores-limite @automatizable
+[1A[2K[32/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:225:9 › HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #3 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-07 @codigo-fuente @valores-limite @automatizable
+[1A[2K[33/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:235:9 › HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #4 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-07 @codigo-fuente @valores-limite @automatizable
+[1A[2K[34/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:245:9 › HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #5 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-07 @codigo-fuente @valores-limite @automatizable
+[1A[2K[35/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:255:9 › HU-02 Crear cuenta de usuario › CP-HU02-07 Límites de longitud y formato del usuario y la contraseña › Example #6 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-07 @codigo-fuente @valores-limite @automatizable
+[1A[2K[36/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:269:9 › HU-02 Crear cuenta de usuario › CP-HU02-08 Solo el administrador puede crear cuentas › Example #1 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-08 @permisos @negativo @automatizable
+[1A[2K[37/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature.spec.js:276:9 › HU-02 Crear cuenta de usuario › CP-HU02-08 Solo el administrador puede crear cuentas › Example #2 @EP-01 @SCRUM-179 @HU-02 @SCRUM-181 @CP-HU02-08 @permisos @negativo @automatizable
+[1A[2K[38/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:6:7 › HU-07 Menú y permisos según el rol › CP-HU07-01 La navegación principal es un menú de hamburguesa @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-01 @CA-1 @positivo @automatizable
+[1A[2K[39/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:15:7 › HU-07 Menú y permisos según el rol › CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-02 @CA-2 @positivo @automatizable
+[1A[2K[40/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:25:10 › HU-07 Menú y permisos según el rol › CP-HU07-03 El cajero no ve usuarios, pago a lavadores ni bitácora @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-03 @CA-3 @negativo @automatizable
+[1A[2K[41/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:38:10 › HU-07 Menú y permisos según el rol › CP-HU07-04 El lavador solo ve su propia información @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-04 @CA-4 @positivo @automatizable
+[1A[2K[42/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:50:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #1 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[43/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:57:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #2 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[44/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:64:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #3 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[45/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:71:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #4 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[46/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:78:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #5 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[47/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:85:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #6 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[48/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:92:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #7 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[49/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:99:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #8 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[50/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:106:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #9 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[51/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:113:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #10 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[52/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:120:9 › HU-07 Menú y permisos según el rol › CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL › Example #11 @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable
+[1A[2K[53/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:132:10 › HU-07 Menú y permisos según el rol › CP-HU07-06 Un envío directo al servidor sin permiso se rechaza @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-06 @CA-5 @negativo @seguridad @automatizable
+[1A[2K[54/54] [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature.spec.js:142:7 › HU-07 Menú y permisos según el rol › CP-HU07-07 Sin sesión cualquier página lleva al inicio de sesión @EP-01 @SCRUM-179 @HU-07 @SCRUM-186 @CP-HU07-07 @codigo-fuente @negativo @automatizable
+[1A[2K  2 failed
+    [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:59:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable 
+    [chromium] › .features-gen/features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature.spec.js:148:7 › HU-01 Iniciar sesión con usuario y contraseña › CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión @EP-01 @SCRUM-179 @HU-01 @SCRUM-180 @CP-HU01-11 @codigo-fuente @positivo @automatizable 
+  15 skipped
+  37 passed (4.1m)

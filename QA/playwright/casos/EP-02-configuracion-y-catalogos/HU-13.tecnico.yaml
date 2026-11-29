@@ -1,0 +1,132 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-13-registrar-valor-de-pago.feature
+historia: SCRUM-193
+casos:
+  CP-HU13-01:
+    estado: automatizable
+    cubre: HU-13 (SCRUM-193) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, <vehiculo>)
+      - paso: And existe el usuario "<usuario>" de nombre "Valor HU13" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Valor HU13, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And escribo "120.00" en el pago al lavador de "Sencillo × <vehiculo>"
+        acciones:
+          - llenar L(tarifas.campo, campo=ValorPago, lavado=Sencillo, vehiculo=<vehiculo>) = 120.00
+      - paso: And pulso "Registrar" en esa celda
+        acciones:
+          - clic L(tarifas.campo.boton, …celda anterior)
+      - paso: Then veo el mensaje "Valor de pago guardado."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Valor de pago guardado.)
+      - paso: And el pago al lavador de "Sencillo × <vehiculo>" muestra "RD$120.00"
+        verificar: el pago al lavador de "Sencillo × <vehiculo>" muestra "RD$120.00"
+        locators_sugeridos:
+          - tarifas
+  CP-HU13-02:
+    estado: automatizable
+    cubre: HU-13 (SCRUM-193) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Igual HU13" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Igual HU13)
+      - paso: And la combinación "Sencillo" × "Igual HU13" tiene tarifa "300.00" y valor de pago "110.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Igual HU13, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Igual HU13, 110.00)
+      - paso: And existe el usuario "lavador_hu13_2a" de nombre "Primero HU13" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu13_2a, Primero HU13, Lavador, Clave-QA-2026)
+      - paso: And existe el usuario "lavador_hu13_2b" de nombre "Segundo HU13" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu13_2b, Segundo HU13, Lavador, Clave-QA-2026)
+      - paso: When se genera una factura con la lavada "Sencillo" × "Igual HU13" del lavador "Primero HU13" y otra igual del lavador "Segundo HU13"
+        verificar: se genera una factura con la lavada "Sencillo" × "Igual HU13" del lavador "Primero HU13" y otra igual del lavador "Segundo HU13"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: Then las dos lavadas guardan el valor de pago "110.00"
+        verificar: las dos lavadas guardan el valor de pago "110.00"
+        locators_sugeridos:
+          - facturar
+  CP-HU13-03:
+    estado: automatizable
+    cubre: HU-13 (SCRUM-193) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Ya HU13" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Ya HU13)
+      - paso: And la combinación "Sencillo" × "Ya HU13" tiene valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(ValorPago, Sencillo, Ya HU13, 100.00)
+      - paso: And existe el usuario "cajero_hu13_03" de nombre "Ya HU13" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu13_03, Ya HU13, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu13_03" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu13_03, Clave-QA-2026)
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: Then el pago al lavador de "Sencillo × Ya HU13" se muestra como "RD$100.00" sin campo editable
+        verificar: el pago al lavador de "Sencillo × Ya HU13" se muestra como "RD$100.00" sin campo editable
+        locators_sugeridos:
+          - tarifas
+      - paso: When envío directamente al servidor el valor de pago "150.00" para "Sencillo × Ya HU13"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (el valor de pago "150.00" para "Sencillo × Ya HU13"); comprobar la respuesta
+      - paso: Then veo el error "Esta combinación ya tiene valor de pago; solo el administrador puede modificarla."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Esta combinación ya tiene valor de pago; solo el administrador puede modificarla.)
+  CP-HU13-04:
+    estado: automatizable
+    cubre: HU-13 (SCRUM-193) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, <vehiculo>)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And escribo "<monto>" en el pago al lavador de "Sencillo × <vehiculo>"
+        acciones:
+          - llenar L(tarifas.campo, campo=ValorPago, lavado=Sencillo, vehiculo=<vehiculo>) = <monto>
+      - paso: And pulso "Registrar" en esa celda
+        acciones:
+          - clic L(tarifas.campo.boton, …celda anterior)
+      - paso: Then veo el error "Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.)

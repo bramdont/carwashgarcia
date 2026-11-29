@@ -1,0 +1,95 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-82-grafico-de-ventas-diarias.feature
+historia: SCRUM-706
+casos:
+  CP-HU82-01:
+    estado: pendiente-ui
+    cubre: HU-82 (SCRUM-706) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: "Given existen estas facturas de hoy:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la barra de hoy de DSH-07 tiene el segmento "Lavadas" abajo con "RD$890.00" y el segmento "Productos" arriba con "RD$354.00"
+  CP-HU82-02:
+    estado: pendiente-ui
+    cubre: HU-82 (SCRUM-706) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then DSH-07 muestra <barras> barras, una por día, desde <desde> hasta hoy
+      - paso: And el eje horizontal de DSH-07 muestra <eje>
+  CP-HU82-03:
+    estado: pendiente-ui
+    cubre: HU-82 (SCRUM-706) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: 'Given existen estas facturas "Generada":'
+      - paso: And inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then en cada barra de DSH-07 lavadas + productos es igual a las ventas netas de ese día
+      - paso: And la suma de todas las barras de DSH-07 es "<total>"
+      - paso: And DSH-01 muestra "<total>"
+  CP-HU82-04:
+    estado: pendiente-ui
+    cubre: HU-82 (SCRUM-706) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe una factura "Generada" de hoy con lavadas por "890.00" y productos por "354.00"
+      - paso: And inicié sesión como administrador
+      - paso: When paso el puntero sobre la barra de hoy de DSH-07
+      - paso: Then el tooltip muestra la fecha de hoy en formato dd/mm/aaaa
+      - paso: And el tooltip muestra "Lavadas RD$890.00", "Productos RD$354.00" y "Total RD$1,244.00"
+  CP-HU82-05:
+    estado: pendiente-ui
+    cubre: HU-82 (SCRUM-706) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe una factura "Generada" de hoy con lavadas por "20000.00" y productos por "5000.00"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then todas las etiquetas del eje vertical de DSH-07, salvo el 0, empiezan con "RD$"
+      - paso: And DSH-07 muestra la leyenda "Lavadas" y "Productos"
+  CP-HU82-06:
+    estado: pendiente-ui
+    cubre: HU-82 (SCRUM-706) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen facturas "Generada" de hoy por "300.00" y de hace 2 días por "200.00", y ninguna de ayer
+      - paso: And inicié sesión como administrador
+      - paso: When elijo el periodo "Últimos 7 días" del dashboard
+      - paso: Then DSH-07 muestra 7 barras, incluida la de ayer
+      - paso: When paso el puntero sobre la barra de ayer de DSH-07
+      - paso: Then el tooltip muestra "Total RD$0.00"
