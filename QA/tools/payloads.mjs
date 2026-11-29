@@ -9,7 +9,7 @@ const lineas = casos.map(c => {
   return {
     id: c.id, historia: c.historia, epica: c.epicaJira,
     summary: `${c.id} · ${c.hu} ${ca} · ${c.titulo}`.slice(0, 250),
-    labels: ['qa-bdd', c.epica, `ciclo-${c.epica}`, c.hu, c.estado],
+    labels: ['qa-bdd', c.epica, `ciclo-${c.epica}`, c.hu, c.estado, ...(c.tags.includes('regression') ? ['regression'] : [])],
     description: `**Cubre:** ${c.hu} (${c.historia}) · ${ca} · Épica ${c.epica} (${c.epicaJira})\n**Automatización:** ${c.estado} · **Ciclo:** ${c.epica}\n**Fuente BDD:** QA/${c.archivo}\n\n\`\`\`gherkin\n${gherkin}\n\`\`\``,
   };
 });

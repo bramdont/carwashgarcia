@@ -26,7 +26,7 @@ Feature: HU-10 Gestionar tipos de vehículo
     Then veo el mensaje "Cambios guardados."
     And el tipo de vehículo "Jeepeta Grande HU10" aparece en la lista
 
-  @CP-HU10-03 @CA-2 @negativo @permisos @automatizable
+  @CP-HU10-03 @CA-2 @negativo @permisos @automatizable @regression
   Scenario Outline: CP-HU10-03 Solo el administrador crea y modifica tipos de vehículo
     Given existe el usuario "<usuario>" de nombre "Sin Permiso HU10" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"

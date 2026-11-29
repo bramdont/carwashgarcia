@@ -9,7 +9,7 @@ Feature: HU-33 Consultar facturas generadas
     And existe el producto "Lista HU33" con precio "100.00", existencias "100" y exento "no"
     And existe el usuario "cajero_hu33" de nombre "Cajero HU33" con rol "Cajero" y contraseña "Clave-QA-2026"
 
-  @CP-HU33-01 @CA-1 @positivo @transicion-estados @automatizable
+  @CP-HU33-01 @CA-1 @positivo @transicion-estados @automatizable @regression
   Scenario: CP-HU33-01 La lista muestra número, fecha, cliente, total, método de pago y estado
     Given existe la factura generada "F-GEN" para el cliente "Gen HU33" con 1 unidad del producto "Lista HU33" pagada con "Tarjeta"
     And existe la factura "F-SOL" para el cliente "Sol HU33" con la cancelación solicitada por "cajero_hu33"

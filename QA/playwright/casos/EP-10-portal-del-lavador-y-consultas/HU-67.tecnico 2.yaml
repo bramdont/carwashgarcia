@@ -1,0 +1,55 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-67-lavadas-de-un-lavador.feature
+historia: SCRUM-255
+casos:
+  CP-HU67-01:
+    estado: pendiente-ui
+    cubre: HU-67 (SCRUM-255) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given "Lavador HU67" tiene una lavada pagada, una pendiente y una de la factura "F-CAN" cancelada con el motivo "Cliente no conforme"
+      - paso: And inicié sesión como administrador
+      - paso: When consulto las lavadas de "Lavador HU67"
+      - paso: Then veo 3 lavadas con los estados "Pagada", "Pendiente" y "Cancelada"
+  CP-HU67-02:
+    estado: pendiente-ui
+    cubre: HU-67 (SCRUM-255) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given "Lavador HU67" tiene una lavada pagada, una pendiente y una de la factura "F-CAN" cancelada con el motivo "Cliente no conforme"
+      - paso: And inicié sesión como administrador
+      - paso: When consulto las lavadas de "Lavador HU67"
+      - paso: Then la lavada cancelada muestra la factura "F-CAN" y el motivo "Cliente no conforme"
+  CP-HU67-03:
+    estado: pendiente-ui
+    cubre: HU-67 (SCRUM-255) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given "Lavador HU67" tiene una lavada pagada, una pendiente y una de la factura "F-CAN" cancelada con el motivo "Cliente no conforme"
+      - paso: And inicié sesión como administrador
+      - paso: Given la lavada pagada es del 2026-10-01 y las otras dos del 2026-11-20
+      - paso: When consulto las lavadas de "Lavador HU67" del 2026-11-15 al 2026-11-21
+      - paso: Then veo solo las 2 lavadas del 2026-11-20
+  CP-HU67-04:
+    estado: pendiente-ui
+    cubre: HU-67 (SCRUM-255) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given "Lavador HU67" tiene una lavada pagada, una pendiente y una de la factura "F-CAN" cancelada con el motivo "Cliente no conforme"
+      - paso: And inicié sesión como administrador
+      - paso: Given inicié sesión con una cuenta de rol "<rol>"
+      - paso: When intento consultar las lavadas de "Lavador HU67"
+      - paso: Then veo la página "Acceso denegado"

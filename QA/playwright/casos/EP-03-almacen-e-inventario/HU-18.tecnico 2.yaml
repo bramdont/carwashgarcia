@@ -1,0 +1,194 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature
+historia: SCRUM-199
+casos:
+  CP-HU18-01:
+    estado: automatizable
+    cubre: HU-18 (SCRUM-199) CA-1 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Registro HU18" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Registro HU18, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: And pulso "Nuevo producto"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Nuevo producto' })   # si no es botón: getByRole('link')"
+      - paso: And escribo "<producto>" en "Nombre"
+        acciones:
+          - "llenar page.getByLabel('Nombre') = <producto>   # «3 espacios» = tres espacios"
+      - paso: And escribo "199.99" en "Precio base"
+        acciones:
+          - llenar L(producto.precio) = 199.99
+      - paso: And escribo "5" en "Existencias iniciales"
+        acciones:
+          - "llenar page.getByLabel('Existencias iniciales') = 5   # «3 espacios» = tres espacios"
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Producto «<producto>» registrado."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Producto «<producto>» registrado.)
+      - paso: And la fila "<producto>" muestra precio "RD$199.99", existencias "5" y el estado "Activo"
+        verificar: la fila "<producto>" muestra precio "RD$199.99", existencias "5" y el estado "Activo"
+        locators_sugeridos:
+          - almacen
+  CP-HU18-02:
+    estado: automatizable
+    cubre: HU-18 (SCRUM-199) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Almacen/Crear"
+        acciones:
+          - ir /Almacen/Crear
+      - paso: And escribo "<producto>" en "Nombre"
+        acciones:
+          - "llenar page.getByLabel('Nombre') = <producto>   # «3 espacios» = tres espacios"
+      - paso: And escribo "<precio>" en "Precio base"
+        acciones:
+          - llenar L(producto.precio) = <precio>
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU18-03:
+    estado: automatizable
+    cubre: HU-18 (SCRUM-199) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Almacen/Crear"
+        acciones:
+          - ir /Almacen/Crear
+      - paso: And escribo "<producto>" en "Nombre"
+        acciones:
+          - "llenar page.getByLabel('Nombre') = <producto>   # «3 espacios» = tres espacios"
+      - paso: And escribo "50.00" en "Precio base"
+        acciones:
+          - llenar L(producto.precio) = 50.00
+      - paso: And <accion> la casilla "Exento de ITBIS"
+        verificar: <accion> la casilla "Exento de ITBIS"
+        locators_sugeridos:
+          - facturar
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then la fila "<producto>" muestra en ITBIS "<itbis>"
+        verificar: la fila "<producto>" muestra en ITBIS "<itbis>"
+        locators_sugeridos:
+          - almacen
+          - facturar
+  CP-HU18-04:
+    estado: automatizable
+    cubre: HU-18 (SCRUM-199) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu18_04" de nombre "Inicial HU18" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu18_04, Inicial HU18, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu18_04" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu18_04, Clave-QA-2026)
+      - paso: When registro el producto "Inicial HU18" con precio "80.00" y existencias iniciales "12"
+        acciones:
+          - ir /Almacen/Crear
+          - llenar L(producto.nombre) = Inicial HU18
+          - llenar L(producto.precio) = 80.00
+          - llenar L(producto.existencias) = 12
+          - clic L(producto.registrar)
+      - paso: And abro el historial del producto "Inicial HU18"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Inicial HU18, rol=link, accion=Historial)
+      - paso: Then el historial tiene un solo movimiento
+        verificar: el historial tiene un solo movimiento
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+      - paso: And ese movimiento es de tipo "Entrada", cantidad "+12", origen "Existencias iniciales", motivo "Existencias iniciales" y usuario "cajero_hu18_04"
+        verificar: ese movimiento es de tipo "Entrada", cantidad "+12", origen "Existencias iniciales", motivo "Existencias iniciales" y usuario "cajero_hu18_04"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+          - usuarios
+  CP-HU18-05:
+    estado: automatizable
+    cubre: HU-18 (SCRUM-199) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Almacen/Crear"
+        acciones:
+          - ir /Almacen/Crear
+      - paso: And escribo "<producto>" en "Nombre"
+        acciones:
+          - "llenar page.getByLabel('Nombre') = <producto>   # «3 espacios» = tres espacios"
+      - paso: And escribo "10.00" en "Precio base"
+        acciones:
+          - llenar L(producto.precio) = 10.00
+      - paso: And escribo "<existencias>" en "Existencias iniciales"
+        acciones:
+          - "llenar page.getByLabel('Existencias iniciales') = <existencias>   # «3 espacios» = tres espacios"
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU18-06:
+    estado: automatizable
+    cubre: HU-18 (SCRUM-199) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el producto "Unico HU18" con precio "10.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(Unico HU18, 10.00, 1, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Almacen/Crear"
+        acciones:
+          - ir /Almacen/Crear
+      - paso: And escribo "<nombre>" en "Nombre"
+        acciones:
+          - "llenar page.getByLabel('Nombre') = <nombre>   # «3 espacios» = tres espacios"
+      - paso: And escribo "10.00" en "Precio base"
+        acciones:
+          - llenar L(producto.precio) = 10.00
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "<mensaje>"
+        acciones:
+          - esperar_visible L(mensaje.error, texto=<mensaje>)

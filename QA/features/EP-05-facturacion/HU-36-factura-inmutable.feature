@@ -32,7 +32,7 @@ Feature: HU-36 Factura inmutable una vez generada
     Then pasa "El_detalle_de_una_factura_no_tiene_nada_para_editar"
     And pasan las pruebas que comprueban que el contexto de datos rechaza modificar o borrar facturas generadas
 
-  @CP-HU36-03 @CA-2 @transicion-estados @tabla-decision @automatizable
+  @CP-HU36-03 @CA-2 @transicion-estados @tabla-decision @automatizable @regression
   Scenario Outline: CP-HU36-03 Transiciones de estado permitidas de una factura
     Given existe la factura "F-EST" en estado "<desde>"
     And inicié sesión como "<actor>"
@@ -46,7 +46,7 @@ Feature: HU-36 Factura inmutable una vez generada
       | Cancelación solicitada | administrador | rechazo la solicitud de "F-EST"                          | Generada               |
       | Generada               | administrador | cancelo directamente "F-EST" con el motivo "Error"       | Cancelada              |
 
-  @CP-HU36-04 @CA-2 @negativo @transicion-estados @automatizable
+  @CP-HU36-04 @CA-2 @negativo @transicion-estados @automatizable @regression
   Scenario Outline: CP-HU36-04 Una factura cancelada no admite más cambios de estado
     Given existe la factura "F-FIN" cancelada por el administrador
     And inicié sesión como "<actor>"

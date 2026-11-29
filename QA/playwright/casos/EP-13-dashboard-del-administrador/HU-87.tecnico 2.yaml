@@ -1,0 +1,56 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-87-rendimiento-del-dashboard.feature
+historia: SCRUM-711
+casos:
+  CP-HU87-01:
+    estado: pendiente-ui
+    cubre: HU-87 (SCRUM-711) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos local tiene cargada la semilla de volumen de referencia
+      - paso: And la aplicación corre en el servidor local
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú y elijo el periodo "<periodo>"
+      - paso: Then DSH-01 a DSH-10 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado
+      - paso: And se registra el tiempo medido para el periodo "<periodo>"
+  CP-HU87-02:
+    estado: pendiente-ui
+    cubre: HU-87 (SCRUM-711) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    ejecucion: dotnet test en carwashgarcia (ver nombres de prueba en el paso)
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: When ejecuto el script o semilla de datos de volumen del proyecto
+      - paso: Then la base tiene facturas en cada día de los últimos 730 días
+      - paso: And ningún día tiene más de 150 facturas
+      - paso: And al repetir el proceso sobre otra base recién creada se obtiene la misma cantidad de facturas
+  CP-HU87-03:
+    estado: manual
+    cubre: HU-87 (SCRUM-711) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When reviso las migraciones de la base de datos y la documentación del proyecto
+      - paso: Then existen índices por fecha y estado de la factura y por estado de pago de la lavada, o los que la documentación justifique
+      - paso: And la documentación lista cada índice agregado y la consulta del dashboard que lo usa
+  CP-HU87-04:
+    estado: manual
+    cubre: HU-87 (SCRUM-711) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When reviso la historia SCRUM-711 en Jira antes de pasarla a Finalizado
+      - paso: Then tiene registrados los tiempos de carga medidos con los periodos "Hoy", "Últimos 7 días" y "Últimos 30 días"

@@ -1,0 +1,105 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-35-reimprimir-factura.feature
+historia: SCRUM-218
+casos:
+  CP-HU35-01:
+    estado: automatizable
+    cubre: HU-35 (SCRUM-218) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Reimp HU35" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Reimp HU35, 100.00, 100, no)
+      - paso: And existe la factura generada "F-RE" para el cliente "Reimp HU35" con 1 unidad del producto "Reimp HU35" pagada con "Efectivo"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - llenar L(facturar.cliente) = Reimp HU35
+          - macro agregar_producto(Reimp HU35, 1)
+          - elegir L(facturar.metodo) = Efectivo
+          - macro generar_factura(F-RE)
+      - paso: Given existe el usuario "<usuario>" de nombre "Reimp HU35" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Reimp HU35, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro "Facturas" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturas)
+      - paso: And pulso "Imprimir" en la fila de "F-RE"
+        acciones:
+          - "clic page.getByRole('row').filter({ hasText: 'F-RE' }).getByRole('button'|'link', { name: 'Imprimir' })"
+      - paso: Then se abre en una pestaña nueva la impresión de la factura "F-RE"
+        verificar: se abre en una pestaña nueva la impresión de la factura "F-RE"
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+  CP-HU35-02:
+    estado: automatizable
+    cubre: HU-35 (SCRUM-218) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Reimp HU35" con precio "100.00", existencias "100" y exento "no"
+        acciones:
+          - macro crear_producto(Reimp HU35, 100.00, 100, no)
+      - paso: And existe la factura generada "F-RE" para el cliente "Reimp HU35" con 1 unidad del producto "Reimp HU35" pagada con "Efectivo"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - llenar L(facturar.cliente) = Reimp HU35
+          - macro agregar_producto(Reimp HU35, 1)
+          - elegir L(facturar.metodo) = Efectivo
+          - macro generar_factura(F-RE)
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la impresión de la factura "F-RE" y guardo su contenido
+        verificar: abro la impresión de la factura "F-RE" y guardo su contenido
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+      - paso: And vuelvo a abrir la impresión de la factura "F-RE"
+        verificar: vuelvo a abrir la impresión de la factura "F-RE"
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+      - paso: Then el contenido de la hoja es idéntico al de la primera impresión
+        verificar: el contenido de la hoja es idéntico al de la primera impresión
+        locators_sugeridos:
+          - impresion
+      - paso: And la hoja no contiene "COPIA", "Copia" ni "Reimpresión"
+        verificar: la hoja no contiene "COPIA", "Copia" ni "Reimpresión"
+        locators_sugeridos:
+          - impresion
+  CP-HU35-03:
+    estado: manual
+    cubre: HU-35 (SCRUM-218) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el producto "Reimp HU35" con precio "100.00", existencias "100" y exento "no"
+      - paso: And existe la factura generada "F-RE" para el cliente "Reimp HU35" con 1 unidad del producto "Reimp HU35" pagada con "Efectivo"
+      - paso: Given la impresora térmica está apagada o sin papel
+      - paso: When genero una factura y pulso "Imprimir"
+      - paso: Then la impresión falla en la impresora
+      - paso: And la factura figura como "Generada" en la lista de facturas
+      - paso: When enciendo la impresora y reimprimo la factura desde "Facturas"
+      - paso: Then la factura se imprime completa y sin marca de copia

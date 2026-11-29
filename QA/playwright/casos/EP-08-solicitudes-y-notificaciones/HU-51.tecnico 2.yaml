@@ -1,0 +1,71 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature
+historia: SCRUM-237
+casos:
+  CP-HU51-01:
+    estado: automatizable
+    cubre: HU-51 (SCRUM-237) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu51" de nombre "Cajero HU51" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu51, Cajero HU51, Cajero, Clave-QA-2026)
+      - paso: And existe la factura "F-BAN" para el cliente "Bandeja HU51" de RD$100.00 con la cancelación solicitada por "cajero_hu51"
+        acciones:
+          - "macro factura_productos(F-BAN, Aux-F-BAN, 1)   # producto auxiliar con existencias"
+          - macro solicitar_cancelacion(F-BAN, cajero_hu51)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Solicitudes de cancelación" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Solicitudes de cancelación)
+      - paso: Then la fila de "F-BAN" muestra el cliente "Bandeja HU51", el total "RD$100.00", "cajero_hu51" y la fecha de la solicitud
+        verificar: la fila de "F-BAN" muestra el cliente "Bandeja HU51", el total "RD$100.00", "cajero_hu51" y la fecha de la solicitud
+        locators_sugeridos:
+          - facturas (detalle.*, solicitudes.*)
+      - paso: And la fila ofrece "Revisar", que abre el detalle de "F-BAN"
+        verificar: la fila ofrece "Revisar", que abre el detalle de "F-BAN"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU51-02:
+    estado: pendiente-ui
+    cubre: HU-51 (SCRUM-237) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" enviado por un cajero
+      - paso: When el administrador abre la bandeja de solicitudes
+      - paso: Then el cierre aparece con su fecha, el cajero que lo envió y el detalle de sus totales
+  CP-HU51-03:
+    estado: pendiente-ui
+    cubre: HU-51 (SCRUM-237) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-08); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given en la bandeja hay un elemento de tipo "<tipo>"
+      - paso: When el administrador lo <accion> desde la bandeja
+      - paso: Then el elemento queda "<estado>" y sale de la bandeja
+  CP-HU51-04:
+    estado: pendiente-ui
+    cubre: HU-51 (SCRUM-237) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre enviado hace 30 horas sin aprobarse
+      - paso: When el administrador abre la bandeja de solicitudes
+      - paso: Then el cierre tiene la marca de atrasado

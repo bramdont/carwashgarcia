@@ -1,0 +1,56 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-46-corregir-cierre-pendiente.feature
+historia: SCRUM-231
+casos:
+  CP-HU46-01:
+    estado: pendiente-ui
+    cubre: HU-46 (SCRUM-231) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" con fondo inicial "1000.00", efectivo "500.00", conteo físico "1450.00" y comentario "Faltan 50"
+      - paso: And inicié sesión como cajero
+      - paso: When abro la corrección del cierre pendiente
+      - paso: Then puedo editar el fondo inicial, el conteo físico y el comentario
+      - paso: And los totales por método de pago y el total general no son editables
+  CP-HU46-02:
+    estado: pendiente-ui
+    cubre: HU-46 (SCRUM-231) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" con fondo inicial "1000.00", efectivo "500.00", conteo físico "1450.00" y comentario "Faltan 50"
+      - paso: And inicié sesión como cajero
+      - paso: When corrijo el fondo inicial a "<fondo>" y el conteo físico a "<conteo>" con el comentario "<comentario>"
+      - paso: And guardo la corrección
+      - paso: Then la diferencia del cierre es "<diferencia>"
+  CP-HU46-03:
+    estado: pendiente-ui
+    cubre: HU-46 (SCRUM-231) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" con fondo inicial "1000.00", efectivo "500.00", conteo físico "1450.00" y comentario "Faltan 50"
+      - paso: And inicié sesión como cajero
+      - paso: When el administrador intenta cancelar una factura del cierre pendiente
+      - paso: Then veo el error "La factura pertenece a un cierre de caja pendiente de aprobación y no se puede cancelar."
+  CP-HU46-04:
+    estado: pendiente-ui
+    cubre: HU-46 (SCRUM-231) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un cierre "Pendiente de aprobación" con fondo inicial "1000.00", efectivo "500.00", conteo físico "1450.00" y comentario "Faltan 50"
+      - paso: And inicié sesión como cajero
+      - paso: When corrijo el conteo físico a "1500.00" y guardo la corrección
+      - paso: Then la bitácora tiene un registro de la corrección del cierre con el valor anterior "1450.00" y el nuevo "1500.00"

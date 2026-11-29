@@ -1,0 +1,272 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature
+historia: SCRUM-226
+casos:
+  CP-HU42-01:
+    estado: automatizable
+    cubre: HU-42 (SCRUM-226) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU42)
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU42, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU42, 100.00)
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu42, Lavador HU42, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Uno HU42" con precio "50.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Uno HU42, 50.00, 10, no)
+      - paso: And existe el producto "Dos HU42" con precio "80.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(Dos HU42, 80.00, 1, no)
+      - paso: And existe la factura generada "F-INV" con 2 unidades del producto "Uno HU42" y 3 unidades del producto "Dos HU42"
+        verificar: existe la factura generada "F-INV" con 2 unidades del producto "Uno HU42" y 3 unidades del producto "Dos HU42"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: When cancelo directamente "F-INV" con el motivo "Devolución"
+        acciones:
+          - macro cancelar_directo(F-INV, Devolución)
+      - paso: Then el producto "Uno HU42" vuelve a tener existencias "10"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Uno HU42) toHaveText 10
+      - paso: And el producto "Dos HU42" vuelve a tener existencias "1"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Dos HU42) toHaveText 1
+      - paso: And cada producto tiene en su historial una entrada con origen "Cancelación · factura <número de F-INV>" y usuario del administrador
+        verificar: cada producto tiene en su historial una entrada con origen "Cancelación · factura <número de F-INV>" y usuario del administrador
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+          - usuarios
+  CP-HU42-02:
+    estado: automatizable
+    cubre: HU-42 (SCRUM-226) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU42)
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU42, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU42, 100.00)
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu42, Lavador HU42, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe la factura generada "F-LAV" con la lavada "Sencillo" × "Carro HU42" del lavador "Lavador HU42"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - macro agregar_lavada(Sencillo, Carro HU42, Lavador HU42)
+          - macro generar_factura(F-LAV)
+      - paso: When cancelo directamente "F-LAV" con el motivo "No se lavó"
+        acciones:
+          - macro cancelar_directo(F-LAV, No se lavó)
+      - paso: Then la lavada de "F-LAV" ya no está entre las lavadas vigentes pendientes de pago
+        verificar: la lavada de "F-LAV" ya no está entre las lavadas vigentes pendientes de pago
+        locators_sugeridos:
+          - facturar
+  CP-HU42-03:
+    estado: pendiente-ui
+    cubre: HU-42 (SCRUM-226) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como administrador
+      - paso: Given existe la factura generada "F-CIE" de RD$300.00 pagada con "Efectivo"
+      - paso: When cancelo directamente "F-CIE" con el motivo "Excluir"
+      - paso: And abro el resumen del cierre de la apertura
+      - paso: Then el total en Efectivo no incluye los RD$300.00 de "F-CIE"
+  CP-HU42-04:
+    estado: pendiente-ui
+    cubre: HU-42 (SCRUM-226) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como administrador
+      - paso: Given existe la factura generada "F-OCU" con la lavada "Sencillo" × "Carro HU42" del lavador "Lavador HU42"
+      - paso: When cancelo directamente "F-OCU" con el motivo "Oculta"
+      - paso: Then el historial de "lavador_hu42" en su portal no muestra la lavada de "F-OCU"
+      - paso: And la consulta del administrador de las lavadas de "Lavador HU42" muestra la lavada cancelada con el motivo "Oculta"
+  CP-HU42-05:
+    estado: automatizable
+    cubre: HU-42 (SCRUM-226) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU42)
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU42, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU42, 100.00)
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu42, Lavador HU42, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Conserva HU42" con precio "50.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Conserva HU42, 50.00, 10, no)
+      - paso: And existe el usuario "cajero_hu42" de nombre "Cajero HU42" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu42, Cajero HU42, Cajero, Clave-QA-2026)
+      - paso: And existe la factura "F-CON" con 1 unidad del producto "Conserva HU42" y la cancelación solicitada por "cajero_hu42"
+        verificar: existe la factura "F-CON" con 1 unidad del producto "Conserva HU42" y la cancelación solicitada por "cajero_hu42"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+      - paso: When apruebo la solicitud de "F-CON" con el motivo "Duplicada"
+        acciones:
+          - ir /Facturas/Detalle/${F-CON.id}
+          - llenar L(detalle.motivo_resolver) = Duplicada
+          - clic L(detalle.aprobar)
+      - paso: Then la lista de facturas muestra "F-CON" con su mismo número y el estado "Cancelada"
+        verificar: la lista de facturas muestra "F-CON" con su mismo número y el estado "Cancelada"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el detalle de "F-CON" muestra el motivo "Duplicada", "Solicitada por" "cajero_hu42" y "Autorizada por" el administrador
+        verificar: el detalle de "F-CON" muestra el motivo "Duplicada", "Solicitada por" "cajero_hu42" y "Autorizada por" el administrador
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And la impresión de "F-CON" muestra "FACTURA CANCELADA"
+        verificar: la impresión de "F-CON" muestra "FACTURA CANCELADA"
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+      - paso: And la siguiente factura generada no reutiliza el número de "F-CON"
+        verificar: la siguiente factura generada no reutiliza el número de "F-CON"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU42-06:
+    estado: automatizable
+    cubre: HU-42 (SCRUM-226) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU42)
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU42, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU42, 100.00)
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu42, Lavador HU42, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Bita HU42" con precio "50.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Bita HU42, 50.00, 10, no)
+      - paso: And existe la factura generada "F-BIT" con 1 unidad del producto "Bita HU42"
+        acciones:
+          - macro factura_productos(F-BIT, Bita HU42, 1)
+      - paso: When cancelo directamente "F-BIT" con el motivo "Bitácora"
+        acciones:
+          - macro cancelar_directo(F-BIT, Bitácora)
+      - paso: Then la bitácora tiene un registro "Factura.Cancelar" de la entidad "Factura" hecho por el administrador
+        verificar: la bitácora tiene un registro "Factura.Cancelar" de la entidad "Factura" hecho por el administrador
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - facturas (detalle.*)
+      - paso: And el valor anterior contiene "estado":"Generada" y el valor nuevo contiene "estado":"Cancelada" y "motivo":"Bitácora"
+        verificar: el valor anterior contiene "estado":"Generada" y el valor nuevo contiene "estado":"Cancelada" y "motivo":"Bitácora"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+  CP-HU42-07:
+    estado: automatizable
+    cubre: HU-42 (SCRUM-226) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU42" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU42)
+      - paso: And la combinación "Sencillo" × "Carro HU42" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU42, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU42, 100.00)
+      - paso: And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu42, Lavador HU42, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "BajaCan HU42" con precio "50.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(BajaCan HU42, 50.00, 5, no)
+      - paso: And existe la factura generada "F-BAJ" con 2 unidades del producto "BajaCan HU42"
+        acciones:
+          - macro factura_productos(F-BAJ, BajaCan HU42, 2)
+      - paso: And el administrador da de baja el producto "BajaCan HU42"
+        verificar: el administrador da de baja el producto "BajaCan HU42"
+        locators_sugeridos:
+          - almacen
+      - paso: When cancelo directamente "F-BAJ" con el motivo "Producto retirado"
+        acciones:
+          - macro cancelar_directo(F-BAJ, Producto retirado)
+      - paso: Then el producto "BajaCan HU42" vuelve a tener existencias "5" y sigue "Dado de baja"
+        verificar: el producto "BajaCan HU42" vuelve a tener existencias "5" y sigue "Dado de baja"
+        locators_sugeridos:
+          - almacen

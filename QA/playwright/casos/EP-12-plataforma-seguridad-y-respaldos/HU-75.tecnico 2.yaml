@@ -1,0 +1,16 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-12-plataforma-seguridad-y-respaldos/HU-75-bloqueo-de-pantalla-caja.feature
+historia: SCRUM-265
+casos:
+  CP-HU75-01:
+    estado: manual
+    cubre: HU-75 (SCRUM-265) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given el equipo de caja tiene configurado el bloqueo de pantalla del sistema operativo
+      - paso: And el cajero tiene una sesión abierta en el portal
+      - paso: When el equipo queda sin uso durante el tiempo configurado
+      - paso: Then la pantalla se bloquea y pide la contraseña del sistema operativo

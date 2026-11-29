@@ -9,7 +9,7 @@ Feature: HU-35 Reimprimir una factura
     And existe el producto "Reimp HU35" con precio "100.00", existencias "100" y exento "no"
     And existe la factura generada "F-RE" para el cliente "Reimp HU35" con 1 unidad del producto "Reimp HU35" pagada con "Efectivo"
 
-  @CP-HU35-01 @CA-1 @positivo @particion-equivalencia @automatizable
+  @CP-HU35-01 @CA-1 @positivo @particion-equivalencia @automatizable @regression
   Scenario Outline: CP-HU35-01 Cajero y administrador reimprimen desde la lista de facturas
     Given existe el usuario "<usuario>" de nombre "Reimp HU35" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"

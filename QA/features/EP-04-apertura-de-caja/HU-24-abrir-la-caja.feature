@@ -40,7 +40,7 @@ Feature: HU-24 Abrir la caja con fondo inicial
       | tres decimales | 100.005    | veo el error "Escriba el fondo inicial en RD$: 0 o más, de hasta RD$9,999,999.99 y con máximo 2 decimales."  |
       | texto          | mil        | veo el error "Escriba el fondo inicial en RD$: 0 o más, de hasta RD$9,999,999.99 y con máximo 2 decimales."  |
 
-  @CP-HU24-03 @CA-2 @negativo @transicion-estados @automatizable
+  @CP-HU24-03 @CA-2 @negativo @transicion-estados @automatizable @regression
   Scenario: CP-HU24-03 Con una apertura sin cierre enviado no se puede abrir otra
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el usuario "cajero_hu24_03" de nombre "Segunda HU24" con rol "Cajero" y contraseña "Clave-QA-2026"
@@ -69,7 +69,7 @@ Feature: HU-24 Abrir la caja con fondo inicial
     Then la bitácora tiene un registro "Caja.Abrir" de la entidad "Caja" hecho por "cajero_hu24_05"
     And el valor nuevo contiene "fondoInicial":1500.00
 
-  @CP-HU24-06 @permisos @negativo @automatizable
+  @CP-HU24-06 @permisos @negativo @automatizable @regression
   Scenario: CP-HU24-06 El lavador no abre la caja
     Given existe el usuario "lavador_hu24_06" de nombre "Lavador HU24" con rol "Lavador" y contraseña "Clave-QA-2026"
     And inicié sesión como "lavador_hu24_06" con contraseña "Clave-QA-2026"

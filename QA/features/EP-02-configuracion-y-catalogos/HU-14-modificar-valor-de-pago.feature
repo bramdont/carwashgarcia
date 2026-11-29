@@ -4,7 +4,7 @@ Feature: HU-14 Modificar valor de pago a lavador
   para ajustar lo que se paga por cada tipo de lavada.
   Historia SCRUM-194 · Épica SCRUM-188 (EP-02) · Estado en Jira: Finalizado
 
-  @CP-HU14-01 @CA-1 @positivo @automatizable
+  @CP-HU14-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU14-01 El administrador modifica un valor de pago registrado
     Given existe el tipo de vehículo "Mod HU14" sin tarifas ni valores de pago
     And la combinación "Sencillo" × "Mod HU14" tiene valor de pago "100.00"
@@ -15,7 +15,7 @@ Feature: HU-14 Modificar valor de pago a lavador
     Then veo el mensaje "Valor de pago guardado."
     And el campo de pago al lavador de "Sencillo × Mod HU14" contiene "125.00"
 
-  @CP-HU14-02 @CA-1 @negativo @permisos @automatizable
+  @CP-HU14-02 @CA-1 @negativo @permisos @automatizable @regression
   Scenario: CP-HU14-02 El cajero no puede modificar un valor de pago
     Given existe el tipo de vehículo "Caj HU14" sin tarifas ni valores de pago
     And la combinación "Sencillo" × "Caj HU14" tiene valor de pago "100.00"

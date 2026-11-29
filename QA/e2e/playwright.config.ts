@@ -15,7 +15,8 @@ for (const archivo of ['.env', '.env.example']) {
 }
 
 const testDir = defineBddConfig({
-  features: ['../features/**/*.feature', 'smoke/**/*.feature'],
+  // '!… 2.feature' ignora las copias duplicadas que crea Finder («archivo 2.feature»): sin esto cada escenario correría dos veces.
+  features: ['../features/**/*.feature', '!../features/**/* 2.feature', 'smoke/**/*.feature'],
   featuresRoot: '..',
   steps: './steps/**/*.ts',
   // Solo lo que hoy tiene interfaz: lo manual y lo @pendiente-ui se ejecuta cuando exista la pantalla.

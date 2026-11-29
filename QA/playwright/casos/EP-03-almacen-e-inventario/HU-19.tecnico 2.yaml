@@ -1,0 +1,253 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature
+historia: SCRUM-200
+casos:
+  CP-HU19-01:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) CA-1 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "Entrada HU19" con precio "40.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Entrada HU19, 40.00, 10, no)
+      - paso: When abro el registro de movimiento del producto "Entrada HU19"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Entrada HU19, rol=link, accion=Movimiento)
+      - paso: And elijo el tipo "Entrada"
+        acciones:
+          - marcar L(movimiento.tipo, tipo=Entrada)
+      - paso: And escribo "5" en "Cantidad"
+        acciones:
+          - "llenar page.getByLabel('Cantidad') = 5   # «3 espacios» = tres espacios"
+      - paso: And escribo "Compra a proveedor" en "Motivo"
+        acciones:
+          - "llenar page.getByLabel('Motivo') = Compra a proveedor   # «3 espacios» = tres espacios"
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Entrada de 5 registrada en «Entrada HU19»."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Entrada de 5 registrada en «Entrada HU19».)
+      - paso: And la fila "Entrada HU19" muestra existencias "15"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Entrada HU19) toHaveText 15
+      - paso: And el historial de "Entrada HU19" muestra primero un movimiento "Entrada" de "+5", motivo "Compra a proveedor", usuario "cajero_hu19" y fecha y hora de hoy
+        verificar: el historial de "Entrada HU19" muestra primero un movimiento "Entrada" de "+5", motivo "Compra a proveedor", usuario "cajero_hu19" y fecha y hora de hoy
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - usuarios
+  CP-HU19-02:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) CA-1 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "Salida HU19" con precio "40.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Salida HU19, 40.00, 10, no)
+      - paso: When registro una salida de "3" del producto "Salida HU19" con motivo "Producto dañado"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Salida HU19, rol=link, accion=Movimiento)
+          - marcar L(movimiento.tipo, tipo=Salida|Entrada)
+          - llenar L(movimiento.cantidad) = 3
+          - llenar L(movimiento.motivo) = Producto dañado
+          - clic L(movimiento.registrar)
+      - paso: Then la fila "Salida HU19" muestra existencias "7"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Salida HU19) toHaveText 7
+      - paso: And el historial de "Salida HU19" muestra primero un movimiento "Salida" de "−3" con motivo "Producto dañado"
+        verificar: el historial de "Salida HU19" muestra primero un movimiento "Salida" de "−3" con motivo "Producto dañado"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+  CP-HU19-03:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "SinMotivo HU19" con precio "40.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(SinMotivo HU19, 40.00, 10, no)
+      - paso: When abro el registro de movimiento del producto "SinMotivo HU19"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=SinMotivo HU19, rol=link, accion=Movimiento)
+      - paso: And elijo el tipo "Salida"
+        acciones:
+          - marcar L(movimiento.tipo, tipo=Salida)
+      - paso: And escribo "2" en "Cantidad"
+        acciones:
+          - "llenar page.getByLabel('Cantidad') = 2   # «3 espacios» = tres espacios"
+      - paso: And escribo "<motivo>" en "Motivo"
+        acciones:
+          - "llenar page.getByLabel('Motivo') = <motivo>   # «3 espacios» = tres espacios"
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "El motivo es obligatorio en las salidas."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=El motivo es obligatorio en las salidas.)
+      - paso: And el producto "SinMotivo HU19" sigue con existencias "10"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=SinMotivo HU19) toHaveText 10
+  CP-HU19-04:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "EntradaSin HU19" con precio "40.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(EntradaSin HU19, 40.00, 1, no)
+      - paso: When abro el registro de movimiento del producto "EntradaSin HU19"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=EntradaSin HU19, rol=link, accion=Movimiento)
+      - paso: And elijo el tipo "Entrada"
+        acciones:
+          - marcar L(movimiento.tipo, tipo=Entrada)
+      - paso: And escribo "4" en "Cantidad"
+        acciones:
+          - "llenar page.getByLabel('Cantidad') = 4   # «3 espacios» = tres espacios"
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then la fila "EntradaSin HU19" muestra existencias "5"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=EntradaSin HU19) toHaveText 5
+      - paso: And el historial de "EntradaSin HU19" muestra el motivo "—" en ese movimiento
+        verificar: el historial de "EntradaSin HU19" muestra el motivo "—" en ese movimiento
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+  CP-HU19-05:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "Bita HU19" con precio "40.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Bita HU19, 40.00, 10, no)
+      - paso: When registro una salida de "2" del producto "Bita HU19" con motivo "Uso interno"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Bita HU19, rol=link, accion=Movimiento)
+          - marcar L(movimiento.tipo, tipo=Salida|Entrada)
+          - llenar L(movimiento.cantidad) = 2
+          - llenar L(movimiento.motivo) = Uso interno
+          - clic L(movimiento.registrar)
+      - paso: Then la bitácora tiene un registro "Movimiento.Registrar" de la entidad "Movimiento" hecho por "cajero_hu19"
+        verificar: la bitácora tiene un registro "Movimiento.Registrar" de la entidad "Movimiento" hecho por "cajero_hu19"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - almacen (historial.*, movimiento.*)
+      - paso: And el valor anterior contiene "existencias":10 y el valor nuevo contiene "existencias":8 y "motivo":"Uso interno"
+        verificar: el valor anterior contiene "existencias":10 y el valor nuevo contiene "existencias":8 y "motivo":"Uso interno"
+        locators_sugeridos:
+          - almacen
+  CP-HU19-06:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "Cant HU19" con precio "40.00", existencias "0" y exento "no"
+        acciones:
+          - macro crear_producto(Cant HU19, 40.00, 0, no)
+      - paso: When abro el registro de movimiento del producto "Cant HU19"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Cant HU19, rol=link, accion=Movimiento)
+      - paso: And elijo el tipo "Entrada"
+        acciones:
+          - marcar L(movimiento.tipo, tipo=Entrada)
+      - paso: And escribo "<cantidad>" en "Cantidad"
+        acciones:
+          - "llenar page.getByLabel('Cantidad') = <cantidad>   # «3 espacios» = tres espacios"
+      - paso: And pulso "Registrar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Registrar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU19-07:
+    estado: automatizable
+    cubre: HU-19 (SCRUM-200) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "cajero_hu19" de nombre "Almacen HU19" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu19, Almacen HU19, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu19" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu19, Clave-QA-2026)
+      - paso: Given existe el producto "<producto>" con existencias "<existencias>"
+        acciones:
+          - macro crear_producto(<producto>, 10.00, <existencias>, no)
+      - paso: When registro una salida de "<cantidad>" del producto "<producto>" con motivo "Ajuste de inventario"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=<producto>, rol=link, accion=Movimiento)
+          - marcar L(movimiento.tipo, tipo=Salida|Entrada)
+          - llenar L(movimiento.cantidad) = <cantidad>
+          - llenar L(movimiento.motivo) = Ajuste de inventario
+          - clic L(movimiento.registrar)
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []

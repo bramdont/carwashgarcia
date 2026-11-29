@@ -1,0 +1,118 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-23-indicador-existencias-negativas.feature
+historia: SCRUM-204
+casos:
+  CP-HU23-01:
+    estado: automatizable
+    cubre: HU-23 (SCRUM-204) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existen <negativos> productos con existencias negativas y 2 con existencias positivas
+        verificar: existen <negativos> productos con existencias negativas y 2 con existencias positivas
+        locators_sugeridos:
+          - almacen
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Panel de administración" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Panel de administración)
+      - paso: Then <indicador>
+        verificar: <indicador>
+        locators_sugeridos:
+          - portal
+  CP-HU23-02:
+    estado: automatizable
+    cubre: HU-23 (SCRUM-204) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existe el producto "Menos Tres HU23" con existencias "-3"
+        acciones:
+          - macro crear_producto(Menos Tres HU23, 10.00, -3, no)
+      - paso: And existe el producto "Menos Uno HU23" con existencias "-1"
+        acciones:
+          - macro crear_producto(Menos Uno HU23, 10.00, -1, no)
+      - paso: And existe el producto "Cinco HU23" con existencias "5"
+        acciones:
+          - macro crear_producto(Cinco HU23, 10.00, 5, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When pulso el indicador de existencias negativas
+        verificar: pulso el indicador de existencias negativas
+        locators_sugeridos:
+          - almacen
+          - portal
+      - paso: Then la casilla "Mostrar solo productos con existencias negativas" está marcada
+        verificar: la casilla "Mostrar solo productos con existencias negativas" está marcada
+        locators_sugeridos:
+          - almacen
+      - paso: "And veo solo estas filas de productos:"
+        verificar: "veo solo estas filas de productos:"
+        locators_sugeridos:
+          - almacen
+  CP-HU23-03:
+    estado: automatizable
+    cubre: HU-23 (SCRUM-204) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existe el producto "Neg HU23" con existencias "-2"
+        acciones:
+          - macro crear_producto(Neg HU23, 10.00, -2, no)
+      - paso: And existe el usuario "<usuario>" de nombre "Indic HU23" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Indic HU23, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: 'Then veo el indicador "1 producto tiene existencias negativas: registre las entradas que faltan." en "<panel>"'
+        verificar: 'veo el indicador "1 producto tiene existencias negativas: registre las entradas que faltan." en "<panel>"'
+        locators_sugeridos:
+          - almacen
+          - portal
+  CP-HU23-04:
+    estado: automatizable
+    cubre: HU-23 (SCRUM-204) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existe el producto "Corrige HU23" con existencias "-3"
+        acciones:
+          - macro crear_producto(Corrige HU23, 10.00, -3, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When registro una entrada de "<cantidad>" del producto "Corrige HU23" con motivo "Conteo físico"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Corrige HU23, rol=link, accion=Movimiento)
+          - marcar L(movimiento.tipo, tipo=Salida|Entrada)
+          - llenar L(movimiento.cantidad) = <cantidad>
+          - llenar L(movimiento.motivo) = Conteo físico
+          - clic L(movimiento.registrar)
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []

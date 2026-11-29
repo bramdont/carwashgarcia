@@ -1,0 +1,138 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-08-expiracion-de-sesion.feature
+historia: SCRUM-187
+casos:
+  CP-HU08-01:
+    estado: automatizable
+    cubre: HU-08 (SCRUM-187) CA-1 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given el parámetro de configuración "Sesion.Administrador.Minutos" vale "1"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '1' WHERE Clave = 'Sesion.Administrador.Minutos'   # en Then: SELECT Valor … = '1'"
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When espero 70 segundos sin actividad
+        verificar: espero 70 segundos sin actividad
+        locators_sugeridos: []
+      - paso: And recargo la página
+        acciones:
+          - recargar
+      - paso: Then veo la página de inicio de sesión
+        acciones:
+          - esperar URL /Login
+          - esperar_visible L(login.entrar)
+      - paso: And veo el aviso "Su sesión expiró por inactividad. Inicie sesión de nuevo."
+        acciones:
+          - "esperar_visible page.getByRole('status').filter({ hasText: 'Su sesión expiró por inactividad. Inicie sesión de nuevo.' })"
+  CP-HU08-02:
+    estado: automatizable
+    cubre: HU-08 (SCRUM-187) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given el parámetro de configuración "Sesion.Administrador.Minutos" vale "1"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '1' WHERE Clave = 'Sesion.Administrador.Minutos'   # en Then: SELECT Valor … = '1'"
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When espero 45 segundos sin actividad
+        verificar: espero 45 segundos sin actividad
+        locators_sugeridos: []
+      - paso: And recargo la página
+        acciones:
+          - recargar
+      - paso: And espero 45 segundos sin actividad
+        verificar: espero 45 segundos sin actividad
+        locators_sugeridos: []
+      - paso: And recargo la página
+        acciones:
+          - recargar
+      - paso: Then sigo viendo la página "Panel de administración"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Panel de administración)
+  CP-HU08-03:
+    estado: automatizable
+    cubre: HU-08 (SCRUM-187) CA-2 CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given el parámetro de configuración "Sesion.Lavador.Minutos" vale "1"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '1' WHERE Clave = 'Sesion.Lavador.Minutos'   # en Then: SELECT Valor … = '1'"
+      - paso: And existe el usuario "lavador_hu08_03" de nombre "Lento HU08" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu08_03, Lento HU08, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como "lavador_hu08_03" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(lavador_hu08_03, Clave-QA-2026)
+      - paso: When espero 70 segundos sin actividad
+        verificar: espero 70 segundos sin actividad
+        locators_sugeridos: []
+      - paso: And recargo la página
+        acciones:
+          - recargar
+      - paso: Then veo el aviso "Su sesión expiró por inactividad. Inicie sesión de nuevo."
+        acciones:
+          - "esperar_visible page.getByRole('status').filter({ hasText: 'Su sesión expiró por inactividad. Inicie sesión de nuevo.' })"
+  CP-HU08-04:
+    estado: automatizable
+    cubre: HU-08 (SCRUM-187) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given el parámetro de configuración "Sesion.Administrador.Minutos" vale "1"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '1' WHERE Clave = 'Sesion.Administrador.Minutos'   # en Then: SELECT Valor … = '1'"
+      - paso: And el parámetro de configuración "Sesion.Lavador.Minutos" vale "1"
+        acciones:
+          - "sql UPDATE Configuracion SET Valor = '1' WHERE Clave = 'Sesion.Lavador.Minutos'   # en Then: SELECT Valor … = '1'"
+      - paso: And existe el usuario "cajero_hu08_04" de nombre "Caja HU08" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu08_04, Caja HU08, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu08_04" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu08_04, Clave-QA-2026)
+      - paso: When espero 150 segundos sin actividad
+        verificar: espero 150 segundos sin actividad
+        locators_sugeridos: []
+      - paso: And recargo la página
+        acciones:
+          - recargar
+      - paso: Then sigo viendo la página "Panel del cajero"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Panel del cajero)
+  CP-HU08-05:
+    estado: automatizable
+    cubre: HU-08 (SCRUM-187) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: "Then la tabla de configuración tiene:"
+        verificar: "la tabla de configuración tiene:"
+        locators_sugeridos: []
+  CP-HU08-06:
+    estado: manual
+    cubre: HU-08 (SCRUM-187) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given los parámetros de sesión tienen sus valores iniciales
+      - paso: And inicié sesión con una cuenta de rol "<rol>"
+      - paso: When dejo la sesión sin actividad <minutos> minutos y 1 minuto más
+      - paso: Then al recargar veo la página de inicio de sesión con el aviso de sesión expirada

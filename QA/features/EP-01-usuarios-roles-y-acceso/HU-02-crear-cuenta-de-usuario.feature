@@ -44,7 +44,7 @@ Feature: HU-02 Crear cuenta de usuario
       | contraseña | Sin Clave  | sin_clave_02   |               | Cajero  | La contraseña es obligatoria.   |
       | rol        | Sin Rol    | sin_rol_02     | Clave-QA-2026 | ninguno | Seleccione un rol.              |
 
-  @CP-HU02-03 @CA-2 @positivo @automatizable
+  @CP-HU02-03 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU02-03 El selector de rol solo permite un rol por cuenta
     When abro la dirección "/Usuarios/Crear"
     And elijo el rol "Cajero"
@@ -99,7 +99,7 @@ Feature: HU-02 Crear cuenta de usuario
       | usuario con espacio     | ana perez | Abc-1234   | veo el error "Use de 3 a 50 caracteres: letras, números, punto, guion o guion bajo." |
       | usuario con tilde       | josé      | Abc-1234   | veo el error "Use de 3 a 50 caracteres: letras, números, punto, guion o guion bajo." |
 
-  @CP-HU02-08 @permisos @negativo @automatizable
+  @CP-HU02-08 @permisos @negativo @automatizable @regression
   Scenario Outline: CP-HU02-08 Solo el administrador puede crear cuentas
     Given existe el usuario "<usuario>" de nombre "Sin Permiso" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"

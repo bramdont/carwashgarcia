@@ -18,7 +18,8 @@
       "CA-1",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature",
     "tipo": "Scenario Outline",
@@ -26,7 +27,7 @@
     "ejemplos": 3,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol\n    Given existe el usuario \"<usuario>\" de nombre \"<nombre>\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    When inicio sesión con usuario \"<usuario>\" y contraseña \"Clave-QA-2026\"\n    Then veo la página \"<portal>\"\n    And la cabecera muestra el nombre \"<nombre>\" y el rol \"<rol>\"\n\n    Examples:\n      | rol           | usuario        | nombre           | portal                  |\n      | Administrador | admin_hu01_01  | Ana Admin HU01   | Panel de administración |\n      | Cajero        | cajero_hu01_01 | Carlos Caja HU01 | Panel del cajero        |\n      | Lavador       | lavador_hu01_01| Luis Lava HU01   | Mi información          |"
+    "gherkin": "  @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol\n    Given existe el usuario \"<usuario>\" de nombre \"<nombre>\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    When inicio sesión con usuario \"<usuario>\" y contraseña \"Clave-QA-2026\"\n    Then veo la página \"<portal>\"\n    And la cabecera muestra el nombre \"<nombre>\" y el rol \"<rol>\"\n\n    Examples:\n      | rol           | usuario        | nombre           | portal                  |\n      | Administrador | admin_hu01_01  | Ana Admin HU01   | Panel de administración |\n      | Cajero        | cajero_hu01_01 | Carlos Caja HU01 | Panel del cajero        |\n      | Lavador       | lavador_hu01_01| Luis Lava HU01   | Mi información          |"
   },
   {
     "id": "CP-HU01-02",
@@ -76,7 +77,8 @@
       "CA-3",
       "negativo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature",
     "tipo": "Scenario",
@@ -84,7 +86,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable\n  Scenario: CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta\n    Given existe el usuario \"cajero_hu01_03\" de nombre \"Ciro HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"cajero_hu01_03\" está inactiva\n    When inicio sesión con usuario \"cajero_hu01_03\" y contraseña \"Clave-QA-2026\"\n    Then sigo en la página de inicio de sesión\n    And veo la alerta \"Usuario o contraseña incorrectos.\""
+    "gherkin": "  @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable @regression\n  Scenario: CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta\n    Given existe el usuario \"cajero_hu01_03\" de nombre \"Ciro HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"cajero_hu01_03\" está inactiva\n    When inicio sesión con usuario \"cajero_hu01_03\" y contraseña \"Clave-QA-2026\"\n    Then sigo en la página de inicio de sesión\n    And veo la alerta \"Usuario o contraseña incorrectos.\""
   },
   {
     "id": "CP-HU01-04",
@@ -105,7 +107,8 @@
       "CA-4",
       "valores-limite",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature",
     "tipo": "Scenario Outline",
@@ -113,7 +116,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU01-04 @CA-4 @valores-limite @transicion-estados @automatizable\n  Scenario Outline: CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos\n    Given existe el usuario \"<usuario>\" de nombre \"Bea HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And el parámetro de configuración \"Login.MaxIntentos\" vale \"10\"\n    And el parámetro de configuración \"Login.BloqueoMinutos\" vale \"60\"\n    When inicio sesión <fallos> veces con usuario \"<usuario>\" y contraseña \"Clave-Erronea1\"\n    And inicio sesión con usuario \"<usuario>\" y contraseña \"Clave-QA-2026\"\n    Then <resultado>\n\n    Examples:\n      | fallos | usuario        | resultado                                                                                                                  |\n      | 9      | cajero_hu01_4a | veo la página \"Panel del cajero\"                                                                                            |\n      | 10     | cajero_hu01_4b | veo la alerta \"La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde.\"        |"
+    "gherkin": "  @CP-HU01-04 @CA-4 @valores-limite @transicion-estados @automatizable @regression\n  Scenario Outline: CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos\n    Given existe el usuario \"<usuario>\" de nombre \"Bea HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And el parámetro de configuración \"Login.MaxIntentos\" vale \"10\"\n    And el parámetro de configuración \"Login.BloqueoMinutos\" vale \"60\"\n    When inicio sesión <fallos> veces con usuario \"<usuario>\" y contraseña \"Clave-Erronea1\"\n    And inicio sesión con usuario \"<usuario>\" y contraseña \"Clave-QA-2026\"\n    Then <resultado>\n\n    Examples:\n      | fallos | usuario        | resultado                                                                                                                  |\n      | 9      | cajero_hu01_4a | veo la página \"Panel del cajero\"                                                                                            |\n      | 10     | cajero_hu01_4b | veo la alerta \"La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Intente de nuevo más tarde.\"        |"
   },
   {
     "id": "CP-HU01-05",
@@ -249,7 +252,8 @@
       "codigo-fuente",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature",
     "tipo": "Scenario",
@@ -257,7 +261,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU01-09 @codigo-fuente @positivo @particion-equivalencia @automatizable\n  Scenario: CP-HU01-09 El usuario se acepta sin distinguir mayúsculas ni espacios alrededor\n    Given existe el usuario \"cajero_hu01_09\" de nombre \"Mayus HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When inicio sesión con usuario \"  CAJERO_HU01_09 \" y contraseña \"Clave-QA-2026\"\n    Then veo la página \"Panel del cajero\""
+    "gherkin": "  @CP-HU01-09 @codigo-fuente @positivo @particion-equivalencia @automatizable @regression\n  Scenario: CP-HU01-09 El usuario se acepta sin distinguir mayúsculas ni espacios alrededor\n    Given existe el usuario \"cajero_hu01_09\" de nombre \"Mayus HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When inicio sesión con usuario \"  CAJERO_HU01_09 \" y contraseña \"Clave-QA-2026\"\n    Then veo la página \"Panel del cajero\""
   },
   {
     "id": "CP-HU01-10",
@@ -301,7 +305,8 @@
       "CP-HU01-11",
       "codigo-fuente",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-01-iniciar-sesion.feature",
     "tipo": "Scenario",
@@ -309,7 +314,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU01-11 @codigo-fuente @positivo @automatizable\n  Scenario: CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión\n    Given existe el usuario \"cajero_hu01_11\" de nombre \"Ret HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And no tengo una sesión iniciada\n    When abro la dirección \"/Almacen\"\n    Then veo la página de inicio de sesión\n    When inicio sesión con usuario \"cajero_hu01_11\" y contraseña \"Clave-QA-2026\"\n    Then veo la página \"Almacén\""
+    "gherkin": "  @CP-HU01-11 @codigo-fuente @positivo @automatizable @regression\n  Scenario: CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión\n    Given existe el usuario \"cajero_hu01_11\" de nombre \"Ret HU01\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And no tengo una sesión iniciada\n    When abro la dirección \"/Almacen\"\n    Then veo la página de inicio de sesión\n    When inicio sesión con usuario \"cajero_hu01_11\" y contraseña \"Clave-QA-2026\"\n    Then veo la página \"Almacén\""
   },
   {
     "id": "CP-HU02-01",
@@ -391,7 +396,8 @@
       "CP-HU02-03",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature",
     "tipo": "Scenario",
@@ -399,7 +405,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU02-03 @CA-2 @positivo @automatizable\n  Scenario: CP-HU02-03 El selector de rol solo permite un rol por cuenta\n    When abro la dirección \"/Usuarios/Crear\"\n    And elijo el rol \"Cajero\"\n    And elijo el rol \"Lavador\"\n    Then solo el rol \"Lavador\" queda seleccionado"
+    "gherkin": "  @CP-HU02-03 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU02-03 El selector de rol solo permite un rol por cuenta\n    When abro la dirección \"/Usuarios/Crear\"\n    And elijo el rol \"Cajero\"\n    And elijo el rol \"Lavador\"\n    Then solo el rol \"Lavador\" queda seleccionado"
   },
   {
     "id": "CP-HU02-04",
@@ -530,7 +536,8 @@
       "CP-HU02-08",
       "permisos",
       "negativo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature",
     "tipo": "Scenario Outline",
@@ -538,7 +545,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU02-08 @permisos @negativo @automatizable\n  Scenario Outline: CP-HU02-08 Solo el administrador puede crear cuentas\n    Given existe el usuario \"<usuario>\" de nombre \"Sin Permiso\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Usuarios/Crear\"\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol     | usuario         |\n      | Cajero  | cajero_hu02_08  |\n      | Lavador | lavador_hu02_08 |"
+    "gherkin": "  @CP-HU02-08 @permisos @negativo @automatizable @regression\n  Scenario Outline: CP-HU02-08 Solo el administrador puede crear cuentas\n    Given existe el usuario \"<usuario>\" de nombre \"Sin Permiso\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Usuarios/Crear\"\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol     | usuario         |\n      | Cajero  | cajero_hu02_08  |\n      | Lavador | lavador_hu02_08 |"
   },
   {
     "id": "CP-HU03-01",
@@ -615,7 +622,8 @@
       "CA-3",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-03-editar-cuenta-de-usuario.feature",
     "tipo": "Scenario",
@@ -623,7 +631,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU03-03 @CA-3 @positivo @transicion-estados @automatizable\n  Scenario: CP-HU03-03 Al cambiar el rol la cuenta conserva un único rol y ve solo su menú\n    Given existe el usuario \"cajero_hu03_03\" de nombre \"Rol HU03\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When cambio el rol de la cuenta \"cajero_hu03_03\" a \"Lavador\"\n    And inicio sesión en otra ventana como \"cajero_hu03_03\" con contraseña \"Clave-QA-2026\"\n    Then veo la página \"Mi información\"\n    And el menú solo muestra la opción \"Mi información\""
+    "gherkin": "  @CP-HU03-03 @CA-3 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU03-03 Al cambiar el rol la cuenta conserva un único rol y ve solo su menú\n    Given existe el usuario \"cajero_hu03_03\" de nombre \"Rol HU03\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When cambio el rol de la cuenta \"cajero_hu03_03\" a \"Lavador\"\n    And inicio sesión en otra ventana como \"cajero_hu03_03\" con contraseña \"Clave-QA-2026\"\n    Then veo la página \"Mi información\"\n    And el menú solo muestra la opción \"Mi información\""
   },
   {
     "id": "CP-HU03-04",
@@ -725,7 +733,8 @@
       "CP-HU04-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature",
     "tipo": "Scenario",
@@ -733,7 +742,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU04-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU04-01 El administrador asigna una nueva contraseña y la anterior deja de servir\n    Given existe el usuario \"cajero_hu04_01\" de nombre \"Olvido HU04\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When abro la edición de la cuenta \"cajero_hu04_01\"\n    And escribo \"Nueva-Clave-04\" en \"Nueva contraseña\"\n    And pulso \"Restablecer\"\n    Then veo el mensaje \"Contraseña restablecida.\"\n    And la cuenta \"cajero_hu04_01\" puede iniciar sesión con la contraseña \"Nueva-Clave-04\"\n    And la cuenta \"cajero_hu04_01\" no puede iniciar sesión con la contraseña \"Clave-QA-2026\""
+    "gherkin": "  @CP-HU04-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU04-01 El administrador asigna una nueva contraseña y la anterior deja de servir\n    Given existe el usuario \"cajero_hu04_01\" de nombre \"Olvido HU04\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When abro la edición de la cuenta \"cajero_hu04_01\"\n    And escribo \"Nueva-Clave-04\" en \"Nueva contraseña\"\n    And pulso \"Restablecer\"\n    Then veo el mensaje \"Contraseña restablecida.\"\n    And la cuenta \"cajero_hu04_01\" puede iniciar sesión con la contraseña \"Nueva-Clave-04\"\n    And la cuenta \"cajero_hu04_01\" no puede iniciar sesión con la contraseña \"Clave-QA-2026\""
   },
   {
     "id": "CP-HU04-02",
@@ -838,7 +847,8 @@
       "CP-HU04-05",
       "codigo-fuente",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature",
     "tipo": "Scenario",
@@ -846,7 +856,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU04-05 @codigo-fuente @transicion-estados @automatizable\n  Scenario: CP-HU04-05 Restablecer la contraseña levanta el bloqueo por intentos fallidos\n    Given existe el usuario \"cajero_hu04_05\" de nombre \"Bloq HU04\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"cajero_hu04_05\" quedó bloqueada tras 10 intentos fallidos\n    When restablezco la contraseña de \"cajero_hu04_05\" a \"Nueva-Clave-04\"\n    Then la cuenta \"cajero_hu04_05\" puede iniciar sesión con la contraseña \"Nueva-Clave-04\""
+    "gherkin": "  @CP-HU04-05 @codigo-fuente @transicion-estados @automatizable @regression\n  Scenario: CP-HU04-05 Restablecer la contraseña levanta el bloqueo por intentos fallidos\n    Given existe el usuario \"cajero_hu04_05\" de nombre \"Bloq HU04\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"cajero_hu04_05\" quedó bloqueada tras 10 intentos fallidos\n    When restablezco la contraseña de \"cajero_hu04_05\" a \"Nueva-Clave-04\"\n    Then la cuenta \"cajero_hu04_05\" puede iniciar sesión con la contraseña \"Nueva-Clave-04\""
   },
   {
     "id": "CP-HU05-01",
@@ -1089,7 +1099,8 @@
       "CP-HU06-02",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature",
     "tipo": "Scenario",
@@ -1097,7 +1108,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU06-02 @CA-1 @positivo @automatizable\n  Scenario: CP-HU06-02 Reactivar desde la edición de la cuenta\n    Given existe el usuario \"cajero_hu06_02\" de nombre \"Edicion HU06\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"cajero_hu06_02\" está inactiva\n    When abro la edición de la cuenta \"cajero_hu06_02\"\n    And pulso \"Reactivar cuenta\"\n    Then veo el mensaje \"Cuenta reactivada.\"\n    And la edición muestra el estado \"Activo\""
+    "gherkin": "  @CP-HU06-02 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU06-02 Reactivar desde la edición de la cuenta\n    Given existe el usuario \"cajero_hu06_02\" de nombre \"Edicion HU06\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"cajero_hu06_02\" está inactiva\n    When abro la edición de la cuenta \"cajero_hu06_02\"\n    And pulso \"Reactivar cuenta\"\n    Then veo el mensaje \"Cuenta reactivada.\"\n    And la edición muestra el estado \"Activo\""
   },
   {
     "id": "CP-HU06-03",
@@ -1117,7 +1128,8 @@
       "CP-HU06-03",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-06-reactivar-cuenta-inactiva.feature",
     "tipo": "Scenario",
@@ -1125,7 +1137,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU06-03 @CA-2 @positivo @automatizable\n  Scenario: CP-HU06-03 Un lavador reactivado vuelve a aparecer para asignar lavadas\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"lavador_hu06_03\" de nombre \"Lola HU06\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"lavador_hu06_03\" está inactiva\n    When reactivo la cuenta \"lavador_hu06_03\"\n    And abro \"Facturar\" desde el menú\n    Then la lista \"Lavador\" ofrece a \"Lola HU06\""
+    "gherkin": "  @CP-HU06-03 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU06-03 Un lavador reactivado vuelve a aparecer para asignar lavadas\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"lavador_hu06_03\" de nombre \"Lola HU06\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And la cuenta \"lavador_hu06_03\" está inactiva\n    When reactivo la cuenta \"lavador_hu06_03\"\n    And abro \"Facturar\" desde el menú\n    Then la lista \"Lavador\" ofrece a \"Lola HU06\""
   },
   {
     "id": "CP-HU06-04",
@@ -1202,7 +1214,8 @@
       "CP-HU07-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature",
     "tipo": "Scenario",
@@ -1210,7 +1223,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU07-01 La navegación principal es un menú de hamburguesa\n    Given existe el usuario \"cajero_hu07_01\" de nombre \"Menu HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_01\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then se abre el menú principal\n    When pulso la tecla Escape\n    Then el menú principal se cierra"
+    "gherkin": "  @CP-HU07-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU07-01 La navegación principal es un menú de hamburguesa\n    Given existe el usuario \"cajero_hu07_01\" de nombre \"Menu HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_01\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then se abre el menú principal\n    When pulso la tecla Escape\n    Then el menú principal se cierra"
   },
   {
     "id": "CP-HU07-02",
@@ -1230,7 +1243,8 @@
       "CP-HU07-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature",
     "tipo": "Scenario",
@@ -1238,7 +1252,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-02 @CA-2 @positivo @automatizable\n  Scenario: CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador\n    Given inicié sesión como administrador\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Panel de administración    |\n      | Panel del cajero           |\n      | Usuarios y roles           |\n      | Tarifas y pagos            |\n      | Caja                       |\n      | Facturar                   |\n      | Facturas                   |\n      | Cierre de caja             |\n      | Mis solicitudes y cierres  |\n      | Bandeja de solicitudes     |\n      | Almacén                    |\n      | Pago a lavadores           |\n      | Historial de pagos         |\n      | Lavadas por lavador        |\n      | Tipos de lavado            |\n      | Tipos de vehículo          |\n      | Datos del negocio          |\n      | Bitácora de auditoría      |\n    And el menú no muestra la opción \"Mi información\""
+    "gherkin": "  @CP-HU07-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador\n    Given inicié sesión como administrador\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Panel de administración    |\n      | Panel del cajero           |\n      | Usuarios y roles           |\n      | Tarifas y pagos            |\n      | Caja                       |\n      | Facturar                   |\n      | Facturas                   |\n      | Cierre de caja             |\n      | Mis solicitudes y cierres  |\n      | Bandeja de solicitudes     |\n      | Almacén                    |\n      | Pago a lavadores           |\n      | Historial de pagos         |\n      | Lavadas por lavador        |\n      | Tipos de lavado            |\n      | Tipos de vehículo          |\n      | Datos del negocio          |\n      | Bitácora de auditoría      |\n    And el menú no muestra la opción \"Mi información\""
   },
   {
     "id": "CP-HU07-03",
@@ -1286,7 +1300,8 @@
       "CP-HU07-04",
       "CA-4",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature",
     "tipo": "Scenario",
@@ -1294,7 +1309,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-04 @CA-4 @positivo @automatizable\n  Scenario: CP-HU07-04 El lavador solo ve su propia información\n    Given existe el usuario \"lavador_hu07_04\" de nombre \"Lavi HU07\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu07_04\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Mi información |\n    And la página \"Mi información\" muestra el nombre \"Lavi HU07\", el usuario \"@lavador_hu07_04\" y el rol \"Lavador\""
+    "gherkin": "  @CP-HU07-04 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU07-04 El lavador solo ve su propia información\n    Given existe el usuario \"lavador_hu07_04\" de nombre \"Lavi HU07\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu07_04\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Mi información |\n    And la página \"Mi información\" muestra el nombre \"Lavi HU07\", el usuario \"@lavador_hu07_04\" y el rol \"Lavador\""
   },
   {
     "id": "CP-HU07-05",
@@ -1316,7 +1331,8 @@
       "negativo",
       "permisos",
       "tabla-decision",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature",
     "tipo": "Scenario Outline",
@@ -1324,7 +1340,7 @@
     "ejemplos": 11,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable\n  Scenario Outline: CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL\n    Given existe el usuario \"<usuario>\" de nombre \"Url HU07\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"<url>\"\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol           | usuario          | url                    |\n      | Cajero        | cajero_hu07_5a   | /Usuarios              |\n      | Cajero        | cajero_hu07_5b   | /Catalogos/Tipos/lavado|\n      | Cajero        | cajero_hu07_5c   | /Catalogos/Negocio     |\n      | Cajero        | cajero_hu07_5d   | /Facturas/Solicitudes  |\n      | Cajero        | cajero_hu07_5e   | /Portal/Administrador  |\n      | Cajero        | cajero_hu07_5f   | /Portal/Lavador        |\n      | Lavador       | lavador_hu07_5g  | /Facturar              |\n      | Lavador       | lavador_hu07_5h  | /Almacen               |\n      | Lavador       | lavador_hu07_5i  | /Caja                  |\n      | Lavador       | lavador_hu07_5j  | /Catalogos/Tarifas     |\n      | Administrador | admin_hu07_5k    | /Portal/Lavador        |"
+    "gherkin": "  @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable @regression\n  Scenario Outline: CP-HU07-05 El servidor rechaza las páginas de otro rol aunque se escriba la URL\n    Given existe el usuario \"<usuario>\" de nombre \"Url HU07\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"<url>\"\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol           | usuario          | url                    |\n      | Cajero        | cajero_hu07_5a   | /Usuarios              |\n      | Cajero        | cajero_hu07_5b   | /Catalogos/Tipos/lavado|\n      | Cajero        | cajero_hu07_5c   | /Catalogos/Negocio     |\n      | Cajero        | cajero_hu07_5d   | /Facturas/Solicitudes  |\n      | Cajero        | cajero_hu07_5e   | /Portal/Administrador  |\n      | Cajero        | cajero_hu07_5f   | /Portal/Lavador        |\n      | Lavador       | lavador_hu07_5g  | /Facturar              |\n      | Lavador       | lavador_hu07_5h  | /Almacen               |\n      | Lavador       | lavador_hu07_5i  | /Caja                  |\n      | Lavador       | lavador_hu07_5j  | /Catalogos/Tarifas     |\n      | Administrador | admin_hu07_5k    | /Portal/Lavador        |"
   },
   {
     "id": "CP-HU07-06",
@@ -1345,7 +1361,8 @@
       "CA-5",
       "negativo",
       "seguridad",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-07-menu-y-permisos-segun-el-rol.feature",
     "tipo": "Scenario",
@@ -1353,7 +1370,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-06 @CA-5 @negativo @seguridad @automatizable\n  Scenario: CP-HU07-06 Un envío directo al servidor sin permiso se rechaza\n    Given existe el usuario \"cajero_hu07_06\" de nombre \"Post HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_06\" con contraseña \"Clave-QA-2026\"\n    When envío directamente al servidor la creación del tipo de lavado \"Pirata HU07\"\n    Then la respuesta me lleva a \"Acceso denegado\"\n    And no existe el tipo de lavado \"Pirata HU07\""
+    "gherkin": "  @CP-HU07-06 @CA-5 @negativo @seguridad @automatizable @regression\n  Scenario: CP-HU07-06 Un envío directo al servidor sin permiso se rechaza\n    Given existe el usuario \"cajero_hu07_06\" de nombre \"Post HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_06\" con contraseña \"Clave-QA-2026\"\n    When envío directamente al servidor la creación del tipo de lavado \"Pirata HU07\"\n    Then la respuesta me lleva a \"Acceso denegado\"\n    And no existe el tipo de lavado \"Pirata HU07\""
   },
   {
     "id": "CP-HU07-07",
@@ -1641,7 +1658,8 @@
       "CA-2",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature",
     "tipo": "Scenario Outline",
@@ -1649,7 +1667,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU09-03 @CA-2 @negativo @permisos @automatizable\n  Scenario Outline: CP-HU09-03 Solo el administrador crea y modifica tipos de lavado\n    Given existe el usuario \"<usuario>\" de nombre \"Sin Permiso HU09\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Catalogos/Tipos/lavado\"\n    Then veo la página \"Acceso denegado\"\n    And el menú no muestra la opción \"Tipos de lavado\"\n\n    Examples:\n      | rol     | usuario         |\n      | Cajero  | cajero_hu09_03  |\n      | Lavador | lavador_hu09_03 |"
+    "gherkin": "  @CP-HU09-03 @CA-2 @negativo @permisos @automatizable @regression\n  Scenario Outline: CP-HU09-03 Solo el administrador crea y modifica tipos de lavado\n    Given existe el usuario \"<usuario>\" de nombre \"Sin Permiso HU09\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Catalogos/Tipos/lavado\"\n    Then veo la página \"Acceso denegado\"\n    And el menú no muestra la opción \"Tipos de lavado\"\n\n    Examples:\n      | rol     | usuario         |\n      | Cajero  | cajero_hu09_03  |\n      | Lavador | lavador_hu09_03 |"
   },
   {
     "id": "CP-HU09-04",
@@ -1867,7 +1885,8 @@
       "CA-2",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-10-gestionar-tipos-de-vehiculo.feature",
     "tipo": "Scenario Outline",
@@ -1875,7 +1894,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU10-03 @CA-2 @negativo @permisos @automatizable\n  Scenario Outline: CP-HU10-03 Solo el administrador crea y modifica tipos de vehículo\n    Given existe el usuario \"<usuario>\" de nombre \"Sin Permiso HU10\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Catalogos/Tipos/vehiculo\"\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol     | usuario         |\n      | Cajero  | cajero_hu10_03  |\n      | Lavador | lavador_hu10_03 |"
+    "gherkin": "  @CP-HU10-03 @CA-2 @negativo @permisos @automatizable @regression\n  Scenario Outline: CP-HU10-03 Solo el administrador crea y modifica tipos de vehículo\n    Given existe el usuario \"<usuario>\" de nombre \"Sin Permiso HU10\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Catalogos/Tipos/vehiculo\"\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol     | usuario         |\n      | Cajero  | cajero_hu10_03  |\n      | Lavador | lavador_hu10_03 |"
   },
   {
     "id": "CP-HU10-04",
@@ -2067,7 +2086,8 @@
       "CP-HU11-04",
       "CA-4",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-11-registrar-tarifa.feature",
     "tipo": "Scenario",
@@ -2075,7 +2095,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU11-04 @CA-4 @positivo @automatizable\n  Scenario: CP-HU11-04 Cualquier tipo de vehículo puede recibir cualquier tipo de lavado\n    Given inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    Then la tabla tiene una fila por cada par de tipo de lavado y tipo de vehículo existentes\n    And la cantidad de filas es igual a tipos de lavado × tipos de vehículo"
+    "gherkin": "  @CP-HU11-04 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU11-04 Cualquier tipo de vehículo puede recibir cualquier tipo de lavado\n    Given inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    Then la tabla tiene una fila por cada par de tipo de lavado y tipo de vehículo existentes\n    And la cantidad de filas es igual a tipos de lavado × tipos de vehículo"
   },
   {
     "id": "CP-HU12-01",
@@ -2095,7 +2115,8 @@
       "CP-HU12-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature",
     "tipo": "Scenario",
@@ -2103,7 +2124,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU12-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU12-01 El administrador modifica una tarifa registrada\n    Given existe el tipo de vehículo \"Pickup HU12\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Pickup HU12\" tiene tarifa \"300.00\"\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"350.00\" en la tarifa de \"Sencillo × Pickup HU12\"\n    And pulso \"Guardar\" en esa celda\n    Then veo el mensaje \"Tarifa guardada.\"\n    And el campo de tarifa de \"Sencillo × Pickup HU12\" contiene \"350.00\""
+    "gherkin": "  @CP-HU12-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU12-01 El administrador modifica una tarifa registrada\n    Given existe el tipo de vehículo \"Pickup HU12\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Pickup HU12\" tiene tarifa \"300.00\"\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"350.00\" en la tarifa de \"Sencillo × Pickup HU12\"\n    And pulso \"Guardar\" en esa celda\n    Then veo el mensaje \"Tarifa guardada.\"\n    And el campo de tarifa de \"Sencillo × Pickup HU12\" contiene \"350.00\""
   },
   {
     "id": "CP-HU12-02",
@@ -2124,7 +2145,8 @@
       "CA-1",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature",
     "tipo": "Scenario",
@@ -2132,7 +2154,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU12-02 @CA-1 @negativo @permisos @automatizable\n  Scenario: CP-HU12-02 Si el cajero intenta modificar una tarifa se rechaza\n    Given existe el tipo de vehículo \"Cajero HU12\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Cajero HU12\" tiene tarifa \"300.00\"\n    And existe el usuario \"cajero_hu12_02\" de nombre \"Intento HU12\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu12_02\" con contraseña \"Clave-QA-2026\"\n    When envío directamente al servidor la modificación de la tarifa a \"999.00\" para \"Sencillo × Cajero HU12\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\"\n    And la tarifa de \"Sencillo × Cajero HU12\" sigue en \"RD$300.00\""
+    "gherkin": "  @CP-HU12-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU12-02 Si el cajero intenta modificar una tarifa se rechaza\n    Given existe el tipo de vehículo \"Cajero HU12\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Cajero HU12\" tiene tarifa \"300.00\"\n    And existe el usuario \"cajero_hu12_02\" de nombre \"Intento HU12\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu12_02\" con contraseña \"Clave-QA-2026\"\n    When envío directamente al servidor la modificación de la tarifa a \"999.00\" para \"Sencillo × Cajero HU12\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\"\n    And la tarifa de \"Sencillo × Cajero HU12\" sigue en \"RD$300.00\""
   },
   {
     "id": "CP-HU12-03",
@@ -2152,7 +2174,8 @@
       "CP-HU12-03",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature",
     "tipo": "Scenario",
@@ -2160,7 +2183,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU12-03 @CA-2 @positivo @automatizable\n  Scenario: CP-HU12-03 El cambio de tarifa solo afecta a las facturas nuevas\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Congela HU12\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Congela HU12\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu12_03\" de nombre \"Lavador HU12\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And existe la factura generada \"F-ANTES\" con la lavada \"Sencillo\" × \"Congela HU12\" del lavador \"Lavador HU12\"\n    When el administrador cambia la tarifa de \"Sencillo × Congela HU12\" a \"400.00\"\n    And se genera la factura \"F-DESPUES\" con la lavada \"Sencillo\" × \"Congela HU12\" del lavador \"Lavador HU12\"\n    Then el detalle de la factura \"F-ANTES\" muestra el precio base \"RD$300.00\"\n    And el detalle de la factura \"F-DESPUES\" muestra el precio base \"RD$400.00\""
+    "gherkin": "  @CP-HU12-03 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU12-03 El cambio de tarifa solo afecta a las facturas nuevas\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Congela HU12\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Congela HU12\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu12_03\" de nombre \"Lavador HU12\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And existe la factura generada \"F-ANTES\" con la lavada \"Sencillo\" × \"Congela HU12\" del lavador \"Lavador HU12\"\n    When el administrador cambia la tarifa de \"Sencillo × Congela HU12\" a \"400.00\"\n    And se genera la factura \"F-DESPUES\" con la lavada \"Sencillo\" × \"Congela HU12\" del lavador \"Lavador HU12\"\n    Then el detalle de la factura \"F-ANTES\" muestra el precio base \"RD$300.00\"\n    And el detalle de la factura \"F-DESPUES\" muestra el precio base \"RD$400.00\""
   },
   {
     "id": "CP-HU12-04",
@@ -2326,7 +2349,8 @@
       "CP-HU14-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature",
     "tipo": "Scenario",
@@ -2334,7 +2358,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU14-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU14-01 El administrador modifica un valor de pago registrado\n    Given existe el tipo de vehículo \"Mod HU14\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Mod HU14\" tiene valor de pago \"100.00\"\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"125.00\" en el pago al lavador de \"Sencillo × Mod HU14\"\n    And pulso \"Guardar\" en esa celda\n    Then veo el mensaje \"Valor de pago guardado.\"\n    And el campo de pago al lavador de \"Sencillo × Mod HU14\" contiene \"125.00\""
+    "gherkin": "  @CP-HU14-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU14-01 El administrador modifica un valor de pago registrado\n    Given existe el tipo de vehículo \"Mod HU14\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Mod HU14\" tiene valor de pago \"100.00\"\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"125.00\" en el pago al lavador de \"Sencillo × Mod HU14\"\n    And pulso \"Guardar\" en esa celda\n    Then veo el mensaje \"Valor de pago guardado.\"\n    And el campo de pago al lavador de \"Sencillo × Mod HU14\" contiene \"125.00\""
   },
   {
     "id": "CP-HU14-02",
@@ -2355,7 +2379,8 @@
       "CA-1",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature",
     "tipo": "Scenario",
@@ -2363,7 +2388,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU14-02 @CA-1 @negativo @permisos @automatizable\n  Scenario: CP-HU14-02 El cajero no puede modificar un valor de pago\n    Given existe el tipo de vehículo \"Caj HU14\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Caj HU14\" tiene valor de pago \"100.00\"\n    And existe el usuario \"cajero_hu14_02\" de nombre \"Intento HU14\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu14_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    Then el pago al lavador de \"Sencillo × Caj HU14\" se muestra como \"RD$100.00\" sin campo editable\n    When envío directamente al servidor la modificación del valor de pago a \"999.00\" para \"Sencillo × Caj HU14\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\""
+    "gherkin": "  @CP-HU14-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU14-02 El cajero no puede modificar un valor de pago\n    Given existe el tipo de vehículo \"Caj HU14\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Caj HU14\" tiene valor de pago \"100.00\"\n    And existe el usuario \"cajero_hu14_02\" de nombre \"Intento HU14\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu14_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    Then el pago al lavador de \"Sencillo × Caj HU14\" se muestra como \"RD$100.00\" sin campo editable\n    When envío directamente al servidor la modificación del valor de pago a \"999.00\" para \"Sencillo × Caj HU14\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\""
   },
   {
     "id": "CP-HU14-03",
@@ -2442,7 +2467,8 @@
       "CA-1",
       "positivo",
       "tabla-decision",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature",
     "tipo": "Scenario Outline",
@@ -2450,7 +2476,7 @@
     "ejemplos": 3,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU15-01 @CA-1 @positivo @tabla-decision @automatizable\n  Scenario Outline: CP-HU15-01 La lista de combinaciones incompletas indica qué falta\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"<vehiculo>\" tiene <registrado>\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    And marco \"Mostrar solo combinaciones incompletas\"\n    Then la fila \"Sencillo × <vehiculo>\" muestra el estado \"<estado>\"\n\n    Examples:\n      | vehiculo     | registrado                                  | estado                        |\n      | Inc HU15 a   | nada registrado                             | Falta: tarifa y valor de pago |\n      | Inc HU15 b   | solo la tarifa \"300.00\"                     | Falta: valor de pago          |\n      | Inc HU15 c   | solo el valor de pago \"100.00\"              | Falta: tarifa                 |"
+    "gherkin": "  @CP-HU15-01 @CA-1 @positivo @tabla-decision @automatizable @regression\n  Scenario Outline: CP-HU15-01 La lista de combinaciones incompletas indica qué falta\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"<vehiculo>\" tiene <registrado>\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    And marco \"Mostrar solo combinaciones incompletas\"\n    Then la fila \"Sencillo × <vehiculo>\" muestra el estado \"<estado>\"\n\n    Examples:\n      | vehiculo     | registrado                                  | estado                        |\n      | Inc HU15 a   | nada registrado                             | Falta: tarifa y valor de pago |\n      | Inc HU15 b   | solo la tarifa \"300.00\"                     | Falta: valor de pago          |\n      | Inc HU15 c   | solo el valor de pago \"100.00\"              | Falta: tarifa                 |"
   },
   {
     "id": "CP-HU15-02",
@@ -2470,7 +2496,8 @@
       "CP-HU15-02",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-15-aviso-combinaciones-incompletas.feature",
     "tipo": "Scenario",
@@ -2478,7 +2505,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU15-02 @CA-1 @positivo @automatizable\n  Scenario: CP-HU15-02 Una combinación completa no aparece entre las incompletas\n    Given existe el tipo de vehículo \"Comp HU15\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Comp HU15\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    Then la fila \"Sencillo × Comp HU15\" muestra el estado \"Completa\"\n    When marco \"Mostrar solo combinaciones incompletas\"\n    Then no aparece la fila \"Sencillo × Comp HU15\""
+    "gherkin": "  @CP-HU15-02 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU15-02 Una combinación completa no aparece entre las incompletas\n    Given existe el tipo de vehículo \"Comp HU15\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Comp HU15\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And inicié sesión como administrador\n    When abro \"Tarifas y pagos\" desde el menú\n    Then la fila \"Sencillo × Comp HU15\" muestra el estado \"Completa\"\n    When marco \"Mostrar solo combinaciones incompletas\"\n    Then no aparece la fila \"Sencillo × Comp HU15\""
   },
   {
     "id": "CP-HU15-03",
@@ -2584,7 +2611,8 @@
       "CP-HU16-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature",
     "tipo": "Scenario",
@@ -2592,7 +2620,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU16-02 @CA-2 @positivo @automatizable\n  Scenario: CP-HU16-02 Subir el logo y editar dirección y RNC se refleja en la factura impresa\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Ambientador HU16\" con precio \"150.00\", existencias \"10\" y exento \"no\"\n    When abro \"Datos del negocio\" desde el menú\n    And subo el archivo de logo \"logo-valido.png\" de 50 KB\n    And escribo \"Calle Duarte 10, La Vega\" en \"Dirección\"\n    And escribo \"131-12345-6\" en \"RNC\"\n    And pulso \"Guardar\"\n    Then veo el mensaje \"Datos del negocio guardados.\"\n    And se muestra la imagen \"Logo actual\"\n    And el campo \"RNC\" contiene \"131123456\"\n    When genero una factura con 1 unidad del producto \"Ambientador HU16\"\n    And abro la impresión de esa factura\n    Then la impresión muestra el logo, la dirección \"Calle Duarte 10, La Vega\" y \"RNC: 131123456\""
+    "gherkin": "  @CP-HU16-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU16-02 Subir el logo y editar dirección y RNC se refleja en la factura impresa\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Ambientador HU16\" con precio \"150.00\", existencias \"10\" y exento \"no\"\n    When abro \"Datos del negocio\" desde el menú\n    And subo el archivo de logo \"logo-valido.png\" de 50 KB\n    And escribo \"Calle Duarte 10, La Vega\" en \"Dirección\"\n    And escribo \"131-12345-6\" en \"RNC\"\n    And pulso \"Guardar\"\n    Then veo el mensaje \"Datos del negocio guardados.\"\n    And se muestra la imagen \"Logo actual\"\n    And el campo \"RNC\" contiene \"131123456\"\n    When genero una factura con 1 unidad del producto \"Ambientador HU16\"\n    And abro la impresión de esa factura\n    Then la impresión muestra el logo, la dirección \"Calle Duarte 10, La Vega\" y \"RNC: 131123456\""
   },
   {
     "id": "CP-HU16-03",
@@ -2695,7 +2723,8 @@
       "CP-HU16-06",
       "permisos",
       "negativo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature",
     "tipo": "Scenario",
@@ -2703,7 +2732,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU16-06 @permisos @negativo @automatizable\n  Scenario: CP-HU16-06 El cajero no puede cambiar los datos del negocio\n    Given existe el usuario \"cajero_hu16_06\" de nombre \"Caja HU16\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu16_06\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Catalogos/Negocio\"\n    Then veo la página \"Acceso denegado\""
+    "gherkin": "  @CP-HU16-06 @permisos @negativo @automatizable @regression\n  Scenario: CP-HU16-06 El cajero no puede cambiar los datos del negocio\n    Given existe el usuario \"cajero_hu16_06\" de nombre \"Caja HU16\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu16_06\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Catalogos/Negocio\"\n    Then veo la página \"Acceso denegado\""
   },
   {
     "id": "CP-HU17-01",
@@ -2726,7 +2755,8 @@
       "CA-4",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature",
     "tipo": "Scenario Outline",
@@ -2734,7 +2764,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU17-01 @CA-1 @CA-4 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU17-01 Cajero y administrador ven nombre, precio, existencias, ITBIS y estado\n    Given existe el producto \"Cera HU17\" con precio \"250.00\", existencias \"8\" y exento \"no\"\n    And existe el producto \"Agua HU17\" con precio \"35.50\", existencias \"20\" y exento \"sí\"\n    And existe el usuario \"<usuario>\" de nombre \"Consulta HU17\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then veo estas filas de productos:\n      | producto  | precio base | existencias | itbis   | estado |\n      | Cera HU17 | RD$250.00   | 8           | Gravado | Activo |\n      | Agua HU17 | RD$35.50    | 20          | Exento  | Activo |\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu17_01 |\n      | Administrador | admin_hu17_01  |"
+    "gherkin": "  @CP-HU17-01 @CA-1 @CA-4 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU17-01 Cajero y administrador ven nombre, precio, existencias, ITBIS y estado\n    Given existe el producto \"Cera HU17\" con precio \"250.00\", existencias \"8\" y exento \"no\"\n    And existe el producto \"Agua HU17\" con precio \"35.50\", existencias \"20\" y exento \"sí\"\n    And existe el usuario \"<usuario>\" de nombre \"Consulta HU17\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then veo estas filas de productos:\n      | producto  | precio base | existencias | itbis   | estado |\n      | Cera HU17 | RD$250.00   | 8           | Gravado | Activo |\n      | Agua HU17 | RD$35.50    | 20          | Exento  | Activo |\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu17_01 |\n      | Administrador | admin_hu17_01  |"
   },
   {
     "id": "CP-HU17-02",
@@ -2755,7 +2785,8 @@
       "CA-2",
       "positivo",
       "valores-limite",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature",
     "tipo": "Scenario",
@@ -2763,7 +2794,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU17-02 @CA-2 @positivo @valores-limite @automatizable\n  Scenario: CP-HU17-02 Un producto activo puede tener cero existencias y sigue disponible para facturar\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Cero HU17\" con precio \"90.00\", existencias \"0\" y exento \"no\"\n    And inicié sesión como administrador\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Cero HU17\" muestra existencias \"0\" y el estado \"Activo\"\n    When abro \"Facturar\" desde el menú\n    Then la lista \"Producto\" ofrece \"Cero HU17\""
+    "gherkin": "  @CP-HU17-02 @CA-2 @positivo @valores-limite @automatizable @regression\n  Scenario: CP-HU17-02 Un producto activo puede tener cero existencias y sigue disponible para facturar\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Cero HU17\" con precio \"90.00\", existencias \"0\" y exento \"no\"\n    And inicié sesión como administrador\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Cero HU17\" muestra existencias \"0\" y el estado \"Activo\"\n    When abro \"Facturar\" desde el menú\n    Then la lista \"Producto\" ofrece \"Cero HU17\""
   },
   {
     "id": "CP-HU17-03",
@@ -2809,7 +2840,8 @@
       "CP-HU17-04",
       "permisos",
       "negativo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-17-consultar-disponibilidad.feature",
     "tipo": "Scenario",
@@ -2817,7 +2849,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU17-04 @permisos @negativo @automatizable\n  Scenario: CP-HU17-04 El lavador no consulta el almacén\n    Given existe el usuario \"lavador_hu17_04\" de nombre \"Lavador HU17\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu17_04\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Almacen\"\n    Then veo la página \"Acceso denegado\""
+    "gherkin": "  @CP-HU17-04 @permisos @negativo @automatizable @regression\n  Scenario: CP-HU17-04 El lavador no consulta el almacén\n    Given existe el usuario \"lavador_hu17_04\" de nombre \"Lavador HU17\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu17_04\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Almacen\"\n    Then veo la página \"Acceso denegado\""
   },
   {
     "id": "CP-HU18-01",
@@ -2926,7 +2958,8 @@
       "CP-HU18-04",
       "CA-4",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-18-registrar-producto-nuevo.feature",
     "tipo": "Scenario",
@@ -2934,7 +2967,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU18-04 @CA-4 @positivo @automatizable\n  Scenario: CP-HU18-04 Las existencias iniciales generan un movimiento de entrada\n    Given existe el usuario \"cajero_hu18_04\" de nombre \"Inicial HU18\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu18_04\" con contraseña \"Clave-QA-2026\"\n    When registro el producto \"Inicial HU18\" con precio \"80.00\" y existencias iniciales \"12\"\n    And abro el historial del producto \"Inicial HU18\"\n    Then el historial tiene un solo movimiento\n    And ese movimiento es de tipo \"Entrada\", cantidad \"+12\", origen \"Existencias iniciales\", motivo \"Existencias iniciales\" y usuario \"cajero_hu18_04\""
+    "gherkin": "  @CP-HU18-04 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU18-04 Las existencias iniciales generan un movimiento de entrada\n    Given existe el usuario \"cajero_hu18_04\" de nombre \"Inicial HU18\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu18_04\" con contraseña \"Clave-QA-2026\"\n    When registro el producto \"Inicial HU18\" con precio \"80.00\" y existencias iniciales \"12\"\n    And abro el historial del producto \"Inicial HU18\"\n    Then el historial tiene un solo movimiento\n    And ese movimiento es de tipo \"Entrada\", cantidad \"+12\", origen \"Existencias iniciales\", motivo \"Existencias iniciales\" y usuario \"cajero_hu18_04\""
   },
   {
     "id": "CP-HU18-05",
@@ -3008,7 +3041,8 @@
       "CA-1",
       "CA-3",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature",
     "tipo": "Scenario",
@@ -3016,7 +3050,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given existe el usuario \"cajero_hu19\" de nombre \"Almacen HU19\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu19\" con contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU19-01 @CA-1 @CA-3 @positivo @automatizable\n  Scenario: CP-HU19-01 Una entrada con motivo suma existencias y guarda todos sus datos\n    Given existe el producto \"Entrada HU19\" con precio \"40.00\", existencias \"10\" y exento \"no\"\n    When abro el registro de movimiento del producto \"Entrada HU19\"\n    And elijo el tipo \"Entrada\"\n    And escribo \"5\" en \"Cantidad\"\n    And escribo \"Compra a proveedor\" en \"Motivo\"\n    And pulso \"Registrar\"\n    Then veo el mensaje \"Entrada de 5 registrada en «Entrada HU19».\"\n    And la fila \"Entrada HU19\" muestra existencias \"15\"\n    And el historial de \"Entrada HU19\" muestra primero un movimiento \"Entrada\" de \"+5\", motivo \"Compra a proveedor\", usuario \"cajero_hu19\" y fecha y hora de hoy"
+    "gherkin": "  @CP-HU19-01 @CA-1 @CA-3 @positivo @automatizable @regression\n  Scenario: CP-HU19-01 Una entrada con motivo suma existencias y guarda todos sus datos\n    Given existe el producto \"Entrada HU19\" con precio \"40.00\", existencias \"10\" y exento \"no\"\n    When abro el registro de movimiento del producto \"Entrada HU19\"\n    And elijo el tipo \"Entrada\"\n    And escribo \"5\" en \"Cantidad\"\n    And escribo \"Compra a proveedor\" en \"Motivo\"\n    And pulso \"Registrar\"\n    Then veo el mensaje \"Entrada de 5 registrada en «Entrada HU19».\"\n    And la fila \"Entrada HU19\" muestra existencias \"15\"\n    And el historial de \"Entrada HU19\" muestra primero un movimiento \"Entrada\" de \"+5\", motivo \"Compra a proveedor\", usuario \"cajero_hu19\" y fecha y hora de hoy"
   },
   {
     "id": "CP-HU19-02",
@@ -3038,7 +3072,8 @@
       "CA-1",
       "CA-3",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature",
     "tipo": "Scenario",
@@ -3046,7 +3081,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given existe el usuario \"cajero_hu19\" de nombre \"Almacen HU19\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu19\" con contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU19-02 @CA-1 @CA-3 @positivo @automatizable\n  Scenario: CP-HU19-02 Una salida con motivo resta existencias\n    Given existe el producto \"Salida HU19\" con precio \"40.00\", existencias \"10\" y exento \"no\"\n    When registro una salida de \"3\" del producto \"Salida HU19\" con motivo \"Producto dañado\"\n    Then la fila \"Salida HU19\" muestra existencias \"7\"\n    And el historial de \"Salida HU19\" muestra primero un movimiento \"Salida\" de \"−3\" con motivo \"Producto dañado\""
+    "gherkin": "  @CP-HU19-02 @CA-1 @CA-3 @positivo @automatizable @regression\n  Scenario: CP-HU19-02 Una salida con motivo resta existencias\n    Given existe el producto \"Salida HU19\" con precio \"40.00\", existencias \"10\" y exento \"no\"\n    When registro una salida de \"3\" del producto \"Salida HU19\" con motivo \"Producto dañado\"\n    Then la fila \"Salida HU19\" muestra existencias \"7\"\n    And el historial de \"Salida HU19\" muestra primero un movimiento \"Salida\" de \"−3\" con motivo \"Producto dañado\""
   },
   {
     "id": "CP-HU19-03",
@@ -3094,7 +3129,8 @@
       "CP-HU19-04",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-19-registrar-movimiento.feature",
     "tipo": "Scenario",
@@ -3102,7 +3138,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given existe el usuario \"cajero_hu19\" de nombre \"Almacen HU19\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu19\" con contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU19-04 @CA-2 @positivo @automatizable\n  Scenario: CP-HU19-04 Una entrada se puede registrar sin motivo\n    Given existe el producto \"EntradaSin HU19\" con precio \"40.00\", existencias \"1\" y exento \"no\"\n    When abro el registro de movimiento del producto \"EntradaSin HU19\"\n    And elijo el tipo \"Entrada\"\n    And escribo \"4\" en \"Cantidad\"\n    And pulso \"Registrar\"\n    Then la fila \"EntradaSin HU19\" muestra existencias \"5\"\n    And el historial de \"EntradaSin HU19\" muestra el motivo \"—\" en ese movimiento"
+    "gherkin": "  @CP-HU19-04 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU19-04 Una entrada se puede registrar sin motivo\n    Given existe el producto \"EntradaSin HU19\" con precio \"40.00\", existencias \"1\" y exento \"no\"\n    When abro el registro de movimiento del producto \"EntradaSin HU19\"\n    And elijo el tipo \"Entrada\"\n    And escribo \"4\" en \"Cantidad\"\n    And pulso \"Registrar\"\n    Then la fila \"EntradaSin HU19\" muestra existencias \"5\"\n    And el historial de \"EntradaSin HU19\" muestra el motivo \"—\" en ese movimiento"
   },
   {
     "id": "CP-HU19-05",
@@ -3208,7 +3244,8 @@
       "CP-HU20-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature",
     "tipo": "Scenario",
@@ -3216,7 +3253,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU20-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU20-01 El administrador modifica precio y exención de un producto\n    Given existe el producto \"Pulidor HU20\" con precio \"300.00\", existencias \"5\" y exento \"no\"\n    And inicié sesión como administrador\n    When abro la edición del producto \"Pulidor HU20\"\n    And escribo \"320.00\" en \"Precio base\"\n    And marco la casilla \"Exento de ITBIS\"\n    And pulso \"Guardar\"\n    Then veo el mensaje \"Cambios guardados en «Pulidor HU20». Solo afectan a las facturas nuevas.\"\n    And la fila \"Pulidor HU20\" muestra precio \"RD$320.00\" e ITBIS \"Exento\""
+    "gherkin": "  @CP-HU20-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU20-01 El administrador modifica precio y exención de un producto\n    Given existe el producto \"Pulidor HU20\" con precio \"300.00\", existencias \"5\" y exento \"no\"\n    And inicié sesión como administrador\n    When abro la edición del producto \"Pulidor HU20\"\n    And escribo \"320.00\" en \"Precio base\"\n    And marco la casilla \"Exento de ITBIS\"\n    And pulso \"Guardar\"\n    Then veo el mensaje \"Cambios guardados en «Pulidor HU20». Solo afectan a las facturas nuevas.\"\n    And la fila \"Pulidor HU20\" muestra precio \"RD$320.00\" e ITBIS \"Exento\""
   },
   {
     "id": "CP-HU20-02",
@@ -3237,7 +3274,8 @@
       "CA-1",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature",
     "tipo": "Scenario",
@@ -3245,7 +3283,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU20-02 @CA-1 @negativo @permisos @automatizable\n  Scenario: CP-HU20-02 El cajero no puede modificar precio ni exención\n    Given existe el producto \"Caj HU20\" con precio \"300.00\", existencias \"5\" y exento \"no\"\n    And existe el usuario \"cajero_hu20_02\" de nombre \"Caja HU20\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu20_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Caj HU20\" no ofrece la acción \"Editar\"\n    When abro directamente la edición del producto \"Caj HU20\"\n    Then veo la página \"Acceso denegado\""
+    "gherkin": "  @CP-HU20-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU20-02 El cajero no puede modificar precio ni exención\n    Given existe el producto \"Caj HU20\" con precio \"300.00\", existencias \"5\" y exento \"no\"\n    And existe el usuario \"cajero_hu20_02\" de nombre \"Caja HU20\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu20_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Caj HU20\" no ofrece la acción \"Editar\"\n    When abro directamente la edición del producto \"Caj HU20\"\n    Then veo la página \"Acceso denegado\""
   },
   {
     "id": "CP-HU20-03",
@@ -3380,7 +3418,8 @@
       "CA-3",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature",
     "tipo": "Scenario",
@@ -3388,7 +3427,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU21-03 @CA-3 @positivo @transicion-estados @automatizable\n  Scenario: CP-HU21-03 La baja es reversible\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Vuelve HU21\" dado de baja\n    And inicié sesión como administrador\n    When abro \"Almacén\" desde el menú\n    And pulso \"Reactivar\" en la fila \"Vuelve HU21\"\n    Then veo el mensaje \"Producto reactivado.\"\n    And la fila \"Vuelve HU21\" muestra el estado \"Activo\"\n    And la lista \"Producto\" de Facturar ofrece \"Vuelve HU21\""
+    "gherkin": "  @CP-HU21-03 @CA-3 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU21-03 La baja es reversible\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Vuelve HU21\" dado de baja\n    And inicié sesión como administrador\n    When abro \"Almacén\" desde el menú\n    And pulso \"Reactivar\" en la fila \"Vuelve HU21\"\n    Then veo el mensaje \"Producto reactivado.\"\n    And la fila \"Vuelve HU21\" muestra el estado \"Activo\"\n    And la lista \"Producto\" de Facturar ofrece \"Vuelve HU21\""
   },
   {
     "id": "CP-HU21-04",
@@ -3409,7 +3448,8 @@
       "CA-4",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-21-baja-y-reactivacion-de-productos.feature",
     "tipo": "Scenario",
@@ -3417,7 +3457,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU21-04 @CA-4 @negativo @permisos @automatizable\n  Scenario: CP-HU21-04 El cajero no puede dar de baja ni reactivar productos\n    Given existe el producto \"Caj HU21\" con precio \"60.00\", existencias \"4\" y exento \"no\"\n    And existe el usuario \"cajero_hu21_04\" de nombre \"Caja HU21\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu21_04\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Caj HU21\" no ofrece \"Dar de baja\"\n    When envío directamente al servidor la baja del producto \"Caj HU21\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\"\n    And la fila \"Caj HU21\" sigue con el estado \"Activo\""
+    "gherkin": "  @CP-HU21-04 @CA-4 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU21-04 El cajero no puede dar de baja ni reactivar productos\n    Given existe el producto \"Caj HU21\" con precio \"60.00\", existencias \"4\" y exento \"no\"\n    And existe el usuario \"cajero_hu21_04\" de nombre \"Caja HU21\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu21_04\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Caj HU21\" no ofrece \"Dar de baja\"\n    When envío directamente al servidor la baja del producto \"Caj HU21\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\"\n    And la fila \"Caj HU21\" sigue con el estado \"Activo\""
   },
   {
     "id": "CP-HU21-05",
@@ -3520,7 +3560,8 @@
       "CP-HU22-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature",
     "tipo": "Scenario",
@@ -3528,7 +3569,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU22-02 @CA-2 @positivo @automatizable\n  Scenario: CP-HU22-02 Los movimientos de ventas y cancelaciones muestran la factura vinculada\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Vinc HU22\" con precio \"20.00\", existencias \"10\" y exento \"no\"\n    And existe la factura generada \"F-HU22\" con 3 unidades del producto \"Vinc HU22\"\n    And el administrador canceló la factura \"F-HU22\" con el motivo \"Prueba HU22\"\n    When abro el historial del producto \"Vinc HU22\"\n    Then hay un movimiento \"Salida\" de \"−3\" con origen \"Venta · factura <número de F-HU22>\"\n    And hay un movimiento \"Entrada\" de \"+3\" con origen \"Cancelación · factura <número de F-HU22>\"\n    And al pulsar el origen de la venta se abre el detalle de la factura \"F-HU22\""
+    "gherkin": "  @CP-HU22-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU22-02 Los movimientos de ventas y cancelaciones muestran la factura vinculada\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Vinc HU22\" con precio \"20.00\", existencias \"10\" y exento \"no\"\n    And existe la factura generada \"F-HU22\" con 3 unidades del producto \"Vinc HU22\"\n    And el administrador canceló la factura \"F-HU22\" con el motivo \"Prueba HU22\"\n    When abro el historial del producto \"Vinc HU22\"\n    Then hay un movimiento \"Salida\" de \"−3\" con origen \"Venta · factura <número de F-HU22>\"\n    And hay un movimiento \"Entrada\" de \"+3\" con origen \"Cancelación · factura <número de F-HU22>\"\n    And al pulsar el origen de la venta se abre el detalle de la factura \"F-HU22\""
   },
   {
     "id": "CP-HU22-03",
@@ -3549,7 +3590,8 @@
       "CA-3",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-03-almacen-e-inventario/HU-22-historial-de-movimientos.feature",
     "tipo": "Scenario Outline",
@@ -3557,7 +3599,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU22-03 @CA-3 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU22-03 El historial está disponible para cajero y administrador\n    Given existe el producto \"Rol HU22\" con precio \"20.00\", existencias \"1\" y exento \"no\"\n    And existe el usuario \"<usuario>\" de nombre \"Rol HU22\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro el historial del producto \"Rol HU22\"\n    Then veo la página \"Historial de «Rol HU22»\"\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu22_03 |\n      | Administrador | admin_hu22_03  |"
+    "gherkin": "  @CP-HU22-03 @CA-3 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU22-03 El historial está disponible para cajero y administrador\n    Given existe el producto \"Rol HU22\" con precio \"20.00\", existencias \"1\" y exento \"no\"\n    And existe el usuario \"<usuario>\" de nombre \"Rol HU22\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro el historial del producto \"Rol HU22\"\n    Then veo la página \"Historial de «Rol HU22»\"\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu22_03 |\n      | Administrador | admin_hu22_03  |"
   },
   {
     "id": "CP-HU22-04",
@@ -3783,7 +3825,8 @@
       "CA-2",
       "negativo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature",
     "tipo": "Scenario",
@@ -3791,7 +3834,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU24-03 @CA-2 @negativo @transicion-estados @automatizable\n  Scenario: CP-HU24-03 Con una apertura sin cierre enviado no se puede abrir otra\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu24_03\" de nombre \"Segunda HU24\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu24_03\" con contraseña \"Clave-QA-2026\"\n    When abro \"Caja\" desde el menú\n    Then veo la tarjeta \"Caja abierta\" y no el formulario para abrirla\n    When envío directamente al servidor la apertura de caja con fondo \"500.00\"\n    Then veo un error que empieza con \"Ya hay una caja abierta por\"\n    And termina con \"No se puede abrir otra hasta que se envíe su cierre.\"\n    And sigue habiendo una sola apertura abierta"
+    "gherkin": "  @CP-HU24-03 @CA-2 @negativo @transicion-estados @automatizable @regression\n  Scenario: CP-HU24-03 Con una apertura sin cierre enviado no se puede abrir otra\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu24_03\" de nombre \"Segunda HU24\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu24_03\" con contraseña \"Clave-QA-2026\"\n    When abro \"Caja\" desde el menú\n    Then veo la tarjeta \"Caja abierta\" y no el formulario para abrirla\n    When envío directamente al servidor la apertura de caja con fondo \"500.00\"\n    Then veo un error que empieza con \"Ya hay una caja abierta por\"\n    And termina con \"No se puede abrir otra hasta que se envíe su cierre.\"\n    And sigue habiendo una sola apertura abierta"
   },
   {
     "id": "CP-HU24-04",
@@ -3868,7 +3911,8 @@
       "CP-HU24-06",
       "permisos",
       "negativo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature",
     "tipo": "Scenario",
@@ -3876,7 +3920,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU24-06 @permisos @negativo @automatizable\n  Scenario: CP-HU24-06 El lavador no abre la caja\n    Given existe el usuario \"lavador_hu24_06\" de nombre \"Lavador HU24\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu24_06\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Caja\"\n    Then veo la página \"Acceso denegado\""
+    "gherkin": "  @CP-HU24-06 @permisos @negativo @automatizable @regression\n  Scenario: CP-HU24-06 El lavador no abre la caja\n    Given existe el usuario \"lavador_hu24_06\" de nombre \"Lavador HU24\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu24_06\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Caja\"\n    Then veo la página \"Acceso denegado\""
   },
   {
     "id": "CP-HU25-01",
@@ -3925,7 +3969,8 @@
       "CP-HU25-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-04-apertura-de-caja/HU-25-impedir-facturar-sin-caja.feature",
     "tipo": "Scenario",
@@ -3933,7 +3978,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU25-02 @CA-2 @positivo @automatizable\n  Scenario: CP-HU25-02 La factura queda asociada a la apertura vigente\n    Given la caja está abierta con fondo inicial \"1000.00\" y conozco su número de apertura\n    And existe el producto \"Apertura HU25\" con precio \"50.00\", existencias \"5\" y exento \"no\"\n    And inicié sesión como administrador\n    When genero una factura con 1 unidad del producto \"Apertura HU25\"\n    Then el detalle de la factura dice \"apertura de caja n.º <número de la apertura vigente>\""
+    "gherkin": "  @CP-HU25-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU25-02 La factura queda asociada a la apertura vigente\n    Given la caja está abierta con fondo inicial \"1000.00\" y conozco su número de apertura\n    And existe el producto \"Apertura HU25\" con precio \"50.00\", existencias \"5\" y exento \"no\"\n    And inicié sesión como administrador\n    When genero una factura con 1 unidad del producto \"Apertura HU25\"\n    Then el detalle de la factura dice \"apertura de caja n.º <número de la apertura vigente>\""
   },
   {
     "id": "CP-HU25-03",
@@ -3953,7 +3998,8 @@
       "CP-HU25-03",
       "CA-3",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-04-apertura-de-caja/HU-25-impedir-facturar-sin-caja.feature",
     "tipo": "Scenario",
@@ -3961,7 +4007,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU25-03 @CA-3 @positivo @automatizable\n  Scenario: CP-HU25-03 El administrador y el cajero facturan sobre la misma apertura\n    Given la caja está abierta con fondo inicial \"1000.00\" y conozco su número de apertura\n    And existe el producto \"Misma HU25\" con precio \"50.00\", existencias \"10\" y exento \"no\"\n    And existe el usuario \"cajero_hu25_03\" de nombre \"Caja HU25\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When el administrador genera una factura con 1 unidad del producto \"Misma HU25\"\n    And el cajero \"cajero_hu25_03\" genera una factura con 1 unidad del producto \"Misma HU25\"\n    Then las dos facturas dicen \"apertura de caja n.º <número de la apertura vigente>\""
+    "gherkin": "  @CP-HU25-03 @CA-3 @positivo @automatizable @regression\n  Scenario: CP-HU25-03 El administrador y el cajero facturan sobre la misma apertura\n    Given la caja está abierta con fondo inicial \"1000.00\" y conozco su número de apertura\n    And existe el producto \"Misma HU25\" con precio \"50.00\", existencias \"10\" y exento \"no\"\n    And existe el usuario \"cajero_hu25_03\" de nombre \"Caja HU25\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When el administrador genera una factura con 1 unidad del producto \"Misma HU25\"\n    And el cajero \"cajero_hu25_03\" genera una factura con 1 unidad del producto \"Misma HU25\"\n    Then las dos facturas dicen \"apertura de caja n.º <número de la apertura vigente>\""
   },
   {
     "id": "CP-HU26-01",
@@ -3982,7 +4028,8 @@
       "CA-1",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-26-iniciar-una-factura.feature",
     "tipo": "Scenario Outline",
@@ -3990,7 +4037,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Base HU26\" con precio \"100.00\", existencias \"50\" y exento \"no\"",
-    "gherkin": "  @CP-HU26-01 @CA-1 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU26-01 La opción Facturar está en el menú de hamburguesa\n    Given existe el usuario \"<usuario>\" de nombre \"Menu HU26\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    And pulso la opción \"Facturar\"\n    Then veo la página \"Facturar\"\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu26_01 |\n      | Administrador | admin_hu26_01  |"
+    "gherkin": "  @CP-HU26-01 @CA-1 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU26-01 La opción Facturar está en el menú de hamburguesa\n    Given existe el usuario \"<usuario>\" de nombre \"Menu HU26\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    And pulso la opción \"Facturar\"\n    Then veo la página \"Facturar\"\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu26_01 |\n      | Administrador | admin_hu26_01  |"
   },
   {
     "id": "CP-HU26-02",
@@ -4010,7 +4057,8 @@
       "CP-HU26-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-26-iniciar-una-factura.feature",
     "tipo": "Scenario",
@@ -4018,7 +4066,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Base HU26\" con precio \"100.00\", existencias \"50\" y exento \"no\"",
-    "gherkin": "  @CP-HU26-02 @CA-2 @positivo @automatizable\n  Scenario: CP-HU26-02 El formulario muestra la fecha y hora actuales\n    Given inicié sesión como administrador\n    When abro \"Facturar\" desde el menú\n    Then \"Fecha y hora\" muestra la fecha y hora actuales con el formato dd/MM/yyyy HH:mm y un margen de 1 minuto"
+    "gherkin": "  @CP-HU26-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU26-02 El formulario muestra la fecha y hora actuales\n    Given inicié sesión como administrador\n    When abro \"Facturar\" desde el menú\n    Then \"Fecha y hora\" muestra la fecha y hora actuales con el formato dd/MM/yyyy HH:mm y un margen de 1 minuto"
   },
   {
     "id": "CP-HU26-03",
@@ -4120,7 +4168,8 @@
       "CP-HU27-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-27-agregar-lavadas.feature",
     "tipo": "Scenario",
@@ -4128,7 +4177,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU27\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU27\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And la combinación \"Profundo\" × \"Carro HU27\" tiene tarifa \"650.00\" y valor de pago \"200.00\"\n    And existe el usuario \"lavador_hu27\" de nombre \"Lavador HU27\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And existe el producto \"Prod HU27\" con precio \"50.00\", existencias \"50\" y exento \"no\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU27-02 @CA-2 @positivo @automatizable\n  Scenario: CP-HU27-02 El tipo de lavado por defecto es Sencillo\n    When abro \"Facturar\" desde el menú\n    Then la lista \"Tipo de lavado\" tiene seleccionado \"Sencillo\""
+    "gherkin": "  @CP-HU27-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU27-02 El tipo de lavado por defecto es Sencillo\n    When abro \"Facturar\" desde el menú\n    Then la lista \"Tipo de lavado\" tiene seleccionado \"Sencillo\""
   },
   {
     "id": "CP-HU27-03",
@@ -4233,7 +4282,8 @@
       "CP-HU27-06",
       "CA-5",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-27-agregar-lavadas.feature",
     "tipo": "Scenario Outline",
@@ -4241,7 +4291,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU27\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU27\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And la combinación \"Profundo\" × \"Carro HU27\" tiene tarifa \"650.00\" y valor de pago \"200.00\"\n    And existe el usuario \"lavador_hu27\" de nombre \"Lavador HU27\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And existe el producto \"Prod HU27\" con precio \"50.00\", existencias \"50\" y exento \"no\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU27-06 @CA-5 @positivo @automatizable\n  Scenario Outline: CP-HU27-06 El precio de la lavada se toma de la tarifa de la combinación\n    When abro \"Facturar\" desde el menú\n    And agrego la lavada \"<lavado>\" × \"Carro HU27\" con el lavador \"Lavador HU27\"\n    Then la lavada 1 muestra el precio base \"<precio>\"\n\n    Examples:\n      | lavado   | precio     |\n      | Sencillo | RD$300.00  |\n      | Profundo | RD$650.00  |"
+    "gherkin": "  @CP-HU27-06 @CA-5 @positivo @automatizable @regression\n  Scenario Outline: CP-HU27-06 El precio de la lavada se toma de la tarifa de la combinación\n    When abro \"Facturar\" desde el menú\n    And agrego la lavada \"<lavado>\" × \"Carro HU27\" con el lavador \"Lavador HU27\"\n    Then la lavada 1 muestra el precio base \"<precio>\"\n\n    Examples:\n      | lavado   | precio     |\n      | Sencillo | RD$300.00  |\n      | Profundo | RD$650.00  |"
   },
   {
     "id": "CP-HU27-07",
@@ -4372,7 +4422,8 @@
       "CP-HU28-03",
       "CA-3",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-28-agregar-productos.feature",
     "tipo": "Scenario",
@@ -4380,7 +4431,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU28-03 @CA-3 @positivo @automatizable\n  Scenario: CP-HU28-03 Una factura solo de productos no requiere lavador\n    Given existe el producto \"Solo HU28\" con precio \"75.00\", existencias \"5\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego 2 unidades del producto \"Solo HU28\"\n    And pulso \"Generar factura\"\n    Then se genera la factura\n    And el detalle muestra \"Solo HU28\" con cantidad \"2\" y lavador \"—\""
+    "gherkin": "  @CP-HU28-03 @CA-3 @positivo @automatizable @regression\n  Scenario: CP-HU28-03 Una factura solo de productos no requiere lavador\n    Given existe el producto \"Solo HU28\" con precio \"75.00\", existencias \"5\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego 2 unidades del producto \"Solo HU28\"\n    And pulso \"Generar factura\"\n    Then se genera la factura\n    And el detalle muestra \"Solo HU28\" con cantidad \"2\" y lavador \"—\""
   },
   {
     "id": "CP-HU28-04",
@@ -4424,7 +4475,8 @@
       "CP-HU28-05",
       "codigo-fuente",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-28-agregar-productos.feature",
     "tipo": "Scenario",
@@ -4432,7 +4484,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU28-05 @codigo-fuente @positivo @automatizable\n  Scenario: CP-HU28-05 Agregar dos veces el mismo producto acumula la cantidad en una línea\n    Given existe el producto \"Suma HU28\" con precio \"10.00\", existencias \"50\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego 2 unidades del producto \"Suma HU28\"\n    And agrego 3 unidades del producto \"Suma HU28\"\n    Then la factura en preparación tiene una sola línea \"Suma HU28\" con cantidad \"5\" e importe \"RD$50.00\""
+    "gherkin": "  @CP-HU28-05 @codigo-fuente @positivo @automatizable @regression\n  Scenario: CP-HU28-05 Agregar dos veces el mismo producto acumula la cantidad en una línea\n    Given existe el producto \"Suma HU28\" con precio \"10.00\", existencias \"50\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego 2 unidades del producto \"Suma HU28\"\n    And agrego 3 unidades del producto \"Suma HU28\"\n    Then la factura en preparación tiene una sola línea \"Suma HU28\" con cantidad \"5\" e importe \"RD$50.00\""
   },
   {
     "id": "CP-HU29-01",
@@ -4454,7 +4506,8 @@
       "CA-1",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-29-aplicar-itbis.feature",
     "tipo": "Scenario",
@@ -4462,7 +4515,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU29\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU29\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu29\" de nombre \"Lavador HU29\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU29-01 @CA-1 @CA-2 @positivo @automatizable\n  Scenario: CP-HU29-01 Con ITBIS activo se calcula el 18 % de cada ítem no exento y se suma al total\n    Given existe el producto \"Gravado HU29\" con precio \"150.00\", existencias \"10\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego la lavada \"Sencillo\" × \"Carro HU29\" con el lavador \"Lavador HU29\"\n    And agrego 2 unidades del producto \"Gravado HU29\"\n    And marco \"Aplicar ITBIS (18 %)\"\n    And pulso \"Actualizar totales\"\n    Then los totales son:\n      | Subtotal     | RD$600.00  |\n      | ITBIS (18 %) | RD$108.00  |\n      | Total        | RD$708.00  |\n    When pulso \"Generar factura\"\n    Then el detalle muestra el ITBIS \"RD$54.00\" en la lavada y \"RD$54.00\" en el producto, y el total \"RD$708.00\""
+    "gherkin": "  @CP-HU29-01 @CA-1 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU29-01 Con ITBIS activo se calcula el 18 % de cada ítem no exento y se suma al total\n    Given existe el producto \"Gravado HU29\" con precio \"150.00\", existencias \"10\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego la lavada \"Sencillo\" × \"Carro HU29\" con el lavador \"Lavador HU29\"\n    And agrego 2 unidades del producto \"Gravado HU29\"\n    And marco \"Aplicar ITBIS (18 %)\"\n    And pulso \"Actualizar totales\"\n    Then los totales son:\n      | Subtotal     | RD$600.00  |\n      | ITBIS (18 %) | RD$108.00  |\n      | Total        | RD$708.00  |\n    When pulso \"Generar factura\"\n    Then el detalle muestra el ITBIS \"RD$54.00\" en la lavada y \"RD$54.00\" en el producto, y el total \"RD$708.00\""
   },
   {
     "id": "CP-HU29-02",
@@ -4540,7 +4593,8 @@
       "CP-HU29-04",
       "CA-4",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-29-aplicar-itbis.feature",
     "tipo": "Scenario",
@@ -4548,7 +4602,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU29\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU29\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu29\" de nombre \"Lavador HU29\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU29-04 @CA-4 @positivo @automatizable\n  Scenario: CP-HU29-04 Con el checkbox inactivo el total es la suma de los precios base\n    Given existe el producto \"SinItbis HU29\" con precio \"150.00\", existencias \"10\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego la lavada \"Sencillo\" × \"Carro HU29\" con el lavador \"Lavador HU29\"\n    And agrego 1 unidad del producto \"SinItbis HU29\"\n    And dejo sin marcar \"Aplicar ITBIS (18 %)\"\n    And pulso \"Actualizar totales\"\n    Then los totales son:\n      | Subtotal               | RD$450.00  |\n      | ITBIS (no aplicado)    | RD$0.00    |\n      | Total                  | RD$450.00  |"
+    "gherkin": "  @CP-HU29-04 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU29-04 Con el checkbox inactivo el total es la suma de los precios base\n    Given existe el producto \"SinItbis HU29\" con precio \"150.00\", existencias \"10\" y exento \"no\"\n    When abro \"Facturar\" desde el menú\n    And agrego la lavada \"Sencillo\" × \"Carro HU29\" con el lavador \"Lavador HU29\"\n    And agrego 1 unidad del producto \"SinItbis HU29\"\n    And dejo sin marcar \"Aplicar ITBIS (18 %)\"\n    And pulso \"Actualizar totales\"\n    Then los totales son:\n      | Subtotal               | RD$450.00  |\n      | ITBIS (no aplicado)    | RD$0.00    |\n      | Total                  | RD$450.00  |"
   },
   {
     "id": "CP-HU30-01",
@@ -4568,7 +4622,8 @@
       "CP-HU30-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-30-metodo-de-pago.feature",
     "tipo": "Scenario",
@@ -4576,7 +4631,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Pago HU30\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU30-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU30-01 Hay un único método por factura y el predeterminado es Efectivo\n    When abro \"Facturar\" desde el menú\n    Then la lista \"Método de pago\" tiene seleccionado \"Efectivo\"\n    And la lista \"Método de pago\" ofrece exactamente \"Efectivo\", \"Tarjeta\" y \"Transferencia\"\n    And la lista \"Método de pago\" no permite elegir varios métodos"
+    "gherkin": "  @CP-HU30-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU30-01 Hay un único método por factura y el predeterminado es Efectivo\n    When abro \"Facturar\" desde el menú\n    Then la lista \"Método de pago\" tiene seleccionado \"Efectivo\"\n    And la lista \"Método de pago\" ofrece exactamente \"Efectivo\", \"Tarjeta\" y \"Transferencia\"\n    And la lista \"Método de pago\" no permite elegir varios métodos"
   },
   {
     "id": "CP-HU30-02",
@@ -4597,7 +4652,8 @@
       "CA-2",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-30-metodo-de-pago.feature",
     "tipo": "Scenario Outline",
@@ -4605,7 +4661,7 @@
     "ejemplos": 3,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Pago HU30\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU30-02 @CA-2 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU30-02 Con tarjeta o transferencia se registra la referencia\n    When abro \"Facturar\" desde el menú\n    And agrego 1 unidad del producto \"Pago HU30\"\n    And elijo \"<metodo>\" en \"Método de pago\"\n    And escribo \"<referencia>\" en \"Referencia\"\n    And pulso \"Generar factura\"\n    Then el detalle muestra el método de pago \"<metodo>\" y la referencia \"<mostrada>\"\n\n    Examples:\n      | metodo        | referencia | mostrada |\n      | Tarjeta       | 4321       | 4321     |\n      | Transferencia | TRX-778899 | TRX-778899 |\n      | Tarjeta       |            | —        |"
+    "gherkin": "  @CP-HU30-02 @CA-2 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU30-02 Con tarjeta o transferencia se registra la referencia\n    When abro \"Facturar\" desde el menú\n    And agrego 1 unidad del producto \"Pago HU30\"\n    And elijo \"<metodo>\" en \"Método de pago\"\n    And escribo \"<referencia>\" en \"Referencia\"\n    And pulso \"Generar factura\"\n    Then el detalle muestra el método de pago \"<metodo>\" y la referencia \"<mostrada>\"\n\n    Examples:\n      | metodo        | referencia | mostrada |\n      | Tarjeta       | 4321       | 4321     |\n      | Transferencia | TRX-778899 | TRX-778899 |\n      | Tarjeta       |            | —        |"
   },
   {
     "id": "CP-HU30-03",
@@ -4761,7 +4817,8 @@
       "CP-HU31-04",
       "CA-3",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-31-generar-la-factura.feature",
     "tipo": "Scenario",
@@ -4769,7 +4826,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU31\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU31\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu31\" de nombre \"Lavador HU31\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU31-04 @CA-3 @positivo @automatizable\n  Scenario: CP-HU31-04 Por cada producto se registra una salida vinculada y se descuentan existencias aunque queden negativas\n    Given existe el producto \"Uno HU31\" con precio \"10.00\", existencias \"5\" y exento \"no\"\n    And existe el producto \"Dos HU31\" con precio \"20.00\", existencias \"1\" y exento \"no\"\n    When genero una factura con 2 unidades del producto \"Uno HU31\" y 3 unidades del producto \"Dos HU31\"\n    Then el producto \"Uno HU31\" queda con existencias \"3\"\n    And el producto \"Dos HU31\" queda con existencias \"-2\"\n    And el historial de cada producto muestra una salida con origen \"Venta · factura <número>\" y motivo \"Venta factura <número>\""
+    "gherkin": "  @CP-HU31-04 @CA-3 @positivo @automatizable @regression\n  Scenario: CP-HU31-04 Por cada producto se registra una salida vinculada y se descuentan existencias aunque queden negativas\n    Given existe el producto \"Uno HU31\" con precio \"10.00\", existencias \"5\" y exento \"no\"\n    And existe el producto \"Dos HU31\" con precio \"20.00\", existencias \"1\" y exento \"no\"\n    When genero una factura con 2 unidades del producto \"Uno HU31\" y 3 unidades del producto \"Dos HU31\"\n    Then el producto \"Uno HU31\" queda con existencias \"3\"\n    And el producto \"Dos HU31\" queda con existencias \"-2\"\n    And el historial de cada producto muestra una salida con origen \"Venta · factura <número>\" y motivo \"Venta factura <número>\""
   },
   {
     "id": "CP-HU31-05",
@@ -4872,7 +4929,8 @@
       "CP-HU31-08",
       "codigo-fuente",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-31-generar-la-factura.feature",
     "tipo": "Scenario",
@@ -4880,7 +4938,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU31\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU31\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu31\" de nombre \"Lavador HU31\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU31-08 @codigo-fuente @positivo @automatizable\n  Scenario: CP-HU31-08 Al generar se abre el detalle con el aviso de existencias insuficientes\n    Given existe el producto \"Aviso HU31\" con precio \"10.00\", existencias \"1\" y exento \"no\"\n    When genero una factura con 3 unidades del producto \"Aviso HU31\"\n    Then veo el detalle de la factura generada\n    And veo un mensaje que empieza con \"Factura \" y contiene \"generada. Atención: «Aviso HU31»: se facturan 3 y hay 1 en existencias.\""
+    "gherkin": "  @CP-HU31-08 @codigo-fuente @positivo @automatizable @regression\n  Scenario: CP-HU31-08 Al generar se abre el detalle con el aviso de existencias insuficientes\n    Given existe el producto \"Aviso HU31\" con precio \"10.00\", existencias \"1\" y exento \"no\"\n    When genero una factura con 3 unidades del producto \"Aviso HU31\"\n    Then veo el detalle de la factura generada\n    And veo un mensaje que empieza con \"Factura \" y contiene \"generada. Atención: «Aviso HU31»: se facturan 3 y hay 1 en existencias.\""
   },
   {
     "id": "CP-HU32-01",
@@ -4990,7 +5048,8 @@
       "CA-1",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-33-consultar-facturas.feature",
     "tipo": "Scenario",
@@ -4998,7 +5057,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Lista HU33\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu33\" de nombre \"Cajero HU33\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU33-01 @CA-1 @positivo @transicion-estados @automatizable\n  Scenario: CP-HU33-01 La lista muestra número, fecha, cliente, total, método de pago y estado\n    Given existe la factura generada \"F-GEN\" para el cliente \"Gen HU33\" con 1 unidad del producto \"Lista HU33\" pagada con \"Tarjeta\"\n    And existe la factura \"F-SOL\" para el cliente \"Sol HU33\" con la cancelación solicitada por \"cajero_hu33\"\n    And existe la factura \"F-CAN\" para el cliente \"Can HU33\" cancelada por el administrador\n    And inicié sesión como \"cajero_hu33\" con contraseña \"Clave-QA-2026\"\n    When abro \"Facturas\" desde el menú\n    Then veo estas facturas con su número de 8 dígitos y la fecha:\n      | factura | cliente  | total      | pago     | estado                 |\n      | F-GEN   | Gen HU33 | RD$100.00  | Tarjeta  | Generada               |\n      | F-SOL   | Sol HU33 | RD$100.00  | Efectivo | Cancelación solicitada |\n      | F-CAN   | Can HU33 | RD$100.00  | Efectivo | Cancelada              |"
+    "gherkin": "  @CP-HU33-01 @CA-1 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU33-01 La lista muestra número, fecha, cliente, total, método de pago y estado\n    Given existe la factura generada \"F-GEN\" para el cliente \"Gen HU33\" con 1 unidad del producto \"Lista HU33\" pagada con \"Tarjeta\"\n    And existe la factura \"F-SOL\" para el cliente \"Sol HU33\" con la cancelación solicitada por \"cajero_hu33\"\n    And existe la factura \"F-CAN\" para el cliente \"Can HU33\" cancelada por el administrador\n    And inicié sesión como \"cajero_hu33\" con contraseña \"Clave-QA-2026\"\n    When abro \"Facturas\" desde el menú\n    Then veo estas facturas con su número de 8 dígitos y la fecha:\n      | factura | cliente  | total      | pago     | estado                 |\n      | F-GEN   | Gen HU33 | RD$100.00  | Tarjeta  | Generada               |\n      | F-SOL   | Sol HU33 | RD$100.00  | Efectivo | Cancelación solicitada |\n      | F-CAN   | Can HU33 | RD$100.00  | Efectivo | Cancelada              |"
   },
   {
     "id": "CP-HU33-02",
@@ -5107,7 +5166,8 @@
       "CA-4",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-34-imprimir-factura.feature",
     "tipo": "Scenario Outline",
@@ -5115,7 +5175,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And los datos del negocio tienen el logo \"logo-valido.png\", la dirección \"Calle Duarte 10, La Vega\" y el RNC \"131123456\"\n    And existe el tipo de vehículo \"Carro HU34\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU34\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu34\" de nombre \"Lavador HU34\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And existe el usuario \"cajero_hu34\" de nombre \"Cajera Impresa HU34\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And \"cajero_hu34\" generó la factura \"F-IMP\" para el cliente \"Cliente HU34\" con ITBIS, la lavada \"Sencillo\" × \"Carro HU34\" del lavador \"Lavador HU34\", pagada con \"Tarjeta\" y referencia \"4321\"",
-    "gherkin": "  @CP-HU34-01 @CA-1 @CA-3 @CA-4 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU34-01 La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal\n    Given inicié sesión como \"cajero_hu34\" con contraseña \"Clave-QA-2026\"\n    When abro la impresión de la factura \"F-IMP\" en formato \"<formato>\"\n    Then la impresión muestra el logo, \"Carwash García\", \"Calle Duarte 10, La Vega\" y \"RNC: 131123456\"\n    And muestra \"<etiqueta>\" con el número de \"F-IMP\", la fecha y hora, el cliente \"Cliente HU34\" y el cajero \"Cajera Impresa HU34\"\n    And muestra la línea \"Lavado Sencillo — Carro HU34\" con cantidad \"1\" e importe \"RD$300.00\"\n    And muestra \"Subtotal RD$300.00\", \"ITBIS (18 %) RD$54.00\" y \"TOTAL RD$354.00\"\n    And muestra el método de pago \"Tarjeta\" y la referencia \"4321\"\n    And muestra \"Montos en pesos dominicanos (RD$).\" y \"Este documento no es un comprobante fiscal.\"\n\n    Examples:\n      | formato | etiqueta    |\n      | termico | Factura     |\n      | carta   | Factura n.º |"
+    "gherkin": "  @CP-HU34-01 @CA-1 @CA-3 @CA-4 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU34-01 La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal\n    Given inicié sesión como \"cajero_hu34\" con contraseña \"Clave-QA-2026\"\n    When abro la impresión de la factura \"F-IMP\" en formato \"<formato>\"\n    Then la impresión muestra el logo, \"Carwash García\", \"Calle Duarte 10, La Vega\" y \"RNC: 131123456\"\n    And muestra \"<etiqueta>\" con el número de \"F-IMP\", la fecha y hora, el cliente \"Cliente HU34\" y el cajero \"Cajera Impresa HU34\"\n    And muestra la línea \"Lavado Sencillo — Carro HU34\" con cantidad \"1\" e importe \"RD$300.00\"\n    And muestra \"Subtotal RD$300.00\", \"ITBIS (18 %) RD$54.00\" y \"TOTAL RD$354.00\"\n    And muestra el método de pago \"Tarjeta\" y la referencia \"4321\"\n    And muestra \"Montos en pesos dominicanos (RD$).\" y \"Este documento no es un comprobante fiscal.\"\n\n    Examples:\n      | formato | etiqueta    |\n      | termico | Factura     |\n      | carta   | Factura n.º |"
   },
   {
     "id": "CP-HU34-02",
@@ -5135,7 +5195,8 @@
       "CP-HU34-02",
       "CA-2",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-34-imprimir-factura.feature",
     "tipo": "Scenario Outline",
@@ -5143,7 +5204,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And los datos del negocio tienen el logo \"logo-valido.png\", la dirección \"Calle Duarte 10, La Vega\" y el RNC \"131123456\"\n    And existe el tipo de vehículo \"Carro HU34\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU34\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu34\" de nombre \"Lavador HU34\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And existe el usuario \"cajero_hu34\" de nombre \"Cajera Impresa HU34\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And \"cajero_hu34\" generó la factura \"F-IMP\" para el cliente \"Cliente HU34\" con ITBIS, la lavada \"Sencillo\" × \"Carro HU34\" del lavador \"Lavador HU34\", pagada con \"Tarjeta\" y referencia \"4321\"",
-    "gherkin": "  @CP-HU34-02 @CA-2 @positivo @automatizable\n  Scenario Outline: CP-HU34-02 El formato de impresión corresponde a 58 mm o a carta\n    Given inicié sesión como \"cajero_hu34\" con contraseña \"Clave-QA-2026\"\n    When abro la impresión de la factura \"F-IMP\" en formato \"<formato>\"\n    Then la hoja tiene un ancho de <ancho>\n    And la regla de página de impresión es \"<pagina>\"\n    And el selector de formato marca \"<boton>\" como activo\n\n    Examples:\n      | formato | ancho  | pagina    | boton          |\n      | termico | 58mm   | 58mm auto | Térmico 58 mm  |\n      | carta   | 210mm  | letter    | Carta          |"
+    "gherkin": "  @CP-HU34-02 @CA-2 @positivo @automatizable @regression\n  Scenario Outline: CP-HU34-02 El formato de impresión corresponde a 58 mm o a carta\n    Given inicié sesión como \"cajero_hu34\" con contraseña \"Clave-QA-2026\"\n    When abro la impresión de la factura \"F-IMP\" en formato \"<formato>\"\n    Then la hoja tiene un ancho de <ancho>\n    And la regla de página de impresión es \"<pagina>\"\n    And el selector de formato marca \"<boton>\" como activo\n\n    Examples:\n      | formato | ancho  | pagina    | boton          |\n      | termico | 58mm   | 58mm auto | Térmico 58 mm  |\n      | carta   | 210mm  | letter    | Carta          |"
   },
   {
     "id": "CP-HU34-03",
@@ -5191,7 +5252,8 @@
       "CA-1",
       "positivo",
       "particion-equivalencia",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-35-reimprimir-factura.feature",
     "tipo": "Scenario Outline",
@@ -5199,7 +5261,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Reimp HU35\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe la factura generada \"F-RE\" para el cliente \"Reimp HU35\" con 1 unidad del producto \"Reimp HU35\" pagada con \"Efectivo\"",
-    "gherkin": "  @CP-HU35-01 @CA-1 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU35-01 Cajero y administrador reimprimen desde la lista de facturas\n    Given existe el usuario \"<usuario>\" de nombre \"Reimp HU35\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Facturas\" desde el menú\n    And pulso \"Imprimir\" en la fila de \"F-RE\"\n    Then se abre en una pestaña nueva la impresión de la factura \"F-RE\"\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu35_01 |\n      | Administrador | admin_hu35_01  |"
+    "gherkin": "  @CP-HU35-01 @CA-1 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU35-01 Cajero y administrador reimprimen desde la lista de facturas\n    Given existe el usuario \"<usuario>\" de nombre \"Reimp HU35\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Facturas\" desde el menú\n    And pulso \"Imprimir\" en la fila de \"F-RE\"\n    Then se abre en una pestaña nueva la impresión de la factura \"F-RE\"\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu35_01 |\n      | Administrador | admin_hu35_01  |"
   },
   {
     "id": "CP-HU35-02",
@@ -5332,7 +5394,8 @@
       "CA-2",
       "transicion-estados",
       "tabla-decision",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-36-factura-inmutable.feature",
     "tipo": "Scenario Outline",
@@ -5340,7 +5403,7 @@
     "ejemplos": 4,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Inmutable HU36\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu36\" de nombre \"Cajero HU36\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU36-03 @CA-2 @transicion-estados @tabla-decision @automatizable\n  Scenario Outline: CP-HU36-03 Transiciones de estado permitidas de una factura\n    Given existe la factura \"F-EST\" en estado \"<desde>\"\n    And inicié sesión como \"<actor>\"\n    When <accion>\n    Then la factura \"F-EST\" queda en estado \"<hasta>\"\n\n    Examples:\n      | desde                  | actor         | accion                                                   | hasta                  |\n      | Generada               | cajero_hu36   | solicito la cancelación de \"F-EST\"                       | Cancelación solicitada |\n      | Cancelación solicitada | administrador | apruebo la solicitud de \"F-EST\" con el motivo \"Error\"    | Cancelada              |\n      | Cancelación solicitada | administrador | rechazo la solicitud de \"F-EST\"                          | Generada               |\n      | Generada               | administrador | cancelo directamente \"F-EST\" con el motivo \"Error\"       | Cancelada              |"
+    "gherkin": "  @CP-HU36-03 @CA-2 @transicion-estados @tabla-decision @automatizable @regression\n  Scenario Outline: CP-HU36-03 Transiciones de estado permitidas de una factura\n    Given existe la factura \"F-EST\" en estado \"<desde>\"\n    And inicié sesión como \"<actor>\"\n    When <accion>\n    Then la factura \"F-EST\" queda en estado \"<hasta>\"\n\n    Examples:\n      | desde                  | actor         | accion                                                   | hasta                  |\n      | Generada               | cajero_hu36   | solicito la cancelación de \"F-EST\"                       | Cancelación solicitada |\n      | Cancelación solicitada | administrador | apruebo la solicitud de \"F-EST\" con el motivo \"Error\"    | Cancelada              |\n      | Cancelación solicitada | administrador | rechazo la solicitud de \"F-EST\"                          | Generada               |\n      | Generada               | administrador | cancelo directamente \"F-EST\" con el motivo \"Error\"       | Cancelada              |"
   },
   {
     "id": "CP-HU36-04",
@@ -5361,7 +5424,8 @@
       "CA-2",
       "negativo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-05-facturacion/HU-36-factura-inmutable.feature",
     "tipo": "Scenario Outline",
@@ -5369,7 +5433,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Inmutable HU36\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu36\" de nombre \"Cajero HU36\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU36-04 @CA-2 @negativo @transicion-estados @automatizable\n  Scenario Outline: CP-HU36-04 Una factura cancelada no admite más cambios de estado\n    Given existe la factura \"F-FIN\" cancelada por el administrador\n    And inicié sesión como \"<actor>\"\n    When abro el detalle de la factura \"F-FIN\"\n    Then no veo los botones \"Solicitar cancelación\" ni \"Cancelar factura\"\n    When envío directamente al servidor <accion> de \"F-FIN\"\n    Then veo el error \"Esta factura ya está cancelada.\"\n\n    Examples:\n      | actor         | accion                         |\n      | cajero_hu36   | la solicitud de cancelación    |\n      | administrador | la cancelación directa         |"
+    "gherkin": "  @CP-HU36-04 @CA-2 @negativo @transicion-estados @automatizable @regression\n  Scenario Outline: CP-HU36-04 Una factura cancelada no admite más cambios de estado\n    Given existe la factura \"F-FIN\" cancelada por el administrador\n    And inicié sesión como \"<actor>\"\n    When abro el detalle de la factura \"F-FIN\"\n    Then no veo los botones \"Solicitar cancelación\" ni \"Cancelar factura\"\n    When envío directamente al servidor <accion> de \"F-FIN\"\n    Then veo el error \"Esta factura ya está cancelada.\"\n\n    Examples:\n      | actor         | accion                         |\n      | cajero_hu36   | la solicitud de cancelación    |\n      | administrador | la cancelación directa         |"
   },
   {
     "id": "CP-HU37-01",
@@ -5392,7 +5456,8 @@
       "CA-2",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature",
     "tipo": "Scenario",
@@ -5400,7 +5465,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Sol HU37\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu37\" de nombre \"Cajero HU37\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU37-01 @CA-1 @CA-2 @positivo @transicion-estados @automatizable\n  Scenario: CP-HU37-01 La solicitud llega a la bandeja del administrador y la factura pasa a Cancelación solicitada\n    Given existe la factura generada \"F-SOL\" para el cliente \"Sol HU37\" con 1 unidad del producto \"Sol HU37\" pagada con \"Efectivo\"\n    And inicié sesión como \"cajero_hu37\" con contraseña \"Clave-QA-2026\"\n    When abro el detalle de la factura \"F-SOL\"\n    And pulso \"Solicitar cancelación\"\n    Then veo el mensaje \"Solicitud de cancelación enviada al administrador.\"\n    And el detalle muestra el estado \"Cancelación solicitada\"\n    And veo \"Solicitada por cajero_hu37\" y \"Está esperando la decisión del administrador.\"\n    When inicio sesión como administrador y abro \"Solicitudes de cancelación\" desde el menú\n    Then la lista incluye la factura \"F-SOL\" con el cliente \"Sol HU37\", total \"RD$100.00\" y solicitada por \"cajero_hu37\""
+    "gherkin": "  @CP-HU37-01 @CA-1 @CA-2 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU37-01 La solicitud llega a la bandeja del administrador y la factura pasa a Cancelación solicitada\n    Given existe la factura generada \"F-SOL\" para el cliente \"Sol HU37\" con 1 unidad del producto \"Sol HU37\" pagada con \"Efectivo\"\n    And inicié sesión como \"cajero_hu37\" con contraseña \"Clave-QA-2026\"\n    When abro el detalle de la factura \"F-SOL\"\n    And pulso \"Solicitar cancelación\"\n    Then veo el mensaje \"Solicitud de cancelación enviada al administrador.\"\n    And el detalle muestra el estado \"Cancelación solicitada\"\n    And veo \"Solicitada por cajero_hu37\" y \"Está esperando la decisión del administrador.\"\n    When inicio sesión como administrador y abro \"Solicitudes de cancelación\" desde el menú\n    Then la lista incluye la factura \"F-SOL\" con el cliente \"Sol HU37\", total \"RD$100.00\" y solicitada por \"cajero_hu37\""
   },
   {
     "id": "CP-HU37-02",
@@ -5420,7 +5485,8 @@
       "CP-HU37-02",
       "CA-3",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature",
     "tipo": "Scenario",
@@ -5428,7 +5494,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Sol HU37\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu37\" de nombre \"Cajero HU37\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU37-02 @CA-3 @transicion-estados @automatizable\n  Scenario: CP-HU37-02 Si se rechaza la solicitud la factura vuelve a Generada\n    Given existe la factura \"F-REC\" con la cancelación solicitada por \"cajero_hu37\"\n    When el administrador rechaza la solicitud de \"F-REC\"\n    And inicié sesión como \"cajero_hu37\" con contraseña \"Clave-QA-2026\"\n    And abro el detalle de la factura \"F-REC\"\n    Then el detalle muestra el estado \"Generada\"\n    And veo de nuevo el botón \"Solicitar cancelación\""
+    "gherkin": "  @CP-HU37-02 @CA-3 @transicion-estados @automatizable @regression\n  Scenario: CP-HU37-02 Si se rechaza la solicitud la factura vuelve a Generada\n    Given existe la factura \"F-REC\" con la cancelación solicitada por \"cajero_hu37\"\n    When el administrador rechaza la solicitud de \"F-REC\"\n    And inicié sesión como \"cajero_hu37\" con contraseña \"Clave-QA-2026\"\n    And abro el detalle de la factura \"F-REC\"\n    Then el detalle muestra el estado \"Generada\"\n    And veo de nuevo el botón \"Solicitar cancelación\""
   },
   {
     "id": "CP-HU37-03",
@@ -5501,7 +5567,8 @@
       "codigo-fuente",
       "negativo",
       "permisos",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-37-solicitar-cancelacion.feature",
     "tipo": "Scenario",
@@ -5509,7 +5576,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Sol HU37\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu37\" de nombre \"Cajero HU37\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU37-05 @codigo-fuente @negativo @permisos @automatizable\n  Scenario: CP-HU37-05 El administrador no solicita cancelaciones, cancela directamente\n    Given existe la factura generada \"F-ADM\" con 1 unidad del producto \"Sol HU37\"\n    And inicié sesión como administrador\n    When abro el detalle de la factura \"F-ADM\"\n    Then no veo el botón \"Solicitar cancelación\" y veo el botón \"Cancelar factura\"\n    When envío directamente al servidor la solicitud de cancelación de \"F-ADM\"\n    Then veo el error \"Solo el cajero solicita cancelaciones; el administrador cancela directamente.\""
+    "gherkin": "  @CP-HU37-05 @codigo-fuente @negativo @permisos @automatizable @regression\n  Scenario: CP-HU37-05 El administrador no solicita cancelaciones, cancela directamente\n    Given existe la factura generada \"F-ADM\" con 1 unidad del producto \"Sol HU37\"\n    And inicié sesión como administrador\n    When abro el detalle de la factura \"F-ADM\"\n    Then no veo el botón \"Solicitar cancelación\" y veo el botón \"Cancelar factura\"\n    When envío directamente al servidor la solicitud de cancelación de \"F-ADM\"\n    Then veo el error \"Solo el cajero solicita cancelaciones; el administrador cancela directamente.\""
   },
   {
     "id": "CP-HU38-01",
@@ -5558,7 +5625,8 @@
       "CA-1",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature",
     "tipo": "Scenario",
@@ -5566,7 +5634,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Res HU38\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu38\" de nombre \"Cajero HU38\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU38-02 @CA-1 @positivo @transicion-estados @automatizable\n  Scenario: CP-HU38-02 Aprobar con motivo cancela la factura\n    Given existe la factura \"F-APR\" con la cancelación solicitada por \"cajero_hu38\"\n    When abro el detalle de la factura \"F-APR\"\n    And escribo \"Cliente pagó dos veces\" en \"Motivo\"\n    And pulso \"Aprobar y cancelar\"\n    Then veo el mensaje \"Solicitud aprobada: la factura quedó cancelada.\"\n    And el detalle muestra el estado \"Cancelada\"\n    And ya no aparece en \"Solicitudes de cancelación\""
+    "gherkin": "  @CP-HU38-02 @CA-1 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU38-02 Aprobar con motivo cancela la factura\n    Given existe la factura \"F-APR\" con la cancelación solicitada por \"cajero_hu38\"\n    When abro el detalle de la factura \"F-APR\"\n    And escribo \"Cliente pagó dos veces\" en \"Motivo\"\n    And pulso \"Aprobar y cancelar\"\n    Then veo el mensaje \"Solicitud aprobada: la factura quedó cancelada.\"\n    And el detalle muestra el estado \"Cancelada\"\n    And ya no aparece en \"Solicitudes de cancelación\""
   },
   {
     "id": "CP-HU38-03",
@@ -5587,7 +5655,8 @@
       "CA-2",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature",
     "tipo": "Scenario Outline",
@@ -5595,7 +5664,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Res HU38\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu38\" de nombre \"Cajero HU38\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU38-03 @CA-2 @positivo @transicion-estados @automatizable\n  Scenario Outline: CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo\n    Given existe la factura \"<factura>\" con la cancelación solicitada por \"cajero_hu38\"\n    When abro el detalle de la factura \"<factura>\"\n    And escribo \"<motivo>\" en \"Motivo\"\n    And pulso \"Rechazar solicitud\"\n    Then veo el mensaje \"Solicitud rechazada: la factura vuelve a Generada.\"\n    And el detalle muestra el estado \"Generada\"\n\n    Examples:\n      | factura | motivo                  |\n      | F-RE1   |                         |\n      | F-RE2   | La factura es correcta  |"
+    "gherkin": "  @CP-HU38-03 @CA-2 @positivo @transicion-estados @automatizable @regression\n  Scenario Outline: CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo\n    Given existe la factura \"<factura>\" con la cancelación solicitada por \"cajero_hu38\"\n    When abro el detalle de la factura \"<factura>\"\n    And escribo \"<motivo>\" en \"Motivo\"\n    And pulso \"Rechazar solicitud\"\n    Then veo el mensaje \"Solicitud rechazada: la factura vuelve a Generada.\"\n    And el detalle muestra el estado \"Generada\"\n\n    Examples:\n      | factura | motivo                  |\n      | F-RE1   |                         |\n      | F-RE2   | La factura es correcta  |"
   },
   {
     "id": "CP-HU38-04",
@@ -5615,7 +5684,8 @@
       "CP-HU38-04",
       "CA-3",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature",
     "tipo": "Scenario",
@@ -5623,7 +5693,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Res HU38\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu38\" de nombre \"Cajero HU38\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU38-04 @CA-3 @positivo @automatizable\n  Scenario: CP-HU38-04 Se registra quién solicitó, quién resolvió, la fecha y el motivo al aprobar\n    Given existe la factura \"F-REG\" con la cancelación solicitada por \"cajero_hu38\"\n    When apruebo la solicitud de \"F-REG\" con el motivo \"Servicio no prestado\"\n    Then el bloque \"Factura cancelada\" muestra:\n      | Motivo         | Servicio no prestado                       |\n      | Solicitada por | cajero_hu38                                |\n      | Autorizada por | <usuario administrador> · <fecha y hora>   |"
+    "gherkin": "  @CP-HU38-04 @CA-3 @positivo @automatizable @regression\n  Scenario: CP-HU38-04 Se registra quién solicitó, quién resolvió, la fecha y el motivo al aprobar\n    Given existe la factura \"F-REG\" con la cancelación solicitada por \"cajero_hu38\"\n    When apruebo la solicitud de \"F-REG\" con el motivo \"Servicio no prestado\"\n    Then el bloque \"Factura cancelada\" muestra:\n      | Motivo         | Servicio no prestado                       |\n      | Solicitada por | cajero_hu38                                |\n      | Autorizada por | <usuario administrador> · <fecha y hora>   |"
   },
   {
     "id": "CP-HU38-05",
@@ -5671,7 +5741,8 @@
       "codigo-fuente",
       "concurrencia",
       "negativo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature",
     "tipo": "Scenario",
@@ -5679,7 +5750,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Res HU38\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu38\" de nombre \"Cajero HU38\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU38-06 @codigo-fuente @concurrencia @negativo @automatizable\n  Scenario: CP-HU38-06 Dos administradores resolviendo la misma solicitud: solo vale la primera\n    Given existe la factura \"F-DOBLE\" con 2 unidades del producto \"Res HU38\" y la cancelación solicitada por \"cajero_hu38\"\n    And existe un segundo administrador \"admin_hu38_b\" con la solicitud de \"F-DOBLE\" abierta en otra ventana\n    When apruebo la solicitud de \"F-DOBLE\" con el motivo \"Primera\"\n    And en la otra ventana \"admin_hu38_b\" aprueba la misma solicitud con el motivo \"Segunda\"\n    Then en la otra ventana se ve el error \"La solicitud ya fue resuelta.\" o la página recargada ya muestra la factura cancelada\n    And el historial de \"Res HU38\" tiene una sola entrada de cancelación de \"F-DOBLE\""
+    "gherkin": "  @CP-HU38-06 @codigo-fuente @concurrencia @negativo @automatizable @regression\n  Scenario: CP-HU38-06 Dos administradores resolviendo la misma solicitud: solo vale la primera\n    Given existe la factura \"F-DOBLE\" con 2 unidades del producto \"Res HU38\" y la cancelación solicitada por \"cajero_hu38\"\n    And existe un segundo administrador \"admin_hu38_b\" con la solicitud de \"F-DOBLE\" abierta en otra ventana\n    When apruebo la solicitud de \"F-DOBLE\" con el motivo \"Primera\"\n    And en la otra ventana \"admin_hu38_b\" aprueba la misma solicitud con el motivo \"Segunda\"\n    Then en la otra ventana se ve el error \"La solicitud ya fue resuelta.\" o la página recargada ya muestra la factura cancelada\n    And el historial de \"Res HU38\" tiene una sola entrada de cancelación de \"F-DOBLE\""
   },
   {
     "id": "CP-HU38-07",
@@ -5723,7 +5794,8 @@
       "CP-HU38-08",
       "permisos",
       "negativo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-38-aprobar-o-rechazar-solicitud.feature",
     "tipo": "Scenario",
@@ -5731,7 +5803,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el producto \"Res HU38\" con precio \"100.00\", existencias \"100\" y exento \"no\"\n    And existe el usuario \"cajero_hu38\" de nombre \"Cajero HU38\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU38-08 @permisos @negativo @automatizable\n  Scenario: CP-HU38-08 El cajero no ve la bandeja de solicitudes ni puede aprobar\n    Given existe la factura \"F-PERM\" con la cancelación solicitada por \"cajero_hu38\"\n    And inicié sesión como \"cajero_hu38\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Facturas/Solicitudes\"\n    Then veo la página \"Acceso denegado\"\n    When abro el detalle de la factura \"F-PERM\"\n    Then no veo los botones \"Aprobar y cancelar\" ni \"Rechazar solicitud\""
+    "gherkin": "  @CP-HU38-08 @permisos @negativo @automatizable @regression\n  Scenario: CP-HU38-08 El cajero no ve la bandeja de solicitudes ni puede aprobar\n    Given existe la factura \"F-PERM\" con la cancelación solicitada por \"cajero_hu38\"\n    And inicié sesión como \"cajero_hu38\" con contraseña \"Clave-QA-2026\"\n    When abro la dirección \"/Facturas/Solicitudes\"\n    Then veo la página \"Acceso denegado\"\n    When abro el detalle de la factura \"F-PERM\"\n    Then no veo los botones \"Aprobar y cancelar\" ni \"Rechazar solicitud\""
   },
   {
     "id": "CP-HU39-01",
@@ -5780,7 +5852,8 @@
       "CA-1",
       "positivo",
       "transicion-estados",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature",
     "tipo": "Scenario",
@@ -5788,7 +5861,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu39\" de nombre \"Cajero HU39\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU39-02 @CA-1 @positivo @transicion-estados @automatizable\n  Scenario: CP-HU39-02 Con motivo la factura se cancela sin solicitud previa\n    Given existe el producto \"ConMot HU39\" con precio \"100.00\", existencias \"10\" y exento \"no\"\n    And existe la factura generada \"F-CM\" con 1 unidad del producto \"ConMot HU39\"\n    When abro el detalle de la factura \"F-CM\"\n    And escribo \"Error de digitación\" en \"Cancelar esta factura\"\n    And pulso \"Cancelar factura\"\n    Then veo el mensaje \"Factura cancelada.\"\n    And el bloque \"Factura cancelada\" muestra el motivo \"Error de digitación\" y \"Solicitada por\" \"— (cancelación directa)\""
+    "gherkin": "  @CP-HU39-02 @CA-1 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU39-02 Con motivo la factura se cancela sin solicitud previa\n    Given existe el producto \"ConMot HU39\" con precio \"100.00\", existencias \"10\" y exento \"no\"\n    And existe la factura generada \"F-CM\" con 1 unidad del producto \"ConMot HU39\"\n    When abro el detalle de la factura \"F-CM\"\n    And escribo \"Error de digitación\" en \"Cancelar esta factura\"\n    And pulso \"Cancelar factura\"\n    Then veo el mensaje \"Factura cancelada.\"\n    And el bloque \"Factura cancelada\" muestra el motivo \"Error de digitación\" y \"Solicitada por\" \"— (cancelación directa)\""
   },
   {
     "id": "CP-HU39-03",
@@ -5809,7 +5882,8 @@
       "CA-2",
       "positivo",
       "tabla-decision",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature",
     "tipo": "Scenario Outline",
@@ -5817,7 +5891,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu39\" de nombre \"Cajero HU39\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU39-03 @CA-2 @positivo @tabla-decision @automatizable\n  Scenario Outline: CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada\n    Given existe el producto \"<producto>\" con precio \"100.00\", existencias \"10\" y exento \"no\"\n    And existe la factura generada \"F-EF\" con 4 unidades del producto \"<producto>\"\n    When la factura \"F-EF\" se cancela por <via> con el motivo \"Efectos HU39\"\n    Then el producto \"<producto>\" vuelve a tener existencias \"10\"\n    And el historial de \"<producto>\" tiene una entrada de \"+4\" con origen \"Cancelación · factura <número de F-EF>\"\n    And la factura \"F-EF\" figura como \"Cancelada\" en la lista de facturas\n\n    Examples:\n      | via                                       | producto        |\n      | cancelación directa del administrador     | Directa HU39    |\n      | solicitud de \"cajero_hu39\" aprobada       | Aprobada HU39   |"
+    "gherkin": "  @CP-HU39-03 @CA-2 @positivo @tabla-decision @automatizable @regression\n  Scenario Outline: CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada\n    Given existe el producto \"<producto>\" con precio \"100.00\", existencias \"10\" y exento \"no\"\n    And existe la factura generada \"F-EF\" con 4 unidades del producto \"<producto>\"\n    When la factura \"F-EF\" se cancela por <via> con el motivo \"Efectos HU39\"\n    Then el producto \"<producto>\" vuelve a tener existencias \"10\"\n    And el historial de \"<producto>\" tiene una entrada de \"+4\" con origen \"Cancelación · factura <número de F-EF>\"\n    And la factura \"F-EF\" figura como \"Cancelada\" en la lista de facturas\n\n    Examples:\n      | via                                       | producto        |\n      | cancelación directa del administrador     | Directa HU39    |\n      | solicitud de \"cajero_hu39\" aprobada       | Aprobada HU39   |"
   },
   {
     "id": "CP-HU39-04",
@@ -6098,7 +6172,8 @@
       "CP-HU42-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature",
     "tipo": "Scenario",
@@ -6106,7 +6181,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU42\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU42\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu42\" de nombre \"Lavador HU42\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU42-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU42-01 Se registra una entrada por cada producto y se regresan las existencias\n    Given existe el producto \"Uno HU42\" con precio \"50.00\", existencias \"10\" y exento \"no\"\n    And existe el producto \"Dos HU42\" con precio \"80.00\", existencias \"1\" y exento \"no\"\n    And existe la factura generada \"F-INV\" con 2 unidades del producto \"Uno HU42\" y 3 unidades del producto \"Dos HU42\"\n    When cancelo directamente \"F-INV\" con el motivo \"Devolución\"\n    Then el producto \"Uno HU42\" vuelve a tener existencias \"10\"\n    And el producto \"Dos HU42\" vuelve a tener existencias \"1\"\n    And cada producto tiene en su historial una entrada con origen \"Cancelación · factura <número de F-INV>\" y usuario del administrador"
+    "gherkin": "  @CP-HU42-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU42-01 Se registra una entrada por cada producto y se regresan las existencias\n    Given existe el producto \"Uno HU42\" con precio \"50.00\", existencias \"10\" y exento \"no\"\n    And existe el producto \"Dos HU42\" con precio \"80.00\", existencias \"1\" y exento \"no\"\n    And existe la factura generada \"F-INV\" con 2 unidades del producto \"Uno HU42\" y 3 unidades del producto \"Dos HU42\"\n    When cancelo directamente \"F-INV\" con el motivo \"Devolución\"\n    Then el producto \"Uno HU42\" vuelve a tener existencias \"10\"\n    And el producto \"Dos HU42\" vuelve a tener existencias \"1\"\n    And cada producto tiene en su historial una entrada con origen \"Cancelación · factura <número de F-INV>\" y usuario del administrador"
   },
   {
     "id": "CP-HU42-02",
@@ -6211,7 +6286,8 @@
       "CP-HU42-05",
       "CA-5",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-06-cancelacion-de-facturas/HU-42-efectos-de-la-cancelacion.feature",
     "tipo": "Scenario",
@@ -6219,7 +6295,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el tipo de vehículo \"Carro HU42\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Carro HU42\" tiene tarifa \"300.00\" y valor de pago \"100.00\"\n    And existe el usuario \"lavador_hu42\" de nombre \"Lavador HU42\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como administrador",
-    "gherkin": "  @CP-HU42-05 @CA-5 @positivo @automatizable\n  Scenario: CP-HU42-05 La factura cancelada se conserva con estado, motivo, solicitante y autorizador\n    Given existe el producto \"Conserva HU42\" con precio \"50.00\", existencias \"10\" y exento \"no\"\n    And existe el usuario \"cajero_hu42\" de nombre \"Cajero HU42\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And existe la factura \"F-CON\" con 1 unidad del producto \"Conserva HU42\" y la cancelación solicitada por \"cajero_hu42\"\n    When apruebo la solicitud de \"F-CON\" con el motivo \"Duplicada\"\n    Then la lista de facturas muestra \"F-CON\" con su mismo número y el estado \"Cancelada\"\n    And el detalle de \"F-CON\" muestra el motivo \"Duplicada\", \"Solicitada por\" \"cajero_hu42\" y \"Autorizada por\" el administrador\n    And la impresión de \"F-CON\" muestra \"FACTURA CANCELADA\"\n    And la siguiente factura generada no reutiliza el número de \"F-CON\""
+    "gherkin": "  @CP-HU42-05 @CA-5 @positivo @automatizable @regression\n  Scenario: CP-HU42-05 La factura cancelada se conserva con estado, motivo, solicitante y autorizador\n    Given existe el producto \"Conserva HU42\" con precio \"50.00\", existencias \"10\" y exento \"no\"\n    And existe el usuario \"cajero_hu42\" de nombre \"Cajero HU42\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And existe la factura \"F-CON\" con 1 unidad del producto \"Conserva HU42\" y la cancelación solicitada por \"cajero_hu42\"\n    When apruebo la solicitud de \"F-CON\" con el motivo \"Duplicada\"\n    Then la lista de facturas muestra \"F-CON\" con su mismo número y el estado \"Cancelada\"\n    And el detalle de \"F-CON\" muestra el motivo \"Duplicada\", \"Solicitada por\" \"cajero_hu42\" y \"Autorizada por\" el administrador\n    And la impresión de \"F-CON\" muestra \"FACTURA CANCELADA\"\n    And la siguiente factura generada no reutiliza el número de \"F-CON\""
   },
   {
     "id": "CP-HU42-06",
@@ -6294,7 +6370,8 @@
       "pendiente-ui",
       "CP-HU43-01",
       "CA-1",
-      "positivo"
+      "positivo",
+      "regression"
     ],
     "archivo": "features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature",
     "tipo": "Scenario",
@@ -6302,7 +6379,7 @@
     "ejemplos": 0,
     "estado": "pendiente-ui",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu43\" de nombre \"Cajero HU43\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu43\" con contraseña \"Clave-QA-2026\"",
-    "gherkin": "  @CP-HU43-01 @CA-1 @positivo\n  Scenario: CP-HU43-01 El cierre de caja es un módulo separado de Facturación\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra la opción del módulo \"Cierre de caja\" separada de \"Facturar\"\n    And al abrir \"Cierre de caja\" no se muestra el formulario de facturación"
+    "gherkin": "  @CP-HU43-01 @CA-1 @positivo @regression\n  Scenario: CP-HU43-01 El cierre de caja es un módulo separado de Facturación\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra la opción del módulo \"Cierre de caja\" separada de \"Facturar\"\n    And al abrir \"Cierre de caja\" no se muestra el formulario de facturación"
   },
   {
     "id": "CP-HU43-02",
@@ -7295,7 +7372,8 @@
       "CP-HU51-01",
       "CA-1",
       "positivo",
-      "automatizable"
+      "automatizable",
+      "regression"
     ],
     "archivo": "features/EP-08-solicitudes-y-notificaciones/HU-51-bandeja-de-solicitudes.feature",
     "tipo": "Scenario",
@@ -7303,7 +7381,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU51-01 @CA-1 @positivo @automatizable\n  Scenario: CP-HU51-01 La bandeja lista las solicitudes de cancelación con fecha, solicitante y detalle\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu51\" de nombre \"Cajero HU51\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And existe la factura \"F-BAN\" para el cliente \"Bandeja HU51\" de RD$100.00 con la cancelación solicitada por \"cajero_hu51\"\n    And inicié sesión como administrador\n    When abro \"Solicitudes de cancelación\" desde el menú\n    Then la fila de \"F-BAN\" muestra el cliente \"Bandeja HU51\", el total \"RD$100.00\", \"cajero_hu51\" y la fecha de la solicitud\n    And la fila ofrece \"Revisar\", que abre el detalle de \"F-BAN\""
+    "gherkin": "  @CP-HU51-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU51-01 La bandeja lista las solicitudes de cancelación con fecha, solicitante y detalle\n    Given la caja está abierta con fondo inicial \"1000.00\"\n    And existe el usuario \"cajero_hu51\" de nombre \"Cajero HU51\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And existe la factura \"F-BAN\" para el cliente \"Bandeja HU51\" de RD$100.00 con la cancelación solicitada por \"cajero_hu51\"\n    And inicié sesión como administrador\n    When abro \"Solicitudes de cancelación\" desde el menú\n    Then la fila de \"F-BAN\" muestra el cliente \"Bandeja HU51\", el total \"RD$100.00\", \"cajero_hu51\" y la fecha de la solicitud\n    And la fila ofrece \"Revisar\", que abre el detalle de \"F-BAN\""
   },
   {
     "id": "CP-HU51-02",
@@ -7611,7 +7689,8 @@
       "CP-HU54-01",
       "CA-1",
       "negativo",
-      "permisos"
+      "permisos",
+      "regression"
     ],
     "archivo": "features/EP-09-pago-a-lavadores/HU-54-seleccionar-lavador-y-periodo.feature",
     "tipo": "Scenario Outline",
@@ -7619,7 +7698,7 @@
     "ejemplos": 3,
     "estado": "pendiente-ui",
     "antecedentes": null,
-    "gherkin": "  @CP-HU54-01 @CA-1 @negativo @permisos\n  Scenario Outline: CP-HU54-01 El módulo de pago a lavadores es exclusivo del administrador\n    Given inicié sesión con una cuenta de rol \"<rol>\"\n    When intento abrir el módulo de pago a lavadores por el menú y por su dirección\n    Then <resultado>\n\n    Examples:\n      | rol           | resultado                                             |\n      | Administrador | veo el módulo de pago a lavadores                     |\n      | Cajero        | no veo la opción en el menú y la dirección me da \"Acceso denegado\" |\n      | Lavador       | no veo la opción en el menú y la dirección me da \"Acceso denegado\" |"
+    "gherkin": "  @CP-HU54-01 @CA-1 @negativo @permisos @regression\n  Scenario Outline: CP-HU54-01 El módulo de pago a lavadores es exclusivo del administrador\n    Given inicié sesión con una cuenta de rol \"<rol>\"\n    When intento abrir el módulo de pago a lavadores por el menú y por su dirección\n    Then <resultado>\n\n    Examples:\n      | rol           | resultado                                             |\n      | Administrador | veo el módulo de pago a lavadores                     |\n      | Cajero        | no veo la opción en el menú y la dirección me da \"Acceso denegado\" |\n      | Lavador       | no veo la opción en el menú y la dirección me da \"Acceso denegado\" |"
   },
   {
     "id": "CP-HU54-02",
@@ -8885,7 +8964,8 @@
       "pendiente-ui",
       "CP-HU66-04",
       "permisos",
-      "negativo"
+      "negativo",
+      "regression"
     ],
     "archivo": "features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature",
     "tipo": "Scenario Outline",
@@ -8893,7 +8973,7 @@
     "ejemplos": 2,
     "estado": "pendiente-ui",
     "antecedentes": null,
-    "gherkin": "  @CP-HU66-04 @permisos @negativo\n  Scenario Outline: CP-HU66-04 Solo el administrador cambia la visibilidad de montos\n    Given inicié sesión con una cuenta de rol \"<rol>\"\n    When intento abrir la configuración de visibilidad de montos\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol     |\n      | Cajero  |\n      | Lavador |"
+    "gherkin": "  @CP-HU66-04 @permisos @negativo @regression\n  Scenario Outline: CP-HU66-04 Solo el administrador cambia la visibilidad de montos\n    Given inicié sesión con una cuenta de rol \"<rol>\"\n    When intento abrir la configuración de visibilidad de montos\n    Then veo la página \"Acceso denegado\"\n\n    Examples:\n      | rol     |\n      | Cajero  |\n      | Lavador |"
   },
   {
     "id": "CP-HU67-01",
@@ -9228,7 +9308,8 @@
       "CA-1",
       "negativo",
       "permisos",
-      "pendiente-ui"
+      "pendiente-ui",
+      "regression"
     ],
     "archivo": "features/EP-11-auditoria/HU-70-consultar-bitacora.feature",
     "tipo": "Scenario Outline",
@@ -9236,7 +9317,7 @@
     "ejemplos": 3,
     "estado": "pendiente-ui",
     "antecedentes": null,
-    "gherkin": "  @CP-HU70-01 @CA-1 @negativo @permisos @pendiente-ui\n  Scenario Outline: CP-HU70-01 Solo el administrador puede consultar la bitácora\n    Given inicié sesión con una cuenta de rol \"<rol>\"\n    When intento abrir la bitácora por el menú y por su dirección\n    Then <resultado>\n\n    Examples:\n      | rol           | resultado                                                        |\n      | Administrador | veo la bitácora                                                  |\n      | Cajero        | no veo la opción y la dirección me da \"Acceso denegado\"          |\n      | Lavador       | no veo la opción y la dirección me da \"Acceso denegado\"          |"
+    "gherkin": "  @CP-HU70-01 @CA-1 @negativo @permisos @pendiente-ui @regression\n  Scenario Outline: CP-HU70-01 Solo el administrador puede consultar la bitácora\n    Given inicié sesión con una cuenta de rol \"<rol>\"\n    When intento abrir la bitácora por el menú y por su dirección\n    Then <resultado>\n\n    Examples:\n      | rol           | resultado                                                        |\n      | Administrador | veo la bitácora                                                  |\n      | Cajero        | no veo la opción y la dirección me da \"Acceso denegado\"          |\n      | Lavador       | no veo la opción y la dirección me da \"Acceso denegado\"          |"
   },
   {
     "id": "CP-HU70-02",

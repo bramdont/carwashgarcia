@@ -97,7 +97,8 @@ Given(/^otro cajero tiene una solicitud de cancelación pendiente$/, async ({ ad
 });
 Then(/^no ve la solicitud del otro cajero$/, async ({ page, ctx }) => {
   await expect(page.getByRole('row').filter({ hasText: ctx.datos.numeroOtro })).toHaveCount(0);
-  await expect(page.getByText('Aún no ha solicitado cancelaciones ni enviado cierres de caja.')).toBeVisible();
+  // Con la base compartida el cajero puede tener solicitudes propias: la lista está vacía (mensaje) o solo trae filas de datos suyos.
+  await expect(page.getByText('Aún no ha solicitado cancelaciones ni enviado cierres de caja.').or(page.getByRole('row').nth(1))).toBeVisible();
 });
 
 // ---- HU-51-01 (bandeja de cancelaciones) ----

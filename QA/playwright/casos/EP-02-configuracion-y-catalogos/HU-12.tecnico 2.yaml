@@ -1,0 +1,137 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-12-modificar-tarifa.feature
+historia: SCRUM-192
+casos:
+  CP-HU12-01:
+    estado: automatizable
+    cubre: HU-12 (SCRUM-192) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Pickup HU12" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Pickup HU12)
+      - paso: And la combinación "Sencillo" × "Pickup HU12" tiene tarifa "300.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Pickup HU12, 300.00)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And escribo "350.00" en la tarifa de "Sencillo × Pickup HU12"
+        acciones:
+          - llenar L(tarifas.campo, campo=Tarifa, lavado=Sencillo, vehiculo=Pickup HU12) = 350.00
+      - paso: And pulso "Guardar" en esa celda
+        acciones:
+          - clic L(tarifas.campo.boton, …celda anterior)
+      - paso: Then veo el mensaje "Tarifa guardada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Tarifa guardada.)
+      - paso: And el campo de tarifa de "Sencillo × Pickup HU12" contiene "350.00"
+        verificar: el campo de tarifa de "Sencillo × Pickup HU12" contiene "350.00"
+        locators_sugeridos:
+          - tarifas
+  CP-HU12-02:
+    estado: automatizable
+    cubre: HU-12 (SCRUM-192) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Cajero HU12" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Cajero HU12)
+      - paso: And la combinación "Sencillo" × "Cajero HU12" tiene tarifa "300.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Cajero HU12, 300.00)
+      - paso: And existe el usuario "cajero_hu12_02" de nombre "Intento HU12" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu12_02, Intento HU12, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu12_02" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu12_02, Clave-QA-2026)
+      - paso: When envío directamente al servidor la modificación de la tarifa a "999.00" para "Sencillo × Cajero HU12"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la modificación de la tarifa a "999.00" para "Sencillo × Cajero HU12"); comprobar la respuesta
+      - paso: Then veo el error "Solo el administrador puede realizar esta operación."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Solo el administrador puede realizar esta operación.)
+      - paso: And la tarifa de "Sencillo × Cajero HU12" sigue en "RD$300.00"
+        verificar: la tarifa de "Sencillo × Cajero HU12" sigue en "RD$300.00"
+        locators_sugeridos:
+          - tarifas
+  CP-HU12-03:
+    estado: automatizable
+    cubre: HU-12 (SCRUM-192) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Congela HU12" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Congela HU12)
+      - paso: And la combinación "Sencillo" × "Congela HU12" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Congela HU12, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Congela HU12, 100.00)
+      - paso: And existe el usuario "lavador_hu12_03" de nombre "Lavador HU12" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu12_03, Lavador HU12, Lavador, Clave-QA-2026)
+      - paso: And existe la factura generada "F-ANTES" con la lavada "Sencillo" × "Congela HU12" del lavador "Lavador HU12"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - macro agregar_lavada(Sencillo, Congela HU12, Lavador HU12)
+          - macro generar_factura(F-ANTES)
+      - paso: When el administrador cambia la tarifa de "Sencillo × Congela HU12" a "400.00"
+        verificar: el administrador cambia la tarifa de "Sencillo × Congela HU12" a "400.00"
+        locators_sugeridos:
+          - tarifas
+      - paso: And se genera la factura "F-DESPUES" con la lavada "Sencillo" × "Congela HU12" del lavador "Lavador HU12"
+        verificar: se genera la factura "F-DESPUES" con la lavada "Sencillo" × "Congela HU12" del lavador "Lavador HU12"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: Then el detalle de la factura "F-ANTES" muestra el precio base "RD$300.00"
+        verificar: el detalle de la factura "F-ANTES" muestra el precio base "RD$300.00"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el detalle de la factura "F-DESPUES" muestra el precio base "RD$400.00"
+        verificar: el detalle de la factura "F-DESPUES" muestra el precio base "RD$400.00"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU12-04:
+    estado: automatizable
+    cubre: HU-12 (SCRUM-192) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el tipo de vehículo "Bita HU12" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Bita HU12)
+      - paso: And la combinación "Sencillo" × "Bita HU12" tiene tarifa "300.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Bita HU12, 300.00)
+      - paso: When el administrador cambia la tarifa de "Sencillo × Bita HU12" a "325.50"
+        verificar: el administrador cambia la tarifa de "Sencillo × Bita HU12" a "325.50"
+        locators_sugeridos:
+          - tarifas
+      - paso: Then la bitácora tiene un registro "Tarifa.Modificar" de la entidad "Tarifa"
+        verificar: la bitácora tiene un registro "Tarifa.Modificar" de la entidad "Tarifa"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - tarifas
+      - paso: And el valor anterior contiene "tarifa":300.00 y el valor nuevo contiene "tarifa":325.50
+        verificar: el valor anterior contiene "tarifa":300.00 y el valor nuevo contiene "tarifa":325.50
+        locators_sugeridos:
+          - tarifas

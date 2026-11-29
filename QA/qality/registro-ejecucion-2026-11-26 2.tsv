@@ -1,0 +1,143 @@
+clave	caso	local	release	jira	estado_a_poner_en_QAlity	nota
+SCRUM-386	CP-HU05-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-393	CP-HU06-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-486	CP-HU24-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-542	CP-HU37-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-543	CP-HU37-02	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-544	CP-HU37-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-545	CP-HU37-04	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-546	CP-HU37-05	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-547	CP-HU38-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-548	CP-HU38-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-549	CP-HU38-03	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-550	CP-HU38-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-551	CP-HU38-05	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-552	CP-HU38-06	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-553	CP-HU38-07	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-554	CP-HU38-08	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-555	CP-HU39-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-556	CP-HU39-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-557	CP-HU39-03	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-558	CP-HU39-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-559	CP-HU40-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-560	CP-HU40-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-561	CP-HU40-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-562	CP-HU40-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-563	CP-HU41-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-564	CP-HU41-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-565	CP-HU41-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-566	CP-HU41-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-567	CP-HU42-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-568	CP-HU42-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-569	CP-HU42-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-570	CP-HU42-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-571	CP-HU42-05	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-572	CP-HU42-06	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-573	CP-HU42-07	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-574	CP-HU43-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-575	CP-HU43-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-576	CP-HU43-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-577	CP-HU43-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-578	CP-HU43-05	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-579	CP-HU43-06	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-580	CP-HU44-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-581	CP-HU44-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-582	CP-HU44-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-583	CP-HU44-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-584	CP-HU45-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-585	CP-HU45-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-586	CP-HU45-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-587	CP-HU45-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-588	CP-HU45-05	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-589	CP-HU46-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-590	CP-HU46-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-591	CP-HU46-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-592	CP-HU46-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-593	CP-HU47-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-594	CP-HU47-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-595	CP-HU47-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-596	CP-HU47-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-597	CP-HU47-05	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-598	CP-HU47-06	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-599	CP-HU48-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-600	CP-HU48-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-601	CP-HU48-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-602	CP-HU48-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-603	CP-HU49-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-604	CP-HU49-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-605	CP-HU49-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-606	CP-HU50-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-607	CP-HU50-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-608	CP-HU50-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-609	CP-HU51-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-610	CP-HU51-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-611	CP-HU51-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-612	CP-HU51-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-613	CP-HU52-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-614	CP-HU52-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-615	CP-HU52-03	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-616	CP-HU52-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-617	CP-HU53-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-618	CP-HU53-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-619	CP-HU53-03	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-620	CP-HU54-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-621	CP-HU54-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-622	CP-HU54-03	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-623	CP-HU54-04	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-624	CP-HU54-05	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-625	CP-HU55-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-626	CP-HU55-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-627	CP-HU55-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-628	CP-HU55-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-629	CP-HU55-05	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-630	CP-HU56-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-631	CP-HU56-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-632	CP-HU56-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-633	CP-HU57-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-634	CP-HU57-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-635	CP-HU57-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-636	CP-HU57-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-637	CP-HU57-05	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-638	CP-HU58-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-639	CP-HU58-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-640	CP-HU58-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-641	CP-HU59-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-642	CP-HU59-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-643	CP-HU59-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-644	CP-HU59-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-645	CP-HU60-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-646	CP-HU60-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-647	CP-HU60-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-648	CP-HU60-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-649	CP-HU61-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-650	CP-HU61-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-651	CP-HU61-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-652	CP-HU62-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-653	CP-HU62-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-654	CP-HU62-03	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-655	CP-HU62-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-656	CP-HU63-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-657	CP-HU63-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-658	CP-HU64-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-659	CP-HU64-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-660	CP-HU65-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-661	CP-HU65-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-662	CP-HU66-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-663	CP-HU66-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-664	CP-HU66-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-665	CP-HU66-04	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-666	CP-HU67-01	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-667	CP-HU67-02	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-668	CP-HU67-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-669	CP-HU67-04	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-670	CP-HU68-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-671	CP-HU68-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-672	CP-HU68-03	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-673	CP-HU68-04	failed	passed	Por hacer	Failed	Falla en local: ver informe; defecto de la app (CP-HU68-04: un guardado sin cambios genera registro Producto.Modificar)
+SCRUM-674	CP-HU69-01	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-675	CP-HU69-02	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta
+SCRUM-676	CP-HU69-03	passed	skipped	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira; release no ejecutable (requiere base local)
+SCRUM-677	CP-HU70-01	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-678	CP-HU70-02	parcial	parcial	Por hacer	Passed parcial	Algunos ejemplos corrieron y otros se omitieron por falta de pasos
+SCRUM-679	CP-HU70-03	passed	passed	Finalizado	Passed	Evidencia (capturas) en el comentario de Jira
+SCRUM-680	CP-HU70-04	skipped	skipped	Por hacer	No ejecutado	Sin pasos automatizados o requiere interfaz aun no cubierta

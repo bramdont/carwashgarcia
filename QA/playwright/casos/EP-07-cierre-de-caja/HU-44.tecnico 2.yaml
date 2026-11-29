@@ -1,0 +1,64 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-44-conteo-fisico-y-diferencia.feature
+historia: SCRUM-229
+casos:
+  CP-HU44-01:
+    estado: pendiente-ui
+    cubre: HU-44 (SCRUM-229) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And la apertura tiene facturas en efectivo por RD$500.00 y con tarjeta por RD$300.00
+      - paso: And inicié sesión como cajero y abrí "Cierre de caja"
+      - paso: When escribo "<conteo>" en el conteo físico
+      - paso: Then la diferencia es "<diferencia>" y se indica como "<tipo>"
+  CP-HU44-02:
+    estado: pendiente-ui
+    cubre: HU-44 (SCRUM-229) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And la apertura tiene facturas en efectivo por RD$500.00 y con tarjeta por RD$300.00
+      - paso: And inicié sesión como cajero y abrí "Cierre de caja"
+      - paso: When escribo "<conteo>" en el conteo físico
+      - paso: And dejo el comentario vacío
+      - paso: And envío el cierre
+      - paso: Then el sistema pide el comentario que justifique la diferencia
+      - paso: And el cierre no se envía
+  CP-HU44-03:
+    estado: pendiente-ui
+    cubre: HU-44 (SCRUM-229) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And la apertura tiene facturas en efectivo por RD$500.00 y con tarjeta por RD$300.00
+      - paso: And inicié sesión como cajero y abrí "Cierre de caja"
+      - paso: When escribo "1500.00" en el conteo físico
+      - paso: And dejo el comentario vacío
+      - paso: And envío el cierre
+      - paso: Then el cierre queda "Pendiente de aprobación"
+  CP-HU44-04:
+    estado: pendiente-ui
+    cubre: HU-44 (SCRUM-229) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And la apertura tiene facturas en efectivo por RD$500.00 y con tarjeta por RD$300.00
+      - paso: And inicié sesión como cajero y abrí "Cierre de caja"
+      - paso: When escribo "1500.00" en el conteo físico
+      - paso: Then la diferencia es "RD$0.00"
+      - paso: And los RD$300.00 de tarjeta no forman parte del efectivo esperado ni de la diferencia
