@@ -4,7 +4,7 @@ Feature: HU-01 Iniciar sesión con usuario y contraseña
   para acceder a las opciones que corresponden a mi rol.
   Historia SCRUM-180 · Épica SCRUM-179 (EP-01) · Estado en Jira: Finalizado
 
-  @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable
+  @CP-HU01-01 @CA-1 @positivo @particion-equivalencia @automatizable @regression
   Scenario Outline: CP-HU01-01 Iniciar sesión con credenciales válidas abre el portal del rol
     Given existe el usuario "<usuario>" de nombre "<nombre>" con rol "<rol>" y contraseña "Clave-QA-2026"
     When inicio sesión con usuario "<usuario>" y contraseña "Clave-QA-2026"
@@ -31,7 +31,7 @@ Feature: HU-01 Iniciar sesión con usuario y contraseña
       | usuario inexistente    | no_existe_hu01   | Clave-QA-2026  |
       | ambos incorrectos      | no_existe_hu01   | Clave-Erronea1 |
 
-  @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable
+  @CP-HU01-03 @CA-3 @negativo @transicion-estados @automatizable @regression
   Scenario: CP-HU01-03 Una cuenta inactiva no puede iniciar sesión aunque la contraseña sea correcta
     Given existe el usuario "cajero_hu01_03" de nombre "Ciro HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
     And la cuenta "cajero_hu01_03" está inactiva
@@ -39,7 +39,7 @@ Feature: HU-01 Iniciar sesión con usuario y contraseña
     Then sigo en la página de inicio de sesión
     And veo la alerta "Usuario o contraseña incorrectos."
 
-  @CP-HU01-04 @CA-4 @valores-limite @transicion-estados @automatizable
+  @CP-HU01-04 @CA-4 @valores-limite @transicion-estados @automatizable @regression
   Scenario Outline: CP-HU01-04 La cuenta se bloquea al llegar a 10 intentos fallidos
     Given existe el usuario "<usuario>" de nombre "Bea HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
     And el parámetro de configuración "Login.MaxIntentos" vale "10"
@@ -91,7 +91,7 @@ Feature: HU-01 Iniciar sesión con usuario y contraseña
     And los hashes de contraseña de las dos cuentas son distintos
     And inicio sesión con usuario "cajero_hu01_8a" y contraseña "Clave-QA-2026" y veo la página "Panel del cajero"
 
-  @CP-HU01-09 @codigo-fuente @positivo @particion-equivalencia @automatizable
+  @CP-HU01-09 @codigo-fuente @positivo @particion-equivalencia @automatizable @regression
   Scenario: CP-HU01-09 El usuario se acepta sin distinguir mayúsculas ni espacios alrededor
     Given existe el usuario "cajero_hu01_09" de nombre "Mayus HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
     When inicio sesión con usuario "  CAJERO_HU01_09 " y contraseña "Clave-QA-2026"
@@ -104,7 +104,7 @@ Feature: HU-01 Iniciar sesión con usuario y contraseña
     When inicio sesión con usuario "cajero_hu01_10" y contraseña "Clave-Erronea1"
     Then veo la alerta "Usuario o contraseña incorrectos."
 
-  @CP-HU01-11 @codigo-fuente @positivo @automatizable
+  @CP-HU01-11 @codigo-fuente @positivo @automatizable @regression
   Scenario: CP-HU01-11 Tras iniciar sesión se vuelve a la página pedida sin sesión
     Given existe el usuario "cajero_hu01_11" de nombre "Ret HU01" con rol "Cajero" y contraseña "Clave-QA-2026"
     And no tengo una sesión iniciada

@@ -1,0 +1,144 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-86-modo-claro-y-oscuro-del-dashboard.feature
+historia: SCRUM-710
+casos:
+  CP-HU86-01:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given el portal está en modo claro
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then el único control para cambiar de tema en la página es el botón del portal con "data-cambiar-tema"
+      - paso: When pulso el botón de cambiar tema del portal
+      - paso: Then el elemento <html> tiene la clase "dark"
+      - paso: And el dashboard se ve en modo oscuro
+  CP-HU86-02:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given el portal está en modo claro
+      - paso: And inicié sesión como administrador
+      - paso: And elegí el periodo "Últimos 7 días" del dashboard
+      - paso: When anoto los textos y valores de DSH-01 a DSH-10
+      - paso: And pulso el botón de cambiar tema del portal
+      - paso: Then el periodo seleccionado sigue siendo "Últimos 7 días"
+      - paso: And DSH-01 a DSH-10 muestran exactamente los textos y valores anotados
+      - paso: And la página no se volvió a cargar
+  CP-HU86-03:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given el portal está en modo <modo>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then el elemento <html> <clase> la clase "dark"
+      - paso: And el fondo de las tarjetas DSH-01 a DSH-10 y el color de sus textos son los valores de los tokens de tema.css del modo <modo>
+      - paso: And el fondo de las tarjetas es igual al de las tarjetas de la página "Facturas" en el mismo modo
+  CP-HU86-04:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given el portal está en modo claro
+      - paso: And inicié sesión como administrador
+      - paso: 'And los colores de las series de DSH-07, DSH-08 y DSH-09 pertenecen a la paleta "#1474B8, #2BB5AE, #E0962F"'
+      - paso: When pulso el botón de cambiar tema del portal
+      - paso: 'Then los colores de las series de DSH-07, DSH-08 y DSH-09 pertenecen a la paleta "#3987E5, #1AA39A, #C98500"'
+      - paso: And la página no se volvió a cargar
+      - paso: When pulso el botón de cambiar tema del portal
+      - paso: 'Then los colores de las series de DSH-07, DSH-08 y DSH-09 pertenecen a la paleta "#1474B8, #2BB5AE, #E0962F"'
+  CP-HU86-05:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given existen cierres de caja "Pendiente" enviado hace 25 horas con diferencia "-150.00", "Aprobado" con diferencia "50.00" y "Rechazado"
+      - paso: And el portal está en modo <modo>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-10 muestra los textos "Pendiente", "Aprobado", "Rechazado", "Faltante", "Sobrante" y "Atrasado"
+  CP-HU86-06:
+    estado: manual
+    cubre: HU-86 (SCRUM-710) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given existen cierres de caja "Pendiente" atrasado con faltante, "Aprobado" con sobrante y "Rechazado"
+      - paso: And inicié sesión como administrador
+      - paso: When reviso el dashboard con una herramienta de contraste WCAG 2.1 en modo claro y luego en modo oscuro
+      - paso: Then cada texto del dashboard (tarjetas, etiquetas HOY / 7 DÍAS / 30 DÍAS / AHORA, ejes, leyendas, tabla y estados) tiene un contraste de 4.5:1 o más sobre su fondo
+      - paso: And se registra en la ejecución la herramienta usada y el menor contraste medido en cada modo
+  CP-HU86-07:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-7
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given el portal está en modo claro
+      - paso: And inicié sesión como administrador
+      - paso: And pulsé el botón de cambiar tema del portal
+      - paso: When <accion>
+      - paso: Then el dashboard se ve en modo oscuro
+      - paso: And el navegador guarda "oscuro" en localStorage con la clave "tema"
+  CP-HU86-08:
+    estado: pendiente-ui
+    cubre: HU-86 (SCRUM-710) CA-7
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy en Efectivo, Tarjeta y Transferencia con lavadas de dos lavadores
+      - paso: Given el navegador no tiene la clave "tema" en localStorage
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Facturas" desde el menú y anoto su modo
+      - paso: And abro "Panel de administración" desde el menú
+      - paso: Then el dashboard se ve en el mismo modo que "Facturas"

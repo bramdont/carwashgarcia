@@ -1,0 +1,212 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-29-aplicar-itbis.feature
+historia: SCRUM-212
+casos:
+  CP-HU29-01:
+    estado: automatizable
+    cubre: HU-29 (SCRUM-212) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU29" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU29)
+      - paso: And la combinación "Sencillo" × "Carro HU29" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU29, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU29, 100.00)
+      - paso: And existe el usuario "lavador_hu29" de nombre "Lavador HU29" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu29, Lavador HU29, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Gravado HU29" con precio "150.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Gravado HU29, 150.00, 10, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego la lavada "Sencillo" × "Carro HU29" con el lavador "Lavador HU29"
+        acciones:
+          - macro agregar_lavada(Sencillo, Carro HU29, Lavador HU29)
+      - paso: And agrego 2 unidades del producto "Gravado HU29"
+        acciones:
+          - macro agregar_producto(Gravado HU29, 2)
+      - paso: And marco "Aplicar ITBIS (18 %)"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Aplicar ITBIS (18 %)')
+      - paso: And pulso "Actualizar totales"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Actualizar totales' })   # si no es botón: getByRole('link')"
+      - paso: "Then los totales son:"
+        verificar: "los totales son:"
+        locators_sugeridos:
+          - facturar
+      - paso: When pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then el detalle muestra el ITBIS "RD$54.00" en la lavada y "RD$54.00" en el producto, y el total "RD$708.00"
+        verificar: el detalle muestra el ITBIS "RD$54.00" en la lavada y "RD$54.00" en el producto, y el total "RD$708.00"
+        locators_sugeridos:
+          - almacen
+          - facturar
+          - facturas (detalle.*)
+  CP-HU29-02:
+    estado: automatizable
+    cubre: HU-29 (SCRUM-212) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU29" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU29)
+      - paso: And la combinación "Sencillo" × "Carro HU29" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU29, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU29, 100.00)
+      - paso: And existe el usuario "lavador_hu29" de nombre "Lavador HU29" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu29, Lavador HU29, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Redondeo A HU29" con precio "10.03", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Redondeo A HU29, 10.03, 10, no)
+      - paso: And existe el producto "Redondeo B HU29" con precio "10.03", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Redondeo B HU29, 10.03, 10, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego 1 unidad del producto "Redondeo A HU29"
+        acciones:
+          - macro agregar_producto(Redondeo A HU29, 1)
+      - paso: And agrego 1 unidad del producto "Redondeo B HU29"
+        acciones:
+          - macro agregar_producto(Redondeo B HU29, 1)
+      - paso: And marco "Aplicar ITBIS (18 %)"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Aplicar ITBIS (18 %)')
+      - paso: And pulso "Actualizar totales"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Actualizar totales' })   # si no es botón: getByRole('link')"
+      - paso: "Then los totales son:"
+        verificar: "los totales son:"
+        locators_sugeridos:
+          - facturar
+  CP-HU29-03:
+    estado: automatizable
+    cubre: HU-29 (SCRUM-212) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU29" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU29)
+      - paso: And la combinación "Sencillo" × "Carro HU29" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU29, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU29, 100.00)
+      - paso: And existe el usuario "lavador_hu29" de nombre "Lavador HU29" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu29, Lavador HU29, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el tipo de lavado "Exento HU29" exento de ITBIS
+        acciones:
+          - "macro crear_tipo(lavado, Exento HU29)   # marcar L(tipos.crear.exento) si es exento"
+      - paso: And la combinación "Exento HU29" × "Carro HU29" tiene tarifa "200.00" y valor de pago "80.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Exento HU29, Carro HU29, 200.00)
+          - macro registrar_combinacion(ValorPago, Exento HU29, Carro HU29, 80.00)
+      - paso: And existe el producto "ProdExento HU29" con precio "100.00", existencias "10" y exento "sí"
+        acciones:
+          - macro crear_producto(ProdExento HU29, 100.00, 10, sí)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego <item>
+        verificar: agrego <item>
+        locators_sugeridos: []
+      - paso: And marco "Aplicar ITBIS (18 %)"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Aplicar ITBIS (18 %)')
+      - paso: And pulso "Actualizar totales"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Actualizar totales' })   # si no es botón: getByRole('link')"
+      - paso: Then el ITBIS total es "RD$0.00"
+        verificar: el ITBIS total es "RD$0.00"
+        locators_sugeridos:
+          - facturar
+      - paso: And la línea muestra la marca "Exento"
+        verificar: la línea muestra la marca "Exento"
+        locators_sugeridos: []
+  CP-HU29-04:
+    estado: automatizable
+    cubre: HU-29 (SCRUM-212) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU29" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU29)
+      - paso: And la combinación "Sencillo" × "Carro HU29" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU29, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU29, 100.00)
+      - paso: And existe el usuario "lavador_hu29" de nombre "Lavador HU29" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu29, Lavador HU29, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "SinItbis HU29" con precio "150.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(SinItbis HU29, 150.00, 10, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego la lavada "Sencillo" × "Carro HU29" con el lavador "Lavador HU29"
+        acciones:
+          - macro agregar_lavada(Sencillo, Carro HU29, Lavador HU29)
+      - paso: And agrego 1 unidad del producto "SinItbis HU29"
+        acciones:
+          - macro agregar_producto(SinItbis HU29, 1)
+      - paso: And dejo sin marcar "Aplicar ITBIS (18 %)"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Aplicar ITBIS (18 %)')
+      - paso: And pulso "Actualizar totales"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Actualizar totales' })   # si no es botón: getByRole('link')"
+      - paso: "Then los totales son:"
+        verificar: "los totales son:"
+        locators_sugeridos:
+          - facturar

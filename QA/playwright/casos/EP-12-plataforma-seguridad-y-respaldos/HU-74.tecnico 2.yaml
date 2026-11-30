@@ -1,0 +1,25 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-12-plataforma-seguridad-y-respaldos/HU-74-procedimiento-de-restauracion.feature
+historia: SCRUM-264
+casos:
+  CP-HU74-01:
+    estado: manual
+    cubre: HU-74 (SCRUM-264) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When reviso la documentación de operación
+      - paso: Then hay un procedimiento de restauración paso a paso, con requisitos y verificación final
+  CP-HU74-02:
+    estado: manual
+    cubre: HU-74 (SCRUM-264) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given pasó un año desde la última prueba de restauración
+      - paso: When el técnico sigue el procedimiento en un servidor de prueba
+      - paso: Then la restauración termina bien y queda una constancia con fecha, respaldo usado y resultado

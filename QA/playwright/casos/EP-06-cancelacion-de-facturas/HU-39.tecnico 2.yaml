@@ -1,0 +1,163 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-06-cancelacion-de-facturas/HU-39-cancelar-directamente.feature
+historia: SCRUM-223
+casos:
+  CP-HU39-01:
+    estado: automatizable
+    cubre: HU-39 (SCRUM-223) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu39" de nombre "Cajero HU39" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu39, Cajero HU39, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "SinMot HU39" con precio "100.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(SinMot HU39, 100.00, 10, no)
+      - paso: And existe la factura generada "F-SM" con 1 unidad del producto "SinMot HU39"
+        acciones:
+          - macro factura_productos(F-SM, SinMot HU39, 1)
+      - paso: When abro el detalle de la factura "F-SM"
+        acciones:
+          - ir /Facturas/Detalle/${F-SM.id}
+      - paso: And pulso "Cancelar factura" sin escribir el motivo
+        verificar: pulso "Cancelar factura" sin escribir el motivo
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: Then veo el error "El motivo de la cancelación es obligatorio."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=El motivo de la cancelación es obligatorio.)
+      - paso: And el detalle sigue mostrando el estado "Generada"
+        acciones:
+          - esperar L(detalle.dato, etiqueta=Estado) toHaveText Generada
+  CP-HU39-02:
+    estado: automatizable
+    cubre: HU-39 (SCRUM-223) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu39" de nombre "Cajero HU39" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu39, Cajero HU39, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "ConMot HU39" con precio "100.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(ConMot HU39, 100.00, 10, no)
+      - paso: And existe la factura generada "F-CM" con 1 unidad del producto "ConMot HU39"
+        acciones:
+          - macro factura_productos(F-CM, ConMot HU39, 1)
+      - paso: When abro el detalle de la factura "F-CM"
+        acciones:
+          - ir /Facturas/Detalle/${F-CM.id}
+      - paso: And escribo "Error de digitación" en "Cancelar esta factura"
+        acciones:
+          - llenar L(detalle.motivo_cancelar) = Error de digitación
+      - paso: And pulso "Cancelar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Cancelar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Factura cancelada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Factura cancelada.)
+      - paso: And el bloque "Factura cancelada" muestra el motivo "Error de digitación" y "Solicitada por" "— (cancelación directa)"
+        verificar: el bloque "Factura cancelada" muestra el motivo "Error de digitación" y "Solicitada por" "— (cancelación directa)"
+        locators_sugeridos:
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+  CP-HU39-03:
+    estado: automatizable
+    cubre: HU-39 (SCRUM-223) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu39" de nombre "Cajero HU39" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu39, Cajero HU39, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "<producto>" con precio "100.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(<producto>, 100.00, 10, no)
+      - paso: And existe la factura generada "F-EF" con 4 unidades del producto "<producto>"
+        acciones:
+          - macro factura_productos(F-EF, <producto>, 4)
+      - paso: When la factura "F-EF" se cancela por <via> con el motivo "Efectos HU39"
+        verificar: la factura "F-EF" se cancela por <via> con el motivo "Efectos HU39"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: Then el producto "<producto>" vuelve a tener existencias "10"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=<producto>) toHaveText 10
+      - paso: And el historial de "<producto>" tiene una entrada de "+4" con origen "Cancelación · factura <número de F-EF>"
+        verificar: el historial de "<producto>" tiene una entrada de "+4" con origen "Cancelación · factura <número de F-EF>"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+      - paso: And la factura "F-EF" figura como "Cancelada" en la lista de facturas
+        verificar: la factura "F-EF" figura como "Cancelada" en la lista de facturas
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU39-04:
+    estado: automatizable
+    cubre: HU-39 (SCRUM-223) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu39" de nombre "Cajero HU39" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu39, Cajero HU39, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Pend HU39" con precio "100.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Pend HU39, 100.00, 10, no)
+      - paso: And existe la factura "F-PEN" con 1 unidad del producto "Pend HU39" y la cancelación solicitada por "cajero_hu39"
+        verificar: existe la factura "F-PEN" con 1 unidad del producto "Pend HU39" y la cancelación solicitada por "cajero_hu39"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+      - paso: When abro el detalle de la factura "F-PEN"
+        acciones:
+          - ir /Facturas/Detalle/${F-PEN.id}
+      - paso: Then veo los botones "Aprobar y cancelar" y "Rechazar solicitud" y no el botón "Cancelar factura"
+        verificar: veo los botones "Aprobar y cancelar" y "Rechazar solicitud" y no el botón "Cancelar factura"
+        locators_sugeridos:
+          - facturas (detalle.*, solicitudes.*)
+          - facturas (detalle.*)
+      - paso: When envío directamente al servidor la cancelación directa de "F-PEN" con el motivo "Atajo"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la cancelación directa de "F-PEN" con el motivo "Atajo"); comprobar la respuesta
+      - paso: 'Then veo el error "Esta factura tiene una solicitud de cancelación pendiente: apruébela o recházela."'
+        acciones:
+          - "esperar_visible L(mensaje.error, texto=Esta factura tiene una solicitud de cancelación pendiente: apruébela o recházela.)"

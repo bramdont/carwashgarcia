@@ -15,7 +15,7 @@ Feature: HU-34 Imprimir factura en formato térmico o carta
     And existe el usuario "cajero_hu34" de nombre "Cajera Impresa HU34" con rol "Cajero" y contraseña "Clave-QA-2026"
     And "cajero_hu34" generó la factura "F-IMP" para el cliente "Cliente HU34" con ITBIS, la lavada "Sencillo" × "Carro HU34" del lavador "Lavador HU34", pagada con "Tarjeta" y referencia "4321"
 
-  @CP-HU34-01 @CA-1 @CA-3 @CA-4 @positivo @particion-equivalencia @automatizable
+  @CP-HU34-01 @CA-1 @CA-3 @CA-4 @positivo @particion-equivalencia @automatizable @regression
   Scenario Outline: CP-HU34-01 La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal
     Given inicié sesión como "cajero_hu34" con contraseña "Clave-QA-2026"
     When abro la impresión de la factura "F-IMP" en formato "<formato>"
@@ -31,7 +31,7 @@ Feature: HU-34 Imprimir factura en formato térmico o carta
       | termico | Factura     |
       | carta   | Factura n.º |
 
-  @CP-HU34-02 @CA-2 @positivo @automatizable
+  @CP-HU34-02 @CA-2 @positivo @automatizable @regression
   Scenario Outline: CP-HU34-02 El formato de impresión corresponde a 58 mm o a carta
     Given inicié sesión como "cajero_hu34" con contraseña "Clave-QA-2026"
     When abro la impresión de la factura "F-IMP" en formato "<formato>"

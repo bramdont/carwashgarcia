@@ -27,7 +27,7 @@ Feature: HU-27 Agregar lavadas a la factura
       | 1       |
       | 3       |
 
-  @CP-HU27-02 @CA-2 @positivo @automatizable
+  @CP-HU27-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU27-02 El tipo de lavado por defecto es Sencillo
     When abro "Facturar" desde el menú
     Then la lista "Tipo de lavado" tiene seleccionado "Sencillo"
@@ -67,7 +67,7 @@ Feature: HU-27 Agregar lavadas a la factura
     Then la lista "Lavador" ofrece a "Lavador HU27"
     And la lista "Lavador" no ofrece a "Inactivo HU27" ni a "Cajero HU27"
 
-  @CP-HU27-06 @CA-5 @positivo @automatizable
+  @CP-HU27-06 @CA-5 @positivo @automatizable @regression
   Scenario Outline: CP-HU27-06 El precio de la lavada se toma de la tarifa de la combinación
     When abro "Facturar" desde el menú
     And agrego la lavada "<lavado>" × "Carro HU27" con el lavador "Lavador HU27"

@@ -1,0 +1,189 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-16-datos-del-negocio.feature
+historia: SCRUM-196
+casos:
+  CP-HU16-01:
+    estado: automatizable
+    cubre: HU-16 (SCRUM-196) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Datos del negocio" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Datos del negocio)
+      - paso: And escribo "Av. Primera 1, Santo Domingo" en "Dirección" y pulso "Guardar"
+        verificar: escribo "Av. Primera 1, Santo Domingo" en "Dirección" y pulso "Guardar"
+        locators_sugeridos: []
+      - paso: And escribo "Av. Segunda 2, Santo Domingo" en "Dirección" y pulso "Guardar"
+        verificar: escribo "Av. Segunda 2, Santo Domingo" en "Dirección" y pulso "Guardar"
+        locators_sugeridos: []
+      - paso: Then veo el mensaje "Datos del negocio guardados."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Datos del negocio guardados.)
+      - paso: And el campo "Dirección" contiene "Av. Segunda 2, Santo Domingo"
+        verificar: el campo "Dirección" contiene "Av. Segunda 2, Santo Domingo"
+        locators_sugeridos: []
+      - paso: And la tabla de datos del negocio tiene un solo registro
+        verificar: la tabla de datos del negocio tiene un solo registro
+        locators_sugeridos:
+          - negocio
+  CP-HU16-02:
+    estado: automatizable
+    cubre: HU-16 (SCRUM-196) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Ambientador HU16" con precio "150.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Ambientador HU16, 150.00, 10, no)
+      - paso: When abro "Datos del negocio" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Datos del negocio)
+      - paso: And subo el archivo de logo "logo-valido.png" de 50 KB
+        verificar: subo el archivo de logo "logo-valido.png" de 50 KB
+        locators_sugeridos:
+          - negocio
+      - paso: And escribo "Calle Duarte 10, La Vega" en "Dirección"
+        acciones:
+          - "llenar page.getByLabel('Dirección') = Calle Duarte 10, La Vega   # «3 espacios» = tres espacios"
+      - paso: And escribo "131-12345-6" en "RNC"
+        acciones:
+          - "llenar page.getByLabel('RNC') = 131-12345-6   # «3 espacios» = tres espacios"
+      - paso: And pulso "Guardar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Datos del negocio guardados."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Datos del negocio guardados.)
+      - paso: And se muestra la imagen "Logo actual"
+        verificar: se muestra la imagen "Logo actual"
+        locators_sugeridos:
+          - negocio
+      - paso: And el campo "RNC" contiene "131123456"
+        verificar: el campo "RNC" contiene "131123456"
+        locators_sugeridos:
+          - negocio
+      - paso: When genero una factura con 1 unidad del producto "Ambientador HU16"
+        acciones:
+          - ir /Facturar
+          - macro agregar_producto(Ambientador HU16, 1)
+          - macro generar_factura(F-generada)
+      - paso: And abro la impresión de esa factura
+        verificar: abro la impresión de esa factura
+        locators_sugeridos:
+          - impresion
+          - facturas (detalle.*)
+      - paso: 'Then la impresión muestra el logo, la dirección "Calle Duarte 10, La Vega" y "RNC: 131123456"'
+        verificar: 'la impresión muestra el logo, la dirección "Calle Duarte 10, La Vega" y "RNC: 131123456"'
+        locators_sugeridos:
+          - impresion
+          - negocio
+  CP-HU16-03:
+    estado: automatizable
+    cubre: HU-16 (SCRUM-196) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Datos del negocio" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Datos del negocio)
+      - paso: And subo el archivo de logo "<archivo>"
+        verificar: subo el archivo de logo "<archivo>"
+        locators_sugeridos:
+          - negocio
+      - paso: And pulso "Guardar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU16-04:
+    estado: automatizable
+    cubre: HU-16 (SCRUM-196) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Datos del negocio" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Datos del negocio)
+      - paso: And escribo "<rnc>" en "RNC"
+        acciones:
+          - "llenar page.getByLabel('RNC') = <rnc>   # «3 espacios» = tres espacios"
+      - paso: And pulso "Guardar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU16-05:
+    estado: automatizable
+    cubre: HU-16 (SCRUM-196) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Datos del negocio" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Datos del negocio)
+      - paso: And escribo "Calle Bitacora 5" en "Dirección" y pulso "Guardar"
+        verificar: escribo "Calle Bitacora 5" en "Dirección" y pulso "Guardar"
+        locators_sugeridos: []
+      - paso: Then la bitácora tiene un registro "Negocio.Editar" cuyo valor nuevo contiene "Calle Bitacora 5"
+        verificar: la bitácora tiene un registro "Negocio.Editar" cuyo valor nuevo contiene "Calle Bitacora 5"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - negocio
+  CP-HU16-06:
+    estado: automatizable
+    cubre: HU-16 (SCRUM-196) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu16_06" de nombre "Caja HU16" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu16_06, Caja HU16, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu16_06" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu16_06, Clave-QA-2026)
+      - paso: When abro la dirección "/Catalogos/Negocio"
+        acciones:
+          - ir /Catalogos/Negocio
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)

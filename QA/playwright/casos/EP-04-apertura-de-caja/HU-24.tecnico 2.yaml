@@ -1,0 +1,174 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-04-apertura-de-caja/HU-24-abrir-la-caja.feature
+historia: SCRUM-206
+casos:
+  CP-HU24-01:
+    estado: automatizable
+    cubre: HU-24 (SCRUM-206) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existe el usuario "<usuario>" de nombre "Abre HU24" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Abre HU24, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro "Caja" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Caja)
+      - paso: And escribo "2500.00" en "Fondo inicial (RD$)"
+        acciones:
+          - llenar L(caja.fondo) = 2500.00
+      - paso: And pulso "Abrir caja"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Abrir caja' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Caja abierta. Ya se puede facturar."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Caja abierta. Ya se puede facturar.)
+      - paso: And la tarjeta "Caja abierta" muestra "Abierta por" "<usuario>", "Fondo inicial" "RD$2,500.00" y la fecha y hora actuales
+        verificar: la tarjeta "Caja abierta" muestra "Abierta por" "<usuario>", "Fondo inicial" "RD$2,500.00" y la fecha y hora actuales
+        locators_sugeridos:
+          - caja
+          - portal
+          - usuarios
+  CP-HU24-02:
+    estado: automatizable
+    cubre: HU-24 (SCRUM-206) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 7 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Caja" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Caja)
+      - paso: And escribo "<fondo>" en "Fondo inicial (RD$)"
+        acciones:
+          - llenar L(caja.fondo) = <fondo>
+      - paso: And pulso "Abrir caja"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Abrir caja' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU24-03:
+    estado: automatizable
+    cubre: HU-24 (SCRUM-206) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el usuario "cajero_hu24_03" de nombre "Segunda HU24" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu24_03, Segunda HU24, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu24_03" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu24_03, Clave-QA-2026)
+      - paso: When abro "Caja" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Caja)
+      - paso: Then veo la tarjeta "Caja abierta" y no el formulario para abrirla
+        verificar: veo la tarjeta "Caja abierta" y no el formulario para abrirla
+        locators_sugeridos:
+          - caja
+          - portal
+      - paso: When envío directamente al servidor la apertura de caja con fondo "500.00"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la apertura de caja con fondo "500.00"); comprobar la respuesta
+      - paso: Then veo un error que empieza con "Ya hay una caja abierta por"
+        verificar: veo un error que empieza con "Ya hay una caja abierta por"
+        locators_sugeridos:
+          - caja
+          - portal
+      - paso: And termina con "No se puede abrir otra hasta que se envíe su cierre."
+        verificar: termina con "No se puede abrir otra hasta que se envíe su cierre."
+        locators_sugeridos: []
+      - paso: And sigue habiendo una sola apertura abierta
+        verificar: sigue habiendo una sola apertura abierta
+        locators_sugeridos:
+          - caja
+          - portal
+  CP-HU24-04:
+    estado: pendiente-ui
+    cubre: HU-24 (SCRUM-206) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And el cajero envió el cierre de esa apertura
+      - paso: When abro "Caja" desde el menú
+      - paso: Then veo el formulario para abrir la caja
+      - paso: And puedo abrir una nueva apertura con fondo inicial "800.00"
+  CP-HU24-05:
+    estado: automatizable
+    cubre: HU-24 (SCRUM-206) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existe el usuario "cajero_hu24_05" de nombre "Bita HU24" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu24_05, Bita HU24, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu24_05" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu24_05, Clave-QA-2026)
+      - paso: When abro la caja con fondo inicial "1500.00"
+        verificar: abro la caja con fondo inicial "1500.00"
+        locators_sugeridos:
+          - caja
+          - portal
+      - paso: Then la bitácora tiene un registro "Caja.Abrir" de la entidad "Caja" hecho por "cajero_hu24_05"
+        verificar: la bitácora tiene un registro "Caja.Abrir" de la entidad "Caja" hecho por "cajero_hu24_05"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - caja
+          - portal
+      - paso: And el valor nuevo contiene "fondoInicial":1500.00
+        verificar: el valor nuevo contiene "fondoInicial":1500.00
+        locators_sugeridos:
+          - caja
+          - portal
+  CP-HU24-06:
+    estado: automatizable
+    cubre: HU-24 (SCRUM-206) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el usuario "lavador_hu24_06" de nombre "Lavador HU24" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu24_06, Lavador HU24, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como "lavador_hu24_06" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(lavador_hu24_06, Clave-QA-2026)
+      - paso: When abro la dirección "/Caja"
+        acciones:
+          - ir /Caja
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)

@@ -12,7 +12,7 @@ Feature: HU-42 Aplicar los efectos de la cancelación
     And existe el usuario "lavador_hu42" de nombre "Lavador HU42" con rol "Lavador" y contraseña "Clave-QA-2026"
     And inicié sesión como administrador
 
-  @CP-HU42-01 @CA-1 @positivo @automatizable
+  @CP-HU42-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU42-01 Se registra una entrada por cada producto y se regresan las existencias
     Given existe el producto "Uno HU42" con precio "50.00", existencias "10" y exento "no"
     And existe el producto "Dos HU42" con precio "80.00", existencias "1" y exento "no"
@@ -42,7 +42,7 @@ Feature: HU-42 Aplicar los efectos de la cancelación
     Then el historial de "lavador_hu42" en su portal no muestra la lavada de "F-OCU"
     And la consulta del administrador de las lavadas de "Lavador HU42" muestra la lavada cancelada con el motivo "Oculta"
 
-  @CP-HU42-05 @CA-5 @positivo @automatizable
+  @CP-HU42-05 @CA-5 @positivo @automatizable @regression
   Scenario: CP-HU42-05 La factura cancelada se conserva con estado, motivo, solicitante y autorizador
     Given existe el producto "Conserva HU42" con precio "50.00", existencias "10" y exento "no"
     And existe el usuario "cajero_hu42" de nombre "Cajero HU42" con rol "Cajero" y contraseña "Clave-QA-2026"

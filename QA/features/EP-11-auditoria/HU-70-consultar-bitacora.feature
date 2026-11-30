@@ -5,7 +5,7 @@ Feature: HU-70 Consultar la bitácora de auditoría
   Nota: la pantalla de consulta no existe aún (@pendiente-ui); CP-HU70-04 prueba la regla de solo inserción
   con las pruebas del proyecto.
 
-  @CP-HU70-01 @CA-1 @negativo @permisos @pendiente-ui
+  @CP-HU70-01 @CA-1 @negativo @permisos @pendiente-ui @regression
   Scenario Outline: CP-HU70-01 Solo el administrador puede consultar la bitácora
     Given inicié sesión con una cuenta de rol "<rol>"
     When intento abrir la bitácora por el menú y por su dirección

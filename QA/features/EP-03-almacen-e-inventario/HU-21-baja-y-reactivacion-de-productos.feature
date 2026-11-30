@@ -25,7 +25,7 @@ Feature: HU-21 Dar de baja y reactivar productos
     Then el detalle de la factura "F-HU21" sigue mostrando "Historico HU21"
     And el historial de "Historico HU21" sigue mostrando la salida de la venta de "F-HU21"
 
-  @CP-HU21-03 @CA-3 @positivo @transicion-estados @automatizable
+  @CP-HU21-03 @CA-3 @positivo @transicion-estados @automatizable @regression
   Scenario: CP-HU21-03 La baja es reversible
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el producto "Vuelve HU21" dado de baja
@@ -36,7 +36,7 @@ Feature: HU-21 Dar de baja y reactivar productos
     And la fila "Vuelve HU21" muestra el estado "Activo"
     And la lista "Producto" de Facturar ofrece "Vuelve HU21"
 
-  @CP-HU21-04 @CA-4 @negativo @permisos @automatizable
+  @CP-HU21-04 @CA-4 @negativo @permisos @automatizable @regression
   Scenario: CP-HU21-04 El cajero no puede dar de baja ni reactivar productos
     Given existe el producto "Caj HU21" con precio "60.00", existencias "4" y exento "no"
     And existe el usuario "cajero_hu21_04" de nombre "Caja HU21" con rol "Cajero" y contraseña "Clave-QA-2026"

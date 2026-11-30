@@ -1,0 +1,36 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-12-plataforma-seguridad-y-respaldos/HU-73-copia-a-disco-externo.feature
+historia: SCRUM-263
+casos:
+  CP-HU73-01:
+    estado: manual
+    cubre: HU-73 (SCRUM-263) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given el disco externo está conectado
+      - paso: When se genera un respaldo nuevo y corre el script
+      - paso: Then el disco externo tiene una copia idéntica del respaldo nuevo
+  CP-HU73-02:
+    estado: manual
+    cubre: HU-73 (SCRUM-263) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: Given el disco externo está desconectado
+      - paso: When corre el script
+      - paso: Then el registro del script anota la copia fallida con la fecha y el motivo
+  CP-HU73-03:
+    estado: manual
+    cubre: HU-73 (SCRUM-263) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When reviso la documentación del script
+      - paso: Then explica cómo instalarlo, programarlo, dónde deja su registro y cómo comprobar las copias

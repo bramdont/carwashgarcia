@@ -17,7 +17,7 @@ Feature: HU-39 Cancelar una factura directamente
     Then veo el error "El motivo de la cancelación es obligatorio."
     And el detalle sigue mostrando el estado "Generada"
 
-  @CP-HU39-02 @CA-1 @positivo @transicion-estados @automatizable
+  @CP-HU39-02 @CA-1 @positivo @transicion-estados @automatizable @regression
   Scenario: CP-HU39-02 Con motivo la factura se cancela sin solicitud previa
     Given existe el producto "ConMot HU39" con precio "100.00", existencias "10" y exento "no"
     And existe la factura generada "F-CM" con 1 unidad del producto "ConMot HU39"
@@ -27,7 +27,7 @@ Feature: HU-39 Cancelar una factura directamente
     Then veo el mensaje "Factura cancelada."
     And el bloque "Factura cancelada" muestra el motivo "Error de digitación" y "Solicitada por" "— (cancelación directa)"
 
-  @CP-HU39-03 @CA-2 @positivo @tabla-decision @automatizable
+  @CP-HU39-03 @CA-2 @positivo @tabla-decision @automatizable @regression
   Scenario Outline: CP-HU39-03 La cancelación directa tiene los mismos efectos que una aprobada
     Given existe el producto "<producto>" con precio "100.00", existencias "10" y exento "no"
     And existe la factura generada "F-EF" con 4 unidades del producto "<producto>"

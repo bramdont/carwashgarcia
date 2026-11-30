@@ -1,0 +1,109 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-04-apertura-de-caja/HU-25-impedir-facturar-sin-caja.feature
+historia: SCRUM-207
+casos:
+  CP-HU25-01:
+    estado: automatizable
+    cubre: HU-25 (SCRUM-207) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And existe el usuario "<usuario>" de nombre "SinCaja HU25" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, SinCaja HU25, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: Then el panel muestra el aviso "No hay una caja abierta. Abra la caja para poder facturar."
+        verificar: el panel muestra el aviso "No hay una caja abierta. Abra la caja para poder facturar."
+        locators_sugeridos:
+          - caja
+          - portal
+          - facturas (detalle.*)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then veo el título "La caja está cerrada" con el texto "No hay una caja abierta. Abra la caja para poder facturar."
+        verificar: veo el título "La caja está cerrada" con el texto "No hay una caja abierta. Abra la caja para poder facturar."
+        locators_sugeridos:
+          - caja
+          - portal
+          - facturas (detalle.*)
+      - paso: And veo el enlace "Abrir caja" que lleva a la página "Caja"
+        verificar: veo el enlace "Abrir caja" que lleva a la página "Caja"
+        locators_sugeridos:
+          - caja
+          - portal
+      - paso: And no se muestra el botón "Generar factura"
+        verificar: no se muestra el botón "Generar factura"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU25-02:
+    estado: automatizable
+    cubre: HU-25 (SCRUM-207) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00" y conozco su número de apertura
+        verificar: la caja está abierta con fondo inicial "1000.00" y conozco su número de apertura
+        locators_sugeridos:
+          - caja
+          - portal
+      - paso: And existe el producto "Apertura HU25" con precio "50.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Apertura HU25, 50.00, 5, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When genero una factura con 1 unidad del producto "Apertura HU25"
+        acciones:
+          - ir /Facturar
+          - macro agregar_producto(Apertura HU25, 1)
+          - macro generar_factura(F-generada)
+      - paso: Then el detalle de la factura dice "apertura de caja n.º <número de la apertura vigente>"
+        verificar: el detalle de la factura dice "apertura de caja n.º <número de la apertura vigente>"
+        locators_sugeridos:
+          - caja
+          - portal
+          - facturas (detalle.*)
+  CP-HU25-03:
+    estado: automatizable
+    cubre: HU-25 (SCRUM-207) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00" y conozco su número de apertura
+        verificar: la caja está abierta con fondo inicial "1000.00" y conozco su número de apertura
+        locators_sugeridos:
+          - caja
+          - portal
+      - paso: And existe el producto "Misma HU25" con precio "50.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Misma HU25, 50.00, 10, no)
+      - paso: And existe el usuario "cajero_hu25_03" de nombre "Caja HU25" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu25_03, Caja HU25, Cajero, Clave-QA-2026)
+      - paso: When el administrador genera una factura con 1 unidad del producto "Misma HU25"
+        verificar: el administrador genera una factura con 1 unidad del producto "Misma HU25"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: And el cajero "cajero_hu25_03" genera una factura con 1 unidad del producto "Misma HU25"
+        verificar: el cajero "cajero_hu25_03" genera una factura con 1 unidad del producto "Misma HU25"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: Then las dos facturas dicen "apertura de caja n.º <número de la apertura vigente>"
+        verificar: las dos facturas dicen "apertura de caja n.º <número de la apertura vigente>"
+        locators_sugeridos:
+          - caja
+          - portal
+          - facturas (detalle.*)

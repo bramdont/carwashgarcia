@@ -10,7 +10,7 @@ Feature: HU-43 Ver resumen del cierre de la apertura
     And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
 
-  @CP-HU43-01 @CA-1 @positivo
+  @CP-HU43-01 @CA-1 @positivo @regression
   Scenario: CP-HU43-01 El cierre de caja es un módulo separado de Facturación
     When pulso el botón "Abrir menú"
     Then el menú muestra la opción del módulo "Cierre de caja" separada de "Facturar"

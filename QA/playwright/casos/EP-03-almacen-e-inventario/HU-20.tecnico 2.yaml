@@ -1,0 +1,124 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-03-almacen-e-inventario/HU-20-modificar-precio-y-exencion.feature
+historia: SCRUM-201
+casos:
+  CP-HU20-01:
+    estado: automatizable
+    cubre: HU-20 (SCRUM-201) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el producto "Pulidor HU20" con precio "300.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Pulidor HU20, 300.00, 5, no)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la edición del producto "Pulidor HU20"
+        acciones:
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Pulidor HU20, rol=link, accion=Editar)
+      - paso: And escribo "320.00" en "Precio base"
+        acciones:
+          - llenar L(producto.precio) = 320.00
+      - paso: And marco la casilla "Exento de ITBIS"
+        acciones:
+          - marcar|desmarcar page.getByLabel('Exento de ITBIS')
+      - paso: And pulso "Guardar"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Cambios guardados en «Pulidor HU20». Solo afectan a las facturas nuevas."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cambios guardados en «Pulidor HU20». Solo afectan a las facturas nuevas.)
+      - paso: And la fila "Pulidor HU20" muestra precio "RD$320.00" e ITBIS "Exento"
+        verificar: la fila "Pulidor HU20" muestra precio "RD$320.00" e ITBIS "Exento"
+        locators_sugeridos:
+          - facturar
+  CP-HU20-02:
+    estado: automatizable
+    cubre: HU-20 (SCRUM-201) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el producto "Caj HU20" con precio "300.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Caj HU20, 300.00, 5, no)
+      - paso: And existe el usuario "cajero_hu20_02" de nombre "Caja HU20" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu20_02, Caja HU20, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu20_02" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu20_02, Clave-QA-2026)
+      - paso: When abro "Almacén" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Almacén)
+      - paso: Then la fila "Caj HU20" no ofrece la acción "Editar"
+        verificar: la fila "Caj HU20" no ofrece la acción "Editar"
+        locators_sugeridos: []
+      - paso: When abro directamente la edición del producto "Caj HU20"
+        verificar: abro directamente la edición del producto "Caj HU20"
+        locators_sugeridos:
+          - almacen
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)
+  CP-HU20-03:
+    estado: automatizable
+    cubre: HU-20 (SCRUM-201) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Congelado HU20" con precio "100.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Congelado HU20, 100.00, 10, no)
+      - paso: And existe la factura generada "F-ANTES" con 1 unidad del producto "Congelado HU20"
+        acciones:
+          - macro factura_productos(F-ANTES, Congelado HU20, 1)
+      - paso: When el administrador cambia el precio de "Congelado HU20" a "130.00" y lo marca exento
+        verificar: el administrador cambia el precio de "Congelado HU20" a "130.00" y lo marca exento
+        locators_sugeridos: []
+      - paso: And se genera la factura "F-DESPUES" con 1 unidad del producto "Congelado HU20" y el ITBIS aplicado
+        verificar: se genera la factura "F-DESPUES" con 1 unidad del producto "Congelado HU20" y el ITBIS aplicado
+        locators_sugeridos:
+          - almacen
+          - facturar
+          - facturas (detalle.*)
+      - paso: Then el detalle de la factura "F-ANTES" muestra "Congelado HU20" con precio base "RD$100.00" y sin la marca "(exento)"
+        verificar: el detalle de la factura "F-ANTES" muestra "Congelado HU20" con precio base "RD$100.00" y sin la marca "(exento)"
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el detalle de la factura "F-DESPUES" muestra "Congelado HU20 (exento)" con precio base "RD$130.00" e ITBIS "RD$0.00"
+        verificar: el detalle de la factura "F-DESPUES" muestra "Congelado HU20 (exento)" con precio base "RD$130.00" e ITBIS "RD$0.00"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+  CP-HU20-04:
+    estado: automatizable
+    cubre: HU-20 (SCRUM-201) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el producto "Bita HU20" con precio "300.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Bita HU20, 300.00, 5, no)
+      - paso: When el administrador cambia el precio de "Bita HU20" a "310.00"
+        verificar: el administrador cambia el precio de "Bita HU20" a "310.00"
+        locators_sugeridos: []
+      - paso: Then la bitácora tiene un registro "Producto.Modificar" de la entidad "Producto"
+        verificar: la bitácora tiene un registro "Producto.Modificar" de la entidad "Producto"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - almacen
+      - paso: And el valor anterior contiene "precio":300.00 y el valor nuevo contiene "precio":310.00
+        verificar: el valor anterior contiene "precio":300.00 y el valor nuevo contiene "precio":310.00
+        locators_sugeridos: []

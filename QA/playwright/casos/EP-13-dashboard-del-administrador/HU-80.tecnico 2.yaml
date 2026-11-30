@@ -1,0 +1,160 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-80-caja-actual-y-pago-pendiente-a-lavadores.feature
+historia: SCRUM-704
+casos:
+  CP-HU80-01:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given la caja está abierta desde hoy a las 08:00 con fondo inicial "1000.00"
+      - paso: "And esa apertura tiene estas facturas:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-03 muestra el efectivo esperado "RD$1,850.50"
+      - paso: And DSH-03 muestra la apertura de hoy a las "08:00" y el fondo "RD$1,000.00"
+      - paso: And DSH-03 lleva la etiqueta "AHORA"
+  CP-HU80-02:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe una apertura anterior ya cerrada con una factura en Efectivo de "999.00"
+      - paso: And la caja está abierta desde hace 2 días a las 18:00 con fondo inicial "500.00"
+      - paso: And esa apertura tiene facturas "Generada" en Efectivo de "100.00" de hace 2 días, "200.00" de ayer y "300.00" de hoy
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-03 muestra el efectivo esperado "RD$1,100.00"
+  CP-HU80-03:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given <situacion>
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-03 muestra "Caja sin abrir"
+      - paso: And DSH-01, DSH-02 y DSH-04 a DSH-10 se muestran sin mensajes de error
+  CP-HU80-04:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen los lavadores "Lavador A HU80" y "Lavador B HU80"
+      - paso: "And existen estas lavadas pendientes de pago:"
+      - paso: And "Lavador B HU80" tiene una lavada ya pagada con valor de pago "400.00"
+      - paso: And "Lavador A HU80" tiene un descuento pendiente de "120.00"
+      - paso: And "Lavador B HU80" tiene un reintegro pendiente de "50.00"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-04 muestra "RD$450.00"
+      - paso: And DSH-04 muestra "3 lavadas pend."
+      - paso: And DSH-04 muestra los descuentos pendientes "RD$120.00" y los reintegros pendientes "RD$50.00"
+      - paso: And DSH-04 lleva la etiqueta "AHORA"
+  CP-HU80-05:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And la combinación "Sencillo" con "Carro" tiene valor de pago "150.00"
+      - paso: And existe una factura generada hoy con una lavada "Sencillo" de "Carro" de "Lavador A HU80", pendiente de pago
+      - paso: And inicié sesión como administrador
+      - paso: When cambio el valor de pago de la combinación "Sencillo" con "Carro" a "175.00"
+      - paso: And abro "Panel de administración" desde el menú
+      - paso: Then DSH-04 muestra "RD$150.00"
+  CP-HU80-06:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe el lavador "Lavador C HU80" con una lavada pendiente de pago con valor "100.00" de una factura "Generada"
+      - paso: And "Lavador C HU80" tiene un descuento pendiente de "150.00"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-04 muestra "RD$100.00"
+      - paso: And DSH-04 muestra los descuentos pendientes "RD$150.00"
+      - paso: And DSH-04 no muestra ningún monto negativo
+  CP-HU80-07:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe el lavador activo "Lavador D HU80" con una lavada pendiente de pago con valor "100.00"
+      - paso: And existe el lavador inactivo "Lavador E HU80" con dos lavadas pendientes de pago con valor "150.00" cada una
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-04 muestra "RD$400.00"
+      - paso: And DSH-04 muestra "3 lavadas pend."
+  CP-HU80-08:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-7
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given la caja está abierta desde hace 10 días a las 08:00 con fondo inicial "1000.00"
+      - paso: And esa apertura tiene facturas "Generada" en Efectivo de "200.00" de hace 10 días y "300.00" de hoy
+      - paso: And existe el lavador "Lavador F HU80" con lavadas pendientes de pago por "250.00" de hace 10 días y "100.00" de hoy
+      - paso: And inicié sesión como administrador
+      - paso: When elijo el periodo "<periodo>" del dashboard
+      - paso: Then DSH-03 muestra el efectivo esperado "RD$1,500.00"
+      - paso: And DSH-04 muestra "RD$350.00" y "2 lavadas pend."
+      - paso: And DSH-03 y DSH-04 llevan la etiqueta "AHORA"
+  CP-HU80-09:
+    estado: pendiente-ui
+    cubre: HU-80 (SCRUM-704) CA-1 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existe una apertura de ayer a las 08:00 con fondo inicial "1000.00", una factura "Generada" en Efectivo de "500.00" y su cierre enviado y pendiente de aprobación
+      - paso: And la caja está abierta desde hoy a las 09:00 con fondo inicial "800.00"
+      - paso: And esa apertura tiene una factura "Generada" en Efectivo de "200.00"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-03 muestra el efectivo esperado "RD$1,000.00"
+      - paso: And DSH-03 muestra la apertura de hoy a las "09:00" y el fondo "RD$800.00"

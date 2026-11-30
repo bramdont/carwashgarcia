@@ -5,7 +5,7 @@ Feature: HU-54 Seleccionar lavador y periodo de pago
   Historia SCRUM-241 · Épica SCRUM-240 (EP-09) · Estado en Jira: Por hacer
   Nota: épica sin implementar. Los localizadores se definen cuando exista la interfaz (@pendiente-ui).
 
-  @CP-HU54-01 @CA-1 @negativo @permisos
+  @CP-HU54-01 @CA-1 @negativo @permisos @regression
   Scenario Outline: CP-HU54-01 El módulo de pago a lavadores es exclusivo del administrador
     Given inicié sesión con una cuenta de rol "<rol>"
     When intento abrir el módulo de pago a lavadores por el menú y por su dirección

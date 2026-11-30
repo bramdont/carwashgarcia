@@ -1,0 +1,130 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-26-iniciar-una-factura.feature
+historia: SCRUM-209
+casos:
+  CP-HU26-01:
+    estado: automatizable
+    cubre: HU-26 (SCRUM-209) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Base HU26" con precio "100.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Base HU26, 100.00, 50, no)
+      - paso: Given existe el usuario "<usuario>" de nombre "Menu HU26" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Menu HU26, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When pulso el botón "Abrir menú"
+        acciones:
+          - clic L(menu.abrir)
+      - paso: And pulso la opción "Facturar"
+        acciones:
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then veo la página "Facturar"
+        acciones:
+          - esperar_visible L(pagina.titulo, titulo=Facturar)
+  CP-HU26-02:
+    estado: automatizable
+    cubre: HU-26 (SCRUM-209) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Base HU26" con precio "100.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Base HU26, 100.00, 50, no)
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then "Fecha y hora" muestra la fecha y hora actuales con el formato dd/MM/yyyy HH:mm y un margen de 1 minuto
+        verificar: '"Fecha y hora" muestra la fecha y hora actuales con el formato dd/MM/yyyy HH:mm y un margen de 1 minuto'
+        locators_sugeridos: []
+  CP-HU26-03:
+    estado: automatizable
+    cubre: HU-26 (SCRUM-209) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Base HU26" con precio "100.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Base HU26, 100.00, 50, no)
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And escribo "<cliente>" en "Cliente"
+        acciones:
+          - "llenar page.getByLabel('Cliente') = <cliente>   # «3 espacios» = tres espacios"
+      - paso: And agrego 1 unidad del producto "Base HU26"
+        acciones:
+          - macro agregar_producto(Base HU26, 1)
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then el detalle de la factura generada muestra el cliente "<guardado>"
+        verificar: el detalle de la factura generada muestra el cliente "<guardado>"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU26-04:
+    estado: automatizable
+    cubre: HU-26 (SCRUM-209) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el producto "Base HU26" con precio "100.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Base HU26, 100.00, 50, no)
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And escribo un nombre de 101 caracteres en "Cliente"
+        verificar: escribo un nombre de 101 caracteres en "Cliente"
+        locators_sugeridos: []
+      - paso: Then el campo "Cliente" conserva solo los primeros 100 caracteres
+        verificar: el campo "Cliente" conserva solo los primeros 100 caracteres
+        locators_sugeridos: []
+      - paso: When agrego 1 unidad del producto "Base HU26"
+        acciones:
+          - macro agregar_producto(Base HU26, 1)
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then el detalle de la factura generada muestra el cliente de 100 caracteres
+        verificar: el detalle de la factura generada muestra el cliente de 100 caracteres
+        locators_sugeridos:
+          - facturas (detalle.*)

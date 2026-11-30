@@ -23,7 +23,7 @@ Feature: HU-38 Aprobar o rechazar solicitud de cancelación
       | vacío         |              |
       | solo espacios | «3 espacios» |
 
-  @CP-HU38-02 @CA-1 @positivo @transicion-estados @automatizable
+  @CP-HU38-02 @CA-1 @positivo @transicion-estados @automatizable @regression
   Scenario: CP-HU38-02 Aprobar con motivo cancela la factura
     Given existe la factura "F-APR" con la cancelación solicitada por "cajero_hu38"
     When abro el detalle de la factura "F-APR"
@@ -33,7 +33,7 @@ Feature: HU-38 Aprobar o rechazar solicitud de cancelación
     And el detalle muestra el estado "Cancelada"
     And ya no aparece en "Solicitudes de cancelación"
 
-  @CP-HU38-03 @CA-2 @positivo @transicion-estados @automatizable
+  @CP-HU38-03 @CA-2 @positivo @transicion-estados @automatizable @regression
   Scenario Outline: CP-HU38-03 Al rechazar la factura vuelve a Generada, con o sin motivo
     Given existe la factura "<factura>" con la cancelación solicitada por "cajero_hu38"
     When abro el detalle de la factura "<factura>"
@@ -47,7 +47,7 @@ Feature: HU-38 Aprobar o rechazar solicitud de cancelación
       | F-RE1   |                         |
       | F-RE2   | La factura es correcta  |
 
-  @CP-HU38-04 @CA-3 @positivo @automatizable
+  @CP-HU38-04 @CA-3 @positivo @automatizable @regression
   Scenario: CP-HU38-04 Se registra quién solicitó, quién resolvió, la fecha y el motivo al aprobar
     Given existe la factura "F-REG" con la cancelación solicitada por "cajero_hu38"
     When apruebo la solicitud de "F-REG" con el motivo "Servicio no prestado"
@@ -62,7 +62,7 @@ Feature: HU-38 Aprobar o rechazar solicitud de cancelación
     When rechazo la solicitud de "F-REGR" con el motivo "No procede"
     Then la solicitud de "F-REGR" guarda el solicitante "cajero_hu38", el estado "Rechazada", quién la resolvió, la fecha de resolución y el motivo "No procede"
 
-  @CP-HU38-06 @codigo-fuente @concurrencia @negativo @automatizable
+  @CP-HU38-06 @codigo-fuente @concurrencia @negativo @automatizable @regression
   Scenario: CP-HU38-06 Dos administradores resolviendo la misma solicitud: solo vale la primera
     Given existe la factura "F-DOBLE" con 2 unidades del producto "Res HU38" y la cancelación solicitada por "cajero_hu38"
     And existe un segundo administrador "admin_hu38_b" con la solicitud de "F-DOBLE" abierta en otra ventana
@@ -80,7 +80,7 @@ Feature: HU-38 Aprobar o rechazar solicitud de cancelación
     When pulso "Aprobar y cancelar"
     Then el detalle muestra el estado "Cancelada" con el motivo de 300 caracteres
 
-  @CP-HU38-08 @permisos @negativo @automatizable
+  @CP-HU38-08 @permisos @negativo @automatizable @regression
   Scenario: CP-HU38-08 El cajero no ve la bandeja de solicitudes ni puede aprobar
     Given existe la factura "F-PERM" con la cancelación solicitada por "cajero_hu38"
     And inicié sesión como "cajero_hu38" con contraseña "Clave-QA-2026"

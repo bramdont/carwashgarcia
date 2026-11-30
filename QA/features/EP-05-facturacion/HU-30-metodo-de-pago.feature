@@ -9,14 +9,14 @@ Feature: HU-30 Elegir método de pago y referencia
     And existe el producto "Pago HU30" con precio "100.00", existencias "100" y exento "no"
     And inicié sesión como administrador
 
-  @CP-HU30-01 @CA-1 @positivo @automatizable
+  @CP-HU30-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU30-01 Hay un único método por factura y el predeterminado es Efectivo
     When abro "Facturar" desde el menú
     Then la lista "Método de pago" tiene seleccionado "Efectivo"
     And la lista "Método de pago" ofrece exactamente "Efectivo", "Tarjeta" y "Transferencia"
     And la lista "Método de pago" no permite elegir varios métodos
 
-  @CP-HU30-02 @CA-2 @positivo @particion-equivalencia @automatizable
+  @CP-HU30-02 @CA-2 @positivo @particion-equivalencia @automatizable @regression
   Scenario Outline: CP-HU30-02 Con tarjeta o transferencia se registra la referencia
     When abro "Facturar" desde el menú
     And agrego 1 unidad del producto "Pago HU30"

@@ -53,7 +53,7 @@ Feature: HU-11 Registrar tarifa de una combinación
     Then veo el error "Esta combinación ya tiene tarifa; solo el administrador puede modificarla."
     And la tarifa de "Sencillo × Doble HU11" sigue en "RD$300.00"
 
-  @CP-HU11-04 @CA-4 @positivo @automatizable
+  @CP-HU11-04 @CA-4 @positivo @automatizable @regression
   Scenario: CP-HU11-04 Cualquier tipo de vehículo puede recibir cualquier tipo de lavado
     Given inicié sesión como administrador
     When abro "Tarifas y pagos" desde el menú

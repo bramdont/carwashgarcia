@@ -38,9 +38,6 @@ const caja = (p: Page, id: string) => D.tarjeta(p, id).boundingBox().then(b => b
 // =====================================================================================================================
 // Preparación
 // =====================================================================================================================
-Given(/^el área visible del navegador mide (\d+) × (\d+) píxeles con el zoom al 100 %$/, async ({ page }, w: string, h: string) => {
-  await page.setViewportSize({ width: +w, height: +h });
-});
 // Antes de abrir el portal fija el modo; con la página abierta comprueba el modo actual (mismo texto en Given y Then).
 Given(/^el portal está en modo (claro|oscuro)$/, async ({ page }, modo: string) => {
   if (page.url() === 'about:blank') {
@@ -199,6 +196,8 @@ Given(/^la combinación "([^"]+)" con "([^"]+)" tiene valor de pago "([\d.]+)"$/
 Given(/^existe una factura generada hoy con una lavada "([^"]+)" de "([^"]+)" de "([^"]+)", pendiente de pago$/, async ({ admin }, l: string, v: string, nombre: string) => {
   D.soloLocal();
   D.lavador(nombre);
+  // En una base limpia la combinación solo tiene valor de pago y no se puede facturar sin tarifa (el 11-28 pasaba por datos de corridas anteriores).
+  sql(`UPDATE Combinaciones SET Tarifa = '500.00' WHERE Tarifa IS NULL AND TipoLavadoId = (SELECT Id FROM TiposLavado WHERE Nombre = '${l.replace(/'/g, "''")}') AND TipoVehiculoId = (SELECT Id FROM TiposVehiculo WHERE Nombre = '${v.replace(/'/g, "''")}');`);
   await abrirCaja(admin, '1000.00');
   await admin.goto('/Facturar');
   await agregarLavada(admin, l, v, nombre);

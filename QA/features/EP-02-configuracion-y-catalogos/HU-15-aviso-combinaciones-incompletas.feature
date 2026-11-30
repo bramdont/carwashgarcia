@@ -4,7 +4,7 @@ Feature: HU-15 Aviso de combinaciones sin tarifa o sin valor de pago
   para completar la configuración antes de facturar.
   Historia SCRUM-195 · Épica SCRUM-188 (EP-02) · Estado en Jira: Finalizado
 
-  @CP-HU15-01 @CA-1 @positivo @tabla-decision @automatizable
+  @CP-HU15-01 @CA-1 @positivo @tabla-decision @automatizable @regression
   Scenario Outline: CP-HU15-01 La lista de combinaciones incompletas indica qué falta
     Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
     And la combinación "Sencillo" × "<vehiculo>" tiene <registrado>
@@ -19,7 +19,7 @@ Feature: HU-15 Aviso de combinaciones sin tarifa o sin valor de pago
       | Inc HU15 b   | solo la tarifa "300.00"                     | Falta: valor de pago          |
       | Inc HU15 c   | solo el valor de pago "100.00"              | Falta: tarifa                 |
 
-  @CP-HU15-02 @CA-1 @positivo @automatizable
+  @CP-HU15-02 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU15-02 Una combinación completa no aparece entre las incompletas
     Given existe el tipo de vehículo "Comp HU15" sin tarifas ni valores de pago
     And la combinación "Sencillo" × "Comp HU15" tiene tarifa "300.00" y valor de pago "100.00"

@@ -18,7 +18,7 @@ Feature: HU-06 Reactivar cuenta inactiva
     And la fila de "@cajero_hu06_01" muestra el estado "Activo"
     And la cuenta "cajero_hu06_01" puede iniciar sesión con la contraseña "Clave-QA-2026"
 
-  @CP-HU06-02 @CA-1 @positivo @automatizable
+  @CP-HU06-02 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU06-02 Reactivar desde la edición de la cuenta
     Given existe el usuario "cajero_hu06_02" de nombre "Edicion HU06" con rol "Cajero" y contraseña "Clave-QA-2026"
     And la cuenta "cajero_hu06_02" está inactiva
@@ -27,7 +27,7 @@ Feature: HU-06 Reactivar cuenta inactiva
     Then veo el mensaje "Cuenta reactivada."
     And la edición muestra el estado "Activo"
 
-  @CP-HU06-03 @CA-2 @positivo @automatizable
+  @CP-HU06-03 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU06-03 Un lavador reactivado vuelve a aparecer para asignar lavadas
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el usuario "lavador_hu06_03" de nombre "Lola HU06" con rol "Lavador" y contraseña "Clave-QA-2026"

@@ -1,0 +1,375 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-31-generar-la-factura.feature
+historia: SCRUM-214
+casos:
+  CP-HU31-01:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "Agregue al menos una lavada o un producto para generar la factura."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Agregue al menos una lavada o un producto para generar la factura.)
+      - paso: And no se generó ninguna factura nueva
+        acciones:
+          - sql SELECT Ultimo FROM Secuencias WHERE Nombre = 'Factura'  = valor guardado antes (o N)
+          - esperar URL /Facturar
+  CP-HU31-02:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Num HU31" con precio "10.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Num HU31, 10.00, 10, no)
+      - paso: And el último número de factura es N
+        acciones:
+          - guardar N = sql SELECT COALESCE(MAX(Ultimo),0) FROM Secuencias WHERE Nombre = 'Factura'
+      - paso: When genero una factura con 1 unidad del producto "Num HU31"
+        acciones:
+          - ir /Facturar
+          - macro agregar_producto(Num HU31, 1)
+          - macro generar_factura(F-generada)
+      - paso: And genero otra factura con 1 unidad del producto "Num HU31"
+        verificar: genero otra factura con 1 unidad del producto "Num HU31"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: Then las facturas reciben los números N+1 y N+2
+        verificar: las facturas reciben los números N+1 y N+2
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And los números se muestran con 8 dígitos, por ejemplo "00000001"
+        verificar: los números se muestran con 8 dígitos, por ejemplo "00000001"
+        locators_sugeridos: []
+      - paso: And veo el mensaje "Factura <número> generada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Factura <número> generada.)
+  CP-HU31-03:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Reuso HU31" con precio "10.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Reuso HU31, 10.00, 10, no)
+      - paso: And existe la factura generada "F-1" con 1 unidad del producto "Reuso HU31"
+        acciones:
+          - macro factura_productos(F-1, Reuso HU31, 1)
+      - paso: And el administrador canceló la factura "F-1" con el motivo "Prueba HU31"
+        acciones:
+          - macro factura_productos(F-1, Aux-F-1, 1)
+          - macro cancelar_directo(F-1, Prueba HU31)
+      - paso: When genero una factura con 1 unidad del producto "Reuso HU31"
+        acciones:
+          - ir /Facturar
+          - macro agregar_producto(Reuso HU31, 1)
+          - macro generar_factura(F-generada)
+      - paso: Then su número es el de "F-1" más 1
+        verificar: su número es el de "F-1" más 1
+        locators_sugeridos: []
+      - paso: And "F-1" sigue existiendo con estado "Cancelada"
+        verificar: '"F-1" sigue existiendo con estado "Cancelada"'
+        locators_sugeridos: []
+  CP-HU31-04:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Uno HU31" con precio "10.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Uno HU31, 10.00, 5, no)
+      - paso: And existe el producto "Dos HU31" con precio "20.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(Dos HU31, 20.00, 1, no)
+      - paso: When genero una factura con 2 unidades del producto "Uno HU31" y 3 unidades del producto "Dos HU31"
+        verificar: genero una factura con 2 unidades del producto "Uno HU31" y 3 unidades del producto "Dos HU31"
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)
+      - paso: Then el producto "Uno HU31" queda con existencias "3"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Uno HU31) toHaveText 3
+      - paso: And el producto "Dos HU31" queda con existencias "-2"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=Dos HU31) toHaveText -2
+      - paso: And el historial de cada producto muestra una salida con origen "Venta · factura <número>" y motivo "Venta factura <número>"
+        verificar: el historial de cada producto muestra una salida con origen "Venta · factura <número>" y motivo "Venta factura <número>"
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+          - facturas (detalle.*)
+  CP-HU31-05:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When genero una factura con la lavada "Sencillo" × "Carro HU31" del lavador "Lavador HU31"
+        verificar: genero una factura con la lavada "Sencillo" × "Carro HU31" del lavador "Lavador HU31"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: Then el detalle muestra el lavador "Lavador HU31" en la lavada
+        verificar: el detalle muestra el lavador "Lavador HU31" en la lavada
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: And en la base de datos la lavada pertenece al lavador "lavador_hu31" y no tiene pago asociado
+        acciones:
+          - sql consulta de Usuarios / FacturaLavadas según el paso (la lavada pertenece al lavador "lavador_hu31" y no tiene pago asociado)
+  CP-HU31-06:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Cong HU31" con precio "100.00", existencias "10" y exento "no"
+        acciones:
+          - macro crear_producto(Cong HU31, 100.00, 10, no)
+      - paso: And existe la factura generada "F-CONG" con ITBIS, la lavada "Sencillo" × "Carro HU31" del lavador "Lavador HU31" y 1 unidad del producto "Cong HU31"
+        verificar: existe la factura generada "F-CONG" con ITBIS, la lavada "Sencillo" × "Carro HU31" del lavador "Lavador HU31" y 1 unidad del producto "Cong HU31"
+        locators_sugeridos:
+          - almacen
+          - facturar
+          - facturas (detalle.*)
+      - paso: When el administrador cambia la tarifa de "Sencillo × Carro HU31" a "500.00" y su valor de pago a "250.00"
+        verificar: el administrador cambia la tarifa de "Sencillo × Carro HU31" a "500.00" y su valor de pago a "250.00"
+        locators_sugeridos:
+          - tarifas
+      - paso: And el administrador cambia el precio de "Cong HU31" a "200.00" y lo marca exento
+        verificar: el administrador cambia el precio de "Cong HU31" a "200.00" y lo marca exento
+        locators_sugeridos: []
+      - paso: 'Then el detalle de "F-CONG" sigue mostrando:'
+        verificar: 'el detalle de "F-CONG" sigue mostrando:'
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el total de "F-CONG" sigue siendo "RD$472.00"
+        verificar: el total de "F-CONG" sigue siendo "RD$472.00"
+        locators_sugeridos: []
+      - paso: And la lavada de "F-CONG" guarda el valor de pago "100.00"
+        verificar: la lavada de "F-CONG" guarda el valor de pago "100.00"
+        locators_sugeridos:
+          - facturar
+  CP-HU31-07:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Atomico HU31" con precio "10.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Atomico HU31, 10.00, 5, no)
+      - paso: And el último número de factura es N
+        acciones:
+          - guardar N = sql SELECT COALESCE(MAX(Ultimo),0) FROM Secuencias WHERE Nombre = 'Factura'
+      - paso: And tengo en preparación una factura con 2 unidades del producto "Atomico HU31" y la lavada "Sencillo" × "Carro HU31" del lavador "Lavador HU31"
+        verificar: tengo en preparación una factura con 2 unidades del producto "Atomico HU31" y la lavada "Sencillo" × "Carro HU31" del lavador "Lavador HU31"
+        locators_sugeridos:
+          - almacen
+          - facturar
+          - facturas (detalle.*)
+      - paso: When en otra ventana el administrador desactiva la cuenta "lavador_hu31"
+        verificar: en otra ventana el administrador desactiva la cuenta "lavador_hu31"
+        locators_sugeridos:
+          - usuarios
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: 'Then veo el error "Lavada 1 (Sencillo × Carro HU31): el lavador seleccionado no está activo."'
+        acciones:
+          - "esperar_visible L(mensaje.error, texto=Lavada 1 (Sencillo × Carro HU31): el lavador seleccionado no está activo.)"
+      - paso: And no se generó ninguna factura nueva
+        acciones:
+          - sql SELECT Ultimo FROM Secuencias WHERE Nombre = 'Factura'  = valor guardado antes (o N)
+          - esperar URL /Facturar
+      - paso: And el producto "Atomico HU31" sigue con existencias "5" y sin movimientos de venta
+        verificar: el producto "Atomico HU31" sigue con existencias "5" y sin movimientos de venta
+        locators_sugeridos:
+          - almacen (historial.*, movimiento.*)
+          - almacen
+      - paso: And la siguiente factura que se genere recibe el número N+1
+        verificar: la siguiente factura que se genere recibe el número N+1
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU31-08:
+    estado: automatizable
+    cubre: HU-31 (SCRUM-214) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Carro HU31" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Carro HU31)
+      - paso: And la combinación "Sencillo" × "Carro HU31" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Carro HU31, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Carro HU31, 100.00)
+      - paso: And existe el usuario "lavador_hu31" de nombre "Lavador HU31" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu31, Lavador HU31, Lavador, Clave-QA-2026)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Aviso HU31" con precio "10.00", existencias "1" y exento "no"
+        acciones:
+          - macro crear_producto(Aviso HU31, 10.00, 1, no)
+      - paso: When genero una factura con 3 unidades del producto "Aviso HU31"
+        acciones:
+          - ir /Facturar
+          - macro agregar_producto(Aviso HU31, 3)
+          - macro generar_factura(F-generada)
+      - paso: Then veo el detalle de la factura generada
+        verificar: veo el detalle de la factura generada
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: 'And veo un mensaje que empieza con "Factura " y contiene "generada. Atención: «Aviso HU31»: se facturan 3 y hay 1 en existencias."'
+        verificar: 'veo un mensaje que empieza con "Factura " y contiene "generada. Atención: «Aviso HU31»: se facturan 3 y hay 1 en existencias."'
+        locators_sugeridos:
+          - almacen
+          - facturas (detalle.*)

@@ -30,7 +30,7 @@ Feature: HU-03 Editar cuenta de usuario
     Then veo el error "Ese nombre de usuario ya existe."
     And la cuenta "cajero_hu03_2b" conserva su nombre de usuario
 
-  @CP-HU03-03 @CA-3 @positivo @transicion-estados @automatizable
+  @CP-HU03-03 @CA-3 @positivo @transicion-estados @automatizable @regression
   Scenario: CP-HU03-03 Al cambiar el rol la cuenta conserva un único rol y ve solo su menú
     Given existe el usuario "cajero_hu03_03" de nombre "Rol HU03" con rol "Cajero" y contraseña "Clave-QA-2026"
     When cambio el rol de la cuenta "cajero_hu03_03" a "Lavador"

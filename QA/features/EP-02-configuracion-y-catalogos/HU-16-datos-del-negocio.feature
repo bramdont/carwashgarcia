@@ -16,7 +16,7 @@ Feature: HU-16 Registrar datos del negocio para la factura
     And el campo "Dirección" contiene "Av. Segunda 2, Santo Domingo"
     And la tabla de datos del negocio tiene un solo registro
 
-  @CP-HU16-02 @CA-2 @positivo @automatizable
+  @CP-HU16-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU16-02 Subir el logo y editar dirección y RNC se refleja en la factura impresa
     Given la caja está abierta con fondo inicial "1000.00"
     And existe el producto "Ambientador HU16" con precio "150.00", existencias "10" y exento "no"
@@ -69,7 +69,7 @@ Feature: HU-16 Registrar datos del negocio para la factura
     And escribo "Calle Bitacora 5" en "Dirección" y pulso "Guardar"
     Then la bitácora tiene un registro "Negocio.Editar" cuyo valor nuevo contiene "Calle Bitacora 5"
 
-  @CP-HU16-06 @permisos @negativo @automatizable
+  @CP-HU16-06 @permisos @negativo @automatizable @regression
   Scenario: CP-HU16-06 El cajero no puede cambiar los datos del negocio
     Given existe el usuario "cajero_hu16_06" de nombre "Caja HU16" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu16_06" con contraseña "Clave-QA-2026"

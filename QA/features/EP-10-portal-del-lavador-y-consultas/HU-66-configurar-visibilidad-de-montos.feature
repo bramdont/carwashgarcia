@@ -23,7 +23,7 @@ Feature: HU-66 Configurar si los lavadores ven montos
     When el administrador activa la visibilidad de montos
     Then la bitácora tiene un registro del cambio de visibilidad con el valor anterior "desactivada" y el nuevo "activada"
 
-  @CP-HU66-04 @permisos @negativo
+  @CP-HU66-04 @permisos @negativo @regression
   Scenario Outline: CP-HU66-04 Solo el administrador cambia la visibilidad de montos
     Given inicié sesión con una cuenta de rol "<rol>"
     When intento abrir la configuración de visibilidad de montos

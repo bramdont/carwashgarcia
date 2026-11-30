@@ -1,0 +1,219 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-09-gestionar-tipos-de-lavado.feature
+historia: SCRUM-189
+casos:
+  CP-HU09-01:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de lavado" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de lavado)
+      - paso: "Then veo los tipos de lavado en este orden:"
+        verificar: "veo los tipos de lavado en este orden:"
+        locators_sugeridos:
+          - tipos
+  CP-HU09-02:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) CA-2 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de lavado" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de lavado)
+      - paso: And escribo "<nombre>" en "Nombre *"
+        acciones:
+          - llenar L(tipos.crear.nombre) = <nombre>
+      - paso: And <marca> la casilla "Exento de ITBIS" del formulario de creación
+        verificar: <marca> la casilla "Exento de ITBIS" del formulario de creación
+        locators_sugeridos:
+          - facturar
+      - paso: And pulso "Crear"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Crear' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Tipo de lavado «<nombre>» creado."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Tipo de lavado «<nombre>» creado.)
+      - paso: And el tipo de lavado "<nombre>" aparece con la casilla "Exento de ITBIS" <estado>
+        verificar: el tipo de lavado "<nombre>" aparece con la casilla "Exento de ITBIS" <estado>
+        locators_sugeridos:
+          - tipos
+          - facturar
+  CP-HU09-03:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given existe el usuario "<usuario>" de nombre "Sin Permiso HU09" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Sin Permiso HU09, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro la dirección "/Catalogos/Tipos/lavado"
+        acciones:
+          - ir /Catalogos/Tipos/lavado
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)
+      - paso: And el menú no muestra la opción "Tipos de lavado"
+        acciones:
+          - esperar_oculto L(menu.opcion, texto=Tipos de lavado)
+  CP-HU09-04:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) CA-2 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: And existe el tipo de lavado "Pulido HU09" no exento de ITBIS
+        acciones:
+          - "macro crear_tipo(lavado, Pulido HU09)   # marcar L(tipos.crear.exento) si es exento"
+      - paso: When abro "Tipos de lavado" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de lavado)
+      - paso: And en la fila del tipo "Pulido HU09" escribo "Pulido Fino HU09" en el nombre
+        verificar: en la fila del tipo "Pulido HU09" escribo "Pulido Fino HU09" en el nombre
+        locators_sugeridos: []
+      - paso: And en esa fila marco la casilla "Exento de ITBIS"
+        verificar: en esa fila marco la casilla "Exento de ITBIS"
+        locators_sugeridos:
+          - facturar
+      - paso: And en esa fila pulso "Guardar"
+        verificar: en esa fila pulso "Guardar"
+        locators_sugeridos: []
+      - paso: Then veo el mensaje "Cambios guardados."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cambios guardados.)
+      - paso: And el tipo de lavado "Pulido Fino HU09" aparece con la casilla "Exento de ITBIS" marcada
+        verificar: el tipo de lavado "Pulido Fino HU09" aparece con la casilla "Exento de ITBIS" marcada
+        locators_sugeridos:
+          - tipos
+          - facturar
+  CP-HU09-05:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo el tipo de lavado "Vapor HU09"
+        verificar: creo el tipo de lavado "Vapor HU09"
+        locators_sugeridos:
+          - tipos
+      - paso: Then veo el aviso "Combinaciones que quedaron sin tarifa o sin valor de pago:"
+        acciones:
+          - "esperar_visible page.getByRole('status').filter({ hasText: 'Combinaciones que quedaron sin tarifa o sin valor de pago:' })"
+      - paso: 'And el aviso incluye una línea "Vapor HU09 × <vehículo>: falta tarifa y valor de pago" por cada tipo de vehículo existente'
+        verificar: 'el aviso incluye una línea "Vapor HU09 × <vehículo>: falta tarifa y valor de pago" por cada tipo de vehículo existente'
+        locators_sugeridos:
+          - tarifas
+          - tipos
+      - paso: And el aviso ofrece el enlace "Completar en Tarifas y pagos"
+        verificar: el aviso ofrece el enlace "Completar en Tarifas y pagos"
+        locators_sugeridos:
+          - tarifas
+  CP-HU09-06:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo el tipo de lavado "Bitacora HU09"
+        verificar: creo el tipo de lavado "Bitacora HU09"
+        locators_sugeridos:
+          - tipos
+      - paso: And cambio el nombre del tipo de lavado "Bitacora HU09" a "Bitacora Dos HU09"
+        verificar: cambio el nombre del tipo de lavado "Bitacora HU09" a "Bitacora Dos HU09"
+        locators_sugeridos:
+          - tipos
+      - paso: Then la bitácora tiene un registro "TipoLavado.Crear" con el valor nuevo "Bitacora HU09"
+        verificar: la bitácora tiene un registro "TipoLavado.Crear" con el valor nuevo "Bitacora HU09"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+      - paso: And la bitácora tiene un registro "TipoLavado.Editar" con el valor anterior "Bitacora HU09" y el valor nuevo "Bitacora Dos HU09"
+        verificar: la bitácora tiene un registro "TipoLavado.Editar" con el valor anterior "Bitacora HU09" y el valor nuevo "Bitacora Dos HU09"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+  CP-HU09-07:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de lavado" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de lavado)
+      - paso: And escribo "<nombre>" en "Nombre *"
+        acciones:
+          - llenar L(tipos.crear.nombre) = <nombre>
+      - paso: And pulso "Crear"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Crear' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "<mensaje>"
+        acciones:
+          - esperar_visible L(mensaje.error, texto=<mensaje>)
+  CP-HU09-08:
+    estado: automatizable
+    cubre: HU-09 (SCRUM-189) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tipos de lavado" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tipos de lavado)
+      - paso: And escribo un nombre de 51 caracteres en "Nombre *"
+        verificar: escribo un nombre de 51 caracteres en "Nombre *"
+        locators_sugeridos: []
+      - paso: Then el campo "Nombre *" conserva solo los primeros 50 caracteres
+        verificar: el campo "Nombre *" conserva solo los primeros 50 caracteres
+        locators_sugeridos: []
+      - paso: When envío directamente al servidor la creación del tipo de lavado con un nombre de 51 caracteres
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la creación del tipo de lavado con un nombre de 51 caracteres); comprobar la respuesta
+      - paso: Then veo el error "El nombre no puede pasar de 50 caracteres."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=El nombre no puede pasar de 50 caracteres.)
