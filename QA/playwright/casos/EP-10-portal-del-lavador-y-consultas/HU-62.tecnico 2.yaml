@@ -1,0 +1,50 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-62-filtrar-historial-por-periodo.feature
+historia: SCRUM-250
+casos:
+  CP-HU62-01:
+    estado: pendiente-ui
+    cubre: HU-62 (SCRUM-250) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given hoy es 2026-11-21
+      - paso: When filtro mi historial por "<filtro>"
+      - paso: Then el periodo va del "<desde>" al "2026-11-21"
+  CP-HU62-02:
+    estado: pendiente-ui
+    cubre: HU-62 (SCRUM-250) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given hoy es 2026-11-21
+      - paso: And tengo una lavada del <fecha>
+      - paso: When filtro mi historial por "7 días"
+      - paso: Then la lavada <resultado>
+  CP-HU62-03:
+    estado: pendiente-ui
+    cubre: HU-62 (SCRUM-250) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given hoy es 2026-05-31
+      - paso: When filtro mi historial por "3 meses"
+      - paso: Then el periodo empieza el día que defina el negocio para el 31 de febrero inexistente
+  CP-HU62-04:
+    estado: manual
+    cubre: HU-62 (SCRUM-250) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    ejecucion: "manual: fuera del alcance de Playwright"
+    pasos:
+      - paso: When comparo el selector de periodo del historial con el del pago a lavadores
+      - paso: Then tienen el mismo comportamiento y la misma validación de fechas

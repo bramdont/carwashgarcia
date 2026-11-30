@@ -1,0 +1,114 @@
+@page
+@inject AuditoriaService Auditoria
+@{ ViewData["Title"] = "Bitácora de auditoría"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Usuario { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Accion { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Entidad { get; set; }
+    [BindProperty(SupportsGet = true, Name = "p")] public int Pagina { get; set; } = 1;
+
+    public PaginaBitacora Datos { get; private set; } = new([], 1, 0);
+    public List<string> Acciones { get; private set; } = [];
+    public List<string> Entidades { get; private set; } = [];
+
+    public async Task OnGetAsync()
+    {
+        (Acciones, Entidades) = await Auditoria.OpcionesAsync();
+        var (r, pagina) = await Auditoria.ConsultarAsync(new FiltroBitacora(Desde, Hasta, Usuario, Accion, Entidad), Pagina, User.GetRol());
+        ModelState.AddErrores(r);
+        Datos = pagina;
+    }
+
+    Dictionary<string, string> Ruta(int pagina) => new()
+    {
+        ["Desde"] = Desde?.ToString("yyyy-MM-dd") ?? "", ["Hasta"] = Hasta?.ToString("yyyy-MM-dd") ?? "",
+        ["Usuario"] = Usuario ?? "", ["Accion"] = Accion ?? "", ["Entidad"] = Entidad ?? "", ["p"] = pagina.ToString(),
+    };
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Bitácora de auditoría</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Cambios de configuración, usuarios y operaciones sensibles, con quién los hizo y cuándo. La bitácora es de solo consulta: sus registros no se pueden modificar ni borrar.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-3 lg:grid-cols-6 lg:items-end">
+    <div>
+        <label for="Desde" class="cg-label">Desde</label>
+        <input id="Desde" name="Desde" type="date" value="@Desde?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div>
+        <label for="Hasta" class="cg-label">Hasta</label>
+        <input id="Hasta" name="Hasta" type="date" value="@Hasta?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div>
+        <label for="Usuario" class="cg-label">Usuario</label>
+        <input id="Usuario" name="Usuario" value="@Usuario" placeholder="admin" class="cg-input font-data-tabular" autocomplete="off" />
+    </div>
+    <div>
+        <label for="Accion" class="cg-label">Acción</label>
+        <select id="Accion" name="Accion" class="cg-input">
+            <option value="">Todas</option>
+            @foreach (var a in Acciones) { <option value="@a" selected="@(a == Accion)">@a</option> }
+        </select>
+    </div>
+    <div>
+        <label for="Entidad" class="cg-label">Entidad</label>
+        <select id="Entidad" name="Entidad" class="cg-input">
+            <option value="">Todas</option>
+            @foreach (var e in Entidades) { <option value="@e" selected="@(e == Entidad)">@e</option> }
+        </select>
+    </div>
+    <div class="flex gap-space-xs">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Buscar</button>
+        <a asp-page="Index" class="cg-btn-secondary">Limpiar</a>
+    </div>
+</form>
+
+<p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant">@Datos.TotalRegistros registro(s) · página @Datos.Pagina de @Datos.TotalPaginas</p>
+
+<div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[960px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Fecha</th>
+                <th class="px-space-md">Usuario</th>
+                <th class="px-space-md">Acción</th>
+                <th class="px-space-md">Entidad</th>
+                <th class="px-space-md">Valor anterior</th>
+                <th class="px-space-md">Valor nuevo</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Datos.Registros)
+            {
+                <tr class="border-b border-outline-variant/30 align-top last:border-0 hover:bg-surface-container">
+                    <td class="whitespace-nowrap px-space-md py-space-sm font-data-tabular text-data-tabular">@a.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@a.Usuario</td>
+                    <td class="px-space-md py-space-sm font-data-tabular text-data-tabular font-medium">@a.Accion</td>
+                    <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@a.Entidad <span class="text-on-surface-variant">#@a.EntidadId</span></td>
+                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs text-on-surface-variant">@(AuditoriaService.Legible(a.ValorAnterior) ?? "—")</td>
+                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs">@(AuditoriaService.Legible(a.ValorNuevo) ?? "—")</td>
+                </tr>
+            }
+            @if (Datos.Registros.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="px-space-md py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">history</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">No hay registros que coincidan.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Datos.TotalPaginas > 1)
+{
+    <nav class="mt-space-sm flex items-center justify-end gap-space-xs" aria-label="Paginación">
+        @if (Datos.HayAnterior) { <a asp-page="Index" asp-all-route-data="Ruta(Datos.Pagina - 1)" class="cg-btn-secondary !px-3 !py-1.5">Anterior</a> }
+        @if (Datos.HaySiguiente) { <a asp-page="Index" asp-all-route-data="Ruta(Datos.Pagina + 1)" class="cg-btn-secondary !px-3 !py-1.5">Siguiente</a> }
+    </nav>
+}

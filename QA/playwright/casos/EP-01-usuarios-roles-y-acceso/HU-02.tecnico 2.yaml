@@ -1,0 +1,247 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-02-crear-cuenta-de-usuario.feature
+historia: SCRUM-181
+casos:
+  CP-HU02-01:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) CA-1 CA-2 CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Usuarios y roles" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Usuarios y roles)
+      - paso: And pulso "Crear usuario"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Crear usuario' })   # si no es botón: getByRole('link')"
+      - paso: And escribo "<nombre>" en "Nombre completo"
+        acciones:
+          - llenar L(usuario.nombre) = <nombre>
+      - paso: And escribo "<usuario>" en "Nombre de usuario único"
+        acciones:
+          - llenar L(usuario.usuario) = <usuario>
+      - paso: And escribo "Clave-QA-2026" en "Contraseña"
+        acciones:
+          - llenar L(usuario.contrasena) = Clave-QA-2026
+      - paso: And elijo el rol "<rol>"
+        acciones:
+          - 'clic L(usuario.rol, rol=<rol>)   # "ninguno": no pulsar nada'
+      - paso: And pulso "Guardar usuario"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar usuario' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Cuenta @<usuario> creada."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Cuenta @<usuario> creada.)
+      - paso: And la fila de "@<usuario>" muestra el rol "<rol>" y el estado "Activo"
+        verificar: la fila de "@<usuario>" muestra el rol "<rol>" y el estado "Activo"
+        locators_sugeridos:
+          - usuarios
+      - paso: And la cuenta "<usuario>" puede iniciar sesión con la contraseña "Clave-QA-2026"
+        acciones:
+          - contexto nuevo
+          - macro login(<usuario>, Clave-QA-2026)
+          - esperar URL distinta de /Login (o L(login.alerta) si "no")
+  CP-HU02-02:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Usuarios/Crear"
+        acciones:
+          - ir /Usuarios/Crear
+      - paso: And escribo "<nombre>" en "Nombre completo"
+        acciones:
+          - llenar L(usuario.nombre) = <nombre>
+      - paso: And escribo "<usuario>" en "Nombre de usuario único"
+        acciones:
+          - llenar L(usuario.usuario) = <usuario>
+      - paso: And escribo "<contrasena>" en "Contraseña"
+        acciones:
+          - llenar L(usuario.contrasena) = <contrasena>
+      - paso: And elijo el rol "<rol>"
+        acciones:
+          - 'clic L(usuario.rol, rol=<rol>)   # "ninguno": no pulsar nada'
+      - paso: And pulso "Guardar usuario"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar usuario' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "<mensaje>"
+        acciones:
+          - esperar_visible L(mensaje.error, texto=<mensaje>)
+      - paso: And no existe la cuenta "<usuario>"
+        verificar: no existe la cuenta "<usuario>"
+        locators_sugeridos:
+          - usuarios
+  CP-HU02-03:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Usuarios/Crear"
+        acciones:
+          - ir /Usuarios/Crear
+      - paso: And elijo el rol "Cajero"
+        acciones:
+          - 'clic L(usuario.rol, rol=Cajero)   # "ninguno": no pulsar nada'
+      - paso: And elijo el rol "Lavador"
+        acciones:
+          - 'clic L(usuario.rol, rol=Lavador)   # "ninguno": no pulsar nada'
+      - paso: Then solo el rol "Lavador" queda seleccionado
+        verificar: solo el rol "Lavador" queda seleccionado
+        locators_sugeridos:
+          - usuarios
+  CP-HU02-04:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu02_04" de nombre "Original HU02" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu02_04, Original HU02, Cajero, Clave-QA-2026)
+      - paso: When abro la dirección "/Usuarios/Crear"
+        acciones:
+          - ir /Usuarios/Crear
+      - paso: And escribo "Duplicado HU02" en "Nombre completo"
+        acciones:
+          - llenar L(usuario.nombre) = Duplicado HU02
+      - paso: And escribo "<usuario>" en "Nombre de usuario único"
+        acciones:
+          - llenar L(usuario.usuario) = <usuario>
+      - paso: And escribo "Clave-QA-2026" en "Contraseña"
+        acciones:
+          - llenar L(usuario.contrasena) = Clave-QA-2026
+      - paso: And elijo el rol "Lavador"
+        acciones:
+          - 'clic L(usuario.rol, rol=Lavador)   # "ninguno": no pulsar nada'
+      - paso: And pulso "Guardar usuario"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar usuario' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el error "Ese nombre de usuario ya existe."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Ese nombre de usuario ya existe.)
+      - paso: And solo existe una cuenta "cajero_hu02_04"
+        verificar: solo existe una cuenta "cajero_hu02_04"
+        locators_sugeridos:
+          - usuarios
+  CP-HU02-05:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo la cuenta "cajero_hu02_05" de nombre "Hash HU02" con rol "Cajero" y contraseña "Clave-QA-2026"
+        verificar: creo la cuenta "cajero_hu02_05" de nombre "Hash HU02" con rol "Cajero" y contraseña "Clave-QA-2026"
+        locators_sugeridos:
+          - usuarios
+      - paso: Then en la base de datos la cuenta "cajero_hu02_05" no guarda "Clave-QA-2026" en texto plano
+        acciones:
+          - sql consulta de Usuarios / FacturaLavadas según el paso (la cuenta "cajero_hu02_05" no guarda "Clave-QA-2026" en texto plano)
+  CP-HU02-06:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When creo la cuenta "cajero_hu02_06" de nombre "Bita HU02" con rol "Cajero" y contraseña "Clave-QA-2026"
+        verificar: creo la cuenta "cajero_hu02_06" de nombre "Bita HU02" con rol "Cajero" y contraseña "Clave-QA-2026"
+        locators_sugeridos:
+          - usuarios
+      - paso: Then la bitácora tiene un registro "Usuario.Crear" de la entidad "Usuario" hecho por el administrador
+        verificar: la bitácora tiene un registro "Usuario.Crear" de la entidad "Usuario" hecho por el administrador
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - usuarios
+      - paso: And el valor nuevo del registro contiene el usuario "cajero_hu02_06" y el rol "Cajero"
+        verificar: el valor nuevo del registro contiene el usuario "cajero_hu02_06" y el rol "Cajero"
+        locators_sugeridos:
+          - usuarios
+      - paso: And el registro no contiene "Clave-QA-2026"
+        verificar: el registro no contiene "Clave-QA-2026"
+        locators_sugeridos: []
+  CP-HU02-07:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 6 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro la dirección "/Usuarios/Crear"
+        acciones:
+          - ir /Usuarios/Crear
+      - paso: And escribo "Limite HU02" en "Nombre completo"
+        acciones:
+          - llenar L(usuario.nombre) = Limite HU02
+      - paso: And escribo "<usuario>" en "Nombre de usuario único"
+        acciones:
+          - llenar L(usuario.usuario) = <usuario>
+      - paso: And escribo "<contrasena>" en "Contraseña"
+        acciones:
+          - llenar L(usuario.contrasena) = <contrasena>
+      - paso: And elijo el rol "Cajero"
+        acciones:
+          - 'clic L(usuario.rol, rol=Cajero)   # "ninguno": no pulsar nada'
+      - paso: And pulso "Guardar usuario"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Guardar usuario' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU02-08:
+    estado: automatizable
+    cubre: HU-02 (SCRUM-181) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "<usuario>" de nombre "Sin Permiso" con rol "<rol>" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(<usuario>, Sin Permiso, <rol>, Clave-QA-2026)
+      - paso: And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(<usuario>, Clave-QA-2026)
+      - paso: When abro la dirección "/Usuarios/Crear"
+        acciones:
+          - ir /Usuarios/Crear
+      - paso: Then veo la página "Acceso denegado"
+        acciones:
+          - esperar_visible L(acceso_denegado)

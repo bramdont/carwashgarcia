@@ -1,0 +1,49 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-61-mi-historial-de-lavadas.feature
+historia: SCRUM-249
+casos:
+  CP-HU61-01:
+    estado: pendiente-ui
+    cubre: HU-61 (SCRUM-249) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existen los lavadores "lavador_hu61a" ("Ana HU61") y "lavador_hu61b" ("Beto HU61")
+      - paso: And "Ana HU61" tiene una lavada "Sencillo" × "Carro" con placa "A123456" y otra "Profundo" × "Motor" sin placa
+      - paso: And "Beto HU61" tiene una lavada "Especial" × "Camión"
+      - paso: And inicié sesión como "lavador_hu61a"
+      - paso: When abro mi historial de lavadas
+      - paso: "Then veo 2 lavadas:"
+      - paso: And cada una muestra su fecha
+      - paso: And no veo la lavada "Especial" × "Camión" de "Beto HU61"
+  CP-HU61-02:
+    estado: pendiente-ui
+    cubre: HU-61 (SCRUM-249) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existen los lavadores "lavador_hu61a" ("Ana HU61") y "lavador_hu61b" ("Beto HU61")
+      - paso: And "Ana HU61" tiene una lavada "Sencillo" × "Carro" con placa "A123456" y otra "Profundo" × "Motor" sin placa
+      - paso: And "Beto HU61" tiene una lavada "Especial" × "Camión"
+      - paso: And inicié sesión como "lavador_hu61a"
+      - paso: When intento abrir el historial de "lavador_hu61b" escribiendo su identificador en la dirección
+      - paso: Then no veo ninguna lavada de "Beto HU61"
+  CP-HU61-03:
+    estado: pendiente-ui
+    cubre: HU-61 (SCRUM-249) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existen los lavadores "lavador_hu61a" ("Ana HU61") y "lavador_hu61b" ("Beto HU61")
+      - paso: And "Ana HU61" tiene una lavada "Sencillo" × "Carro" con placa "A123456" y otra "Profundo" × "Motor" sin placa
+      - paso: And "Beto HU61" tiene una lavada "Especial" × "Camión"
+      - paso: And inicié sesión como "lavador_hu61a"
+      - paso: Given la factura de la lavada "Profundo" × "Motor" de "Ana HU61" se canceló
+      - paso: When abro mi historial de lavadas
+      - paso: Then veo solo la lavada "Sencillo" × "Carro"

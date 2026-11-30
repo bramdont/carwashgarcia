@@ -1,0 +1,50 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-66-configurar-visibilidad-de-montos.feature
+historia: SCRUM-254
+casos:
+  CP-HU66-01:
+    estado: pendiente-ui
+    cubre: HU-66 (SCRUM-254) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existen los lavadores "Ana HU66" y "Beto HU66" con lavadas pendientes
+      - paso: When el administrador activa la visibilidad de montos
+      - paso: Then "Ana HU66" y "Beto HU66" ven sus montos en su portal
+  CP-HU66-02:
+    estado: pendiente-ui
+    cubre: HU-66 (SCRUM-254) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given "Ana HU66" tiene su portal abierto con los montos visibles
+      - paso: When el administrador desactiva la visibilidad de montos
+      - paso: And "Ana HU66" recarga su portal
+      - paso: Then ya no ve ningún monto
+  CP-HU66-03:
+    estado: pendiente-ui
+    cubre: HU-66 (SCRUM-254) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: When el administrador activa la visibilidad de montos
+      - paso: Then la bitácora tiene un registro del cambio de visibilidad con el valor anterior "desactivada" y el nuevo "activada"
+  CP-HU66-04:
+    estado: pendiente-ui
+    cubre: HU-66 (SCRUM-254) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given inicié sesión con una cuenta de rol "<rol>"
+      - paso: When intento abrir la configuración de visibilidad de montos
+      - paso: Then veo la página "Acceso denegado"

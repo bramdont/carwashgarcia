@@ -1,0 +1,73 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-55-calcular-el-pago.feature
+historia: SCRUM-242
+casos:
+  CP-HU55-01:
+    estado: pendiente-ui
+    cubre: HU-55 (SCRUM-242) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu55" de nombre "Lavador HU55"
+      - paso: And inicié sesión como administrador
+      - paso: 'Given "Lavador HU55" tiene estas lavadas con valor de pago congelado:'
+      - paso: When calculo el pago de "Lavador HU55" del 2026-11-15 al 2026-11-21
+      - paso: Then el cálculo incluye solo las lavadas de "F-1" y "F-2"
+  CP-HU55-02:
+    estado: pendiente-ui
+    cubre: HU-55 (SCRUM-242) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu55" de nombre "Lavador HU55"
+      - paso: And inicié sesión como administrador
+      - paso: Given "Lavador HU55" tiene una lavada pendiente de RD$100.00 facturada el <fecha>
+      - paso: When calculo el pago de "Lavador HU55" del 2026-11-15 al 2026-11-21
+      - paso: Then la lavada <resultado>
+  CP-HU55-03:
+    estado: pendiente-ui
+    cubre: HU-55 (SCRUM-242) CA-2 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu55" de nombre "Lavador HU55"
+      - paso: And inicié sesión como administrador
+      - paso: Given "Lavador HU55" tiene lavadas pendientes por RD$<bruto>
+      - paso: And tiene descuentos pendientes por RD$<descuentos> y reintegros pendientes por RD$<reintegros>
+      - paso: When calculo el pago del periodo
+      - paso: Then el monto bruto es "RD$<bruto>" y el monto neto es "RD$<neto>"
+  CP-HU55-04:
+    estado: pendiente-ui
+    cubre: HU-55 (SCRUM-242) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu55" de nombre "Lavador HU55"
+      - paso: And inicié sesión como administrador
+      - paso: Given "Lavador HU55" tiene 2 lavadas pendientes, 1 descuento pendiente y 1 reintegro pendiente
+      - paso: When calculo el pago del periodo
+      - paso: Then veo cada lavada con su factura, fecha y valor, y por separado el descuento y el reintegro con su origen
+  CP-HU55-05:
+    estado: pendiente-ui
+    cubre: HU-55 (SCRUM-242) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu55" de nombre "Lavador HU55"
+      - paso: And inicié sesión como administrador
+      - paso: Given "Lavador HU55" no tiene lavadas, descuentos ni reintegros pendientes en el periodo
+      - paso: When calculo el pago del periodo
+      - paso: Then el sistema informa un monto de RD$0.00
+      - paso: And no se puede registrar un pago

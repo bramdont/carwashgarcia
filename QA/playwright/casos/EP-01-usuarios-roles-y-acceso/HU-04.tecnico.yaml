@@ -1,0 +1,140 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-01-usuarios-roles-y-acceso/HU-04-restablecer-contrasena.feature
+historia: SCRUM-183
+casos:
+  CP-HU04-01:
+    estado: automatizable
+    cubre: HU-04 (SCRUM-183) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu04_01" de nombre "Olvido HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu04_01, Olvido HU04, Cajero, Clave-QA-2026)
+      - paso: When abro la edición de la cuenta "cajero_hu04_01"
+        acciones:
+          - macro editar_usuario(cajero_hu04_01)
+      - paso: And escribo "Nueva-Clave-04" en "Nueva contraseña"
+        acciones:
+          - llenar L(usuario.nueva_contrasena) = Nueva-Clave-04
+      - paso: And pulso "Restablecer"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Restablecer' })   # si no es botón: getByRole('link')"
+      - paso: Then veo el mensaje "Contraseña restablecida."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Contraseña restablecida.)
+      - paso: And la cuenta "cajero_hu04_01" puede iniciar sesión con la contraseña "Nueva-Clave-04"
+        acciones:
+          - contexto nuevo
+          - macro login(cajero_hu04_01, Nueva-Clave-04)
+          - esperar URL distinta de /Login (o L(login.alerta) si "no")
+      - paso: And la cuenta "cajero_hu04_01" no puede iniciar sesión con la contraseña "Clave-QA-2026"
+        acciones:
+          - contexto nuevo
+          - macro login(cajero_hu04_01, Clave-QA-2026)
+          - esperar URL distinta de /Login (o L(login.alerta) si "no")
+  CP-HU04-02:
+    estado: automatizable
+    cubre: HU-04 (SCRUM-183) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu04_02" de nombre "Limite HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu04_02, Limite HU04, Cajero, Clave-QA-2026)
+      - paso: When abro la edición de la cuenta "cajero_hu04_02"
+        acciones:
+          - macro editar_usuario(cajero_hu04_02)
+      - paso: And escribo "<contrasena>" en "Nueva contraseña"
+        acciones:
+          - llenar L(usuario.nueva_contrasena) = <contrasena>
+      - paso: And pulso "Restablecer"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Restablecer' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU04-03:
+    estado: automatizable
+    cubre: HU-04 (SCRUM-183) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu04_03" de nombre "Hash HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu04_03, Hash HU04, Cajero, Clave-QA-2026)
+      - paso: When restablezco la contraseña de "cajero_hu04_03" a "Nueva-Clave-04"
+        acciones:
+          - macro editar_usuario(cajero_hu04_03)
+          - llenar L(usuario.nueva_contrasena) = Nueva-Clave-04
+          - clic L(usuario.restablecer)
+      - paso: Then en la base de datos la cuenta "cajero_hu04_03" no guarda "Nueva-Clave-04" en texto plano
+        acciones:
+          - sql consulta de Usuarios / FacturaLavadas según el paso (la cuenta "cajero_hu04_03" no guarda "Nueva-Clave-04" en texto plano)
+  CP-HU04-04:
+    estado: automatizable
+    cubre: HU-04 (SCRUM-183) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu04_04" de nombre "Bita HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu04_04, Bita HU04, Cajero, Clave-QA-2026)
+      - paso: When restablezco la contraseña de "cajero_hu04_04" a "Nueva-Clave-04"
+        acciones:
+          - macro editar_usuario(cajero_hu04_04)
+          - llenar L(usuario.nueva_contrasena) = Nueva-Clave-04
+          - clic L(usuario.restablecer)
+      - paso: Then la bitácora tiene un registro "Usuario.RestablecerContrasena" de la entidad "Usuario" hecho por el administrador
+        verificar: la bitácora tiene un registro "Usuario.RestablecerContrasena" de la entidad "Usuario" hecho por el administrador
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - usuarios
+      - paso: And el registro tiene el valor anterior y el valor nuevo vacíos
+        verificar: el registro tiene el valor anterior y el valor nuevo vacíos
+        locators_sugeridos: []
+  CP-HU04-05:
+    estado: automatizable
+    cubre: HU-04 (SCRUM-183) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el usuario "cajero_hu04_05" de nombre "Bloq HU04" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu04_05, Bloq HU04, Cajero, Clave-QA-2026)
+      - paso: And la cuenta "cajero_hu04_05" quedó bloqueada tras 10 intentos fallidos
+        acciones:
+          - "repetir 10 veces: macro login(cajero_hu04_05, Clave-Erronea1)"
+      - paso: When restablezco la contraseña de "cajero_hu04_05" a "Nueva-Clave-04"
+        acciones:
+          - macro editar_usuario(cajero_hu04_05)
+          - llenar L(usuario.nueva_contrasena) = Nueva-Clave-04
+          - clic L(usuario.restablecer)
+      - paso: Then la cuenta "cajero_hu04_05" puede iniciar sesión con la contraseña "Nueva-Clave-04"
+        acciones:
+          - contexto nuevo
+          - macro login(cajero_hu04_05, Nueva-Clave-04)
+          - esperar URL distinta de /Login (o L(login.alerta) si "no")

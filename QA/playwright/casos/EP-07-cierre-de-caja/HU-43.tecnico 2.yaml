@@ -1,0 +1,94 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-07-cierre-de-caja/HU-43-resumen-del-cierre.feature
+historia: SCRUM-228
+casos:
+  CP-HU43-01:
+    estado: pendiente-ui
+    cubre: HU-43 (SCRUM-228) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
+      - paso: When pulso el botón "Abrir menú"
+      - paso: Then el menú muestra la opción del módulo "Cierre de caja" separada de "Facturar"
+      - paso: And al abrir "Cierre de caja" no se muestra el formulario de facturación
+  CP-HU43-02:
+    estado: pendiente-ui
+    cubre: HU-43 (SCRUM-228) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
+      - paso: Given la apertura tiene una factura de RD$200.00 en efectivo de hace 2 días, una de RD$300.00 en efectivo de ayer y una de RD$400.00 en efectivo de hoy
+      - paso: And la apertura tiene una factura cancelada de RD$500.00 en efectivo de hoy
+      - paso: When abro "Cierre de caja"
+      - paso: Then el total en Efectivo es "RD$900.00"
+  CP-HU43-03:
+    estado: pendiente-ui
+    cubre: HU-43 (SCRUM-228) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
+      - paso: "Given la apertura tiene estas facturas generadas:"
+      - paso: When abro "Cierre de caja"
+      - paso: "Then veo los totales:"
+  CP-HU43-04:
+    estado: pendiente-ui
+    cubre: HU-43 (SCRUM-228) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
+      - paso: Given la apertura tiene facturas en efectivo por RD$450.00 y con tarjeta por RD$708.00
+      - paso: When abro "Cierre de caja"
+      - paso: Then el efectivo esperado es "RD$1,450.00"
+  CP-HU43-05:
+    estado: pendiente-ui
+    cubre: HU-43 (SCRUM-228) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
+      - paso: Given la apertura tiene facturas en efectivo por RD$450.00
+      - paso: And durante la apertura se registró un pago de RD$200.00 a un lavador
+      - paso: When abro "Cierre de caja"
+      - paso: Then el total en Efectivo es "RD$450.00" y el efectivo esperado es "RD$1,450.00"
+      - paso: And el resumen no muestra ninguna línea de pagos a lavadores
+  CP-HU43-06:
+    estado: pendiente-ui
+    cubre: HU-43 (SCRUM-228) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+      - paso: And existe el usuario "cajero_hu43" de nombre "Cajero HU43" con rol "Cajero" y contraseña "Clave-QA-2026"
+      - paso: And inicié sesión como "cajero_hu43" con contraseña "Clave-QA-2026"
+      - paso: Given el administrador generó una factura de RD$100.00 en efectivo en la apertura
+      - paso: And el cajero "cajero_hu43" generó una factura de RD$200.00 en efectivo en la misma apertura
+      - paso: When abro "Cierre de caja"
+      - paso: Then el total en Efectivo es "RD$300.00"
+      - paso: And no hay un cierre separado por cajero

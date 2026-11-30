@@ -1,0 +1,49 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-11-auditoria/HU-69-bitacora-de-operaciones.feature
+historia: SCRUM-258
+casos:
+  CP-HU69-01:
+    estado: pendiente-ui
+    cubre: HU-69 (SCRUM-258) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-07); completar locators.yaml al implementarla"
+    pasos:
+      - paso: When se <operacion> un cierre de caja
+      - paso: Then la bitácora tiene un registro de esa operación con el usuario y la fecha
+  CP-HU69-02:
+    estado: pendiente-ui
+    cubre: HU-69 (SCRUM-258) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: When el administrador <operacion> un pago a un lavador
+      - paso: Then la bitácora tiene un registro de esa operación
+  CP-HU69-03:
+    estado: automatizable
+    cubre: HU-69 (SCRUM-258) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    pasos:
+      - paso: Given la base de datos está recién creada
+        acciones:
+          - "shell ./iniciar-app.sh --bd-limpia   # reinicia la app con una base nueva (casos @bd-limpia)"
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When <operacion>
+        verificar: <operacion>
+        locators_sugeridos: []
+      - paso: Then la bitácora tiene un registro "<accion>" con mi usuario
+        verificar: la bitácora tiene un registro "<accion>" con mi usuario
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+          - usuarios

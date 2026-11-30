@@ -8,16 +8,15 @@
     decimal? diferencia = Dinero.TryParse(Model.FormConteo, out var conteo, permitirCero: true) ? conteo - Model.EfectivoEsperado : null;
     var (estadoTexto, estadoClase) = activo switch
     {
-        { Estado: EstadoCierre.Aprobado } => ("Aprobado", "border-primary/30 bg-primary/10 text-primary"),
+        { Estado: EstadoCierre.Aprobado } => ("Aprobado", "border-success/30 bg-success/10 text-success"),
         { Estado: EstadoCierre.Pendiente } => (CierreService.Etiqueta(EstadoCierre.Pendiente), "border-tertiary/30 bg-tertiary/10 text-tertiary"),
         _ when Model.Rechazado => ("Cierre rechazado: rehágalo", "border-error/30 bg-error-container/30 text-error"),
-        _ => ("Abierta", "border-primary/30 bg-primary/10 text-primary"),
+        _ => ("Abierta", "border-success/30 bg-success/10 text-success"),
     };
     static string Tipo(decimal d) => d == 0 ? "Sin diferencia" : d > 0 ? "Sobrante" : "Faltante";
 }
 
 <section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
-    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
     <div class="flex flex-wrap items-center gap-space-sm">
         <h2 class="font-headline-sm text-headline-sm">Apertura n.º @r.AperturaId</h2>
         <span class="cg-badge border @estadoClase">@estadoTexto</span>
@@ -127,7 +126,7 @@
             var v = parseFloat(t);
             if (t === '' || isNaN(v)) { o.textContent = 'Escriba el conteo para ver la diferencia.'; return; }
             var d = Math.round((v - parseFloat(i.dataset.esperado)) * 100) / 100;
-            var s = (d < 0 ? '-' : '') + 'RD$ ' + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            var s = (d < 0 ? '-' : '') + 'RD$' + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             o.textContent = 'Diferencia: ' + s + ' (' + (d === 0 ? 'sin diferencia' : d > 0 ? 'sobrante' : 'faltante') + ')';
         });
     })();

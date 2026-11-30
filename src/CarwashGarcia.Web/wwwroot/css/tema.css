@@ -1,0 +1,159 @@
+/* Sistema de diseño del portal: paletas del modo claro («Agua clara», maqueta 1) y del modo oscuro («Noche de agua»,
+   maqueta 3). Tailwind toma cada color de estas variables (wwwroot/js/tailwind.config.js), así que las clases de siempre
+   (bg-surface, text-primary/80…) sirven en los dos modos. Valores en canales RGB para que funcionen las opacidades.
+   La clase .dark del <html> activa el modo oscuro. Los componentes comunes (.cg-*) están en Pages/Shared/_Head.cshtml.
+
+   Roles de color:
+   - primary     azul océano de la marca (botones, enlaces, selección)
+   - secondary   turquesa / menta (información, «Exento», «Por defecto»)
+   - tertiary    ámbar (pendiente, aviso)
+   - success     verde (aprobado, activo, pagado, mensajes de éxito)
+   - error       rojo (errores, faltantes, cancelado)
+   - surface-*   fondos: low = tarjetas y tablas, container = cabeceras de tabla y realces, high/highest = botones secundarios */
+:root {
+  color-scheme: light;
+  --c-background: 237 243 247;
+  --c-error: 192 38 32;
+  --c-error-container: 253 226 223;
+  --c-inverse-on-surface: 230 238 245;
+  --c-inverse-primary: 110 196 245;
+  --c-inverse-surface: 16 36 56;
+  --c-on-background: 15 35 54;
+  --c-on-error: 255 255 255;
+  --c-on-error-container: 95 14 10;
+  --c-on-primary: 255 255 255;
+  --c-on-primary-container: 255 255 255;
+  --c-on-primary-fixed: 255 255 255;
+  --c-on-primary-fixed-variant: 8 70 66;
+  --c-on-secondary: 255 255 255;
+  --c-on-secondary-container: 6 66 62;
+  --c-on-secondary-fixed: 6 66 62;
+  --c-on-secondary-fixed-variant: 13 105 98;
+  --c-on-surface: 15 35 54;
+  --c-on-surface-variant: 72 90 108;
+  --c-on-tertiary: 255 255 255;
+  --c-on-tertiary-container: 58 36 0;
+  --c-on-tertiary-fixed: 58 36 0;
+  --c-on-tertiary-fixed-variant: 120 72 0;
+  --c-on-success: 255 255 255;
+  --c-outline: 92 107 122;
+  --c-outline-variant: 208 221 232;
+  --c-primary: 11 94 138;
+  --c-primary-container: 14 110 154;
+  --c-primary-fixed: 13 124 116;
+  --c-primary-fixed-dim: 47 181 174;
+  --c-secondary: 13 118 110;
+  --c-secondary-container: 204 240 236;
+  --c-secondary-fixed: 204 240 236;
+  --c-secondary-fixed-dim: 47 181 174;
+  --c-success: 18 112 60;
+  --c-surface: 255 255 255;
+  --c-surface-bright: 255 255 255;
+  --c-surface-container: 243 247 250;
+  --c-surface-container-high: 232 239 245;
+  --c-surface-container-highest: 220 230 239;
+  --c-surface-container-low: 255 255 255;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-dim: 214 225 234;
+  --c-surface-tint: 14 110 154;
+  --c-surface-variant: 225 234 241;
+  --c-tertiary: 150 82 0;
+  --c-tertiary-container: 245 179 52;
+  --c-tertiary-fixed: 253 236 200;
+  --c-tertiary-fixed-dim: 245 179 52;
+
+  /* Barra lateral (degradado marino → turquesa de la maqueta 1) y sombras. */
+  --cg-lateral: linear-gradient(180deg, #0f3a5a 0%, #10557a 55%, #137e98 100%);
+  --cg-lateral-borde: transparent;
+  --cg-sombra-tarjeta: 0 1px 2px rgb(15 35 54 / 0.04), 0 4px 14px rgb(15 35 54 / 0.05);
+  --cg-sombra-boton: 0 1px 2px rgb(14 110 154 / 0.25);
+  --cg-fondo-publico: radial-gradient(1200px 600px at 15% -10%, rgb(47 181 174 / 0.18), transparent 60%),
+                      radial-gradient(900px 500px at 100% 110%, rgb(14 110 154 / 0.16), transparent 60%);
+}
+:root.dark {
+  color-scheme: dark;
+  --c-background: 10 21 34;
+  --c-error: 255 133 122;
+  --c-error-container: 96 24 28;
+  --c-inverse-on-surface: 20 38 58;
+  --c-inverse-primary: 14 110 154;
+  --c-inverse-surface: 226 235 244;
+  --c-on-background: 228 236 245;
+  --c-on-error: 60 6 6;
+  --c-on-error-container: 255 218 214;
+  --c-on-primary: 6 26 43;
+  --c-on-primary-container: 6 26 43;
+  --c-on-primary-fixed: 4 40 37;
+  --c-on-primary-fixed-variant: 160 240 228;
+  --c-on-secondary: 4 40 37;
+  --c-on-secondary-container: 190 245 236;
+  --c-on-secondary-fixed: 4 40 37;
+  --c-on-secondary-fixed-variant: 160 240 228;
+  --c-on-surface: 228 236 245;
+  --c-on-surface-variant: 160 180 200;
+  --c-on-tertiary: 50 32 0;
+  --c-on-tertiary-container: 50 32 0;
+  --c-on-tertiary-fixed: 50 32 0;
+  --c-on-tertiary-fixed-variant: 255 222 160;
+  --c-on-success: 4 40 20;
+  --c-outline: 128 148 170;
+  --c-outline-variant: 38 60 88;
+  --c-primary: 110 196 245;
+  --c-primary-container: 86 190 242;
+  --c-primary-fixed: 94 226 206;
+  --c-primary-fixed-dim: 45 190 172;
+  --c-secondary: 74 222 200;
+  --c-secondary-container: 15 90 84;
+  --c-secondary-fixed: 190 245 236;
+  --c-secondary-fixed-dim: 74 222 200;
+  --c-success: 84 216 140;
+  --c-surface: 12 25 41;
+  --c-surface-bright: 40 62 90;
+  --c-surface-container: 22 41 64;
+  --c-surface-container-high: 29 52 80;
+  --c-surface-container-highest: 38 64 96;
+  --c-surface-container-low: 17 34 54;
+  --c-surface-container-lowest: 8 17 29;
+  --c-surface-dim: 10 21 34;
+  --c-surface-tint: 86 190 242;
+  --c-surface-variant: 29 52 80;
+  --c-tertiary: 245 190 80;
+  --c-tertiary-container: 245 179 52;
+  --c-tertiary-fixed: 255 222 160;
+  --c-tertiary-fixed-dim: 245 190 80;
+
+  --cg-lateral: linear-gradient(180deg, #0d1c2e 0%, #0c1a2b 100%);
+  --cg-lateral-borde: rgb(38 60 88 / 0.8);
+  --cg-sombra-tarjeta: 0 1px 2px rgb(0 0 0 / 0.25);
+  --cg-sombra-boton: none;
+  --cg-fondo-publico: radial-gradient(1200px 600px at 15% -10%, rgb(86 190 242 / 0.10), transparent 60%),
+                      radial-gradient(900px 500px at 100% 110%, rgb(74 222 200 / 0.08), transparent 60%);
+}
+
+/* Cifras alineadas en columnas (montos, fechas, números de factura) con la misma tipografía de la interfaz. */
+.font-data-tabular, .font-data-metric { font-variant-numeric: tabular-nums; }
+
+/* Íconos de trazo fino, como en las maquetas. */
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24; }
+
+/* Campos de fecha y casillas legibles en los dos modos. */
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: pointer; }
+
+/* Barra de desplazamiento discreta en el menú lateral. */
+.cg-lateral { background: var(--cg-lateral); border-right: 1px solid var(--cg-lateral-borde); scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
+.cg-publico { background-image: var(--cg-fondo-publico); background-attachment: fixed; }
+
+/* Menú lateral (Pages/Shared/_Layout.cshtml). En pantallas pequeñas es un panel que se abre encima (clase .menu-abierto
+   en <html>). Desde 1024 px queda fijo a la izquierda y el contenido se corre; .menu-oculto (elección guardada) lo quita. */
+.cg-menu { display: none; position: fixed; inset: 0; z-index: 50; }
+html.menu-abierto .cg-menu { display: block; }
+.cg-menu .cg-menu-panel { position: absolute; left: 0; top: 0; height: 100%; width: 18rem; max-width: 85vw; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.35); }
+@media (min-width: 1024px) {
+  .cg-menu { display: block; right: auto; width: 18rem; z-index: 45; }
+  .cg-menu .cg-menu-fondo { display: none; }
+  .cg-menu .cg-menu-panel { position: relative; width: 100%; max-width: none; box-shadow: none; }
+  html.menu-oculto .cg-menu { display: none; }
+  html:not(.menu-oculto) .cg-encabezado { left: 18rem; }
+  html:not(.menu-oculto) .cg-marca-encabezado { display: none; }
+  html:not(.menu-oculto) .cg-con-menu { padding-left: 18rem; }
+}

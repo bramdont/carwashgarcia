@@ -1,0 +1,156 @@
+@page
+@inject PagoService Pagos
+@inject TimeProvider Reloj
+@{ ViewData["Title"] = "Pago a lavadores"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public int? LavadorId { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Atajo { get; set; }
+    [BindProperty] public string? Firma { get; set; }
+
+    public List<LavadorOpcion> Lavadores { get; private set; } = [];
+    public Periodo Periodo { get; private set; } = null!;
+    public CalculoPago? Calculo { get; private set; }
+    public string? ErrorPeriodo { get; private set; }
+    DateOnly Hoy => Periodo.Hoy(Reloj);
+
+    private async Task Cargar()
+    {
+        Lavadores = await Pagos.LavadoresActivosAsync();
+        // Sin fechas, el periodo propuesto es el de los últimos 7 días (RF-78).
+        Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosPago, Periodo.Dias7, Hoy);
+        if (!Periodo.Valido) { ErrorPeriodo = Periodo.RangoInvalido; return; }
+        if (LavadorId is not { } id) return;
+        var (r, calculo) = await Pagos.CalcularAsync(id, Periodo, User.GetRol());
+        ModelState.AddErrores(r);
+        Calculo = calculo;
+    }
+
+    public Task OnGetAsync() => Cargar();
+
+    public async Task<IActionResult> OnPostRegistrarAsync()
+    {
+        Periodo = Periodo.Resolver(Desde, Hasta, null, Periodo.AtajosPago, Periodo.Dias7, Hoy);
+        var (r, pagoId) = await Pagos.RegistrarAsync(LavadorId ?? 0, Periodo, Firma, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            Atajo = null;
+            await Cargar(); // muestra el cálculo actualizado
+            return Page();
+        }
+        TempData["Mensaje"] = "Pago registrado: sus lavadas quedaron pagadas y sus descuentos y reintegros aplicados.";
+        return RedirectToPage("Detalle", new { id = pagoId });
+    }
+
+    static string Origen(EstadoFactura e) => e == EstadoFactura.CancelacionSolicitada ? "Cancelación solicitada" : "";
+}
+
+<div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Pago a lavadores</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Elija un lavador activo y el periodo. El pago incluye sus lavadas no pagadas ni canceladas con factura dentro del periodo, menos sus descuentos pendientes y más sus reintegros pendientes. No forma parte del cierre de caja.</p>
+    </div>
+    <a asp-page="Historial" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">request_quote</span> Historial de pagos</a>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<form method="get" class="cg-card mt-space-lg flex flex-col gap-space-md" novalidate>
+    <div class="grid grid-cols-1 gap-space-md lg:grid-cols-[minmax(0,18rem)_1fr] lg:items-end">
+        <div>
+            <label for="LavadorId" class="cg-label">Lavador</label>
+            <select id="LavadorId" name="LavadorId" class="cg-input">
+                <option value="">Elija un lavador…</option>
+                @foreach (var l in Lavadores) { <option value="@l.Id" selected="@(l.Id == LavadorId)">@l.Nombre (@l.Usuario)</option> }
+            </select>
+        </div>
+        <partial name="/Pages/Shared/_SelectorPeriodo.cshtml" model="new SelectorPeriodo(Periodo, Periodo.AtajosPago, Periodo.AtajoActivo(Periodo.AtajosPago, Hoy), ErrorPeriodo)" />
+    </div>
+    <div class="flex justify-end">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">calculate</span> Calcular pago</button>
+    </div>
+    @if (Lavadores.Count == 0) { <p class="font-body-md text-body-md text-on-surface-variant">No hay lavadores activos.</p> }
+</form>
+
+@if (Calculo is { } c)
+{
+    <section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg" data-calculo>
+        <div class="flex flex-wrap items-baseline gap-space-sm">
+            <h2 class="font-headline-sm text-headline-sm">@c.Lavador.Nombre</h2>
+            <span class="font-body-md text-body-md text-on-surface-variant">Periodo: <span class="font-data-tabular">@c.Periodo.Texto</span></span>
+        </div>
+
+        <dl class="mt-space-md grid grid-cols-2 gap-space-md sm:grid-cols-4">
+            <div><dt class="cg-label">Monto bruto</dt><dd class="font-data-tabular text-data-tabular" data-total="bruto">@Dinero.Formato(c.MontoBruto)</dd></div>
+            <div><dt class="cg-label">Descuentos pendientes</dt><dd class="font-data-tabular text-data-tabular" data-total="descuentos">−@Dinero.Formato(c.TotalDescuentos)</dd></div>
+            <div><dt class="cg-label">Reintegros pendientes</dt><dd class="font-data-tabular text-data-tabular" data-total="reintegros">+@Dinero.Formato(c.TotalReintegros)</dd></div>
+            <div><dt class="cg-label">Monto neto</dt><dd class="font-headline-sm text-headline-sm font-data-tabular @(c.MontoNeto < 0 ? "text-error" : "")" data-total="neto">@Dinero.FormatoDiferencia(c.MontoNeto)</dd></div>
+        </dl>
+
+        <h3 class="mt-space-lg font-label-lg text-label-lg">Lavadas pendientes de pago (@c.Lavadas.Count)</h3>
+        <div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60">
+            <table class="w-full min-w-[680px] text-left">
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Fecha</th><th class="px-space-md">Factura</th><th class="px-space-md">Lavado</th>
+                        <th class="px-space-md">Vehículo</th><th class="px-space-md">Placa</th><th class="px-space-md text-right">Valor de pago</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in c.Lavadas)
+                    {
+                        <tr class="h-11 border-b border-outline-variant/30 last:border-0">
+                            <td class="px-space-md font-data-tabular text-data-tabular">@l.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">
+                                <a asp-page="/Facturas/Detalle" asp-route-id="@l.FacturaId" class="underline">@l.FacturaFormato</a>
+                                @if (Origen(l.EstadoFactura) is { Length: > 0 } nota) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary">@nota</span> }
+                            </td>
+                            <td class="px-space-md">@l.Lavado</td><td class="px-space-md">@l.Vehiculo</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>
+                            <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(l.ValorPago)</td>
+                        </tr>
+                    }
+                    @if (c.Lavadas.Count == 0)
+                    {
+                        <tr><td colspan="6" class="px-space-md py-space-md text-center font-body-md text-body-md text-on-surface-variant">No hay lavadas pendientes de pago en el periodo.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (c.Descuentos.Count > 0 || c.Reintegros.Count > 0)
+        {
+            <h3 class="mt-space-lg font-label-lg text-label-lg">Descuentos y reintegros pendientes</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Se aplican todos los pendientes del lavador, sin importar el periodo.</p>
+            <ul class="mt-space-xs flex flex-col gap-space-xs">
+                @foreach (var a in c.Descuentos.Concat(c.Reintegros))
+                {
+                    <li class="flex flex-wrap items-baseline justify-between gap-space-sm rounded-lg border border-outline-variant/60 px-space-md py-space-sm">
+                        <span><span class="cg-badge border @(a.Tipo == TipoAjuste.Descuento ? "border-error/30 bg-error-container/30 text-error" : "border-success/30 bg-success/10 text-success")">@a.Tipo n.º @a.Id</span> <span class="font-body-md text-body-md">@a.Origen</span></span>
+                        <span class="font-data-tabular text-data-tabular">@(a.Tipo == TipoAjuste.Descuento ? "−" : "+")@Dinero.Formato(a.Monto)</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        <div class="mt-space-lg border-t border-outline-variant/60 pt-space-md">
+            @if (c.Impedimento is { } motivo)
+            {
+                <p class="rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm font-body-md text-body-md text-tertiary" role="status" data-impedimento>@motivo</p>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Registrar" class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+                    <input type="hidden" name="LavadorId" value="@c.Lavador.Id" />
+                    <input type="hidden" name="Desde" value="@c.Periodo.Desde.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="Hasta" value="@c.Periodo.Hasta.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="Firma" value="@c.Firma" />
+                    <p class="font-body-md text-body-md">Al confirmar, @(c.Lavadas.Count == 1 ? "la lavada queda pagada y no se podrá pagar de nuevo." : $"las {c.Lavadas.Count} lavadas quedan pagadas y no se podrán pagar de nuevo.")@(c.MontoNeto == 0 ? " El neto es RD$0.00: los descuentos cubren todo el bruto." : "")</p>
+                    <button type="submit" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">check</span> Confirmar pago de @Dinero.Formato(c.MontoNeto)</button>
+                </form>
+            }
+        </div>
+    </section>
+}

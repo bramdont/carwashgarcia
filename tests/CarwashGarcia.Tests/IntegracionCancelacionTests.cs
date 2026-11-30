@@ -64,6 +64,23 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
 
     private EstadoFactura Estado(int id) => Leer(db => db.Facturas.AsNoTracking().Single(f => f.Id == id).Estado);
 
+    /// <summary>Paga al lavador de la factura (con todas sus lavadas pendientes), como lo hace la pantalla de pagos.</summary>
+    private void PagarLavadorDe(Factura f) => _app.Servicio(sp =>
+    {
+        var db = sp.GetRequiredService<AppDbContext>();
+        var lavadorId = db.FacturaLavadas.AsNoTracking().Single(l => l.FacturaId == f.Id).LavadorId;
+        var pagos = sp.GetRequiredService<PagoService>();
+        var hoy = Periodo.Hoy(_app.Reloj);
+        var periodo = new Periodo(hoy.AddDays(-29), hoy);
+        var (_, calculo) = pagos.CalcularAsync(lavadorId, periodo, Rol.Administrador).GetAwaiter().GetResult();
+        var (r, _) = pagos.RegistrarAsync(lavadorId, periodo, calculo!.Firma, "admin-semilla", Rol.Administrador).GetAwaiter().GetResult();
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        return 0;
+    });
+
+    private List<DescuentoPendiente> DescuentosDe(Factura f) => Leer(db => db.DescuentosPendientes.AsNoTracking()
+        .Where(d => db.FacturaLavadas.Any(l => l.Id == d.OrigenFacturaLavadaId && l.FacturaId == f.Id)).ToList());
+
     // ---------- Permisos por URL ----------
     [Fact]
     public async Task Solo_el_administrador_ve_las_solicitudes_de_cancelacion()
@@ -106,7 +123,7 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         var lista = await admin.TextoAsync("/Solicitudes");
         Assert.Contains(f.NumeroFormato, lista);
         Assert.Contains(usuarioCajero, lista);
-        Assert.Contains("su decisión en la bandeja", await admin.TextoAsync("/Portal/Administrador")); // aviso con el conteo
+        Assert.Matches(@"Cancelaciones <b>[1-9]\d*</b>", await admin.TextoAsync("/Portal/Administrador")); // DSH-05 del dashboard (HU-81)
         Assert.Contains("Cancelación solicitada", await admin.TextoAsync("/Facturas")); // y el estado en el listado
     }
 
@@ -261,5 +278,57 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         Assert.Contains("ya está cancelada", await otra.Content.TextoAsync());
 
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/Facturas/Detalle/999999")).StatusCode);
+    }
+
+    // ---------- HU-41 cancelar una factura con lavadas ya pagadas ----------
+    [Fact] // CP-HU41-01 y CP-HU41-02: la casilla aparece solo con lavadas pagadas; sin marcarla se bloquea y marcándola se descuenta
+    public async Task El_administrador_ve_la_casilla_si_hay_lavadas_pagadas_y_sin_marcarla_la_cancelacion_se_bloquea()
+    {
+        var sinPago = NuevaFactura();
+        var f = NuevaFactura();
+        PagarLavadorDe(f);
+        var (admin, _) = await Sesion(Rol.Administrador);
+
+        Assert.DoesNotContain("Cancelar y descontar del pago siguiente", await admin.TextoAsync($"/Facturas/Detalle/{sinPago.Id}"));
+        var detalle = await admin.TextoAsync($"/Facturas/Detalle/{f.Id}");
+        Assert.Contains("Cancelar y descontar del pago siguiente", detalle);
+        Assert.Contains("ya pagada", detalle);
+
+        var bloqueada = await Post(admin, f.Id, "Cancelar", ("Motivo", "Error"));
+        Assert.Equal(HttpStatusCode.OK, bloqueada.StatusCode);
+        Assert.Contains(CancelacionService.LavadasPagadas, await bloqueada.Content.TextoAsync());
+        Assert.Equal(EstadoFactura.Generada, Estado(f.Id));
+        Assert.Empty(DescuentosDe(f));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, f.Id, "Cancelar", ("Motivo", "Error"), ("DescontarPagadas", "true"))).StatusCode);
+        Assert.Equal(EstadoFactura.Cancelada, Estado(f.Id));
+        var d = Assert.Single(DescuentosDe(f));
+        Assert.Equal((100m, EstadoAjuste.Pendiente), (d.Monto, d.Estado));
+    }
+
+    [Fact] // CP-HU41-03: la casilla está al solicitar (cajero) y llega precargada al administrador, que decide al aprobar
+    public async Task El_cajero_marca_la_casilla_al_solicitar_y_llega_precargada_al_administrador()
+    {
+        var f = NuevaFactura();
+        PagarLavadorDe(f);
+        var (cajero, _) = await Sesion(Rol.Cajero);
+        Assert.Contains("Cancelar y descontar del pago siguiente", await cajero.TextoAsync($"/Facturas/Detalle/{f.Id}"));
+
+        var bloqueada = await Post(cajero, f.Id, "Solicitar");
+        Assert.Contains(CancelacionService.LavadasPagadas, await bloqueada.Content.TextoAsync());
+        Assert.Equal(EstadoFactura.Generada, Estado(f.Id));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(cajero, f.Id, "Solicitar", ("DescontarPagadas", "true"))).StatusCode);
+        Assert.Equal(EstadoFactura.CancelacionSolicitada, Estado(f.Id));
+
+        var (admin, _) = await Sesion(Rol.Administrador);
+        var detalle = await admin.TextoAsync($"/Facturas/Detalle/{f.Id}");
+        Assert.Matches("name=\"DescontarPagadas\" value=\"true\" checked", detalle); // precargada con lo que marcó el cajero
+
+        var solicitudId = Leer(db => db.SolicitudesCancelacion.Single(s => s.FacturaId == f.Id && s.Estado == EstadoSolicitud.Pendiente).Id);
+        var aprobada = await Post(admin, f.Id, "Aprobar", ("solicitudId", solicitudId.ToString()), ("Motivo", "Error"), ("DescontarPagadas", "true"));
+        Assert.Equal(HttpStatusCode.Redirect, aprobada.StatusCode);
+        Assert.Equal(EstadoFactura.Cancelada, Estado(f.Id));
+        Assert.Single(DescuentosDe(f));
     }
 }

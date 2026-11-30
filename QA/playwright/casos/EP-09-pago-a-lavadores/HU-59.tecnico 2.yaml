@@ -1,0 +1,55 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-09-pago-a-lavadores/HU-59-revertir-pago.feature
+historia: SCRUM-246
+casos:
+  CP-HU59-01:
+    estado: pendiente-ui
+    cubre: HU-59 (SCRUM-246) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un pago "P1" de "Lavador HU59" con las lavadas de "F-1" y "F-2", donde "F-2" se canceló después, y un descuento aplicado de RD$50.00
+      - paso: And inicié sesión como administrador
+      - paso: When revierto el pago "P1"
+      - paso: Then "P1" sale del historial de pagos vigentes
+      - paso: And aparece en los pagos revertidos con la fecha de la reversión y mi usuario
+  CP-HU59-02:
+    estado: pendiente-ui
+    cubre: HU-59 (SCRUM-246) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un pago "P1" de "Lavador HU59" con las lavadas de "F-1" y "F-2", donde "F-2" se canceló después, y un descuento aplicado de RD$50.00
+      - paso: And inicié sesión como administrador
+      - paso: When revierto el pago "P1"
+      - paso: Then la lavada de "F-1" vuelve a estar pendiente de pago
+      - paso: And la lavada de "F-2" no vuelve a pendientes
+  CP-HU59-03:
+    estado: pendiente-ui
+    cubre: HU-59 (SCRUM-246) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un pago "P1" de "Lavador HU59" con las lavadas de "F-1" y "F-2", donde "F-2" se canceló después, y un descuento aplicado de RD$50.00
+      - paso: And inicié sesión como administrador
+      - paso: When revierto el pago "P1"
+      - paso: Then el descuento de RD$50.00 vuelve a estar pendiente
+  CP-HU59-04:
+    estado: pendiente-ui
+    cubre: HU-59 (SCRUM-246) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe un pago "P1" de "Lavador HU59" con las lavadas de "F-1" y "F-2", donde "F-2" se canceló después, y un descuento aplicado de RD$50.00
+      - paso: And inicié sesión como administrador
+      - paso: When revierto el pago "P1"
+      - paso: Then la bitácora tiene un registro de la reversión de "P1" con mi usuario

@@ -1,0 +1,91 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-88-navegacion-hacia-los-reportes.feature
+historia: SCRUM-712
+casos:
+  CP-HU88-01:
+    estado: pendiente-ui
+    cubre: HU-88 (SCRUM-712) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy y ayer en Efectivo y con Tarjeta, con lavadas de "Lavador A HU88"
+      - paso: And existe un cierre de caja "Aprobado" de la apertura de ayer
+      - paso: Given el módulo de reportes no está disponible
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then el dashboard no muestra "Ver REP-01", "Ver REP-05", "Ver REP-06" ni el botón "Ir a Reportes"
+      - paso: And ningún enlace del dashboard lleva a una página inexistente
+  CP-HU88-02:
+    estado: pendiente-ui
+    cubre: HU-88 (SCRUM-712) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy y ayer en Efectivo y con Tarjeta, con lavadas de "Lavador A HU88"
+      - paso: And existe un cierre de caja "Aprobado" de la apertura de ayer
+      - paso: Given el módulo de reportes está disponible
+      - paso: And inicié sesión como administrador
+      - paso: When pulso <enlace>
+      - paso: Then se abre <destino>
+  CP-HU88-03:
+    estado: pendiente-ui
+    cubre: HU-88 (SCRUM-712) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy y ayer en Efectivo y con Tarjeta, con lavadas de "Lavador A HU88"
+      - paso: And existe un cierre de caja "Aprobado" de la apertura de ayer
+      - paso: Given el módulo de reportes está disponible
+      - paso: And inicié sesión como administrador
+      - paso: And elegí el periodo "Últimos 7 días" del dashboard
+      - paso: When pulso la barra de "Lavador A HU88" en DSH-09
+      - paso: Then se abre el reporte REP-06 con el periodo desde hace 6 días hasta hoy
+  CP-HU88-04:
+    estado: pendiente-ui
+    cubre: HU-88 (SCRUM-712) CA-2 CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy y ayer en Efectivo y con Tarjeta, con lavadas de "Lavador A HU88"
+      - paso: And existe un cierre de caja "Aprobado" de la apertura de ayer
+      - paso: Given el módulo de reportes está disponible
+      - paso: And inicié sesión como administrador
+      - paso: And elegí el periodo "Últimos 7 días" del dashboard
+      - paso: When pulso <elemento>
+      - paso: Then se abre el reporte REP-01 <filtro>
+  CP-HU88-05:
+    estado: pendiente-ui
+    cubre: HU-88 (SCRUM-712) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: And existen facturas generadas hoy y ayer en Efectivo y con Tarjeta, con lavadas de "Lavador A HU88"
+      - paso: And existe un cierre de caja "Aprobado" de la apertura de ayer
+      - paso: Given el módulo de reportes está disponible
+      - paso: And inicié sesión como administrador
+      - paso: And elegí el periodo "<periodo>" del dashboard
+      - paso: When pulso la fila del cierre de ayer en DSH-10
+      - paso: Then se abre el reporte REP-05 con el periodo desde la fecha de ayer hasta la fecha de ayer

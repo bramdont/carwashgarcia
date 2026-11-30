@@ -132,7 +132,7 @@ public abstract class EscenariosConcurrencia : IDisposable
     }
 
     /// <summary>El movimiento manual de un cajero a la vez que se factura tampoco pierde existencias.</summary>
-    /// <summary>Deja la apertura con una factura de RD$ 100 en efectivo y su cierre enviado (fondo 0, conteo 100: sin diferencia).</summary>
+    /// <summary>Deja la apertura con una factura de RD$100 en efectivo y su cierre enviado (fondo 0, conteo 100: sin diferencia).</summary>
     private async Task<(int AperturaId, int CierreId)> CierreEnviadoAsync()
     {
         await using var db = Contexto();
@@ -196,6 +196,115 @@ public abstract class EscenariosConcurrencia : IDisposable
         if (ra.Ok) Assert.Equal(EstadoCierre.Aprobado, c.Estado);
         var apertura = await verif.Aperturas.AsNoTracking().SingleAsync(a => a.Id == aperturaId);
         Assert.Equal(c.Estado == EstadoCierre.Aprobado ? EstadoApertura.Cerrada : EstadoApertura.CierreEnviado, apertura.Estado);
+    }
+
+    // ---------- EP-09 Pago a lavadores ----------
+    private async Task<int> FacturaConLavadaAsync(DateTimeOffset cuando)
+    {
+        _reloj.Ahora = cuando;
+        await using var db = Contexto();
+        var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [new LavadaFila { LavadoId = 1, VehiculoId = 2, LavadorId = _lavadorId }], []);
+        var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        return id!.Value;
+    }
+
+    private async Task<CalculoPago> CalcularAsync(Periodo periodo)
+    {
+        await using var db = Contexto();
+        var (r, c) = await new PagoService(db, _reloj).CalcularAsync(_lavadorId, periodo, Rol.Administrador);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        return c!;
+    }
+
+    private static Periodo Dia(DateTimeOffset cuando) { var d = DateOnly.FromDateTime(cuando.UtcDateTime.ToLocalTime()); return new Periodo(d, d); }
+
+    /// <summary>Dos administradores confirman a la vez el mismo pago: se registra una sola vez y ninguna lavada queda pagada dos veces (HU-57 criterio 3).</summary>
+    protected async Task DosAdministradoresPaganLoMismoAsync()
+    {
+        var cuando = _reloj.Ahora;
+        await FacturaConLavadaAsync(cuando);
+        await FacturaConLavadaAsync(cuando);
+        var c = await CalcularAsync(Dia(cuando));
+        var arranque = new TaskCompletionSource();
+        var tareas = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador)).Resultado;
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Single(rs, r => r.Ok);
+        Assert.All(rs.Where(r => !r.Ok), r => Assert.NotEmpty(r.Errores));
+        await using var verif = Contexto();
+        Assert.Equal(1, await verif.PagosLavador.CountAsync());
+        Assert.Equal(2, await verif.PagoLavadorLavadas.CountAsync());
+        Assert.Equal(1, await verif.AuditLogs.CountAsync(a => a.Accion == "Pago.Registrar"));
+    }
+
+    /// <summary>Dos pagos de periodos distintos se registran a la vez y los dos quieren restar el mismo descuento: solo uno lo resta.</summary>
+    protected async Task DosPagosRestanElMismoDescuentoAsync()
+    {
+        var hoy = _reloj.Ahora;
+        var ayer = hoy.AddDays(-1);
+        await FacturaConLavadaAsync(ayer);
+        await FacturaConLavadaAsync(hoy);
+        await using (var db = Contexto())
+        {
+            db.DescuentosPendientes.Add(new DescuentoPendiente { LavadorId = _lavadorId, Monto = 30m, FechaUtc = hoy.UtcDateTime });
+            await db.SaveChangesAsync();
+        }
+        var calculos = new[] { await CalcularAsync(Dia(ayer)), await CalcularAsync(Dia(hoy)) };
+        Assert.All(calculos, c => Assert.Single(c.Descuentos));
+
+        var arranque = new TaskCompletionSource();
+        var tareas = calculos.Select((c, i) => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador)).Resultado;
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Single(rs, r => r.Ok); // el otro ve que el cálculo cambió y no registra nada
+        await using var verif = Contexto();
+        var pago = await verif.PagosLavador.AsNoTracking().SingleAsync();
+        Assert.Equal((30m, 70m), (pago.DescuentosAplicados, pago.MontoNeto));
+        var d = await verif.DescuentosPendientes.AsNoTracking().SingleAsync();
+        Assert.Equal((EstadoAjuste.Aplicado, (int?)pago.Id), (d.Estado, d.PagoAplicadoId));
+    }
+
+    /// <summary>Dos administradores revierten el mismo pago a la vez: se revierte una sola vez.</summary>
+    protected async Task DosAdministradoresRevierteElMismoPagoAsync()
+    {
+        var cuando = _reloj.Ahora;
+        await FacturaConLavadaAsync(cuando);
+        var c = await CalcularAsync(Dia(cuando));
+        int pagoId;
+        await using (var db = Contexto())
+        {
+            var (r, id) = await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, "admin1", Rol.Administrador);
+            Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+            pagoId = id!.Value;
+        }
+        var arranque = new TaskCompletionSource();
+        var tareas = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return await new PagoService(db, _reloj).RevertirAsync(pagoId, $"admin{i}", Rol.Administrador);
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Single(rs, r => r.Ok);
+        await using var verif = Contexto();
+        Assert.Equal(1, await verif.PagosRevertidos.CountAsync());
+        Assert.Equal(1, await verif.AuditLogs.CountAsync(a => a.Accion == "Pago.Revertir"));
+        Assert.Equal(EstadoPago.Revertido, (await verif.PagosLavador.AsNoTracking().SingleAsync()).Estado);
     }
 
     protected async Task MovimientoManualMientrasSeFacturaAsync()
@@ -277,6 +386,15 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
 
     [Fact]
     public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
+
+    [Fact]
+    public Task Dos_administradores_pagando_lo_mismo_a_la_vez_lo_pagan_una_sola_vez() => DosAdministradoresPaganLoMismoAsync();
+
+    [Fact]
+    public Task Dos_pagos_a_la_vez_no_restan_dos_veces_el_mismo_descuento() => DosPagosRestanElMismoDescuentoAsync();
+
+    [Fact]
+    public Task Dos_administradores_revirtiendo_el_mismo_pago_a_la_vez_lo_revierten_una_sola_vez() => DosAdministradoresRevierteElMismoPagoAsync();
 }
 
 /// <summary>
@@ -318,4 +436,13 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
+
+    [SqlServerFact]
+    public Task Dos_administradores_pagando_lo_mismo_a_la_vez_lo_pagan_una_sola_vez() => DosAdministradoresPaganLoMismoAsync();
+
+    [SqlServerFact]
+    public Task Dos_pagos_a_la_vez_no_restan_dos_veces_el_mismo_descuento() => DosPagosRestanElMismoDescuentoAsync();
+
+    [SqlServerFact]
+    public Task Dos_administradores_revirtiendo_el_mismo_pago_a_la_vez_lo_revierten_una_sola_vez() => DosAdministradoresRevierteElMismoPagoAsync();
 }

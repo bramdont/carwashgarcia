@@ -1,0 +1,185 @@
+// Pasos de EP-01 · Usuarios, roles y acceso (HU-01 a HU-08). Los pasos genéricos (crear usuario, iniciar sesión, menú…) viven en ./comunes.steps.ts
+import { expect, type Page } from '@playwright/test';
+import { Given, When, Then, login, sql, hayBD, nuevoContexto, env } from './fixtures';
+import { crearUsuario } from './ayudas-usuarios';
+
+const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const q = (v: string) => v.replace(/'/g, "''");
+const otra = (ctx: any): Page => ctx.otraVentana as Page;
+
+/** Abre la lista de usuarios filtrada por el usuario (todos los estados). */
+async function buscar(p: Page, usuario: string, estado = 'Todos') {
+  await p.goto(`/Usuarios?Q=${encodeURIComponent(usuario)}&Estado=${estado}`);
+}
+const filaUsuario = (p: Page, usuario: string) => p.getByRole('row').filter({ has: p.getByText(`@${usuario.toLowerCase()}`, { exact: true }) });
+
+// ---------- Lista de usuarios ----------
+Then(/^la fila de "@([^"]+)" muestra (.+)$/, async ({ page }, usuario: string, resto: string) => {
+  await buscar(page, usuario);
+  const fila = filaUsuario(page, usuario);
+  await expect(fila).toHaveCount(1);
+  const partes = [...resto.matchAll(/(?:el|la) (nombre|rol|estado) "([^"]+)"/g)];
+  expect(partes.length, `no se entendió «${resto}»`).toBeGreaterThan(0);
+  for (const [, campo, valor] of partes) {
+    if (campo === 'nombre') await expect(fila.getByText(valor, { exact: true })).toBeVisible();
+    else await expect(fila).toContainText(valor);
+  }
+});
+Then(/^al filtrar usuarios por "([^"]+)" aparece "@([^"]+)" con el estado "([^"]+)"$/, async ({ page }, filtro: string, usuario: string, estado: string) => {
+  await page.goto(`/Usuarios?Q=${encodeURIComponent(usuario)}&Estado=${filtro}`);
+  await expect(filaUsuario(page, usuario)).toContainText(estado);
+});
+Then(/^no existe la cuenta "([^"]*)"$/, async ({ page, admin }, usuario: string) => {
+  // Sin usuario no hay nada que buscar: basta con que el formulario no se haya enviado con éxito.
+  if (!usuario) { await expect(page).toHaveURL(/\/Usuarios\/Crear/); return; }
+  await buscar(admin, usuario);
+  await expect(filaUsuario(admin, usuario)).toHaveCount(0);
+});
+Then(/^solo existe una cuenta "([^"]+)"$/, async ({ admin }, usuario: string) => {
+  await buscar(admin, usuario);
+  await expect(filaUsuario(admin, usuario)).toHaveCount(1);
+});
+Then(/^la cuenta "([^"]+)" conserva su nombre de usuario$/, async ({ admin }, usuario: string) => {
+  await buscar(admin, usuario);
+  await expect(filaUsuario(admin, usuario)).toHaveCount(1);
+});
+Then(/^la cuenta "([^"]+)" sigue existiendo en la base de datos con Activo = falso$/, async ({ page }, usuario: string) => {
+  if (hayBD()) expect(sql(`SELECT Activo FROM Usuarios WHERE NombreUsuario = '${q(usuario)}';`)).toBe('0');
+  else await expect(filaUsuario(page, usuario)).toContainText('Inactivo');   // sin base local: sigue en la lista de inactivos
+});
+Then(/^la cuenta "([^"]+)" ya no puede iniciar sesión$/, async ({ browser, baseURL }, usuario: string) => {
+  const p = await (await nuevoContexto(browser, baseURL)).newPage();
+  await login(p, usuario, 'Clave-QA-2026');
+  await expect(p).toHaveURL(/\/Login/);
+  await p.context().close();
+});
+Then(/^al intentarlo ve la alerta "([^"]+)"$/, async ({ browser, baseURL, ctx }, texto: string) => {
+  const p = await (await nuevoContexto(browser, baseURL)).newPage();
+  await login(p, ctx.datos.intentoU, ctx.datos.intentoC);
+  await expect(p.getByRole('alert')).toHaveText(texto);
+  await p.context().close();
+});
+Then(/^la edición muestra el estado "([^"]+)"$/, async ({ page }, estado: string) => {
+  await expect(page.getByText(estado, { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: estado === 'Activo' ? 'Desactivar cuenta' : 'Reactivar cuenta' })).toBeVisible();
+});
+When(/^creo la cuenta "([^"]+)" de nombre "([^"]+)" con rol "([^"]+)" y contraseña "([^"]+)"$/, async ({ admin, ctx }, u: string, n: string, r: string, c: string) => {
+  ctx.datos.usuarios = [ctx.datos.usuarios, u].filter(Boolean).join(',');
+  await crearUsuario(admin, u, n, r, c);
+});
+
+// ---------- Contraseñas: hash y sal ----------
+const hash = (u: string) => sql(`SELECT PasswordHash FROM Usuarios WHERE NombreUsuario = '${q(u.toLowerCase())}';`);
+Then(/^en la base de datos la cuenta "([^"]+)" no guarda "([^"]+)" en texto plano$/, async ({}, u: string, clave: string) => {
+  const h = hash(u);
+  expect(h.length, 'hash de la cuenta').toBeGreaterThan(20);
+  expect(h).not.toContain(clave);
+});
+Then(/^en la base de datos ninguna de las dos cuentas guarda "([^"]+)" en texto plano$/, async ({ ctx }, clave: string) => {
+  for (const u of ctx.datos.usuarios.split(',')) { const h = hash(u); expect(h.length).toBeGreaterThan(20); expect(h).not.toContain(clave); }
+});
+Then(/^los hashes de contraseña de las dos cuentas son distintos$/, async ({ ctx }) => {
+  const [a, b] = ctx.datos.usuarios.split(',');
+  expect(hash(a)).not.toBe(hash(b));
+});
+Then(/^inicio sesión con usuario "([^"]+)" y contraseña "([^"]+)" y veo la página "([^"]+)"$/, async ({ page }, u: string, c: string, t: string) => {
+  await login(page, u, c);
+  await expect(page.getByRole('heading', { level: 1, name: t })).toBeVisible();
+});
+
+// ---------- Bitácora de usuarios ----------
+const ultimoRegistro = (ctx: any): string => !hayBD() ? ctx.datos.registroUI : sql(`SELECT COALESCE(ValorAnterior,'') || '#####' || COALESCE(ValorNuevo,'') FROM AuditLogs WHERE Accion = '${q(ctx.datos.accionBitacora)}' ORDER BY Id DESC LIMIT 1;`);
+Then(/^el valor nuevo del registro contiene el usuario "([^"]+)" y el rol "([^"]+)"$/, async ({ ctx }, u: string, rol: string) => {
+  const nuevo = ultimoRegistro(ctx).split('#####')[1];
+  expect(nuevo.toLowerCase()).toContain(u.toLowerCase()); expect(nuevo).toContain(rol);
+});
+Then(/^el registro no contiene "([^"]+)"$/, async ({ ctx }, texto: string) => { expect(ultimoRegistro(ctx)).not.toContain(texto); });
+Then(/^el registro tiene el valor anterior y el valor nuevo vacíos$/, async ({ ctx }) => {
+  const [a, n] = ultimoRegistro(ctx).split('#####');
+  expect(a.trim()).toBe(''); expect(n.trim()).toBe('');
+});
+
+// ---------- Sesiones en otra ventana ----------
+When(/^inicio sesión en otra ventana como "([^"]+)" con contraseña "([^"]+)"$/, async ({ page }, u: string, c: string) => login(page, u, c));
+Given(/^"([^"]+)" tiene una sesión abierta en otra ventana$/, async ({ browser, baseURL, ctx }, u: string) => {
+  const p = await (await nuevoContexto(browser, baseURL)).newPage();
+  await login(p, u, 'Clave-QA-2026');
+  await expect(p).not.toHaveURL(/\/Login/);
+  (ctx as any).otraVentana = p;
+});
+When(/^en la otra ventana se recarga la página$/, async ({ ctx }) => { await otra(ctx).reload(); });
+Then(/^en la otra ventana se ve la página de inicio de sesión$/, async ({ ctx }) => {
+  await expect(otra(ctx)).toHaveURL(/\/Login/);
+  await expect(otra(ctx).getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
+  await otra(ctx).context().close();
+});
+
+// ---------- Administrador único ----------
+Given(/^el administrador inicial es el único administrador activo$/, async () => {
+  expect(sql("SELECT COUNT(*) FROM Usuarios WHERE Rol = 'Administrador' AND Activo = 1;")).toBe('1');
+});
+
+// ---------- Menú y permisos por rol (HU-07) ----------
+Then(/^el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora$/, async ({ page }) => {
+  const menu = page.getByRole('dialog', { name: 'Menú principal' });
+  for (const o of [/Usuarios/, /Pago a lavadores/, /Bit[aá]cora/]) await expect(menu.getByRole('link', { name: o })).toHaveCount(0);
+});
+Then(/^la página "Mi información" muestra el nombre "([^"]+)", el usuario "([^"]+)" y el rol "([^"]+)"$/, async ({ page }, n: string, u: string, r: string) => {
+  await expect(page.getByRole('heading', { level: 1, name: 'Mi información' })).toBeVisible();
+  const saludo = page.getByText(/^Bienvenido,/);
+  await expect(saludo).toContainText(n); await expect(saludo).toContainText(u); await expect(saludo).toContainText(r);
+});
+When(/^envío directamente al servidor la creación del tipo de lavado "([^"]+)"$/, async ({ page }, nombre: string) => {
+  // Se reutiliza una página con token antifalsificación (el cajero llega al panel) y se envía el POST sin pasar por el botón.
+  await page.goto('/');
+  await Promise.all([page.waitForNavigation(), page.evaluate((n) => {
+    const t = (document.querySelector('input[name="__RequestVerificationToken"]') as HTMLInputElement | null)?.value ?? '';
+    const f = document.createElement('form'); f.method = 'post'; f.action = '/Catalogos/Tipos/lavado?handler=Crear';
+    for (const [k, v] of Object.entries({ __RequestVerificationToken: t, Nombre: n })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
+    document.body.append(f); f.submit();
+  }, nombre)]);
+});
+Then(/^la respuesta me lleva a "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('heading', { level: 1, name: t })).toBeVisible());
+Then(/^no existe el tipo de lavado "([^"]+)"$/, async ({ admin }, nombre: string) => {
+  await admin.goto('/Catalogos/Tipos/lavado');
+  await expect(admin.getByText(nombre, { exact: true })).toHaveCount(0);
+});
+
+// ---------- Lavador inactivo y módulo de pagos (HU-05 y HU-06; sembrado con la base local) ----------
+import * as P from './ayudas-pagos';
+Given(/^existe el lavador "([^"]+)" de nombre "([^"]+)" con (\d+) lavadas pendientes de pago$/, async ({ admin, ctx }, u: string, n: string, k: string) => {
+  P.soloLocalBD();
+  await P.lavador(admin, ctx, n, u);
+  for (let i = 0; i < +k; i++) P.lavada(n, `${P.hoyDR()} 10:0${i}`, '100.00');
+  ctx.datos.lavadorNombre = n;
+});
+When(/^abro el módulo de pago a lavadores$/, async ({ page }) => {
+  if (page.url() === 'about:blank') await login(page, env('QA_ADMIN_USUARIO'), env('QA_ADMIN_CONTRASENA'));
+  await page.goto('/Pagos');
+});
+Then(/^el selector de lavador no ofrece a "([^"]+)"$/, async ({ page }, n: string) => expect(page.getByLabel('Lavador', { exact: true }).getByRole('option', { name: new RegExp(esc(n)) })).toHaveCount(0));
+Then(/^puedo elegir a "([^"]+)"$/, async ({ page }, n: string) => expect(page.getByLabel('Lavador', { exact: true }).getByRole('option', { name: new RegExp(esc(n)) })).toHaveCount(1));
+Then(/^al reactivarlo sus (\d+) lavadas siguen pendientes de pago$/, async ({ admin, ctx }, k: string) => {
+  const u = sql(`SELECT NombreUsuario FROM Usuarios WHERE Nombre = '${q(ctx.datos.lavadorNombre)}';`);
+  await admin.goto(`/Usuarios?Q=${encodeURIComponent(u)}&Estado=Todos`);
+  await admin.getByRole('row').filter({ hasText: `@${u}` }).getByRole('button', { name: 'Reactivar' }).click();
+  await P.calcular(admin, ctx, ctx.datos.lavadorNombre);
+  expect(await P.facturasListadas(admin)).toHaveLength(+k);
+});
+Then(/^el cálculo de su pago incluye sus (\d+) lavadas pendientes$/, async ({ admin, ctx }, k: string) => {
+  await P.calcular(admin, ctx, ctx.datos.lavadorNombre);
+  expect(await P.facturasListadas(admin)).toHaveLength(+k);
+});
+Then(/^el detalle de la factura "([^"]+)" sigue mostrando el lavador "([^"]+)"$/, async ({ admin, ctx }, a: string, n: string) => {
+  await admin.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`);
+  await expect(admin.getByText(n).first()).toBeVisible();
+});
+
+// Repetible en un ambiente persistente: si una corrida anterior ya cambió el nombre, se deja otra vez como parte de la preparación.
+Given(/^el nombre de la cuenta "([^"]+)" es "([^"]+)"$/, async ({ admin }, usuario: string, nombre: string) => {
+  await admin.goto(`/Usuarios?Q=${encodeURIComponent(usuario)}`);
+  await filaUsuario(admin, usuario).getByRole('link', { name: 'Editar' }).click();
+  await admin.waitForURL(/\/Usuarios\/Editar/);
+  const campo = admin.getByLabel('Nombre completo');
+  if ((await campo.inputValue()) !== nombre) { await campo.fill(nombre); await admin.getByRole('button', { name: 'Guardar cambios' }).click(); await admin.waitForLoadState(); }
+});

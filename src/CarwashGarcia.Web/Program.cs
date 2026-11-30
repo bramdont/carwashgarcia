@@ -25,6 +25,12 @@ builder.Services.AddScoped<CajaService>();
 builder.Services.AddScoped<FacturaService>();
 builder.Services.AddScoped<CancelacionService>();
 builder.Services.AddScoped<CierreService>();
+builder.Services.AddScoped<AuditoriaService>();
+builder.Services.AddScoped<PagoService>();
+builder.Services.AddScoped<LavadorService>();
+builder.Services.AddScoped<SolicitudesService>();
+builder.Services.AddScoped<VentasService>();
+builder.Services.AddScoped<DashboardService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -74,6 +80,14 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizeFolder("/Cierre", Policies.Cajero);
     // Bandeja de solicitudes (cancelaciones y cierres pendientes): solo el administrador las resuelve.
     o.Conventions.AuthorizeFolder("/Solicitudes", Policies.Administrador);
+    // Mis solicitudes y cierres (EP-08, HU-53): cada usuario que envía solicitudes o cierres ve los suyos.
+    o.Conventions.AuthorizeFolder("/MisSolicitudes", Policies.Cajero);
+    // Bitácora de auditoría (EP-11, HU-70): consulta exclusiva del administrador.
+    o.Conventions.AuthorizeFolder("/Auditoria", Policies.Administrador);
+    // Pago a lavadores (EP-09): exclusivo del administrador (RF-75, RN-36).
+    o.Conventions.AuthorizeFolder("/Pagos", Policies.Administrador);
+    // Lavadas de cualquier lavador y visibilidad de montos (EP-10, HU-66 y HU-67): solo el administrador.
+    o.Conventions.AuthorizeFolder("/Lavadores", Policies.Administrador);
 });
 
 var app = builder.Build();

@@ -1,0 +1,31 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-65-mis-pagos-recibidos.feature
+historia: SCRUM-253
+casos:
+  CP-HU65-01:
+    estado: pendiente-ui
+    cubre: HU-65 (SCRUM-253) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given tengo el pago vigente "P1" del 2026-11-14 por el periodo del 2026-11-08 al 2026-11-14 de RD$300.00
+      - paso: And tengo el pago revertido "P2" del 2026-11-07
+      - paso: When abro mis pagos recibidos
+      - paso: Then veo "P1" con su fecha y su periodo
+      - paso: And no veo "P2"
+  CP-HU65-02:
+    estado: pendiente-ui
+    cubre: HU-65 (SCRUM-253) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given tengo el pago vigente "P1" del 2026-11-14 por el periodo del 2026-11-08 al 2026-11-14 de RD$300.00
+      - paso: And tengo el pago revertido "P2" del 2026-11-07
+      - paso: Given la visibilidad de montos para lavadores está "<visibilidad>"
+      - paso: When abro mis pagos recibidos
+      - paso: Then "P1" <resultado>

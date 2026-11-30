@@ -99,7 +99,7 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
 
         var lista = await cajero.TextoAsync("/Almacen");
         Assert.Contains($"«{nombre}» registrado", lista);
-        Assert.Contains("RD$ 150.50", lista);
+        Assert.Contains("RD$150.50", lista);
         Assert.Contains("Exento", lista);
         var p = _app.Servicio(sp => sp.GetRequiredService<AppDbContext>().Productos.AsNoTracking().Single(x => x.Nombre == nombre));
         Assert.Equal((150.50m, 8, true), (p.Precio, p.Existencias, p.ExentoItbis));
@@ -224,8 +224,15 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
         foreach (var rol in new[] { Rol.Cajero, Rol.Administrador })
         {
             var c = await Sesion(rol);
-            // singular o plural según cuántos haya en la base compartida de la clase
-            Assert.Contains("existencias negativas: registre las entradas que faltan.", await c.TextoAsync(rol == Rol.Cajero ? "/Portal/Cajero" : "/Portal/Administrador"));
+            // singular o plural según cuántos haya en la base compartida de la clase. En el Panel de administración el indicador es
+            // la tarjeta DSH-06 del dashboard (HU-76 CA-9, v15); el Panel del cajero conserva el de HU-23.
+            if (rol == Rol.Cajero) Assert.Contains("existencias negativas: registre las entradas que faltan.", await c.TextoAsync("/Portal/Cajero"));
+            else
+            {
+                var panel = await c.TextoAsync("/Portal/Administrador");
+                Assert.DoesNotContain("existencias negativas: registre las entradas que faltan.", panel);
+                Assert.Matches(@"data-dsh=""DSH-06""[\s\S]*?data-valor class=""cg-kpi-valor"">[1-9]\d* <small>producto", panel);
+            }
             var lista = await c.TextoAsync("/Almacen?Negativos=true");
             Assert.Contains(nombre, lista);
             Assert.Contains("text-error", lista);
@@ -252,7 +259,9 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
             db.SaveChanges();
             return 0;
         });
-        Assert.DoesNotContain("existencias negativas:", await admin.TextoAsync("/Portal/Administrador"));
+        var panel = await admin.TextoAsync("/Portal/Administrador");
+        Assert.DoesNotContain("existencias negativas:", panel);
+        Assert.Contains("Ningún producto en negativo.", panel); // DSH-06 en cero
         Assert.Contains("Ningún producto tiene existencias negativas.", await admin.TextoAsync("/Almacen?Negativos=true"));
     }
 }

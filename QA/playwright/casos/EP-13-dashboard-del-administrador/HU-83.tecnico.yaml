@@ -1,0 +1,95 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-13-dashboard-del-administrador/HU-83-grafico-de-ventas-por-metodo-de-pago.feature
+historia: SCRUM-707
+casos:
+  CP-HU83-01:
+    estado: pendiente-ui
+    cubre: HU-83 (SCRUM-707) CA-1 CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: "Given existen estas facturas de hoy:"
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then DSH-08 es un gráfico de dona con los segmentos "Efectivo", "Tarjeta" y "Transferencia"
+      - paso: And el centro de DSH-08 muestra "RD$1,750.00"
+      - paso: "And la leyenda de DSH-08 muestra:"
+  CP-HU83-02:
+    estado: pendiente-ui
+    cubre: HU-83 (SCRUM-707) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+      - "Scenario Outline: ejecutar una vez por cada una de las 4 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen facturas "Generada" de hoy por "<efectivo>" en Efectivo, "<tarjeta>" con Tarjeta y "<transferencia>" por Transferencia
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la leyenda de DSH-08 muestra Efectivo "<p_efectivo>", Tarjeta "<p_tarjeta>" y Transferencia "<p_transferencia>"
+      - paso: And la suma de los montos de la leyenda de DSH-08 es igual al monto de DSH-01
+  CP-HU83-03:
+    estado: pendiente-ui
+    cubre: HU-83 (SCRUM-707) CA-4
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen facturas "Generada" de hoy por "1000.00" en Efectivo, "500.00" con Tarjeta y "250.00" por Transferencia
+      - paso: And inicié sesión como administrador
+      - paso: When paso el puntero sobre el segmento "Tarjeta" de DSH-08
+      - paso: Then el tooltip muestra "Tarjeta", "RD$500.00" y "28.6%"
+  CP-HU83-04:
+    estado: pendiente-ui
+    cubre: HU-83 (SCRUM-707) CA-5
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen facturas "Generada" de hoy por "600.00" en Efectivo y "400.00" con Tarjeta, y ninguna por Transferencia
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la leyenda de DSH-08 muestra "Transferencia" con "RD$0.00" y "0.0%"
+  CP-HU83-05:
+    estado: pendiente-ui
+    cubre: HU-83 (SCRUM-707) CA-6
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given existen facturas "Generada" de hoy por "500.00" con Tarjeta y "300.00" por Transferencia
+      - paso: And existe una factura "Generada" de hace 3 días por "700.00" en Efectivo
+      - paso: And inicié sesión como administrador
+      - paso: When anoto el color de "Efectivo", "Tarjeta" y "Transferencia" en DSH-08 con el periodo "Hoy"
+      - paso: And elijo el periodo "Últimos 7 días" del dashboard
+      - paso: Then "Efectivo", "Tarjeta" y "Transferencia" tienen en DSH-08 los mismos colores anotados
+  CP-HU83-06:
+    estado: pendiente-ui
+    cubre: HU-83 (SCRUM-707) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh --bd-limpia (base nueva antes del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-13); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la base de datos está recién creada
+      - paso: Given no hay facturas
+      - paso: And inicié sesión como administrador
+      - paso: When abro "Panel de administración" desde el menú
+      - paso: Then la leyenda de DSH-08 muestra "RD$0.00" y "0.0%" para Efectivo, Tarjeta y Transferencia
+      - paso: And DSH-08 muestra el mensaje "Sin datos en el periodo"
+      - paso: And la página no muestra mensajes de error

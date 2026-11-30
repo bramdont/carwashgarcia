@@ -1,0 +1,329 @@
+@model DatosDashboard
+@*
+    Dashboard del administrador (EP-13). Distribución de la maqueta oficial Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html:
+    fila de 6 tarjetas (DSH-01 a DSH-06), fila con Ventas diarias y Ventas por método de pago, y fila con Últimos cierres y Lavadas
+    por lavador. Es la misma en modo claro y oscuro; solo cambian los colores (tokens de wwwroot/css/tema.css).
+    Este contenido se vuelve a pedir al cambiar el periodo o pulsar Actualizar (handler «Panel»), sin recargar la página.
+*@
+@{
+    var d = Model;
+    var nombre = (User.GetNombre() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+    var rango = d.Opcion.Dias == 1 ? $"{DashboardFormato.DiaSemana(d.Hoy)} {d.Hoy:dd/MM/yyyy}" : d.Periodo.Texto;
+    var etiquetaPeriodo = d.Opcion.Etiqueta;
+    const string sinDatos = "Sin datos en el periodo";
+    string M(decimal v) => DashboardFormato.Monto(v);
+    string Plural(int n, string uno, string varios) => n == 1 ? uno : varios;
+
+    // Encabezado común de las tarjetas de indicadores (función kpi() de la maqueta).
+    void Encabezado(string icono, string titulo, string etiqueta, bool destacado = false)
+    {
+        <div class="flex items-center gap-2">
+            <span class="cg-kpi-icono" aria-hidden="true"><span class="material-symbols-outlined text-[18px]">@icono</span></span>
+            <h2 class="cg-kpi-titulo">@titulo</h2>
+            <span data-etiqueta class="cg-dash-tag">@etiqueta</span>
+        </div>
+    }
+
+    void EncabezadoGrafico(string id, string titulo, string subtitulo, string etiqueta)
+    {
+        <div class="flex items-center gap-2 px-space-md pt-3">
+            <h2 class="min-w-0 font-headline-sm text-headline-sm font-bold leading-tight">@titulo</h2>
+            <span class="whitespace-nowrap font-label-sm text-label-sm text-on-surface-variant">@id</span>
+            <span class="flex-1"></span>
+            <span data-etiqueta class="cg-dash-tag">@etiqueta</span>
+        </div>
+        <p class="px-space-md font-body-sm text-body-sm text-on-surface-variant">@subtitulo</p>
+    }
+
+    // El contenido de cada gráfico y de la tabla de cierres se agrega con su propia historia (HU-82 a HU-85).
+    void Pendiente()
+    {
+        <div class="cg-dash-cuerpo flex items-center justify-center gap-2 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            <span class="font-body-md text-body-md">Disponible próximamente</span>
+        </div>
+    }
+
+    var g = d.Graficos;
+    string Json(object o) => System.Text.Json.JsonSerializer.Serialize(o);
+    string DiaCorto(DateOnly dia) => DashboardFormato.DiaSemana(dia) is var n && n.Length > 0
+        ? char.ToUpperInvariant(n[0]) + n[1..3] + " " + dia.Day : dia.Day.ToString();
+    string DiaLargo(DateOnly dia) => DashboardFormato.DiaSemana(dia) is var n && n.Length > 0
+        ? char.ToUpperInvariant(n[0]) + n[1..] + " " + dia.ToString("dd/MM/yyyy") + (dia == d.Hoy ? " (hoy)" : "") : dia.ToString("dd/MM/yyyy");
+    string Pct(decimal p) => p.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    // Estado de un cierre: clase de color, ícono y texto; el texto siempre acompaña al color (RNF-31).
+    (string Clase, string Icono, string Texto) EstadoCierreDash(EstadoCierre e) => e switch
+    {
+        EstadoCierre.Aprobado => ("cg-pill-ok", "check_circle", "Aprobado"),
+        EstadoCierre.Rechazado => ("cg-pill-error", "cancel", "Rechazado"),
+        _ => ("cg-pill-aviso", "schedule", "Pendiente"),
+    };
+}
+
+<div class="cg-dash-marco">
+<div class="cg-dash-head">
+    <div class="min-w-0">
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Panel de administración</h1>
+        <p class="mt-0.5 font-body-md text-body-md text-on-surface-variant">Hola, @nombre · Resumen del negocio · <span data-rango class="font-data-tabular">@rango</span></p>
+    </div>
+    <div class="flex flex-wrap items-center gap-space-sm">
+        <nav class="flex rounded-md border border-outline-variant bg-surface-container-low p-[3px]" aria-label="Periodo del dashboard">
+            @foreach (var p in DashboardService.Periodos)
+            {
+                var activo = p.Clave == d.Opcion.Clave;
+                <a href="?periodo=@p.Clave" data-periodo-opcion="@p.Clave" aria-current="@(activo ? "true" : null)"
+                   class="whitespace-nowrap rounded px-3 py-1.5 font-label-lg text-label-lg transition-colors @(activo ? "bg-primary font-semibold text-on-primary" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")">@p.Texto</a>
+            }
+        </nav>
+        <button type="button" data-actualizar class="cg-btn-secondary !py-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            Actualizar
+        </button>
+    </div>
+</div>
+<p data-dash-error class="cg-alert-error hidden" role="alert">No se pudieron actualizar los datos del dashboard. Intente de nuevo.</p>
+
+<div class="cg-dash-grid" data-periodo="@d.Opcion.Clave">
+    @* ---------- DSH-01 Ventas netas (HU-79): estilo destacado solo en modo claro ---------- *@
+    <section data-dsh="DSH-01" aria-label="DSH-01 Ventas netas" class="cg-card cg-kpi cg-kpi-destacado">
+        @{ Encabezado("receipt_long", "Ventas netas", etiquetaPeriodo); }
+        <p data-valor class="cg-kpi-valor">@M(d.Ventas.VentasNetas)</p>
+        <p class="cg-kpi-meta"><b>@d.Ventas.Facturas</b> @Plural(d.Ventas.Facturas, "factura", "facturas") · @(d.Ventas.Facturas == 0 ? sinDatos : "sin canceladas")</p>
+    </section>
+
+    @* ---------- DSH-02 Lavadas realizadas (HU-79) ---------- *@
+    <section data-dsh="DSH-02" aria-label="DSH-02 Lavadas realizadas" class="cg-card cg-kpi">
+        @{ Encabezado("local_car_wash", "Lavadas realizadas", etiquetaPeriodo); }
+        <p data-valor class="cg-kpi-valor">@d.Lavadas <small>@Plural(d.Lavadas, "lavada", "lavadas")</small></p>
+        <p class="cg-kpi-meta">
+            @if (d.Lavadas == 0)
+            {
+                @sinDatos
+            }
+            else
+            {
+                @for (var i = 0; i < d.LavadasPorTipo.Count; i++)
+                {
+                    @(i > 0 ? " · " : "")@d.LavadasPorTipo[i].Tipo <b>@d.LavadasPorTipo[i].Cantidad</b>
+                }
+            }
+        </p>
+    </section>
+
+    @* ---------- DSH-03 Caja actual (HU-80) ---------- *@
+    <section data-dsh="DSH-03" aria-label="DSH-03 Caja actual" class="cg-card cg-kpi">
+        @{ Encabezado("lock_open", "Caja actual", "AHORA"); }
+        @if (d.Caja is { } caja)
+        {
+            <p data-valor class="cg-kpi-valor">@M(caja.EfectivoEsperado)</p>
+            <p class="cg-kpi-meta">Efectivo esperado · abierta <span data-apertura>@caja.AperturaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span> · fondo <b>@M(caja.FondoInicial)</b></p>
+        }
+        else
+        {
+            <p data-valor class="cg-kpi-valor">Caja sin abrir</p>
+            <p class="cg-kpi-meta">No hay una apertura de caja abierta.</p>
+        }
+    </section>
+
+    @* ---------- DSH-04 Por pagar a lavadores (HU-80) ---------- *@
+    <section data-dsh="DSH-04" aria-label="DSH-04 Por pagar a lavadores" class="cg-card cg-kpi">
+        @{ Encabezado("account_balance_wallet", "Por pagar a lavadores", "AHORA"); }
+        <p data-valor class="cg-kpi-valor">@M(d.PorPagar.Bruto)</p>
+        <p class="cg-kpi-meta"><b>@d.PorPagar.Lavadas</b> @Plural(d.PorPagar.Lavadas, "lavada pend.", "lavadas pend.") · Desc. <b>@M(d.PorPagar.Descuentos)</b> · Reint. <b>@M(d.PorPagar.Reintegros)</b></p>
+    </section>
+
+    @* ---------- DSH-05 Pendientes de aprobación (HU-81): abre la Bandeja de solicitudes ---------- *@
+    <a asp-page="/Solicitudes/Index" data-dsh="DSH-05" title="Abrir la Bandeja de solicitudes" class="cg-card cg-kpi cg-kpi-enlace">
+        @{ Encabezado("inbox", "Pendientes de aprobación", "AHORA"); }
+        <p data-valor class="cg-kpi-valor">@d.Pendientes.Total <small>@Plural(d.Pendientes.Total, "solicitud", "solicitudes")</small></p>
+        <p class="cg-kpi-meta">Cancelaciones <b>@d.Pendientes.Cancelaciones</b> · Cierres <b>@d.Pendientes.Cierres</b> · <span class="@(d.Pendientes.Atrasados > 0 ? "cg-kpi-alerta" : "")">Atrasados <b>@d.Pendientes.Atrasados</b></span></p>
+    </a>
+
+    @* ---------- DSH-06 Existencias negativas (HU-81): abre la lista de productos en negativo (RF-134) ---------- *@
+    <a asp-page="/Almacen/Index" asp-route-negativos="true" data-dsh="DSH-06" title="Abrir la lista de productos con existencias negativas" class="cg-card cg-kpi cg-kpi-enlace">
+        @{ Encabezado("warning", "Existencias negativas", "AHORA"); }
+        <p data-valor class="cg-kpi-valor">@d.Negativos.Cantidad <small>@Plural(d.Negativos.Cantidad, "producto", "productos")</small></p>
+        <p class="cg-kpi-meta">
+            @if (d.Negativos.Cantidad == 0)
+            {
+                <text>Ningún producto en negativo.</text>
+            }
+            else
+            {
+                @for (var i = 0; i < d.Negativos.Primeros.Count; i++)
+                {
+                    var p = d.Negativos.Primeros[i];
+                    @(i > 0 ? " · " : "")<span data-negativo>@p.Nombre <b class="cg-kpi-alerta">(@DashboardFormato.Existencias(p.Existencias))</b></span>
+                }
+            }
+        </p>
+    </a>
+
+    @* ---------- DSH-07 Ventas diarias (HU-82): barras apiladas, lavadas abajo y productos arriba ---------- *@
+    <section data-dsh="DSH-07" aria-label="DSH-07 Ventas diarias" class="cg-card cg-dash-grafico cg-c-ventas">
+        @{ EncabezadoGrafico("DSH-07", "Ventas diarias", (d.Opcion.Dias == 1 ? "Últimos 7 días (con el periodo Hoy)" : d.Periodo.Texto) + " · lavadas y productos, con ITBIS · sin facturas canceladas", etiquetaPeriodo); }
+        @if (g is null) { Pendiente(); }
+        else
+        {
+            var dias = g.VentasDiarias;
+            var datosVentas = new
+            {
+                dias = dias.Select((x, i) => new
+                {
+                    eje = dias.Count <= 10 ? DiaCorto(x.Dia) : ((i + 1) % 5 == 0 || i == dias.Count - 1 ? x.Dia.ToString("dd/MM") : ""),
+                    fecha = DiaLargo(x.Dia),
+                    lavadas = x.Lavadas,
+                    productos = x.Productos,
+                    hoy = x.Dia == d.Hoy,
+                }),
+            };
+            <div class="cg-dash-cuerpo">
+                <canvas data-grafico="ventas-diarias" data-datos="@Json(datosVentas)" role="img"
+                        aria-label="Ventas diarias: @dias.Count días, total @M(dias.Sum(x => x.Total))"></canvas>
+            </div>
+            @if (dias.All(x => x.Total == 0))
+            {
+                <p class="cg-dash-nota">@sinDatos</p>
+            }
+            @* Los mismos datos en texto, para lectores de pantalla y para comprobar las sumas (RNF-31). *@
+            <div class="sr-only"><table data-tabla="DSH-07">
+                <caption>Ventas diarias</caption>
+                <thead><tr><th>Día</th><th>Lavadas</th><th>Productos</th><th>Total</th></tr></thead>
+                <tbody>
+                    @foreach (var x in dias)
+                    {
+                        <tr data-dia="@x.Dia.ToString("yyyy-MM-dd")"><td>@DiaLargo(x.Dia)</td><td>@M(x.Lavadas)</td><td>@M(x.Productos)</td><td>@M(x.Total)</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </section>
+
+    @* ---------- DSH-08 Ventas por método de pago (HU-83): dona con el total al centro y leyenda con monto y % ---------- *@
+    <section data-dsh="DSH-08" aria-label="DSH-08 Ventas por método de pago" class="cg-card cg-dash-grafico cg-c-metodo">
+        @{ EncabezadoGrafico("DSH-08", "Ventas por método de pago", "Efectivo, tarjeta y transferencia", etiquetaPeriodo); }
+        @if (g is null) { Pendiente(); }
+        else
+        {
+            var total = g.PorMetodo.Sum(x => x.Monto);
+            var datosMetodo = new { metodos = g.PorMetodo.Select(x => new { nombre = x.Nombre, monto = x.Monto, porcentaje = x.Porcentaje }) };
+            <div class="cg-dash-cuerpo cg-metodo">
+                <div class="cg-metodo-dona">
+                    <canvas data-grafico="ventas-metodo" data-datos="@Json(datosMetodo)" role="img"
+                            aria-label="Ventas por método de pago, total @M(total)"></canvas>
+                    <div class="cg-metodo-centro" aria-hidden="true"><span>Total</span><b data-total>@M(total)</b></div>
+                </div>
+                <ul class="cg-metodo-leyenda">
+                    @for (var i = 0; i < g.PorMetodo.Count; i++)
+                    {
+                        var x = g.PorMetodo[i];
+                        <li data-metodo="@x.Metodo">
+                            <i class="cg-serie-@(i + 1)" aria-hidden="true"></i>
+                            <span class="cg-metodo-nombre">@x.Nombre</span>
+                            <span class="cg-metodo-valor"><b data-monto>@M(x.Monto)</b> · <span data-porcentaje>@Pct(x.Porcentaje)</span></span>
+                        </li>
+                    }
+                </ul>
+            </div>
+            @if (total == 0)
+            {
+                <p class="cg-dash-nota">@sinDatos</p>
+            }
+        }
+    </section>
+
+    @* ---------- DSH-10 Últimos cierres de caja (HU-85): los 5 más recientes; compacta con menos de 520 px de ancho ---------- *@
+    <section data-dsh="DSH-10" aria-label="DSH-10 Últimos cierres de caja" class="cg-card cg-dash-grafico cg-c-cierres">
+        @{ EncabezadoGrafico("DSH-10", "Últimos cierres de caja", "Los 5 más recientes", "AHORA"); }
+        @if (g is null) { Pendiente(); }
+        else
+        {
+            <div class="cg-dash-cuerpo cg-cierres">
+                <table class="cg-cierres-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Apertura</th>
+                            <th scope="col" class="cg-col-cajero">Cajero</th>
+                            <th scope="col" class="r">Total</th>
+                            <th scope="col" class="r">Diferencia</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in g.Cierres)
+                        {
+                            var fecha = c.AperturaUtc.ToLocalTime();
+                            var (clase, icono, texto) = EstadoCierreDash(c.Estado);
+                            <tr data-cierre="@c.CierreId" data-estado="@c.Estado">
+                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span></td>
+                                <td class="cg-col-cajero">@c.Cajero</td>
+                                <td class="r num">@M(c.TotalGeneral)</td>
+                                <td class="r num" data-diferencia>
+                                    @if (c.Diferencia == 0)
+                                    {
+                                        @M(0)
+                                    }
+                                    else if (c.Diferencia < 0)
+                                    {
+                                        <span class="cg-neg"><span class="cg-largo">Faltante</span><span class="cg-corto">Falt.</span> −@M(-c.Diferencia)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="cg-pos"><span class="cg-largo">Sobrante</span><span class="cg-corto">Sobr.</span> +@M(c.Diferencia)</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="cg-pill @clase"><span class="material-symbols-outlined" aria-hidden="true">@icono</span>@texto</span>
+                                    @if (c.Atrasado)
+                                    {
+                                        <span class="cg-pill cg-pill-error"><span class="material-symbols-outlined" aria-hidden="true">alarm</span>Atrasado</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (g.Cierres.Count == 0)
+                        {
+                            <tr><td colspan="5" class="cg-vacio">Sin cierres registrados</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @* ---------- DSH-09 Lavadas por lavador (HU-84): barras horizontales de mayor a menor ---------- *@
+    <section data-dsh="DSH-09" aria-label="DSH-09 Lavadas por lavador" class="cg-card cg-dash-grafico cg-c-lav">
+        @{ EncabezadoGrafico("DSH-09", "Lavadas por lavador", "Cantidad de lavadas · sin canceladas", etiquetaPeriodo); }
+        @if (g is null) { Pendiente(); }
+        else if (g.PorLavador.Count == 0)
+        {
+            <div class="cg-dash-cuerpo flex items-center justify-center text-on-surface-variant"><span class="font-body-md text-body-md">@sinDatos</span></div>
+        }
+        else
+        {
+            var datosLav = new
+            {
+                lavadores = g.PorLavador.Select(x => new { nombre = x.Nombre + (x.Activo ? "" : " (Inactivo)"), lavadas = x.Lavadas, valorPago = x.ValorPago }),
+                periodo = d.Opcion.Texto,
+            };
+            @* Si hay más lavadores de los que caben, la tarjeta se desplaza por dentro sin cambiar el alto del dashboard (CA-5). *@
+            <div class="cg-dash-cuerpo cg-lav-scroll">
+                <div class="cg-lav-lienzo" style="height:@(g.PorLavador.Count * 30 + 8)px">
+                    <canvas data-grafico="lavadas-lavador" data-datos="@Json(datosLav)" role="img"
+                            aria-label="Lavadas por lavador: @g.PorLavador.Count lavadores, @g.PorLavador.Sum(x => x.Lavadas) lavadas"></canvas>
+                </div>
+            </div>
+            <div class="sr-only"><table data-tabla="DSH-09">
+                <caption>Lavadas por lavador</caption>
+                <thead><tr><th>Lavador</th><th>Lavadas</th><th>Valor de pago generado</th></tr></thead>
+                <tbody>
+                    @foreach (var x in g.PorLavador)
+                    {
+                        <tr data-lavador="@x.LavadorId"><td>@x.Nombre@(x.Activo ? "" : " (Inactivo)")</td><td>@x.Lavadas</td><td>@M(x.ValorPago)</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </section>
+</div>
+</div>

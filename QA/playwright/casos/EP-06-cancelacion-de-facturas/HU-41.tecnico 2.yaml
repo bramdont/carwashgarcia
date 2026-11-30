@@ -1,0 +1,60 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-06-cancelacion-de-facturas/HU-41-cancelar-factura-con-lavadas-pagadas.feature
+historia: SCRUM-225
+casos:
+  CP-HU41-01:
+    estado: pendiente-ui
+    cubre: HU-41 (SCRUM-225) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu41" de nombre "Lavador HU41"
+      - paso: And la combinación "Sencillo" × "Carro" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: Given existe la factura "F-PAG" con 2 lavadas de "Lavador HU41", una ya pagada
+      - paso: When el administrador intenta cancelar "F-PAG" sin marcar "Cancelar y descontar del pago siguiente"
+      - paso: Then el sistema rechaza la cancelación e indica que hay lavadas ya pagadas
+      - paso: And la factura "F-PAG" sigue "Generada"
+  CP-HU41-02:
+    estado: pendiente-ui
+    cubre: HU-41 (SCRUM-225) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu41" de nombre "Lavador HU41"
+      - paso: And la combinación "Sencillo" × "Carro" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: Given existe la factura "F-DESC" con 3 lavadas de "Lavador HU41" de valor de pago congelado "100.00", dos ya pagadas
+      - paso: And después el valor de pago de la combinación cambió a "150.00"
+      - paso: When el administrador cancela "F-DESC" marcando "Cancelar y descontar del pago siguiente" con el motivo "Error"
+      - paso: Then se crean 2 descuentos pendientes para "Lavador HU41" de RD$100.00 cada uno
+      - paso: And la lavada no pagada sale de los pendientes de pago
+  CP-HU41-03:
+    estado: pendiente-ui
+    cubre: HU-41 (SCRUM-225) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu41" de nombre "Lavador HU41"
+      - paso: And la combinación "Sencillo" × "Carro" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: Given existe la factura "F-CAS" con una lavada pagada de "Lavador HU41"
+      - paso: When el <rol> abre <pantalla> de "F-CAS"
+      - paso: Then ve la casilla "Cancelar y descontar del pago siguiente"
+  CP-HU41-04:
+    estado: pendiente-ui
+    cubre: HU-41 (SCRUM-225) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-09); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given existe el lavador "lavador_hu41" de nombre "Lavador HU41"
+      - paso: And la combinación "Sencillo" × "Carro" tiene tarifa "300.00" y valor de pago "100.00"
+      - paso: Given existe la factura "F-NOPAG" con 1 lavada pendiente de pago de "Lavador HU41"
+      - paso: When el administrador cancela "F-NOPAG" con el motivo "Sin pagos"
+      - paso: Then la factura "F-NOPAG" queda "Cancelada" y no se crea ningún descuento

@@ -1,0 +1,176 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-05-facturacion/HU-28-agregar-productos.feature
+historia: SCRUM-211
+casos:
+  CP-HU28-01:
+    estado: automatizable
+    cubre: HU-28 (SCRUM-211) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Activo HU28" con precio "75.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Activo HU28, 75.00, 5, no)
+      - paso: And existe el producto "Baja HU28" dado de baja
+        acciones:
+          - macro crear_producto(Baja HU28, 10.00, 1, no)
+          - ir /Almacen
+          - clic L(almacen.fila.accion, producto=Baja HU28, rol=button, accion=Dar de baja)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: Then la lista "Producto" ofrece "Activo HU28 · RD$75.00 · existencias 5"
+        acciones:
+          - "esperar page.getByLabel('Producto', { exact: true }).getByRole('option', { name: 'Activo HU28 · RD$75.00 · existencias 5' }) cantidad 1 (0 si 'no')"
+      - paso: And la lista "Producto" no ofrece "Baja HU28"
+        acciones:
+          - "esperar page.getByLabel('Producto', { exact: true }).getByRole('option', { name: 'Baja HU28' }) cantidad 1 (0 si 'no')"
+  CP-HU28-02:
+    estado: automatizable
+    cubre: HU-28 (SCRUM-211) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 3 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "<producto>" con precio "75.00", existencias "<existencias>" y exento "no"
+        acciones:
+          - macro crear_producto(<producto>, 75.00, <existencias>, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego <cantidad> unidades del producto "<producto>"
+        acciones:
+          - macro agregar_producto(<producto>, <cantidad>)
+      - paso: Then <advertencia>
+        verificar: <advertencia>
+        locators_sugeridos: []
+      - paso: When pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then se genera la factura
+        verificar: se genera la factura
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el producto "<producto>" queda con existencias "<resultado>"
+        acciones:
+          - ir /Almacen
+          - esperar L(almacen.fila.existencias, producto=<producto>) toHaveText <resultado>
+  CP-HU28-03:
+    estado: automatizable
+    cubre: HU-28 (SCRUM-211) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Solo HU28" con precio "75.00", existencias "5" y exento "no"
+        acciones:
+          - macro crear_producto(Solo HU28, 75.00, 5, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego 2 unidades del producto "Solo HU28"
+        acciones:
+          - macro agregar_producto(Solo HU28, 2)
+      - paso: And pulso "Generar factura"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Generar factura' })   # si no es botón: getByRole('link')"
+      - paso: Then se genera la factura
+        verificar: se genera la factura
+        locators_sugeridos:
+          - facturas (detalle.*)
+      - paso: And el detalle muestra "Solo HU28" con cantidad "2" y lavador "—"
+        verificar: el detalle muestra "Solo HU28" con cantidad "2" y lavador "—"
+        locators_sugeridos:
+          - facturas (detalle.*)
+  CP-HU28-04:
+    estado: automatizable
+    cubre: HU-28 (SCRUM-211) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 5 filas de Examples del .feature"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Cant HU28" con precio "1.00", existencias "20000" y exento "no"
+        acciones:
+          - macro crear_producto(Cant HU28, 1.00, 20000, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And elijo "Cant HU28" en "Producto"
+        acciones:
+          - elegir page.getByLabel('Producto') = Cant HU28
+      - paso: And escribo "<cantidad>" en "Cantidad"
+        acciones:
+          - "llenar page.getByLabel('Cantidad') = <cantidad>   # «3 espacios» = tres espacios"
+      - paso: And pulso "Agregar producto"
+        acciones:
+          - "clic page.getByRole('button', { name: 'Agregar producto' })   # si no es botón: getByRole('link')"
+      - paso: Then <resultado>
+        verificar: <resultado>
+        locators_sugeridos: []
+  CP-HU28-05:
+    estado: automatizable
+    cubre: HU-28 (SCRUM-211) (caso del código fuente)
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: Given existe el producto "Suma HU28" con precio "10.00", existencias "50" y exento "no"
+        acciones:
+          - macro crear_producto(Suma HU28, 10.00, 50, no)
+      - paso: When abro "Facturar" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Facturar)
+      - paso: And agrego 2 unidades del producto "Suma HU28"
+        acciones:
+          - macro agregar_producto(Suma HU28, 2)
+      - paso: And agrego 3 unidades del producto "Suma HU28"
+        acciones:
+          - macro agregar_producto(Suma HU28, 3)
+      - paso: Then la factura en preparación tiene una sola línea "Suma HU28" con cantidad "5" e importe "RD$50.00"
+        verificar: la factura en preparación tiene una sola línea "Suma HU28" con cantidad "5" e importe "RD$50.00"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)

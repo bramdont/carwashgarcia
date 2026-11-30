@@ -1,0 +1,28 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-10-portal-del-lavador-y-consultas/HU-63-lavadas-pendientes-de-pago.feature
+historia: SCRUM-251
+casos:
+  CP-HU63-01:
+    estado: pendiente-ui
+    cubre: HU-63 (SCRUM-251) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given tengo 2 lavadas pendientes, 1 lavada pagada y 1 lavada de una factura cancelada
+      - paso: When abro mi portal
+      - paso: Then veo "2" lavadas pendientes de pago
+  CP-HU63-02:
+    estado: pendiente-ui
+    cubre: HU-63 (SCRUM-251) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - "Scenario Outline: ejecutar una vez por cada una de las 2 filas de Examples del .feature"
+    locators: "por definir: la pantalla aún no existe (EP-10); completar locators.yaml al implementarla"
+    pasos:
+      - paso: Given la visibilidad de montos para lavadores está "<visibilidad>"
+      - paso: And tengo 2 lavadas pendientes
+      - paso: When abro mi portal
+      - paso: Then veo "2" lavadas pendientes de pago

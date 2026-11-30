@@ -1,0 +1,140 @@
+# Sección técnica (no visible en QAlity). Generado por QA/tools/generar-tecnico.mjs; no editar a mano.
+feature: features/EP-02-configuracion-y-catalogos/HU-14-modificar-valor-de-pago.feature
+historia: SCRUM-194
+casos:
+  CP-HU14-01:
+    estado: automatizable
+    cubre: HU-14 (SCRUM-194) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Mod HU14" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Mod HU14)
+      - paso: And la combinación "Sencillo" × "Mod HU14" tiene valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(ValorPago, Sencillo, Mod HU14, 100.00)
+      - paso: And inicié sesión como administrador
+        acciones:
+          - macro login_admin()
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: And escribo "125.00" en el pago al lavador de "Sencillo × Mod HU14"
+        acciones:
+          - llenar L(tarifas.campo, campo=ValorPago, lavado=Sencillo, vehiculo=Mod HU14) = 125.00
+      - paso: And pulso "Guardar" en esa celda
+        acciones:
+          - clic L(tarifas.campo.boton, …celda anterior)
+      - paso: Then veo el mensaje "Valor de pago guardado."
+        acciones:
+          - esperar_visible L(mensaje.ok, texto=Valor de pago guardado.)
+      - paso: And el campo de pago al lavador de "Sencillo × Mod HU14" contiene "125.00"
+        verificar: el campo de pago al lavador de "Sencillo × Mod HU14" contiene "125.00"
+        locators_sugeridos:
+          - tarifas
+  CP-HU14-02:
+    estado: automatizable
+    cubre: HU-14 (SCRUM-194) CA-1
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+    pasos:
+      - paso: Given existe el tipo de vehículo "Caj HU14" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Caj HU14)
+      - paso: And la combinación "Sencillo" × "Caj HU14" tiene valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(ValorPago, Sencillo, Caj HU14, 100.00)
+      - paso: And existe el usuario "cajero_hu14_02" de nombre "Intento HU14" con rol "Cajero" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(cajero_hu14_02, Intento HU14, Cajero, Clave-QA-2026)
+      - paso: And inicié sesión como "cajero_hu14_02" con contraseña "Clave-QA-2026"
+        acciones:
+          - macro login(cajero_hu14_02, Clave-QA-2026)
+      - paso: When abro "Tarifas y pagos" desde el menú
+        acciones:
+          - clic L(menu.abrir)
+          - clic L(menu.opcion, texto=Tarifas y pagos)
+      - paso: Then el pago al lavador de "Sencillo × Caj HU14" se muestra como "RD$100.00" sin campo editable
+        verificar: el pago al lavador de "Sencillo × Caj HU14" se muestra como "RD$100.00" sin campo editable
+        locators_sugeridos:
+          - tarifas
+      - paso: When envío directamente al servidor la modificación del valor de pago a "999.00" para "Sencillo × Caj HU14"
+        acciones:
+          - request.post con la cookie de sesión y el token __RequestVerificationToken de la página, al handler correspondiente (la modificación del valor de pago a "999.00" para "Sencillo × Caj HU14"); comprobar la respuesta
+      - paso: Then veo el error "Solo el administrador puede realizar esta operación."
+        acciones:
+          - esperar_visible L(mensaje.error, texto=Solo el administrador puede realizar esta operación.)
+  CP-HU14-03:
+    estado: automatizable
+    cubre: HU-14 (SCRUM-194) CA-2
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given la caja está abierta con fondo inicial "1000.00"
+        acciones:
+          - macro abrir_caja(1000.00)
+          - guardar apertura.id = sql SELECT Id FROM Aperturas WHERE Estado = 0
+      - paso: And existe el tipo de vehículo "Cong HU14" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Cong HU14)
+      - paso: And la combinación "Sencillo" × "Cong HU14" tiene tarifa "300.00" y valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(Tarifa, Sencillo, Cong HU14, 300.00)
+          - macro registrar_combinacion(ValorPago, Sencillo, Cong HU14, 100.00)
+      - paso: And existe el usuario "lavador_hu14_03" de nombre "Lavador HU14" con rol "Lavador" y contraseña "Clave-QA-2026"
+        acciones:
+          - macro crear_usuario(lavador_hu14_03, Lavador HU14, Lavador, Clave-QA-2026)
+      - paso: And existe la factura generada "F-ANTES" con la lavada "Sencillo" × "Cong HU14" del lavador "Lavador HU14"
+        acciones:
+          - contexto admin
+          - ir /Facturar
+          - macro agregar_lavada(Sencillo, Cong HU14, Lavador HU14)
+          - macro generar_factura(F-ANTES)
+      - paso: When el administrador cambia el valor de pago de "Sencillo × Cong HU14" a "140.00"
+        verificar: el administrador cambia el valor de pago de "Sencillo × Cong HU14" a "140.00"
+        locators_sugeridos: []
+      - paso: And se genera la factura "F-DESPUES" con la lavada "Sencillo" × "Cong HU14" del lavador "Lavador HU14"
+        verificar: se genera la factura "F-DESPUES" con la lavada "Sencillo" × "Cong HU14" del lavador "Lavador HU14"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: Then la lavada de la factura "F-ANTES" guarda el valor de pago "100.00"
+        verificar: la lavada de la factura "F-ANTES" guarda el valor de pago "100.00"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+      - paso: And la lavada de la factura "F-DESPUES" guarda el valor de pago "140.00"
+        verificar: la lavada de la factura "F-DESPUES" guarda el valor de pago "140.00"
+        locators_sugeridos:
+          - facturar
+          - facturas (detalle.*)
+  CP-HU14-04:
+    estado: automatizable
+    cubre: HU-14 (SCRUM-194) CA-3
+    preparacion:
+      - "app: QA/e2e/iniciar-app.sh (base compartida; datos con sufijo único del caso)"
+      - "credenciales: QA/e2e/.env.example (QA_ADMIN_*, QA_CLAVE_USUARIOS)"
+      - sqlite3 sobre QA_DB para preparar o verificar datos
+    pasos:
+      - paso: Given existe el tipo de vehículo "Bita HU14" sin tarifas ni valores de pago
+        acciones:
+          - macro crear_tipo(vehiculo, Bita HU14)
+      - paso: And la combinación "Sencillo" × "Bita HU14" tiene valor de pago "100.00"
+        acciones:
+          - macro registrar_combinacion(ValorPago, Sencillo, Bita HU14, 100.00)
+      - paso: When el administrador cambia el valor de pago de "Sencillo × Bita HU14" a "130.00"
+        verificar: el administrador cambia el valor de pago de "Sencillo × Bita HU14" a "130.00"
+        locators_sugeridos: []
+      - paso: Then la bitácora tiene un registro "ValorPago.Modificar" de la entidad "ValorPago"
+        verificar: la bitácora tiene un registro "ValorPago.Modificar" de la entidad "ValorPago"
+        locators_sugeridos:
+          - "sql: AuditLogs / tablas de la entidad"
+      - paso: And el valor anterior contiene "valorPago":100.00 y el valor nuevo contiene "valorPago":130.00
+        verificar: el valor anterior contiene "valorPago":100.00 y el valor nuevo contiene "valorPago":130.00
+        locators_sugeridos: []

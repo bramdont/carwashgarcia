@@ -6,10 +6,15 @@
     public Factura? Factura { get; private set; }
     public Cancelacion? Cancelacion { get; private set; }
     public SolicitudCancelacion? Pendiente { get; private set; }
+    /// <summary>Lavadas de esta factura que ya se pagaron al lavador (HU-41).</summary>
+    public List<FacturaLavada> Pagadas { get; private set; } = [];
     [BindProperty] public string? Motivo { get; set; }
+    /// <summary>Casilla «Cancelar y descontar del pago siguiente».</summary>
+    [BindProperty] public bool DescontarPagadas { get; set; }
 
     bool EsAdmin => User.GetRol() == Rol.Administrador;
     bool EsCajero => User.GetRol() == Rol.Cajero;
+    bool EsPost => string.Equals(Request.Method, "POST", StringComparison.OrdinalIgnoreCase);
 
     private async Task<bool> Cargar(int id)
     {
@@ -17,6 +22,7 @@
         if (Factura is null) return false;
         Cancelacion = await Cancelaciones.ObtenerCancelacionAsync(id);
         Pendiente = await Cancelaciones.SolicitudPendienteAsync(id);
+        Pagadas = Cancelacion is null ? await Cancelaciones.LavadasPagadasAsync(id) : [];
         return true;
     }
 
@@ -24,14 +30,14 @@
 
     /// <summary>El cajero pide cancelar; llega al administrador (HU-37).</summary>
     public async Task<IActionResult> OnPostSolicitarAsync(int id) =>
-        await Terminar(id, await Cancelaciones.SolicitarAsync(id, User.GetUsuario(), User.GetRol()), "Solicitud de cancelación enviada al administrador.");
+        await Terminar(id, await Cancelaciones.SolicitarAsync(id, User.GetUsuario(), User.GetRol(), DescontarPagadas), "Solicitud de cancelación enviada al administrador.");
 
     /// <summary>El administrador cancela sin solicitud previa (HU-39).</summary>
     public async Task<IActionResult> OnPostCancelarAsync(int id) =>
-        await Terminar(id, await Cancelaciones.CancelarDirectamenteAsync(id, Motivo, User.GetUsuario(), User.GetRol()), "Factura cancelada.");
+        await Terminar(id, await Cancelaciones.CancelarDirectamenteAsync(id, Motivo, User.GetUsuario(), User.GetRol(), DescontarPagadas), "Factura cancelada.");
 
     public async Task<IActionResult> OnPostAprobarAsync(int id, int solicitudId) =>
-        await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: true, Motivo, User.GetUsuario(), User.GetRol()), "Solicitud aprobada: la factura quedó cancelada.");
+        await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: true, Motivo, User.GetUsuario(), User.GetRol(), DescontarPagadas), "Solicitud aprobada: la factura quedó cancelada.");
 
     public async Task<IActionResult> OnPostRechazarAsync(int id, int solicitudId) =>
         await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: false, Motivo, User.GetUsuario(), User.GetRol()), "Solicitud rechazada: la factura vuelve a Generada.");
@@ -96,6 +102,7 @@ else if (Factura!.Estado == EstadoFactura.CancelacionSolicitada && Pendiente is 
                     <label for="Motivo" class="cg-label !text-tertiary">Motivo <span class="font-normal">(obligatorio al aprobar)</span></label>
                     <textarea id="Motivo" name="Motivo" rows="2" maxlength="300" class="cg-input !text-on-surface">@Motivo</textarea>
                 </div>
+                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, EsPost ? DescontarPagadas : p.DescontarPagadas)" />
                 <div class="flex flex-wrap gap-space-xs">
                     <button type="submit" asp-page-handler="Aprobar" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]">check</span> Aprobar y cancelar</button>
                     <button type="submit" asp-page-handler="Rechazar" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">close</span> Rechazar solicitud</button>
@@ -114,22 +121,25 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
                     <label for="Motivo" class="cg-label">Cancelar esta factura <span class="font-normal text-outline">(motivo obligatorio)</span></label>
                     <textarea id="Motivo" name="Motivo" rows="2" maxlength="300" class="cg-input">@Motivo</textarea>
                 </div>
+                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, DescontarPagadas)" />
                 <p class="font-body-sm text-body-sm text-on-surface-variant">Regresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.</p>
                 <div><button type="submit" asp-page-handler="Cancelar" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]">block</span> Cancelar factura</button></div>
             </form>
         }
         else
         {
-            <form method="post" class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between" novalidate>
-                <p class="font-body-md text-body-md text-on-surface-variant">¿Hay un error en esta factura? Pida su cancelación; el administrador la aprueba o la rechaza.</p>
-                <button type="submit" asp-page-handler="Solicitar" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">block</span> Solicitar cancelación</button>
+            <form method="post" class="flex flex-col gap-space-sm" novalidate>
+                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, DescontarPagadas)" />
+                <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+                    <p class="font-body-md text-body-md text-on-surface-variant">¿Hay un error en esta factura? Pida su cancelación; el administrador la aprueba o la rechaza.</p>
+                    <button type="submit" asp-page-handler="Solicitar" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">block</span> Solicitar cancelación</button>
+                </div>
             </form>
         }
     </section>
 }
 
 <div class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
-    <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
     <dl class="grid grid-cols-1 gap-space-md sm:grid-cols-4">
         <div><dt class="cg-label">Cliente</dt><dd class="font-body-md text-body-md">@Factura.Cliente</dd></div>
         <div><dt class="cg-label">Estado</dt><dd class="font-body-md text-body-md">@Estado(Factura.Estado)</dd></div>

@@ -1,0 +1,112 @@
+@page "{id:int}"
+@inject PagoService Pagos
+@{ ViewData["Title"] = "Pago a lavador"; }
+@functions {
+    public DetallePago? Detalle { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync(int id) => (Detalle = await Pagos.DetalleAsync(id)) is null ? NotFound() : Page();
+
+    public async Task<IActionResult> OnPostRevertirAsync(int id)
+    {
+        var r = await Pagos.RevertirAsync(id, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return (Detalle = await Pagos.DetalleAsync(id)) is null ? NotFound() : Page();
+        }
+        TempData["Mensaje"] = "Pago revertido: sus lavadas de facturas no canceladas volvieron a pendientes y sus descuentos y reintegros se corrigieron.";
+        return RedirectToPage(new { id });
+    }
+
+    static (string Texto, string Clase) Estado(EstadoAjuste e) => e switch
+    {
+        EstadoAjuste.Pendiente => ("Pendiente", "border-tertiary/30 bg-tertiary/10 text-tertiary"),
+        EstadoAjuste.Aplicado => ("Aplicado", "border-success/30 bg-success/10 text-success"),
+        _ => ("Anulado", "border-outline-variant bg-surface-container text-on-surface-variant"),
+    };
+}
+@{
+    var d = Detalle!;
+    var p = d.Pago;
+    var revertido = p.Estado == EstadoPago.Revertido;
+}
+
+<a asp-page="@(revertido ? "Revertidos" : "Historial")" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> @(revertido ? "Pagos revertidos" : "Historial de pagos")</a>
+<div class="mt-space-sm flex flex-wrap items-center gap-space-sm">
+    <h1 class="font-headline-lg text-headline-lg tracking-tight">Pago n.º @p.Id</h1>
+    @if (revertido) { <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Revertido</span> }
+    else { <span class="cg-badge border border-success/30 bg-success/10 text-success">Vigente</span> }
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
+    <div class="absolute inset-y-0 left-0 w-1 @(revertido ? "bg-error" : "bg-primary")"></div>
+    <p class="font-body-md text-body-md"><strong>@p.LavadorNombre</strong> · periodo <span class="font-data-tabular">@d.PeriodoTexto</span> · registrado por <span class="font-data-tabular">@p.RegistradoPor</span> el @p.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+    <dl class="mt-space-md grid grid-cols-2 gap-space-md sm:grid-cols-4">
+        <div><dt class="cg-label">Monto bruto</dt><dd class="font-data-tabular text-data-tabular">@Dinero.Formato(p.MontoBruto)</dd></div>
+        <div><dt class="cg-label">Descuentos aplicados</dt><dd class="font-data-tabular text-data-tabular">−@Dinero.Formato(p.DescuentosAplicados)</dd></div>
+        <div><dt class="cg-label">Reintegros aplicados</dt><dd class="font-data-tabular text-data-tabular">+@Dinero.Formato(p.ReintegrosAplicados)</dd></div>
+        <div><dt class="cg-label">Monto neto</dt><dd class="font-headline-sm text-headline-sm font-data-tabular">@Dinero.Formato(p.MontoNeto)</dd></div>
+    </dl>
+
+    @if (d.Reversion is { } rev)
+    {
+        <p class="mt-space-md rounded-lg border border-error/30 bg-error-container/30 px-space-md py-space-sm font-body-md text-body-md text-error">
+            Revertido por <span class="font-data-tabular">@rev.RevertidoPor</span> el @rev.FechaReversionUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm"). Sus lavadas de facturas no canceladas volvieron a quedar pendientes de pago.
+        </p>
+    }
+
+    <h2 class="mt-space-lg font-label-lg text-label-lg">Lavadas del pago (@d.Lavadas.Count)</h2>
+    <div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60">
+        <table class="w-full min-w-[680px] text-left">
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Fecha</th><th class="px-space-md">Factura</th><th class="px-space-md">Lavado</th>
+                    <th class="px-space-md">Vehículo</th><th class="px-space-md">Placa</th><th class="px-space-md text-right">Valor de pago</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in d.Lavadas)
+                {
+                    <tr class="h-11 border-b border-outline-variant/30 last:border-0">
+                        <td class="px-space-md font-data-tabular text-data-tabular">@l.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-space-md font-data-tabular text-data-tabular">
+                            <a asp-page="/Facturas/Detalle" asp-route-id="@l.FacturaId" class="underline">@l.FacturaFormato</a>
+                            @if (l.EstadoFactura == EstadoFactura.Cancelada) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Cancelada</span> }
+                        </td>
+                        <td class="px-space-md">@l.Lavado</td><td class="px-space-md">@l.Vehiculo</td>
+                        <td class="px-space-md font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(l.ValorPago)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @foreach (var (titulo, lista) in new[] { ("Descuentos aplicados", d.DescuentosAplicados), ("Reintegros aplicados", d.ReintegrosAplicados),
+                                             ("Ajustes creados al revertir", d.AjustesCreadosAlRevertir), ("Ajustes anulados al revertir", d.AjustesAnuladosAlRevertir) })
+    {
+        if (lista.Count == 0) continue;
+        <h2 class="mt-space-lg font-label-lg text-label-lg">@titulo</h2>
+        <ul class="mt-space-xs flex flex-col gap-space-xs">
+            @foreach (var a in lista)
+            {
+                var (texto, clase) = Estado(a.Estado);
+                <li class="flex flex-wrap items-baseline justify-between gap-space-sm rounded-lg border border-outline-variant/60 px-space-md py-space-sm">
+                    <span><span class="font-label-lg text-label-lg">@a.Tipo n.º @a.Id</span> <span class="cg-badge border @clase">@texto</span> <span class="font-body-md text-body-md">@a.Origen</span></span>
+                    <span class="font-data-tabular text-data-tabular">@(a.Tipo == TipoAjuste.Descuento ? "−" : "+")@Dinero.Formato(a.Monto)</span>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (!revertido)
+    {
+        <form method="post" asp-page-handler="Revertir" asp-route-id="@p.Id" class="mt-space-lg flex flex-col gap-space-sm rounded-lg border border-error/30 bg-error-container/20 px-space-md py-space-md sm:flex-row sm:items-center sm:justify-between"
+              onsubmit="return confirm('¿Revertir este pago? Sus lavadas volverán a quedar pendientes y se corregirán sus descuentos y reintegros.');">
+            <p class="font-body-md text-body-md">Si el pago se hizo por error, reviértalo: pasa a los pagos revertidos, sus lavadas de facturas no canceladas vuelven a pendientes y sus descuentos y reintegros se corrigen.</p>
+            <button type="submit" class="cg-btn-danger shrink-0"><span class="material-symbols-outlined text-[18px]">undo</span> Revertir pago</button>
+        </form>
+    }
+</section>

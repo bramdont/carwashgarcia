@@ -1,25 +1,44 @@
 @page
-@inject InventarioService Inventario
-@inject CajaService Caja
-@inject CancelacionService Cancelaciones
-@inject CierreService Cierres
-@{ ViewData["Title"] = "Panel de administración"; }
-<h1 class="font-headline-lg text-headline-lg tracking-tight">Panel de administración</h1>
-<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Bienvenido, @User.GetNombre(). Tiene acceso a las opciones del administrador y del cajero.</p>
+@inject DashboardService Dashboard
+@using Microsoft.AspNetCore.Mvc
+@{
+    ViewData["Title"] = "Panel de administración";
+    ViewData["AnchoCompleto"] = true;
+}
+@functions {
+    public DatosDashboard? Datos { get; private set; }
 
-<partial name="/Pages/Caja/_EstadoCaja.cshtml" model="new EstadoCaja(await Caja.VigenteAsync())" />
-
-<partial name="/Pages/Solicitudes/_Pendientes.cshtml" model="await Cancelaciones.ContarPendientesAsync() + await Cierres.ContarPendientesAsync()" />
-
-<partial name="/Pages/Almacen/_IndicadorNegativos.cshtml" model="await Inventario.ContarNegativosAsync()" />
-
-<div class="mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
-    @foreach (var item in Menu.Para(Rol.Administrador).Where(i => i.Pagina != "/Portal/Administrador"))
+    /// <summary>El Panel de administración es el dashboard (HU-76). ?periodo=hoy|7d|30d; por defecto, Hoy.</summary>
+    public async Task<IActionResult> OnGetAsync(string? periodo)
     {
-        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo" class="cg-card group relative flex items-center gap-space-sm overflow-hidden transition-colors hover:bg-surface-container-high">
-            <div class="absolute inset-x-0 top-0 h-0.5 bg-primary"></div>
-            <span class="material-symbols-outlined text-primary">@item.Icono</span>
-            <span class="font-headline-sm text-headline-sm">@item.Texto</span>
-        </a>
+        var (r, datos) = await Dashboard.CalcularAsync(periodo, User.GetRol());
+        if (!r.Ok) return Forbid();
+        Datos = datos;
+        return Page();
     }
+
+    /// <summary>
+    /// Consulta de datos del selector de periodo y del botón Actualizar: devuelve solo el contenido del dashboard, sin recargar
+    /// la página ni el menú (HU-76 CA-4 y CA-5). La página exige el rol Administrador y el servicio lo vuelve a validar (RNF-29).
+    /// </summary>
+    public async Task<IActionResult> OnGetPanelAsync(string? periodo)
+    {
+        var (r, datos) = await Dashboard.CalcularAsync(periodo, User.GetRol());
+        if (!r.Ok) return Forbid();
+        Response.Headers.CacheControl = "no-store";
+        return Partial("/Pages/Portal/_Dashboard.cshtml", datos!);
+    }
+}
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div id="dashboard" class="cg-dash">
+    <partial name="/Pages/Portal/_Dashboard.cshtml" model="Datos" />
 </div>
+
+@section Scripts {
+    @* Gráficos servidos desde el propio servidor, sin CDN (HU-78, RNF-32, S-53). *@
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/graficos.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard-graficos.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
