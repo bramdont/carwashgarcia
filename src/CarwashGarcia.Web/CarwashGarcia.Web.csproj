@@ -18,4 +18,10 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Entrada de Tailwind (SCRUM-805): se compila a wwwroot/css/tailwind.css con «npm run css» y no se publica. -->
+    <Content Remove="Estilos/**" />
+    <None Include="Estilos/**" />
+  </ItemGroup>
+
 </Project>

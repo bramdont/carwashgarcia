@@ -9,3 +9,4 @@ obj/
 efbundle
 .env
 ./scripts/*
+node_modules/

@@ -55,6 +55,16 @@ jobs:
           --health-start-period 20s
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Comprobar que el CSS compilado de Tailwind está al día (SCRUM-805)
+        run: |
+          npm ci
+          npm run css
+          git diff --exit-code -- src/CarwashGarcia.Web/wwwroot/css/tailwind.css \
+            || { echo "::error::wwwroot/css/tailwind.css no está al día con las páginas: ejecute «npm run css» y suba el resultado."; exit 1; }
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json

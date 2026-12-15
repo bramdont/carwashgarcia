@@ -70,7 +70,7 @@ El estado de cada historia se lleva en Jira (proyecto SCRUM). Las historias de E
 
 - **ASP.NET Core 10** (LTS), Razor Pages (C#), autenticación por cookie y autorización por políticas.
 - **Entity Framework Core 10** con **SQLite** en desarrollo y **SQL Server / Azure SQL** en preproducción. El proveedor se elige por configuración, sin cambiar el código (RNF-20).
-- **Tailwind CSS** (CDN) con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio).
+- **Tailwind CSS 3**, compilado en tiempo de construcción y servido desde `wwwroot/css/tailwind.css`, con los colores y tipografías de los prototipos visuales del proyecto (que no forman parte de este repositorio). Las fuentes Inter y Material Symbols también se sirven desde `wwwroot/lib/fuentes`: el portal no pide nada a una CDN ni a Google Fonts y funciona sin internet (RNF-32, SCRUM-805).
 - **Modo claro y modo oscuro:** un botón en la barra superior (y en el inicio de sesión) cambia entre los dos; la elección queda guardada en el navegador y se aplica antes de pintar la página. Por omisión se usa el modo oscuro de siempre. Los colores de Tailwind salen de variables CSS (`wwwroot/css/tema.css`), con una paleta por modo, así que las clases de las pantallas no cambian.
 - **xUnit** con `WebApplicationFactory` y SQLite en memoria para las pruebas.
 
@@ -97,6 +97,20 @@ En otro entorno use las variables `Seed__Admin__Usuario` y `Seed__Admin__Contras
 # Pruebas (base SQLite en memoria)
 dotnet test
 ```
+
+### Estilos (Tailwind)
+
+El CSS de Tailwind se compila desde `src/CarwashGarcia.Web/Estilos/tailwind.css` (capas base y components) y
+`Estilos/tema-tailwind.json` (colores, tipografías, espacios) a `wwwroot/css/tailwind.css`, que se versiona: ni la imagen
+ni las pruebas de .NET necesitan Node. Si agrega o cambia clases de Tailwind en una página o en `wwwroot/js`, regenere el
+CSS (requiere Node 20 o superior) y suba el resultado junto con el cambio:
+
+```bash
+npm ci          # solo la primera vez
+npm run css     # o «npm run css:vigilar» mientras trabaja
+```
+
+Los pipelines fallan si `wwwroot/css/tailwind.css` no está al día con las páginas.
 
 ### Base de datos
 

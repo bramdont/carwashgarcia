@@ -18,6 +18,9 @@ public class IntegracionTemaTests : IClassFixture<AppFactory>
     private static string Web(string ruta) =>
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "CarwashGarcia.Web", "wwwroot", ruta);
 
+    private static string Estilos(string archivo) =>
+        Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "CarwashGarcia.Web", "Estilos", archivo);
+
     [Fact]
     public async Task El_inicio_de_sesion_trae_el_boton_y_aplica_el_tema_guardado_antes_de_pintar()
     {
@@ -28,8 +31,9 @@ public class IntegracionTemaTests : IClassFixture<AppFactory>
         Assert.Contains("localStorage.getItem('tema') === 'claro'", html);
         Assert.Matches(new Regex(@"/css/tema\.css\?v="), html);
         Assert.Matches(new Regex(@"/js/tema\.js\?v="), html);
+        Assert.Matches(new Regex(@"/css/tailwind\.css\?v="), html);
         // El script que aplica el tema va antes de Tailwind, para que no parpadee.
-        Assert.True(html.IndexOf("localStorage.getItem('tema')", StringComparison.Ordinal) < html.IndexOf("cdn.tailwindcss.com", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("localStorage.getItem('tema')", StringComparison.Ordinal) < html.IndexOf("/css/tailwind.css", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -60,8 +64,7 @@ public class IntegracionTemaTests : IClassFixture<AppFactory>
     [Fact]
     public void Cada_color_de_tailwind_tiene_valor_en_el_modo_claro_y_en_el_oscuro()
     {
-        var js = File.ReadAllText(Web(Path.Combine("js", "tailwind.config.js")));
-        var cfg = JsonDocument.Parse(js["tailwind.config=".Length..]).RootElement;
+        var cfg = JsonDocument.Parse(File.ReadAllText(Estilos("tema-tailwind.json"))).RootElement;
         var colores = cfg.GetProperty("theme").GetProperty("extend").GetProperty("colors").EnumerateObject().ToList();
         Assert.NotEmpty(colores);
 

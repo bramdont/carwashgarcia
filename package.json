@@ -1,0 +1,12 @@
+{
+  "name": "carwashgarcia-estilos",
+  "private": true,
+  "description": "Compila el CSS de Tailwind del portal (SCRUM-805, RNF-32). La salida, src/CarwashGarcia.Web/wwwroot/css/tailwind.css, se versiona: la imagen y el pipeline de .NET no necesitan Node.",
+  "scripts": {
+    "css": "tailwindcss -c tailwind.config.js -i src/CarwashGarcia.Web/Estilos/tailwind.css -o src/CarwashGarcia.Web/wwwroot/css/tailwind.css --minify",
+    "css:vigilar": "tailwindcss -c tailwind.config.js -i src/CarwashGarcia.Web/Estilos/tailwind.css -o src/CarwashGarcia.Web/wwwroot/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

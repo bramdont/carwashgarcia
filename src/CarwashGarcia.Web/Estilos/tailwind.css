@@ -1,0 +1,39 @@
+/*
+ * Hoja de entrada de Tailwind CSS 3 (SCRUM-805, RNF-32).
+ * Se compila en tiempo de construcción a wwwroot/css/tailwind.css, que el portal sirve desde el propio servidor:
+ * ya no se usa el script de la CDN (cdn.tailwindcss.com), que compilaba las clases en el navegador y sin internet
+ * dejaba el portal sin estilos.
+ *
+ * Regenerar después de cambiar clases en las páginas o en esta hoja (desde la raíz del repositorio):
+ *   npm ci          (solo la primera vez)
+ *   npm run css     (o «npm run css:vigilar» mientras se trabaja)
+ *
+ * Los colores, tipografías y espacios del sistema de diseño están en Estilos/tema-tailwind.json.
+ * Las capas base y components son las que antes estaban en <style type="text/tailwindcss"> de Pages/Shared/_Head.cshtml.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body { @apply bg-background font-body-md text-on-surface antialiased; }
+    h1, h2, h3 { @apply text-on-surface; }
+    ::selection { @apply bg-primary/20; }
+    :focus-visible { @apply outline-none ring-2 ring-primary/60 ring-offset-0; }
+}
+@layer components {
+    .cg-label { @apply block mb-1 font-label-md text-label-md font-semibold text-on-surface-variant; }
+    .cg-input { @apply w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline transition-colors hover:border-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/25; }
+    .cg-btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-label-lg text-label-lg transition-all active:scale-95; }
+    .cg-btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-md border border-primary-container px-4 py-2 font-label-lg text-label-lg font-semibold shadow-boton transition-all active:scale-95 bg-primary-container text-on-primary-container hover:bg-primary hover:border-primary; }
+    .cg-btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-label-lg text-label-lg font-medium transition-all active:scale-95 bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container-high hover:border-outline; }
+    .cg-btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-label-lg text-label-lg font-medium transition-all active:scale-95 bg-error-container/40 text-error border border-error/30 hover:bg-error-container/70; }
+    .cg-card { @apply rounded-lg border border-outline-variant/70 bg-surface-container-low p-space-lg shadow-tarjeta; }
+    .cg-badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-label-md text-label-md font-semibold; }
+    .cg-error { @apply mt-1 block font-body-sm text-body-sm font-medium text-error; }
+    .cg-alert-error { @apply rounded-lg border border-error/30 bg-error-container/30 px-space-md py-space-sm font-body-md text-body-md text-error; }
+    .cg-alert-ok { @apply rounded-lg border border-success/30 bg-success/10 px-space-md py-space-sm font-body-md text-body-md text-success; }
+    .cg-alert-info { @apply rounded-lg border border-secondary/30 bg-secondary/10 px-space-md py-space-sm font-body-md text-body-md text-secondary; }
+    /* Botón de ícono del encabezado (menú, tema), cuadrado con borde como en las maquetas. */
+    .cg-icon-btn { @apply inline-flex h-9 w-9 shrink-0 md:h-10 md:w-10 items-center justify-center rounded-md border border-outline-variant bg-surface-container-low text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface; }
+}
