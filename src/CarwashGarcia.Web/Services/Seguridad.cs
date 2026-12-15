@@ -53,6 +53,7 @@ public static class Menu
         new("Tipos de vehículo", "/Catalogos/Tipos", "directions_car", [Rol.Administrador], Tipo: "vehiculo"),
         new("Datos del negocio", "/Catalogos/Negocio", "storefront", [Rol.Administrador]),
         new("Bitácora de auditoría", "/Auditoria/Index", "history", [Rol.Administrador]),
+        new("Reportes", CatalogoReportes.Inicio, "monitoring", [Rol.Administrador]), // RF-160
     ];
 
     public static IEnumerable<MenuItem> Para(Rol rol) => Items.Where(i => i.Roles.Contains(rol));

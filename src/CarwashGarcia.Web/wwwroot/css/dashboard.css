@@ -143,3 +143,11 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 /* HU-86 CA-6: la etiqueta de periodo de DSH-01 en modo claro quedaba en 3.84:1 (blanco sobre blanco al 16% sobre el degradado).
    Con un velo oscuro el texto blanco pasa de 4.5:1 en todo el degradado. */
 html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(0 0 0 / .14); border-color: rgb(255 255 255 / .35); }
+
+/* Enlaces del dashboard a los reportes (HU-88): «Ver REP-xx» en el encabezado de la tarjeta, como .link de la maqueta. */
+.cg-dash-link { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 11.5px; font-weight: 650; color: rgb(var(--c-primary)); }
+.cg-dash-link:hover { text-decoration: underline; }
+.cg-dash-link .material-symbols-outlined { font-size: 16px; }
+.cg-fila-enlace { cursor: pointer; }
+.cg-fila-enlace:hover td { background: rgb(var(--c-surface-container-high)); }
+.cg-fila-enlace a { color: inherit; }

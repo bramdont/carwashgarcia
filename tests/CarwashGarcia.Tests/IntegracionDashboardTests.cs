@@ -91,11 +91,13 @@ public class IntegracionDashboardTests : IClassFixture<AppFactory>
         Assert.True(r.Headers.CacheControl?.NoStore);
     }
 
-    [Fact] // CP-HU76-10 · CA-7: sin módulo de reportes, ni la opción del menú ni el botón Ir a Reportes
-    public async Task El_dashboard_no_ofrece_reportes_mientras_no_exista_el_modulo()
+    [Fact] // CP-HU76-10 · CA-7: con el módulo de reportes (REP-01, REP-05 y REP-06), la opción del menú y el botón Ir a Reportes
+    public async Task El_dashboard_ofrece_reportes_cuando_existe_el_modulo()
     {
+        Assert.True(CarwashGarcia.Web.Services.CatalogoReportes.HayModulo);
         var html = await (await Sesion(Rol.Administrador)).TextoAsync("/Portal/Administrador");
-        Assert.DoesNotContain("Reportes", html);
+        Assert.Contains("href=\"/Reportes\"", html);
+        Assert.Matches("data-ir-reportes[^>]*>\\s*<span[^>]*>bar_chart</span>\\s*Ir a Reportes", html);
     }
 
     [Fact] // CP-HU76-13 y 14 · CA-9: el panel del administrador ya no trae los indicadores de HU-23 y HU-52; el del cajero sí el de HU-23

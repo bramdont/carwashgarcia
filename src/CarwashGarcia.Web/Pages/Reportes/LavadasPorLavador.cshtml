@@ -1,0 +1,177 @@
+@page
+@inject ReportesService Reportes
+@inject TimeProvider Reloj
+@{ ViewData["Title"] = "REP-06 Lavadas por lavador"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Atajo { get; set; }
+    [BindProperty(SupportsGet = true)] public int? LavadorId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? TipoLavadoId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? TipoVehiculoId { get; set; }
+    [BindProperty(SupportsGet = true)] public bool IncluirCanceladas { get; set; }
+
+    public Periodo Periodo { get; private set; } = null!;
+    public string? ErrorPeriodo { get; private set; }
+    public List<OpcionFiltro> ListaLavadores { get; private set; } = [];
+    public List<OpcionFiltro> TiposLavado { get; private set; } = [];
+    public List<OpcionFiltro> TiposVehiculo { get; private set; } = [];
+    public ReporteLavadas? Reporte { get; private set; }
+    DateOnly Hoy => Periodo.Hoy(Reloj);
+
+    /// <summary>?desde=&amp;hasta=, ?lavadorId=, ?tipoLavadoId=, ?tipoVehiculoId= e ?incluirCanceladas=true; sin filtros, Últimos 7 días.</summary>
+    public async Task<IActionResult> OnGetAsync()
+    {
+        ListaLavadores = await Reportes.LavadoresAsync();
+        TiposLavado = await Reportes.TiposLavadoAsync();
+        TiposVehiculo = await Reportes.TiposVehiculoAsync();
+        Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosReportes, Periodo.Dias7, Hoy);
+        var (r, reporte) = await Reportes.LavadasPorLavadorAsync(Periodo, LavadorId, TipoLavadoId, TipoVehiculoId, IncluirCanceladas, User.GetRol());
+        if (r.Errores.ContainsKey("General")) return Forbid();
+        ErrorPeriodo = r.Errores.GetValueOrDefault("Periodo");
+        Reporte = reporte;
+        return Page();
+    }
+
+    static string Nombre(List<OpcionFiltro> lista, int? id) => id is { } v ? lista.FirstOrDefault(o => o.Valor == v.ToString())?.Texto ?? v.ToString() : "Todos";
+}
+@{
+    string M(decimal v) => Dinero.Formato(v);
+    string Fecha(DateTime utc) => utc.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+}
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div data-reporte="REP-06">
+<a asp-page="/Reportes/Index" class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>Reportes</a>
+<h1 class="mt-space-xs font-headline-lg text-headline-lg tracking-tight">Lavadas por lavador <span class="font-label-lg text-label-lg text-on-surface-variant">REP-06</span></h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Cuántas lavadas hizo cada lavador, el valor de pago que generó y cuántas están pagadas o pendientes.</p>
+
+<form method="get" class="cg-card mt-space-lg flex flex-col gap-space-md" novalidate>
+    <partial name="/Pages/Shared/_SelectorPeriodo.cshtml" model="new SelectorPeriodo(Periodo, Periodo.AtajosReportes, Periodo.AtajoActivo(Periodo.AtajosReportes, Hoy), ErrorPeriodo)" />
+    <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+        <div>
+            <label for="LavadorId" class="cg-label">Lavador</label>
+            <select id="LavadorId" name="LavadorId" class="cg-input">
+                <option value="">Todos</option>
+                @foreach (var o in ListaLavadores) { <option value="@o.Valor" selected="@(o.Valor == LavadorId?.ToString())">@o.Texto@(o.Activo ? "" : " (Inactivo)")</option> }
+            </select>
+        </div>
+        <div>
+            <label for="TipoLavadoId" class="cg-label">Tipo de lavado</label>
+            <select id="TipoLavadoId" name="TipoLavadoId" class="cg-input">
+                <option value="">Todos</option>
+                @foreach (var o in TiposLavado) { <option value="@o.Valor" selected="@(o.Valor == TipoLavadoId?.ToString())">@o.Texto</option> }
+            </select>
+        </div>
+        <div>
+            <label for="TipoVehiculoId" class="cg-label">Tipo de vehículo</label>
+            <select id="TipoVehiculoId" name="TipoVehiculoId" class="cg-input">
+                <option value="">Todos</option>
+                @foreach (var o in TiposVehiculo) { <option value="@o.Valor" selected="@(o.Valor == TipoVehiculoId?.ToString())">@o.Texto</option> }
+            </select>
+        </div>
+        <label class="flex items-center gap-space-xs font-body-md text-body-md">
+            <input type="checkbox" name="IncluirCanceladas" value="true" checked="@IncluirCanceladas" /> Incluir canceladas
+        </label>
+    </div>
+    <div class="flex justify-end">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Consultar</button>
+    </div>
+</form>
+
+@if (Reporte is { } rep)
+{
+    <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant" data-filtros>
+        Periodo: <b data-filtro="periodo" data-desde="@CatalogoReportes.Fecha(rep.Periodo.Desde)" data-hasta="@CatalogoReportes.Fecha(rep.Periodo.Hasta)">@rep.Periodo.Texto</b>
+        · Lavador: <b data-filtro="lavador">@Nombre(ListaLavadores, LavadorId)</b>
+        · Tipo de lavado: <b data-filtro="tipo-lavado">@Nombre(TiposLavado, TipoLavadoId)</b>
+        · Tipo de vehículo: <b data-filtro="tipo-vehiculo">@Nombre(TiposVehiculo, TipoVehiculoId)</b>
+    </p>
+
+    @if (rep.Lavadores.Count == 0 && rep.Canceladas.Count == 0)
+    {
+        <p class="cg-card mt-space-sm text-center font-body-md text-body-md text-on-surface-variant" data-sin-registros>Sin registros para los filtros aplicados</p>
+    }
+    else
+    {
+        @if (rep.Lavadores.Count > 0)
+        {
+            var datos = new { lavadores = rep.Lavadores.Select(l => new { nombre = l.Nombre, lavadas = l.Lavadas, valorPago = l.ValorPago }), periodo = rep.Periodo.Texto };
+            <section class="cg-card mt-space-sm" aria-label="Lavadas por lavador">
+                <div class="relative" style="height:@(Math.Max(120, rep.Lavadores.Count * 32))px">
+                    <canvas data-grafico="lavadas-lavador" data-datos="@System.Text.Json.JsonSerializer.Serialize(datos)" role="img"
+                            aria-label="Lavadas por lavador: @rep.Lavadores.Sum(l => l.Lavadas) lavadas"></canvas>
+                </div>
+            </section>
+        }
+
+        <div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+            <table class="w-full min-w-[720px] text-left" data-tabla="REP-06">
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Lavador</th><th class="px-space-md text-right">Lavadas</th><th class="px-space-md text-right">Valor de pago</th>
+                        <th class="px-space-md text-right">Pagadas</th><th class="px-space-md text-right">Pendientes</th>
+                    </tr>
+                </thead>
+                <tbody class="font-data-tabular text-data-tabular">
+                    @foreach (var l in rep.Lavadores)
+                    {
+                        <tr class="h-10 border-b border-outline-variant/30" data-lavador="@l.LavadorId">
+                            <td class="px-space-md font-body-md text-body-md">@l.Nombre@(l.Activo ? "" : " (Inactivo)")</td>
+                            <td class="px-space-md text-right">@l.Lavadas</td><td class="px-space-md text-right">@M(l.ValorPago)</td>
+                            <td class="px-space-md text-right">@l.Pagadas</td><td class="px-space-md text-right">@l.Pendientes</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="bg-surface-container font-data-tabular text-data-tabular font-semibold">
+                    <tr class="h-11" data-totales>
+                        <th scope="row" class="px-space-md text-left font-label-lg text-label-lg">Totales</th>
+                        <td class="px-space-md text-right" data-total-lavadas>@rep.Lavadores.Sum(l => l.Lavadas)</td>
+                        <td class="px-space-md text-right" data-total-valor>@M(rep.Lavadores.Sum(l => l.ValorPago))</td>
+                        <td class="px-space-md text-right">@rep.Lavadores.Sum(l => l.Pagadas)</td><td class="px-space-md text-right">@rep.Lavadores.Sum(l => l.Pendientes)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        @if (IncluirCanceladas)
+        {
+            <h2 class="mt-space-lg font-headline-sm text-headline-sm">Lavadas de facturas canceladas <span class="text-on-surface-variant">(no suman)</span></h2>
+            @if (rep.Canceladas.Count == 0)
+            {
+                <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant" data-sin-canceladas>No hay lavadas canceladas en el periodo.</p>
+            }
+            else
+            {
+                <div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+                    <table class="w-full min-w-[900px] text-left" data-tabla="REP-06-canceladas">
+                        <thead class="bg-surface-container text-on-surface-variant">
+                            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                                <th class="px-space-md">Fecha</th><th class="px-space-md">Factura</th><th class="px-space-md">Lavador</th><th class="px-space-md">Lavado</th>
+                                <th class="px-space-md">Vehículo</th><th class="px-space-md text-right">Valor de pago</th><th class="px-space-md">Motivo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="font-data-tabular text-data-tabular">
+                            @foreach (var c in rep.Canceladas)
+                            {
+                                <tr class="border-b border-outline-variant/30 align-top" data-cancelada="@c.FacturaId">
+                                    <td class="px-space-md py-2">@Fecha(c.FechaUtc)</td><td class="px-space-md py-2">@c.Factura</td>
+                                    <td class="px-space-md py-2 font-body-md text-body-md">@c.Lavador</td><td class="px-space-md py-2">@c.Lavado</td>
+                                    <td class="px-space-md py-2">@c.Vehiculo</td><td class="px-space-md py-2 text-right">@M(c.ValorPago)</td>
+                                    <td class="px-space-md py-2 font-body-md text-body-md">@c.Motivo</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    }
+}
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/graficos.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard-graficos.js" asp-append-version="true"></script>
+}

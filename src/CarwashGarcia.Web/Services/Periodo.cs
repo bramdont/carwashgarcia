@@ -1,9 +1,20 @@
 namespace CarwashGarcia.Web.Services;
 
-/// <summary>Atajo de periodo: los días cuentan el de hoy (RN-40); los meses van desde el mismo día de hace N meses (S-35).</summary>
-public record AtajoPeriodo(string Clave, string Texto, int Dias = 0, int Meses = 0)
+/// <summary>
+/// Atajo de periodo: los días cuentan el de hoy (RN-40); los meses van desde el mismo día de hace N meses (S-35). Con
+/// <paramref name="MesCalendario"/> es un mes del calendario: 0 = el mes actual hasta hoy, 1 = el mes anterior completo (RF-162).
+/// </summary>
+public record AtajoPeriodo(string Clave, string Texto, int Dias = 0, int Meses = 0, int? MesCalendario = null)
 {
-    public Periodo Aplicar(DateOnly hoy) => new(Meses > 0 ? hoy.AddMonths(-Meses) : hoy.AddDays(-(Dias - 1)), hoy);
+    public Periodo Aplicar(DateOnly hoy)
+    {
+        if (MesCalendario is { } atras)
+        {
+            var inicio = new DateOnly(hoy.Year, hoy.Month, 1).AddMonths(-atras);
+            return new(inicio, atras == 0 ? hoy : inicio.AddMonths(1).AddDays(-1));
+        }
+        return new(Meses > 0 ? hoy.AddMonths(-Meses) : hoy.AddDays(-(Dias - 1)), hoy);
+    }
 }
 
 /// <summary>
@@ -24,6 +35,11 @@ public record Periodo(DateOnly Desde, DateOnly Hasta)
     public static readonly AtajoPeriodo[] AtajosPago = [Dias7, Dias15, Dias30];
     /// <summary>Atajos del historial del lavador (RF-91).</summary>
     public static readonly AtajoPeriodo[] AtajosHistorial = [Dias7, Dias15, Dias30, Meses3, Meses6];
+
+    public static readonly AtajoPeriodo MesActual = new("mes", "Mes actual", MesCalendario: 0);
+    public static readonly AtajoPeriodo MesAnterior = new("mesant", "Mes anterior", MesCalendario: 1);
+    /// <summary>Atajos del módulo de reportes (RF-162); el periodo por defecto es <see cref="Dias7"/>.</summary>
+    public static readonly AtajoPeriodo[] AtajosReportes = [Dias7, Dias15, Dias30, MesActual, MesAnterior];
 
     public static DateOnly Hoy(TimeProvider clock) => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime.ToLocalTime());
 

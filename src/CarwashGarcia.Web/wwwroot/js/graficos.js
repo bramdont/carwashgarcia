@@ -88,7 +88,29 @@
                 }
             }
         };
+        if (opciones.enlaces) navegable(base.options, opciones.enlaces);
         return mezclar(base, { options: opciones.options || {}, plugins: opciones.plugins });
+    }
+
+    /** Solo enlaces del mismo sitio: una ruta que empieza con «/» (no «//»). */
+    function urlPropia(item) {
+        var u = item && item.url;
+        return typeof u === 'string' && u.charAt(0) === '/' && u.charAt(1) !== '/' ? u : null;
+    }
+
+    /**
+     * Clic en una barra o sector que lleva `url` en sus datos: abre el reporte con los filtros ya puestos (HU-88 CA-2), con el
+     * cursor de mano encima. `enlaces` es la lista de datos en el mismo orden que las barras o sectores.
+     */
+    function navegable(options, enlaces) {
+        options.onClick = function (evento, elementos) {
+            var u = elementos && elementos.length ? urlPropia(enlaces[elementos[0].index]) : null;
+            if (u) window.location.href = u;
+        };
+        options.onHover = function (evento, elementos) {
+            var lienzo = evento && evento.native && evento.native.target;
+            if (lienzo) lienzo.style.cursor = elementos && elementos.length && urlPropia(enlaces[elementos[0].index]) ? 'pointer' : '';
+        };
     }
 
     function mezclar(destino, origen) {

@@ -1,0 +1,24 @@
+@page
+@{ ViewData["Title"] = "Reportes"; }
+@*
+    Módulo de reportes (sección 5.12, RF-160 y RF-161). Muestra los reportes del catálogo que ya existen; los demás (REP-02 a
+    REP-04 y REP-07 a REP-12) y la exportación a PDF y Excel (RF-166 a RF-171) se agregan con sus propias historias.
+*@
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Reportes</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Reportes detallados del negocio. Elija uno para consultarlo con sus filtros; el periodo por defecto es Últimos 7 días.</p>
+
+<ul class="mt-space-lg grid grid-cols-1 gap-space-md md:grid-cols-2 xl:grid-cols-3" data-reportes>
+    @foreach (var r in CatalogoReportes.Disponibles)
+    {
+        <li>
+            <a asp-page="@r.Pagina" data-reporte="@r.Id" class="cg-card flex h-full items-start gap-space-sm transition-colors hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">@r.Icono</span>
+                <span class="flex flex-col gap-0.5">
+                    <span class="font-label-lg text-label-lg">@r.Nombre <span class="font-label-sm text-label-sm text-on-surface-variant">@r.Id</span></span>
+                    <span class="font-body-md text-body-md text-on-surface-variant">@r.Pregunta</span>
+                </span>
+            </a>
+        </li>
+    }
+</ul>

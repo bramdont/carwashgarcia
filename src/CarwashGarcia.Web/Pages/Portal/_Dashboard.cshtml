@@ -24,12 +24,17 @@
         </div>
     }
 
-    void EncabezadoGrafico(string id, string titulo, string subtitulo, string etiqueta)
+    // Con «reporte», la tarjeta lleva el enlace «Ver REP-xx» al reporte detallado, solo si ese reporte existe (HU-88 CA-1, CA-4).
+    void EncabezadoGrafico(string id, string titulo, string subtitulo, string etiqueta, ReporteInfo? reporte = null, string? enlace = null)
     {
         <div class="flex items-center gap-2 px-space-md pt-3">
             <h2 class="min-w-0 font-headline-sm text-headline-sm font-bold leading-tight">@titulo</h2>
             <span class="whitespace-nowrap font-label-sm text-label-sm text-on-surface-variant">@id</span>
             <span class="flex-1"></span>
+            @if (reporte is not null && enlace is not null && CatalogoReportes.Disponible(reporte.Id))
+            {
+                <a href="@enlace" class="cg-dash-link" data-ver-reporte="@reporte.Id">Ver @reporte.Id<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+            }
             <span data-etiqueta class="cg-dash-tag">@etiqueta</span>
         </div>
         <p class="px-space-md font-body-sm text-body-sm text-on-surface-variant">@subtitulo</p>
@@ -45,6 +50,14 @@
     }
 
     var g = d.Graficos;
+
+    // Enlaces a los reportes (HU-88): llevan el periodo y el filtro del elemento pulsado, en las fechas que entiende el selector
+    // de periodo de los reportes (yyyy-MM-dd). Solo se arman si el reporte existe (CA-4).
+    string? Reporte(ReporteInfo r, object? filtros = null) => CatalogoReportes.Disponible(r.Id) ? Url.Page(r.Pagina, filtros) : null;
+    string F(DateOnly dia) => CatalogoReportes.Fecha(dia);
+    var (desde, hasta) = (F(d.Periodo.Desde), F(d.Periodo.Hasta));
+    // DSH-07 con el periodo Hoy muestra los últimos 7 días: su enlace lleva el rango que se ve en el gráfico.
+    var (desdeVentas, hastaVentas) = g?.VentasDiarias is { Count: > 0 } vd ? (F(vd[0].Dia), F(vd[^1].Dia)) : (desde, hasta);
     string Json(object o) => System.Text.Json.JsonSerializer.Serialize(o);
     string DiaCorto(DateOnly dia) => DashboardFormato.DiaSemana(dia) is var n && n.Length > 0
         ? char.ToUpperInvariant(n[0]) + n[1..3] + " " + dia.Day : dia.Day.ToString();
@@ -79,6 +92,13 @@
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
             Actualizar
         </button>
+        @if (CatalogoReportes.HayModulo)
+        {
+            <a href="@Url.Page(CatalogoReportes.Inicio)" data-ir-reportes class="cg-btn-secondary !py-1.5">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+                Ir a Reportes
+            </a>
+        }
     </div>
 </div>
 <p data-dash-error class="cg-alert-error hidden" role="alert">No se pudieron actualizar los datos del dashboard. Intente de nuevo.</p>
@@ -161,7 +181,8 @@
 
     @* ---------- DSH-07 Ventas diarias (HU-82): barras apiladas, lavadas abajo y productos arriba ---------- *@
     <section data-dsh="DSH-07" aria-label="DSH-07 Ventas diarias" class="cg-card cg-dash-grafico cg-c-ventas">
-        @{ EncabezadoGrafico("DSH-07", "Ventas diarias", (d.Opcion.Dias == 1 ? "Últimos 7 días (con el periodo Hoy)" : d.Periodo.Texto) + " · lavadas y productos, con ITBIS · sin facturas canceladas", etiquetaPeriodo); }
+        @{ EncabezadoGrafico("DSH-07", "Ventas diarias", (d.Opcion.Dias == 1 ? "Últimos 7 días (con el periodo Hoy)" : d.Periodo.Texto) + " · lavadas y productos, con ITBIS · sin facturas canceladas", etiquetaPeriodo,
+               CatalogoReportes.VentasDiarias, Reporte(CatalogoReportes.VentasDiarias, new { desde = desdeVentas, hasta = hastaVentas })); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -175,6 +196,7 @@
                     lavadas = x.Lavadas,
                     productos = x.Productos,
                     hoy = x.Dia == d.Hoy,
+                    url = Reporte(CatalogoReportes.VentasDiarias, new { desde = F(x.Dia), hasta = F(x.Dia) }),
                 }),
             };
             <div class="cg-dash-cuerpo">
@@ -206,7 +228,14 @@
         else
         {
             var total = g.PorMetodo.Sum(x => x.Monto);
-            var datosMetodo = new { metodos = g.PorMetodo.Select(x => new { nombre = x.Nombre, monto = x.Monto, porcentaje = x.Porcentaje }) };
+            var datosMetodo = new
+            {
+                metodos = g.PorMetodo.Select(x => new
+                {
+                    nombre = x.Nombre, monto = x.Monto, porcentaje = x.Porcentaje,
+                    url = Reporte(CatalogoReportes.VentasDiarias, new { desde, hasta, metodo = x.Metodo.ToString() }),
+                }),
+            };
             <div class="cg-dash-cuerpo cg-metodo">
                 <div class="cg-metodo-dona">
                     <canvas data-grafico="ventas-metodo" data-datos="@Json(datosMetodo)" role="img"
@@ -234,7 +263,8 @@
 
     @* ---------- DSH-10 Últimos cierres de caja (HU-85): los 5 más recientes; compacta con menos de 520 px de ancho ---------- *@
     <section data-dsh="DSH-10" aria-label="DSH-10 Últimos cierres de caja" class="cg-card cg-dash-grafico cg-c-cierres">
-        @{ EncabezadoGrafico("DSH-10", "Últimos cierres de caja", "Los 5 más recientes", "AHORA"); }
+        @{ EncabezadoGrafico("DSH-10", "Últimos cierres de caja", "Los 5 más recientes", "AHORA",
+               CatalogoReportes.Cierres, Reporte(CatalogoReportes.Cierres)); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -254,8 +284,19 @@
                         {
                             var fecha = c.AperturaUtc.ToLocalTime();
                             var (clase, icono, texto) = EstadoCierreDash(c.Estado);
-                            <tr data-cierre="@c.CierreId" data-estado="@c.Estado">
-                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span></td>
+                            // REP-05 con la fecha de la apertura del cierre, sea cual sea el periodo del dashboard (HU-88 CA-2).
+                            var urlCierre = Reporte(CatalogoReportes.Cierres, new { desde = F(DateOnly.FromDateTime(fecha)), hasta = F(DateOnly.FromDateTime(fecha)) });
+                            <tr data-cierre="@c.CierreId" data-estado="@c.Estado" data-url="@urlCierre" class="@(urlCierre is null ? null : "cg-fila-enlace")">
+                                <td class="num">
+                                    @if (urlCierre is not null)
+                                    {
+                                        <a href="@urlCierre" data-enlace-cierre aria-label="Ver el cierre del @fecha.ToString("dd/MM/yyyy") en REP-05"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span></a>
+                                    }
+                                    else
+                                    {
+                                        <span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span>
+                                    }
+                                </td>
                                 <td class="cg-col-cajero">@c.Cajero</td>
                                 <td class="r num">@M(c.TotalGeneral)</td>
                                 <td class="r num" data-diferencia>
@@ -293,7 +334,8 @@
 
     @* ---------- DSH-09 Lavadas por lavador (HU-84): barras horizontales de mayor a menor ---------- *@
     <section data-dsh="DSH-09" aria-label="DSH-09 Lavadas por lavador" class="cg-card cg-dash-grafico cg-c-lav">
-        @{ EncabezadoGrafico("DSH-09", "Lavadas por lavador", "Cantidad de lavadas · sin canceladas", etiquetaPeriodo); }
+        @{ EncabezadoGrafico("DSH-09", "Lavadas por lavador", "Cantidad de lavadas · sin canceladas", etiquetaPeriodo,
+               CatalogoReportes.LavadasPorLavador, Reporte(CatalogoReportes.LavadasPorLavador, new { desde, hasta })); }
         @if (g is null) { Pendiente(); }
         else if (g.PorLavador.Count == 0)
         {
@@ -303,7 +345,11 @@
         {
             var datosLav = new
             {
-                lavadores = g.PorLavador.Select(x => new { nombre = x.Nombre + (x.Activo ? "" : " (Inactivo)"), lavadas = x.Lavadas, valorPago = x.ValorPago }),
+                lavadores = g.PorLavador.Select(x => new
+                {
+                    nombre = x.Nombre + (x.Activo ? "" : " (Inactivo)"), lavadas = x.Lavadas, valorPago = x.ValorPago,
+                    url = Reporte(CatalogoReportes.LavadasPorLavador, new { desde, hasta, lavadorId = x.LavadorId }),
+                }),
                 periodo = d.Opcion.Texto,
             };
             @* Si hay más lavadores de los que caben, la tarjeta se desplaza por dentro sin cambiar el alto del dashboard (CA-5). *@

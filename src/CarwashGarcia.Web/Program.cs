@@ -31,6 +31,7 @@ builder.Services.AddScoped<LavadorService>();
 builder.Services.AddScoped<SolicitudesService>();
 builder.Services.AddScoped<VentasService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<ReportesService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -88,6 +89,8 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizeFolder("/Pagos", Policies.Administrador);
     // Lavadas de cualquier lavador y visibilidad de montos (EP-10, HU-66 y HU-67): solo el administrador.
     o.Conventions.AuthorizeFolder("/Lavadores", Policies.Administrador);
+    // Módulo de reportes (sección 5.12): solo el administrador (RF-160).
+    o.Conventions.AuthorizeFolder("/Reportes", Policies.Administrador);
 });
 
 var app = builder.Build();

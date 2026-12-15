@@ -1,0 +1,131 @@
+@page
+@inject ReportesService Reportes
+@inject TimeProvider Reloj
+@{ ViewData["Title"] = "REP-01 Ventas diarias por método de pago"; }
+@functions {
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Atajo { get; set; }
+    [BindProperty(SupportsGet = true)] public MetodoPago? Metodo { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Cajero { get; set; }
+
+    public Periodo Periodo { get; private set; } = null!;
+    public string? ErrorPeriodo { get; private set; }
+    public List<OpcionFiltro> Cajeros { get; private set; } = [];
+    public ReporteVentas? Reporte { get; private set; }
+    DateOnly Hoy => Periodo.Hoy(Reloj);
+
+    /// <summary>?desde=&amp;hasta= (o ?atajo=), ?metodo=Efectivo|Tarjeta|Transferencia y ?cajero=usuario; sin filtros, Últimos 7 días y Todos.</summary>
+    public async Task<IActionResult> OnGetAsync()
+    {
+        Cajeros = await Reportes.CajerosAsync();
+        Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosReportes, Periodo.Dias7, Hoy);
+        var (r, reporte) = await Reportes.VentasDiariasAsync(Periodo, Metodo, Cajero, User.GetRol());
+        if (r.Errores.ContainsKey("General")) return Forbid();
+        ErrorPeriodo = r.Errores.GetValueOrDefault("Periodo");
+        Reporte = reporte;
+        return Page();
+    }
+
+    string NombreCajero => Cajeros.FirstOrDefault(c => c.Valor == Cajero)?.Texto ?? Cajero ?? "Todos";
+}
+@{
+    string M(decimal v) => Dinero.Formato(v);
+    string Dia(DateOnly d) => (DashboardFormato.DiaSemana(d) is { Length: > 0 } n ? char.ToUpperInvariant(n[0]) + n[1..] + " " : "") + d.ToString("dd/MM/yyyy");
+}
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div data-reporte="REP-01">
+<a asp-page="/Reportes/Index" class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>Reportes</a>
+<h1 class="mt-space-xs font-headline-lg text-headline-lg tracking-tight">Ventas diarias por método de pago <span class="font-label-lg text-label-lg text-on-surface-variant">REP-01</span></h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Cuánto se vendió cada día, cuánto en lavadas y en productos, y cómo se cobró. Sin facturas canceladas.</p>
+
+<form method="get" class="cg-card mt-space-lg flex flex-col gap-space-md" novalidate>
+    <div class="grid grid-cols-1 gap-space-md lg:grid-cols-[1fr_minmax(0,12rem)_minmax(0,16rem)] lg:items-end">
+        <partial name="/Pages/Shared/_SelectorPeriodo.cshtml" model="new SelectorPeriodo(Periodo, Periodo.AtajosReportes, Periodo.AtajoActivo(Periodo.AtajosReportes, Hoy), ErrorPeriodo)" />
+        <div>
+            <label for="Metodo" class="cg-label">Método de pago</label>
+            <select id="Metodo" name="Metodo" class="cg-input">
+                <option value="">Todos</option>
+                @foreach (var (m, nombre) in ReportesService.Metodos) { <option value="@m" selected="@(m == Metodo)">@nombre</option> }
+            </select>
+        </div>
+        <div>
+            <label for="Cajero" class="cg-label">Cajero</label>
+            <select id="Cajero" name="Cajero" class="cg-input">
+                <option value="">Todos</option>
+                @foreach (var c in Cajeros) { <option value="@c.Valor" selected="@(c.Valor == Cajero)">@c.Texto@(c.Activo ? "" : " (Inactivo)")</option> }
+            </select>
+        </div>
+    </div>
+    <div class="flex justify-end">
+        <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Consultar</button>
+    </div>
+</form>
+
+@if (Reporte is { } rep)
+{
+    var t = rep.Totales;
+    <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant" data-filtros>
+        Periodo: <b data-filtro="periodo" data-desde="@CatalogoReportes.Fecha(rep.Periodo.Desde)" data-hasta="@CatalogoReportes.Fecha(rep.Periodo.Hasta)">@rep.Periodo.Texto</b>
+        · Método de pago: <b data-filtro="metodo">@(Metodo is { } mf ? ReportesService.Metodos.First(x => x.Metodo == mf).Nombre : "Todos")</b>
+        · Cajero: <b data-filtro="cajero">@NombreCajero</b>
+    </p>
+
+    @if (t.Facturas == 0)
+    {
+        <p class="cg-card mt-space-sm text-center font-body-md text-body-md text-on-surface-variant" data-sin-registros>Sin registros para los filtros aplicados</p>
+    }
+    else
+    {
+        var datos = new
+        {
+            dias = rep.Dias.Select(x => new { eje = x.Dia.ToString("dd/MM"), fecha = Dia(x.Dia), lavadas = x.LavadasConItbis, productos = x.ProductosConItbis, hoy = x.Dia == Hoy }),
+        };
+        <section class="cg-card mt-space-sm" aria-label="Ventas por día">
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Lavadas y productos por día, con ITBIS</p>
+            <div class="relative h-[260px]">
+                <canvas data-grafico="ventas-diarias" data-datos="@System.Text.Json.JsonSerializer.Serialize(datos)" role="img"
+                        aria-label="Ventas por día: total @M(t.Total)"></canvas>
+            </div>
+        </section>
+    }
+
+    <div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+        <table class="w-full min-w-[960px] text-left" data-tabla="REP-01">
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Día</th><th class="px-space-md text-right">Facturas</th><th class="px-space-md text-right">Lavadas</th>
+                    <th class="px-space-md text-right">Productos</th><th class="px-space-md text-right">ITBIS</th><th class="px-space-md text-right">Efectivo</th>
+                    <th class="px-space-md text-right">Tarjeta</th><th class="px-space-md text-right">Transferencia</th><th class="px-space-md text-right">Total</th>
+                </tr>
+            </thead>
+            <tbody class="font-data-tabular text-data-tabular">
+                @foreach (var x in rep.Dias)
+                {
+                    <tr class="h-10 border-b border-outline-variant/30" data-dia="@CatalogoReportes.Fecha(x.Dia)">
+                        <td class="px-space-md font-body-md text-body-md">@Dia(x.Dia)</td><td class="px-space-md text-right">@x.Facturas</td>
+                        <td class="px-space-md text-right">@M(x.Lavadas)</td><td class="px-space-md text-right">@M(x.Productos)</td><td class="px-space-md text-right">@M(x.Itbis)</td>
+                        <td class="px-space-md text-right">@M(x.Efectivo)</td><td class="px-space-md text-right">@M(x.Tarjeta)</td><td class="px-space-md text-right">@M(x.Transferencia)</td>
+                        <td class="px-space-md text-right font-semibold">@M(x.Total)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="bg-surface-container font-data-tabular text-data-tabular font-semibold">
+                <tr class="h-11" data-totales>
+                    <th scope="row" class="px-space-md text-left font-label-lg text-label-lg">Totales</th><td class="px-space-md text-right">@t.Facturas</td>
+                    <td class="px-space-md text-right">@M(t.Lavadas)</td><td class="px-space-md text-right">@M(t.Productos)</td><td class="px-space-md text-right">@M(t.Itbis)</td>
+                    <td class="px-space-md text-right" data-total-metodo="Efectivo">@M(t.Efectivo)</td><td class="px-space-md text-right" data-total-metodo="Tarjeta">@M(t.Tarjeta)</td>
+                    <td class="px-space-md text-right" data-total-metodo="Transferencia">@M(t.Transferencia)</td><td class="px-space-md text-right" data-total>@M(t.Total)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/graficos.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard-graficos.js" asp-append-version="true"></script>
+}

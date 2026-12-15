@@ -1,6 +1,7 @@
 // Gráficos del dashboard (EP-13): DSH-07 Ventas diarias (HU-82), DSH-08 Ventas por método de pago (HU-83) y DSH-09 Lavadas por
 // lavador (HU-84). Se dibujan con la base común de graficos.js (HU-78), que pone la tipografía, los colores del modo actual y el
-// formato RD$1,250.00, y los vuelve a dibujar al cambiar de tema o de periodo sin recargar la página (HU-86).
+// formato RD$1,250.00, y los vuelve a dibujar al cambiar de tema o de periodo sin recargar la página (HU-86). Una barra o un
+// sector con `url` en sus datos abre el reporte con esos filtros (HU-88 CA-2).
 (function () {
     'use strict';
     if (!window.CgGraficos) return;
@@ -21,6 +22,7 @@
         return new window.Chart(canvas, base.config({
             type: 'bar',
             formato: 'monto',
+            enlaces: dias,
             data: {
                 labels: dias.map(function (d) { return d.eje; }),
                 datasets: [
@@ -70,6 +72,7 @@
         return new window.Chart(canvas, base.config({
             type: 'doughnut',
             ejes: false,
+            enlaces: vacio ? null : metodos,
             data: {
                 labels: metodos.map(function (m) { return m.nombre; }),
                 datasets: [{
@@ -119,6 +122,7 @@
         return new window.Chart(canvas, base.config({
             type: 'bar',
             formato: 'cantidad',
+            enlaces: filas,
             data: {
                 labels: filas.map(function (f) { return f.nombre; }),
                 datasets: [{ label: 'Lavadas', data: filas.map(function (f) { return f.lavadas; }), backgroundColor: c.series[0],

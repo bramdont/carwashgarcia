@@ -51,5 +51,11 @@
             return;
         }
         if (e.target.closest('[data-actualizar]')) cargar(periodoActual(), '[data-actualizar]');
+        // Una fila de DSH-10 abre REP-05 con la fecha de su apertura (HU-88 CA-2); la fecha es además un enlace para el teclado.
+        var fila = e.target.closest('tr[data-url]');
+        if (fila && !e.target.closest('a')) {
+            var url = fila.getAttribute('data-url');
+            if (url && url.charAt(0) === '/' && url.charAt(1) !== '/') window.location.href = url;
+        }
     });
 })();
