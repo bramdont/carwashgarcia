@@ -149,5 +149,7 @@ html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(0 0 0 / .14); b
 .cg-dash-link:hover { text-decoration: underline; }
 .cg-dash-link .material-symbols-outlined { font-size: 16px; }
 .cg-fila-enlace { cursor: pointer; }
-.cg-fila-enlace:hover td { background: rgb(var(--c-surface-container-high)); }
+/* HU-86 CA-6: con surface-container-high las píldoras de estado bajaban a 4.24:1 (claro) y 4.48:1 (oscuro, Rechazado) al pasar
+   el ratón; con surface-container quedan en 4.55:1 o más en los dos modos. */
+.cg-fila-enlace:hover td { background: rgb(var(--c-surface-container)); }
 .cg-fila-enlace a { color: inherit; }
