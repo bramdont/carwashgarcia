@@ -50,6 +50,32 @@ public static class ItbisCalculo
 }
 
 /// <summary>
+/// Lo que se devuelve al cliente que paga en efectivo. Es una ayuda al cobrar: no se guarda en la factura ni cambia el cierre.
+/// La pantalla de Facturar hace la misma cuenta mientras se escribe.
+/// </summary>
+public static partial class Devuelta
+{
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\d{1,3}(,\d{3})+$")]
+    private static partial System.Text.RegularExpressions.Regex ConMiles();
+
+    /// <summary>Lee el monto recibido. A diferencia de Dinero.TryParse, "1,000" es mil y no uno.</summary>
+    public static bool TryLeer(string? texto, out decimal recibido)
+    {
+        var t = (texto ?? "").Replace(" ", "");
+        return Dinero.TryParse(ConMiles().IsMatch(t) ? t.Replace(",", "") : t, out recibido);
+    }
+
+    /// <summary>El texto para el aviso de factura generada, o null si no se paga en efectivo o no hay un monto válido.</summary>
+    public static string? Aviso(string? pagaCon, MetodoPago metodo, decimal total)
+    {
+        if (metodo != MetodoPago.Efectivo || !TryLeer(pagaCon, out var recibido)) return null;
+        var d = recibido - total;
+        return $"Recibido {Dinero.Formato(recibido)} · " +
+               (d > 0 ? $"Devuelva {Dinero.Formato(d)}." : d < 0 ? $"Faltan {Dinero.Formato(-d)}." : "Sin devuelta.");
+    }
+}
+
+/// <summary>
 /// Facturación (EP-05). Cajero y administrador facturan sobre la misma apertura de caja y pueden hacerlo a la vez (RN-21, RN-41).
 /// Una factura generada es inmutable: precios, ITBIS y valores de pago quedan congelados (RNF-05, RNF-06).
 /// </summary>
