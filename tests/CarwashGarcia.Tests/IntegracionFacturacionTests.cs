@@ -151,6 +151,37 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Contains("Imprimir (58 mm)", detalle);
     }
 
+    [Fact]
+    public async Task Al_generar_en_efectivo_el_aviso_dice_cuanto_devolver_segun_el_total_real()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        // Lavada 250 + ITBIS 45 = 295: la devuelta sale del total calculado por el servidor.
+        var r = await Post(cajero, "Generar", [.. Borrador(NuevoLavador(), itbis: true), ("PagaCon", "1,000")]);
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        Assert.Contains($"Factura {UltimaFactura().NumeroFormato} generada. Recibido RD$1,000.00 · Devuelva RD$705.00.", await cajero.TextoAsync(r.Ruta()));
+
+        // Un monto que no alcanza o que no se entiende no impide facturar.
+        foreach (var (pagaCon, metodo) in new[] { ("100", "Efectivo"), ("abc", "Efectivo"), ("1000", "Tarjeta") })
+        {
+            r = await Post(cajero, "Generar", [.. Borrador(NuevoLavador(), metodo: metodo), ("PagaCon", pagaCon)]);
+            Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+            Assert.DoesNotContain("Devuelva", await cajero.TextoAsync(r.Ruta()));
+        }
+    }
+
+    [Fact]
+    public async Task Lo_que_se_escribio_en_Paga_con_se_conserva_al_actualizar_y_se_oculta_si_no_es_efectivo()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var html = await (await Post(cajero, "Actualizar", [.. Borrador(NuevoLavador()), ("PagaCon", "1000")])).Content.TextoAsync();
+        Assert.Contains("name=\"PagaCon\" value=\"1000\"", html);
+        Assert.Contains("data-total=\"250.00\"", html);
+        Assert.DoesNotContain("id=\"devuelta\" hidden", html);
+
+        html = await (await Post(cajero, "Actualizar", [.. Borrador(NuevoLavador(), metodo: "Tarjeta"), ("PagaCon", "1000")])).Content.TextoAsync();
+        Assert.Contains("id=\"devuelta\" hidden", html);
+    }
+
     [Fact] // HU-36 criterio 1: no hay opción de editar y el servidor tampoco la ofrece
     public async Task El_detalle_de_una_factura_no_tiene_nada_para_editar()
     {

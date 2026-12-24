@@ -12,6 +12,8 @@
     [BindProperty] public bool ConItbis { get; set; }
     [BindProperty] public MetodoPago Metodo { get; set; } = MetodoPago.Efectivo;
     [BindProperty] public string? Referencia { get; set; }
+    /// <summary>Con cuánto paga el cliente en efectivo (opcional). Solo sirve para calcular la devuelta: no se guarda.</summary>
+    [BindProperty] public string? PagaCon { get; set; }
     [BindProperty] public List<LavadaFila> Lavadas { get; set; } = [];
     [BindProperty] public List<ProductoFila> Productos { get; set; } = [];
 
@@ -109,7 +111,9 @@
             return Page();
         }
         var factura = (await Facturas.ObtenerAsync(id!.Value))!;
-        TempData["Mensaje"] = $"Factura {factura.NumeroFormato} generada." + (r.Avisos.Count > 0 ? " Atención: " + string.Join(" ", r.Avisos) : "");
+        TempData["Mensaje"] = $"Factura {factura.NumeroFormato} generada."
+            + (Devuelta.Aviso(PagaCon, factura.MetodoPago, factura.Total) is { } devuelta ? " " + devuelta : "")
+            + (r.Avisos.Count > 0 ? " Atención: " + string.Join(" ", r.Avisos) : "");
         return RedirectToPage("/Facturas/Detalle", new { id });
     }
 
@@ -317,6 +321,13 @@ else
                         <div class="flex justify-between"><dt>ITBIS @(ConItbis ? "(18 %)" : "(no aplicado)")</dt><dd>@Moneda(Vista.Itbis)</dd></div>
                         <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd>@Moneda(Vista.Total)</dd></div>
                     </dl>
+                    <div id="devuelta" hidden="@(Metodo != MetodoPago.Efectivo)" data-total="@Vista.Total.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" class="mt-space-md border-t border-outline-variant/60 pt-space-md">
+                        <div class="flex items-center justify-between gap-space-md">
+                            <label for="PagaCon" class="cg-label !mb-0">Paga con <span class="text-outline">(opcional)</span></label>
+                            <input id="PagaCon" name="PagaCon" value="@PagaCon" inputmode="decimal" maxlength="15" placeholder="0.00" aria-describedby="devuelta-resultado" class="cg-input !w-40 text-right font-data-tabular" autocomplete="off" />
+                        </div>
+                        <p id="devuelta-resultado" class="mt-space-sm flex min-h-8 items-center justify-between gap-space-md" aria-live="polite"><span></span><strong class="font-data-tabular"></strong></p>
+                    </div>
                 </div>
             </div>
             <div class="mt-space-lg flex flex-wrap justify-end gap-space-sm">
@@ -325,4 +336,52 @@ else
             </div>
         </section>
     </form>
+}
+
+@section Scripts {
+<script>
+    // Calcula la devuelta mientras se escribe, sin recargar. Al generar, el servidor la repite con el total real de la factura.
+    (function () {
+        var caja = document.getElementById('devuelta'), campo = document.getElementById('PagaCon');
+        if (!caja || !campo) return;
+        var metodo = document.getElementById('Metodo'), salida = document.getElementById('devuelta-resultado');
+        var texto = salida.querySelector('span'), monto = salida.querySelector('strong');
+        var total = Math.round(parseFloat(caja.dataset.total) * 100); // en centavos
+        var delTotal = document.querySelectorAll('input[name="ConItbis"], input[name^="Productos["][name$=".Cantidad"]');
+
+        function centavos(t) { // null si no es un monto válido; «1,000» es mil y «150,50» es 150.50
+            t = t.replace(/\s/g, '');
+            if (/^\d{1,3}(,\d{3})+$/.test(t) || t.indexOf('.') >= 0) t = t.replace(/,/g, ''); else t = t.replace(',', '.');
+            var c = /^\d+(\.\d{0,2})?$/.test(t) ? Math.round(parseFloat(t) * 100) : 0;
+            return c > 0 && c <= 999999999 ? c : null;
+        }
+        function mostrar(t, c, color) {
+            texto.textContent = t;
+            monto.textContent = c === null ? '' : 'RD$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            texto.className = c === null ? 'font-body-sm text-body-sm text-on-surface-variant' : 'font-headline-sm text-headline-sm ' + color;
+            monto.className = 'font-headline-sm text-headline-sm ' + color;
+        }
+        // El total en pantalla es el del último cálculo del servidor: si se tocó el ITBIS o una cantidad, ya no vale.
+        function desactualizado() {
+            return Array.prototype.some.call(delTotal, function (e) {
+                return e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue;
+            });
+        }
+        function calcular() {
+            caja.hidden = metodo.value !== 'Efectivo';
+            if (campo.value.trim() === '') return mostrar('', null, '');
+            var c = centavos(campo.value);
+            if (c === null) return mostrar('Escriba un monto válido, por ejemplo 1000.', null, '');
+            if (desactualizado()) return mostrar('Actualice los totales para ver la devuelta.', null, '');
+            if (total === 0) return mostrar('Agregue lo que va a cobrar para ver la devuelta.', null, '');
+            var d = c - total;
+            if (d < 0) mostrar('Faltan', -d, 'text-error'); else if (d === 0) mostrar('Sin devuelta', null, ''); else mostrar('Devuelta', d, 'text-success');
+        }
+        campo.addEventListener('input', calcular);
+        campo.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); }); // aquí Enter no recarga
+        metodo.addEventListener('change', calcular);
+        delTotal.forEach(function (e) { e.addEventListener('input', calcular); });
+        window.addEventListener('pageshow', calcular); // también al volver atrás, cuando el navegador repone lo escrito
+    })();
+</script>
 }
