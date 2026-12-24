@@ -420,8 +420,8 @@ h3. Criterios de aceptación
 # El módulo está separado de Facturación.
 # Incluye todas las facturas no canceladas de la apertura, aunque abarquen varios días.
 # Muestra total general y totales de Efectivo, Tarjeta y Transferencia.
-# Muestra el efectivo esperado = fondo inicial + total en Efectivo.
-# No incluye ni descuenta pagos a lavadores.
+# Muestra el efectivo esperado = fondo inicial + total en Efectivo − pagado a lavadores con dinero de la caja (HU-102).
+# No incluye ni descuenta los pagos a lavadores hechos con dinero de fuera de la caja.
 # Es un único cierre para todo el negocio (no por cajero).
 
 h3. Trazabilidad
@@ -560,7 +560,7 @@ h3. Criterios de aceptación
 # Se guarda monto bruto, descuentos aplicados, reintegros aplicados, monto neto, fecha, periodo, lavador y cada lavada con su factura.
 # Las lavadas quedan pagadas y los descuentos y reintegros aplicados.
 # Una lavada no puede pagarse dos veces.
-# El pago no afecta el cierre de caja.
+# Un pago con dinero de fuera de la caja no afecta el cierre; con dinero de la caja se descuenta (HU-102).
 # El pago queda en la bitácora.
 
 h3. Trazabilidad
@@ -853,3 +853,17 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-205, RF-206, RN-59, CL-69, CL-70 (versión 25 de los requerimientos)","High","facturacion","30"
+"114","Story","HU-102 Pagar a un lavador con dinero de la caja","*Como* administrador, *quiero* indicar si el pago a un lavador sale de la caja abierta o de fuera de ella, *para* que el cierre del turno cuadre y se sepa de dónde salió cada pago.
+
+h3. Criterios de aceptación
+# Al registrar un pago hay que elegir de dónde sale el dinero: de la caja abierta, que muestra cuánto debe haber, o de fuera. Ninguna opción viene marcada.
+# Si no hay una caja abierta o su efectivo no alcanza para el pago, solo se puede elegir fuera de la caja, y la pantalla dice por qué.
+# Lo pagado con dinero de la caja se resta del efectivo esperado, y el cajero lo ve en Cierre de caja al momento, con el lavador, la fecha y quién lo registró. Las ventas no cambian.
+# El cierre enviado guarda lo pagado y cuadra sin faltante; al corregirlo, ese monto no cambia.
+# Al revertir un pago de la caja hay que indicar si el dinero volvió: si volvió, entra a la caja abierta en ese momento; si no, la caja no cambia.
+# Revertir un pago no cambia un cierre ya enviado.
+# El historial y el detalle muestran el origen de cada pago; los anteriores dicen «Sin registrar».
+# El pago, su salida de caja y la reversión quedan en la bitácora.
+
+h3. Trazabilidad
+RF-73, RF-122, RF-207 a RF-212, RN-29, RN-32, RN-60, RN-61, CL-71, CL-72, CL-73 (versión 26 de los requerimientos)","High","pago-lavadores","62"

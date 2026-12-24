@@ -229,6 +229,10 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("PagadoLavadores")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("PrimerEnvioUtc")
                         .HasColumnType("TEXT");
 
@@ -585,6 +589,55 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.ToTable("FacturaProductos");
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.MovimientoCaja", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AperturaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Concepto")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Detalle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PagoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AperturaId");
+
+                    b.HasIndex("PagoId", "Concepto")
+                        .IsUnique();
+
+                    b.ToTable("MovimientosCaja", (string)null);
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.MovimientoInventario", b =>
                 {
                     b.Property<long>("Id")
@@ -670,6 +723,10 @@ namespace CarwashGarcia.Web.Data.Migrations
 
                     b.Property<decimal>("MontoNeto")
                         .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Origen")
+                        .HasMaxLength(10)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("RegistradoPor")
@@ -781,6 +838,9 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("VolvioALaCaja")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
@@ -1168,6 +1228,20 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.MovimientoCaja", b =>
+                {
+                    b.HasOne("CarwashGarcia.Web.Domain.AperturaCaja", null)
+                        .WithMany()
+                        .HasForeignKey("AperturaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CarwashGarcia.Web.Domain.PagoLavador", null)
+                        .WithMany()
+                        .HasForeignKey("PagoId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("CarwashGarcia.Web.Domain.MovimientoInventario", b =>

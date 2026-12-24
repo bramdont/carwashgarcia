@@ -78,7 +78,7 @@ public class PagoServiceTests : IDisposable
     private async Task<int> Pagar(Usuario lavador, Periodo? periodo = null)
     {
         var c = await Calcular(lavador, periodo);
-        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador);
+        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
         Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
         _bd.Db.ChangeTracker.Clear();
         return id!.Value;
@@ -138,7 +138,7 @@ public class PagoServiceTests : IDisposable
         var f = await Facturar(_luis);
         Assert.Equal(PagoService.SoloAdministrador, (await _pag.CalcularAsync(_luis.Id, Ultimos(7), rol)).Resultado.Errores["General"]);
         var c = await Calcular(_luis, Ultimos(7));
-        Assert.Equal(PagoService.SoloAdministrador, (await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "x", rol)).Resultado.Errores["General"]);
+        Assert.Equal(PagoService.SoloAdministrador, (await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "x", rol, OrigenPago.Fuera)).Resultado.Errores["General"]);
         var pago = await Pagar(_luis, Ultimos(7));
         Assert.Equal(PagoService.SoloAdministrador, (await _pag.RevertirAsync(pago, "x", rol)).Errores["General"]);
         Assert.Equal(EstadoPago.Vigente, (await Pago(pago)).Estado);
@@ -236,7 +236,7 @@ public class PagoServiceTests : IDisposable
         Assert.False(invertido.Valido);
         Assert.Equal(Periodo.RangoInvalido, (await _pag.CalcularAsync(_luis.Id, invertido, Rol.Administrador)).Resultado.Errores["Periodo"]);
         var c = await Calcular(_luis, Ultimos(7));
-        Assert.Equal(Periodo.RangoInvalido, (await _pag.RegistrarAsync(_luis.Id, invertido, c.Firma, "admin1", Rol.Administrador)).Resultado.Errores["Periodo"]);
+        Assert.Equal(Periodo.RangoInvalido, (await _pag.RegistrarAsync(_luis.Id, invertido, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera)).Resultado.Errores["Periodo"]);
         Assert.Equal(0, await _bd.Db.PagosLavador.CountAsync());
         Assert.True(new Periodo(Hoy, Hoy).Valido); // un solo día sí es válido
     }
@@ -332,7 +332,7 @@ public class PagoServiceTests : IDisposable
         var c = await Calcular(_luis);
         Assert.Equal((0m, 0m), (c.MontoBruto, c.MontoNeto));
         Assert.Equal(PagoService.SinNadaQuePagar, c.Impedimento);
-        Assert.Equal(PagoService.SinNadaQuePagar, (await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador)).Resultado.Errores["General"]);
+        Assert.Equal(PagoService.SinNadaQuePagar, (await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera)).Resultado.Errores["General"]);
 
         // Con ajustes pendientes pero sin lavadas tampoco: no se registra un pago con bruto 0 (S-16).
         _bd.Db.DescuentosPendientes.Add(new DescuentoPendiente { LavadorId = _luis.Id, Monto = 10m, FechaUtc = _bd.Reloj.Ahora.UtcDateTime });
@@ -340,7 +340,7 @@ public class PagoServiceTests : IDisposable
         _bd.Db.ChangeTracker.Clear();
         var c2 = await Calcular(_luis);
         Assert.Equal(PagoService.SinLavadas, c2.Impedimento);
-        Assert.Equal(PagoService.SinLavadas, (await _pag.RegistrarAsync(_luis.Id, c2.Periodo, c2.Firma, "admin1", Rol.Administrador)).Resultado.Errores["General"]);
+        Assert.Equal(PagoService.SinLavadas, (await _pag.RegistrarAsync(_luis.Id, c2.Periodo, c2.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera)).Resultado.Errores["General"]);
         Assert.Equal(0, await _bd.Db.PagosLavador.CountAsync());
     }
 
@@ -358,7 +358,7 @@ public class PagoServiceTests : IDisposable
         Assert.False(c.PuedeRegistrar);
         Assert.Equal(PagoService.NetoNegativo(50m), c.Impedimento);
         Assert.Contains("faltan RD$50.00", c.Impedimento);
-        var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador);
+        var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
         Assert.Equal(PagoService.NetoNegativo(50m), r.Errores["General"]);
         Assert.Null(id);
 
@@ -420,11 +420,11 @@ public class PagoServiceTests : IDisposable
     {
         await Facturar(_luis);
         var c = await Calcular(_luis);
-        Assert.True((await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador)).Resultado.Ok);
+        Assert.True((await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera)).Resultado.Ok);
         _bd.Db.ChangeTracker.Clear();
 
         // Confirmar otra vez el mismo cálculo (doble clic, otra pestaña) no paga de nuevo.
-        var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador);
+        var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
         Assert.Equal(PagoService.CalculoCambio, r.Errores["General"]);
         Assert.Null(id);
         Assert.Equal(1, await _bd.Db.PagosLavador.CountAsync());
@@ -443,12 +443,12 @@ public class PagoServiceTests : IDisposable
         await Facturar(_luis);
         var c = await Calcular(_luis);
         await Facturar(_luis); // llega otra lavada entre el cálculo y la confirmación
-        var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador);
+        var (r, id) = await _pag.RegistrarAsync(_luis.Id, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
         Assert.Equal(PagoService.CalculoCambio, r.Errores["General"]);
         Assert.Null(id);
         Assert.Equal(0, await _bd.Db.PagosLavador.CountAsync());
         Assert.Equal(0, await _bd.Db.AuditLogs.CountAsync(a => a.Accion == "Pago.Registrar"));
-        Assert.Equal(PagoService.CalculoCambio, (await _pag.RegistrarAsync(_luis.Id, c.Periodo, "firma inventada", "admin1", Rol.Administrador)).Resultado.Errores["General"]);
+        Assert.Equal(PagoService.CalculoCambio, (await _pag.RegistrarAsync(_luis.Id, c.Periodo, "firma inventada", "admin1", Rol.Administrador, OrigenPago.Fuera)).Resultado.Errores["General"]);
     }
 
     [Fact] // CP-HU57-04, RN-32

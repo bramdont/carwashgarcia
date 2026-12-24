@@ -45,9 +45,9 @@ Feature: HU-43 Ver resumen del cierre de la apertura
     Then el efectivo esperado es "RD$1,450.00"
 
   @CP-HU43-05 @CA-5 @negativo @EP-09
-  Scenario: CP-HU43-05 El resumen no incluye ni descuenta pagos a lavadores
+  Scenario: CP-HU43-05 El resumen no incluye ni descuenta los pagos a lavadores hechos con dinero de fuera
     Given la apertura tiene facturas en efectivo por RD$450.00
-    And durante la apertura se registró un pago de RD$200.00 a un lavador
+    And durante la apertura se registró un pago de RD$200.00 a un lavador con dinero de fuera de la caja
     When abro "Cierre de caja"
     Then el total en Efectivo es "RD$450.00" y el efectivo esperado es "RD$1,450.00"
     And el resumen no muestra ninguna línea de pagos a lavadores

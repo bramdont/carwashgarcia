@@ -73,7 +73,7 @@ public class IntegracionCancelacionTests : IClassFixture<AppFactory>
         var hoy = Periodo.Hoy(_app.Reloj);
         var periodo = new Periodo(hoy.AddDays(-29), hoy);
         var (_, calculo) = pagos.CalcularAsync(lavadorId, periodo, Rol.Administrador).GetAwaiter().GetResult();
-        var (r, _) = pagos.RegistrarAsync(lavadorId, periodo, calculo!.Firma, "admin-semilla", Rol.Administrador).GetAwaiter().GetResult();
+        var (r, _) = pagos.RegistrarAsync(lavadorId, periodo, calculo!.Firma, "admin-semilla", Rol.Administrador, OrigenPago.Fuera).GetAwaiter().GetResult();
         Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
         return 0;
     });

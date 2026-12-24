@@ -15,11 +15,11 @@
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
-| EP-09 Pago a lavadores | 7 |
+| EP-09 Pago a lavadores | 8 |
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **85** |
+| **Total** | **86** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -796,8 +796,8 @@ Cierre por apertura con totales por método de pago, conteo físico, diferencia,
 1. El módulo está separado de Facturación.
 2. Incluye todas las facturas no canceladas de la apertura, aunque abarquen varios días.
 3. Muestra total general y totales de Efectivo, Tarjeta y Transferencia.
-4. Muestra el efectivo esperado = fondo inicial + total en Efectivo.
-5. No incluye ni descuenta pagos a lavadores.
+4. Muestra el efectivo esperado = fondo inicial + total en Efectivo − pagado a lavadores con dinero de la caja (HU-102).
+5. No incluye ni descuenta los pagos a lavadores hechos con dinero de fuera de la caja.
 6. Es un único cierre para todo el negocio (no por cajero).
 
 
@@ -1018,7 +1018,7 @@ Cálculo, registro y reversión de pagos por periodo, con descuentos y reintegro
 1. Se guarda monto bruto, descuentos aplicados, reintegros aplicados, monto neto, fecha, periodo, lavador y cada lavada con su factura.
 2. Las lavadas quedan pagadas y los descuentos y reintegros aplicados.
 3. Una lavada no puede pagarse dos veces.
-4. El pago no afecta el cierre de caja.
+4. Un pago con dinero de fuera de la caja no afecta el cierre; con dinero de la caja se descuenta (HU-102).
 5. El pago queda en la bitácora.
 
 
@@ -1061,6 +1061,24 @@ Cálculo, registro y reversión de pagos por periodo, con descuentos y reintegro
 2. Si ya se restó en otro pago, se crea un reintegro pendiente por el mismo monto (CL-42).
 3. En reversiones encadenadas se aplica la misma lógica: se anula el ajuste pendiente o se crea uno contrario si ya se aplicó (CL-43).
 4. Las anulaciones son lógicas (estado anulado).
+
+
+### HU-102 Pagar a un lavador con dinero de la caja
+
+**Como** administrador, **quiero** indicar si el pago a un lavador sale de la caja abierta o de fuera de ella, **para** que el cierre del turno cuadre y se sepa de dónde salió cada pago.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-73, RF-122, RF-207 a RF-212, RN-29, RN-32, RN-60, RN-61, CL-71, CL-72, CL-73 (versión 26 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Al registrar un pago hay que elegir de dónde sale el dinero: de la caja abierta, que muestra cuánto debe haber, o de fuera. Ninguna opción viene marcada.
+2. Si no hay una caja abierta o su efectivo no alcanza para el pago, solo se puede elegir fuera de la caja, y la pantalla dice por qué.
+3. Lo pagado con dinero de la caja se resta del efectivo esperado, y el cajero lo ve en Cierre de caja al momento, con el lavador, la fecha y quién lo registró. Las ventas no cambian.
+4. El cierre enviado guarda lo pagado y cuadra sin faltante; al corregirlo, ese monto no cambia.
+5. Al revertir un pago de la caja hay que indicar si el dinero volvió: si volvió, entra a la caja abierta en ese momento; si no, la caja no cambia.
+6. Revertir un pago no cambia un cierre ya enviado.
+7. El historial y el detalle muestran el origen de cada pago; los anteriores dicen «Sin registrar».
+8. El pago, su salida de caja y la reversión quedan en la bitácora.
 
 
 ## EP-10 Portal del lavador y consultas
@@ -1306,3 +1324,17 @@ Pantalla única de indicadores y gráficos en el Panel de administración. Las h
 3. Sin elegir un lavador, Lavadas por lavador resume a todos y Pago a lavadores muestra lo pendiente de cada uno.
 4. En una pantalla táctil, el primer toque en una barra o un segmento muestra los valores y el segundo abre el detalle.
 5. La leyenda, el periodo y Actualizar siguen haciendo lo mismo, sin salir del dashboard.
+
+
+### HU-103 Ver en el dashboard lo pagado a los lavadores
+
+**Como** administrador, **quiero** ver en el dashboard cuánto se pagó a los lavadores en el periodo y cuánto salió de la caja, **para** seguir esos pagos sin abrir el historial.
+
+**Prioridad:** Media · **Trazabilidad:** RF-149, RF-150, RF-213 (versión 26 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. La tarjeta Por pagar a lavadores muestra lo pagado en el periodo elegido.
+2. Dice cuánto de lo pagado salió de la caja.
+3. Los pagos revertidos no cuentan.
+4. Caja actual ya descuenta lo pagado con dinero de la caja; el margen de ganancia no cambia.

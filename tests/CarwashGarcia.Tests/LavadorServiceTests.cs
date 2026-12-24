@@ -61,7 +61,7 @@ public class LavadorServiceTests : IDisposable
     {
         var (rc, c) = await _pag.CalcularAsync(lavador.Id, periodo ?? Ultimos(30), Rol.Administrador);
         Assert.True(rc.Ok);
-        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c!.Periodo, c.Firma, "admin1", Rol.Administrador);
+        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c!.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
         Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
         _bd.Db.ChangeTracker.Clear();
         return id!.Value;

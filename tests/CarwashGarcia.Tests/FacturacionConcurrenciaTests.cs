@@ -277,7 +277,7 @@ public abstract class EscenariosConcurrencia : IDisposable
         {
             await arranque.Task;
             await using var db = Contexto();
-            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador)).Resultado;
+            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador, OrigenPago.Fuera)).Resultado;
         })).ToList();
         arranque.SetResult();
         var rs = await Task.WhenAll(tareas);
@@ -310,7 +310,7 @@ public abstract class EscenariosConcurrencia : IDisposable
         {
             await arranque.Task;
             await using var db = Contexto();
-            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador)).Resultado;
+            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador, OrigenPago.Fuera)).Resultado;
         })).ToList();
         arranque.SetResult();
         var rs = await Task.WhenAll(tareas);
@@ -332,7 +332,7 @@ public abstract class EscenariosConcurrencia : IDisposable
         int pagoId;
         await using (var db = Contexto())
         {
-            var (r, id) = await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, "admin1", Rol.Administrador);
+            var (r, id) = await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
             Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
             pagoId = id!.Value;
         }
@@ -351,6 +351,78 @@ public abstract class EscenariosConcurrencia : IDisposable
         Assert.Equal(1, await verif.PagosRevertidos.CountAsync());
         Assert.Equal(1, await verif.AuditLogs.CountAsync(a => a.Accion == "Pago.Revertir"));
         Assert.Equal(EstadoPago.Revertido, (await verif.PagosLavador.AsNoTracking().SingleAsync()).Estado);
+    }
+
+    /// <summary>Dos pagos a la vez con dinero de la caja y efectivo para uno solo: la caja paga uno y nunca queda en negativo (HU-102).</summary>
+    protected async Task DosPagosConEfectivoParaUnoAsync()
+    {
+        var hoy = _reloj.Ahora;
+        await FacturaConLavadaAsync(hoy.AddDays(-1));
+        await FacturaConLavadaAsync(hoy);
+        await using (var db = Contexto())
+        {
+            // 500 vendidos − 350 que ya salieron = 150 en la caja; cada pago es de 100.
+            var aperturaId = (await new CajaService(db, _reloj).VigenteAsync())!.Id;
+            db.MovimientosCaja.Add(new MovimientoCaja { AperturaId = aperturaId, Tipo = TipoMovimientoCaja.Salida, Monto = 350m, Detalle = "Otro", Usuario = "admin1", FechaUtc = hoy.UtcDateTime });
+            await db.SaveChangesAsync();
+        }
+        var calculos = new[] { await CalcularAsync(Dia(hoy.AddDays(-1))), await CalcularAsync(Dia(hoy)) };
+        var arranque = new TaskCompletionSource();
+        var tareas = calculos.Select((c, i) => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, $"admin{i}", Rol.Administrador, OrigenPago.Caja)).Resultado;
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Single(rs, r => r.Ok);
+        Assert.Equal(PagoService.CajaInsuficiente(50m, 100m), Assert.Single(rs, r => !r.Ok).Errores["Origen"]);
+        await using var verif = Contexto();
+        Assert.Equal(1, await verif.PagosLavador.CountAsync());
+        Assert.Equal(50m, (await new PagoService(verif, _reloj).CajaAsync())!.Efectivo);
+    }
+
+    /// <summary>
+    /// El administrador paga con dinero de la caja mientras el cajero envía el cierre (HU-102): o la salida está sumada en el cierre,
+    /// o el pago se rechaza porque ya no hay caja abierta. Nunca queda una salida en un turno cerrado sin contarse.
+    /// </summary>
+    protected async Task PagarConLaCajaMientrasSeCierraAsync()
+    {
+        const decimal fondo = 5000m; // de sobra: si un pago se rechaza, sus lavadas se suman al del turno siguiente
+        for (var turno = 0; turno < 8; turno++)
+        {
+            var cuando = _reloj.Ahora.AddMinutes(1);
+            await FacturaConLavadaAsync(cuando);
+            int aperturaId;
+            await using (var db = Contexto()) aperturaId = (await new CajaService(db, _reloj).VigenteAsync())!.Id;
+            var c = await CalcularAsync(Dia(cuando));
+            var arranque = new TaskCompletionSource();
+            var paga = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return (await new PagoService(db, _reloj).RegistrarAsync(_lavadorId, c.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Caja)).Resultado;
+            });
+            var cierra = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return await new CierreService(db, _reloj).EnviarAsync(aperturaId, "0", "Prueba", "cajero1", Rol.Cajero);
+            });
+            arranque.SetResult();
+            var (rp, rc) = (await paga, await cierra);
+            Assert.True(rc.Ok, string.Join(" | ", rc.Errores.Values));
+            if (!rp.Ok) Assert.Equal(PagoService.SinCajaParaPagar, rp.Errores["Origen"]);
+
+            await using var verif = Contexto();
+            var cierre = await verif.Cierres.AsNoTracking().SingleAsync(x => x.AperturaId == aperturaId);
+            var salidas = (await verif.MovimientosCaja.AsNoTracking().Where(m => m.AperturaId == aperturaId).Select(m => m.Monto).ToListAsync()).Sum();
+            Assert.Equal(rp.Ok, salidas > 0);
+            Assert.Equal((salidas, (turno == 0 ? 0m : fondo) + 250m - salidas), (cierre.PagadoLavadores, cierre.EfectivoEsperado));
+            Assert.True((await new CajaService(verif, _reloj).AbrirAsync("5000", "cajero1", Rol.Cajero)).Ok);
+        }
     }
 
     protected async Task MovimientoManualMientrasSeFacturaAsync()
@@ -437,6 +509,12 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
     public Task Facturar_mientras_se_envia_el_cierre_no_deja_facturas_fuera_del_total() => FacturarMientrasSeCierraAsync();
 
     [Fact]
+    public Task Dos_pagos_con_efectivo_para_uno_solo_sacan_dinero_de_la_caja_una_vez() => DosPagosConEfectivoParaUnoAsync();
+
+    [Fact]
+    public Task Pagar_con_la_caja_mientras_se_cierra_no_deja_salidas_sin_contar() => PagarConLaCajaMientrasSeCierraAsync();
+
+    [Fact]
     public Task Dos_administradores_pagando_lo_mismo_a_la_vez_lo_pagan_una_sola_vez() => DosAdministradoresPaganLoMismoAsync();
 
     [Fact]
@@ -488,6 +566,12 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Facturar_mientras_se_envia_el_cierre_no_deja_facturas_fuera_del_total() => FacturarMientrasSeCierraAsync();
+
+    [SqlServerFact]
+    public Task Dos_pagos_con_efectivo_para_uno_solo_sacan_dinero_de_la_caja_una_vez() => DosPagosConEfectivoParaUnoAsync();
+
+    [SqlServerFact]
+    public Task Pagar_con_la_caja_mientras_se_cierra_no_deja_salidas_sin_contar() => PagarConLaCajaMientrasSeCierraAsync();
 
     [SqlServerFact]
     public Task Dos_administradores_pagando_lo_mismo_a_la_vez_lo_pagan_una_sola_vez() => DosAdministradoresPaganLoMismoAsync();
