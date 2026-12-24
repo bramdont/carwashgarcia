@@ -74,3 +74,17 @@ Feature: HU-93 Ver las tablas completas en el celular
     When abro la tabla de "/Usuarios?Q=mov_hu93"
     And pulso "Editar" en la primera tarjeta
     Then se abre la pantalla "/Usuarios/Editar"
+
+  @CP-HU93-06 @CA-1 @CA-4 @valores-limite @automatizable @regression
+  Scenario Outline: CP-HU93-06 Un texto muy largo sin espacios no ensancha la tabla
+    Given el área visible del navegador mide <ancho> × 800 píxeles con el zoom al 100 %
+    And existe el usuario "largo_hu93" de nombre "Nombrelarguisimosinningunespacioparacomprobarquelatablanosedesborda" con rol "Cajero" y contraseña "Clave-QA-2026"
+    And inicié sesión como administrador
+    When abro la tabla de "/Usuarios?Q=largo_hu93"
+    Then la tabla se ve como <vista>
+    And ningún dato ni botón de la tabla queda fuera de la pantalla
+
+    Examples:
+      | ancho | vista    |
+      | 390   | tarjetas |
+      | 1366  | tabla    |

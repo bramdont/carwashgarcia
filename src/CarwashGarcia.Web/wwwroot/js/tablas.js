@@ -2,6 +2,12 @@
 // columna encima de cada valor (estilos .cg-tarjetas de wwwroot/css/tema.css). Decide según el ancho disponible, no según el
 // dispositivo: el ancho mínimo de cada tabla (min-w-[…]) es el que necesita para leerse bien como tabla.
 (function () {
+    // Una «palabra» de más de 30 letras (código, dirección web, texto pegado sin espacios) ensancharía toda la tabla.
+    function tienePalabraLarga(celda) {
+        var textos = document.createTreeWalker(celda, NodeFilter.SHOW_TEXT);
+        while (textos.nextNode()) if (/\S{31}/.test(textos.currentNode.data)) return true;
+        return false;
+    }
     function preparar(tabla) {
         var titulos = Array.from(tabla.querySelectorAll('thead th')).map(function (th) { return th.textContent.trim(); });
         // Al dejar de ser display:table el navegador quita los roles de tabla; se declaran para los lectores de pantalla.
@@ -12,6 +18,7 @@
         tabla.querySelectorAll('tbody tr').forEach(function (fila) {
             Array.from(fila.cells).forEach(function (celda, i) {
                 celda.setAttribute('role', 'cell');
+                if (tienePalabraLarga(celda)) celda.classList.add('cg-larga');
                 if (celda.colSpan > 1) return;                       // mensaje de «no hay datos»
                 var titulo = titulos[i] || '';
                 if (!titulo || titulo === 'Acciones') celda.classList.add('cg-acciones');
@@ -20,10 +27,13 @@
             });
         });
     }
+    function cabe(marco, tabla) { return Math.max(tabla.offsetWidth, marco.scrollWidth) <= marco.clientWidth + 1; }
     function ajustar(marco, tabla) {
         // Se mide siempre como tabla; quitar y poner la clase aquí no se alcanza a ver, porque no se pinta entre medio.
-        marco.classList.remove('cg-tarjetas');
-        marco.classList.toggle('cg-tarjetas', tabla.offsetWidth > marco.clientWidth + 1);
+        // Si no cabe, primero se parten las palabras larguísimas; si ni así cabe, pasa a tarjetas.
+        marco.classList.remove('cg-tarjetas', 'cg-partir');
+        if (!cabe(marco, tabla)) marco.classList.add('cg-partir');
+        marco.classList.toggle('cg-tarjetas', !cabe(marco, tabla));
     }
     document.querySelectorAll('.cg-tabla').forEach(function (marco) {
         var tabla = marco.querySelector('table');
