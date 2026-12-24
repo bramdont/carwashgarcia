@@ -819,3 +819,25 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-201, CL-66 (versión 23 de los requerimientos)","Medium","almacen","19"
+"111","Story","HU-99 Eliminar un tipo de lavado","*Como* administrador, *quiero* eliminar los tipos de lavado que ya no ofrezco, *para* que nadie los elija por error al facturar.
+
+h3. Criterios de aceptación
+# Al eliminar un tipo de lavado, deja de aparecer en Facturar y en Tarifas y pagos.
+# Las facturas, los pagos y los reportes que lo usaron no cambian.
+# El tipo eliminado se puede restaurar, con las tarifas y los valores de pago que tenía.
+# El tipo por defecto no se puede eliminar, y el nombre de uno eliminado no se puede repetir.
+# Solo el administrador elimina y restaura, y queda en la bitácora.
+
+h3. Trazabilidad
+RF-202, RN-05, RN-58, CL-67 (versión 24 de los requerimientos)","High","configuracion","10"
+"112","Story","HU-100 Facturar un lavado personalizado con su propio monto","*Como* cajero, administrador o lavador, *quiero* escribir cuánto se cobra por un lavado personalizado y cuánto gana el lavador al facturarlo, *para* cobrar trabajos especiales sin crear una tarifa para cada uno.
+
+h3. Criterios de aceptación
+# Al elegir Personalizado aparecen los campos del monto y del pago al lavador sin recargar la página; con los demás tipos no aparecen.
+# La factura cobra el monto escrito y, si se aplica, le suma el ITBIS.
+# El monto y el pago no se guardan en Tarifas y pagos, que dice «Se escribe al facturar», ni se proponen en la factura siguiente.
+# La lavada no se agrega si el monto o el pago no son mayores que cero y con máximo 2 decimales, o si el pago es mayor que el monto.
+# El pago escrito queda pendiente de pago al lavador, como en las demás lavadas.
+
+h3. Trazabilidad
+RF-203, RF-204, RN-33, RN-57, CL-68 (versión 24 de los requerimientos)","High","facturacion","30"

@@ -956,7 +956,13 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("ExentoItbis")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("MontoAlFacturar")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Nombre")

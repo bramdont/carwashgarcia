@@ -8,16 +8,17 @@ namespace CarwashGarcia.Web.Services;
 
 public enum CampoDinero { Tarifa, ValorPago }
 
-public record CombinacionVista(int LavadoId, string Lavado, int VehiculoId, string Vehiculo, decimal? Tarifa, decimal? ValorPago)
+public record CombinacionVista(int LavadoId, string Lavado, int VehiculoId, string Vehiculo, decimal? Tarifa, decimal? ValorPago, bool MontoAlFacturar = false)
 {
-    public bool Completa => Tarifa is not null && ValorPago is not null;
+    /// <summary>El lavado personalizado está siempre completo: su monto y su pago se escriben al facturar (RN-57).</summary>
+    public bool Completa => MontoAlFacturar || (Tarifa is not null && ValorPago is not null);
 
     /// <summary>Qué le falta a la combinación (HU-15 criterio 1); vacío si está completa.</summary>
-    public string Falta => (Tarifa, ValorPago) switch
+    public string Falta => (Tarifa is null && !MontoAlFacturar, ValorPago is null && !MontoAlFacturar) switch
     {
-        (null, null) => "Tarifa y valor de pago",
-        (null, _) => "Tarifa",
-        (_, null) => "Valor de pago",
+        (true, true) => "Tarifa y valor de pago",
+        (true, _) => "Tarifa",
+        (_, true) => "Valor de pago",
         _ => "",
     };
 }
@@ -73,37 +74,68 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     private static bool PuedeRegistrar(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
 
     // ---------- Tipos de lavado (HU-09) ----------
-    public Task<List<TipoLavado>> ListarLavadosAsync() => db.TiposLavado.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+    /// <summary>Los tipos en uso; los eliminados no aparecen en ninguna pantalla salvo en su propia lista (RF-202).</summary>
+    public Task<List<TipoLavado>> ListarLavadosAsync() => db.TiposLavado.AsNoTracking().Where(t => !t.Eliminado).OrderBy(t => t.Id).ToListAsync();
 
-    public async Task<Resultado> CrearTipoLavadoAsync(string? nombre, bool exento, string actor, Rol rol)
-    {
-        var r = new Resultado();
-        if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
-        var n = ValidarNombre(r, nombre, "tipo de lavado");
-        if (n is not null && await db.TiposLavado.AnyAsync(t => t.Nombre.ToLower() == n.ToLower()))
-            r.Error("Nombre", "Ya existe un tipo de lavado con ese nombre.");
-        if (!r.Ok) return r;
+    public Task<List<TipoLavado>> ListarLavadosEliminadosAsync() => db.TiposLavado.AsNoTracking().Where(t => t.Eliminado).OrderBy(t => t.Id).ToListAsync();
 
-        var tipo = await GuardarNuevoAsync(r, () => new TipoLavado { Nombre = n!, ExentoItbis = exento }, "TipoLavado.Crear", t => t.Id.ToString(), actor, SnapshotLavado);
-        if (tipo is null) return r;
-        r.Avisos.AddRange((await ListarCombinacionesAsync()).Where(c => c.LavadoId == tipo.Id && !c.Completa).Select(Aviso)); // HU-09 criterio 4
-        return r;
-    }
+    public const string LavadoPorDefecto = "No se puede eliminar el tipo de lavado por defecto: es el que se propone al facturar.";
 
-    public async Task<Resultado> EditarTipoLavadoAsync(int id, string? nombre, bool exento, string actor, Rol rol)
+    /// <summary>
+    /// Elimina un tipo de lavado del catálogo o lo restaura. La fila se conserva porque las facturas emitidas apuntan a ella;
+    /// al restaurarlo recupera sus tarifas y valores de pago (RF-202, RN-58).
+    /// </summary>
+    public async Task<Resultado> EliminarTipoLavadoAsync(int id, bool eliminar, string actor, Rol rol)
     {
         var r = new Resultado();
         if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
         var tipo = await db.TiposLavado.FirstOrDefaultAsync(t => t.Id == id);
         if (tipo is null) return r.Error("General", "El tipo de lavado no existe.");
+        if (eliminar && tipo.PorDefecto) return r.Error("General", LavadoPorDefecto);
+        if (tipo.Eliminado == eliminar) return r;
+
+        var anterior = SnapshotLavado(tipo);
+        tipo.Eliminado = eliminar;
+        return await GuardarCambioAsync(r, eliminar ? "TipoLavado.Eliminar" : "TipoLavado.Restaurar", id.ToString(), actor, anterior, SnapshotLavado(tipo));
+    }
+
+    /// <summary>El nombre no se repite, tampoco con uno eliminado: para volver a usarlo se restaura.</summary>
+    private async Task ValidarLavadoUnicoAsync(Resultado r, string? n, int id)
+    {
+        if (n is null) return;
+        var otro = await db.TiposLavado.AsNoTracking().FirstOrDefaultAsync(t => t.Id != id && t.Nombre.ToLower() == n.ToLower());
+        if (otro is not null)
+            r.Error("Nombre", otro.Eliminado ? "Ya existe un tipo de lavado eliminado con ese nombre. Restáurelo en la lista de eliminados." : "Ya existe un tipo de lavado con ese nombre.");
+    }
+
+    public async Task<Resultado> CrearTipoLavadoAsync(string? nombre, bool exento, string actor, Rol rol, bool montoAlFacturar = false)
+    {
+        var r = new Resultado();
+        if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
         var n = ValidarNombre(r, nombre, "tipo de lavado");
-        if (n is not null && await db.TiposLavado.AnyAsync(t => t.Id != id && t.Nombre.ToLower() == n.ToLower()))
-            r.Error("Nombre", "Ya existe un tipo de lavado con ese nombre.");
+        await ValidarLavadoUnicoAsync(r, n, 0);
+        if (!r.Ok) return r;
+
+        var tipo = await GuardarNuevoAsync(r, () => new TipoLavado { Nombre = n!, ExentoItbis = exento, MontoAlFacturar = montoAlFacturar }, "TipoLavado.Crear", t => t.Id.ToString(), actor, SnapshotLavado);
+        if (tipo is null) return r;
+        r.Avisos.AddRange((await ListarCombinacionesAsync()).Where(c => c.LavadoId == tipo.Id && !c.Completa).Select(Aviso)); // HU-09 criterio 4
+        return r;
+    }
+
+    public async Task<Resultado> EditarTipoLavadoAsync(int id, string? nombre, bool exento, string actor, Rol rol, bool? montoAlFacturar = null)
+    {
+        var r = new Resultado();
+        if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
+        var tipo = await db.TiposLavado.FirstOrDefaultAsync(t => t.Id == id && !t.Eliminado);
+        if (tipo is null) return r.Error("General", "El tipo de lavado no existe.");
+        var n = ValidarNombre(r, nombre, "tipo de lavado");
+        await ValidarLavadoUnicoAsync(r, n, id);
         if (!r.Ok) return r;
 
         var anterior = SnapshotLavado(tipo);
         tipo.Nombre = n!;
         tipo.ExentoItbis = exento;
+        tipo.MontoAlFacturar = montoAlFacturar ?? tipo.MontoAlFacturar;
         return await GuardarCambioAsync(r, "TipoLavado.Editar", id.ToString(), actor, anterior, SnapshotLavado(tipo));
     }
 
@@ -145,20 +177,20 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     /// <summary>Todas las combinaciones lavado × vehículo (RN-03), con lo que tengan registrado.</summary>
     public async Task<List<CombinacionVista>> ListarCombinacionesAsync(bool soloIncompletas = false)
     {
-        var lavados = await db.TiposLavado.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+        var lavados = await ListarLavadosAsync();
         var vehiculos = await db.TiposVehiculo.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
         var registradas = (await db.Combinaciones.AsNoTracking().ToListAsync()).ToDictionary(c => (c.TipoLavadoId, c.TipoVehiculoId));
 
         var lista = from l in lavados
                     from v in vehiculos
                     let c = registradas.GetValueOrDefault((l.Id, v.Id))
-                    select new CombinacionVista(l.Id, l.Nombre, v.Id, v.Nombre, c?.Tarifa, c?.ValorPago);
+                    select new CombinacionVista(l.Id, l.Nombre, v.Id, v.Nombre, l.MontoAlFacturar ? null : c?.Tarifa, l.MontoAlFacturar ? null : c?.ValorPago, l.MontoAlFacturar);
         return lista.Where(c => !soloIncompletas || !c.Completa).ToList();
     }
 
     /// <summary>Facturación solo puede agregar lavadas de combinaciones completas (HU-15 criterio 3, CL-05).</summary>
     public async Task<bool> CombinacionCompletaAsync(int lavadoId, int vehiculoId) =>
-        await db.Combinaciones.AnyAsync(c => c.TipoLavadoId == lavadoId && c.TipoVehiculoId == vehiculoId && c.Tarifa != null && c.ValorPago != null);
+        (await ListarCombinacionesAsync()).Any(c => c.LavadoId == lavadoId && c.VehiculoId == vehiculoId && c.Completa);
 
     /// <summary>Registra la tarifa o el valor de pago de una combinación que todavía no lo tiene (HU-11, HU-13).</summary>
     public async Task<Resultado> RegistrarAsync(CampoDinero campo, int lavadoId, int vehiculoId, string? texto, string actor, Rol rol)
@@ -266,9 +298,11 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
 
     private async Task<(decimal Monto, string Lavado, string Vehiculo)> ValidarCombinacionAsync(Resultado r, int lavadoId, int vehiculoId, string? texto)
     {
-        var lavado = await db.TiposLavado.Where(t => t.Id == lavadoId).Select(t => t.Nombre).FirstOrDefaultAsync();
+        var tipo = await db.TiposLavado.AsNoTracking().FirstOrDefaultAsync(t => t.Id == lavadoId && !t.Eliminado);
+        var lavado = tipo?.Nombre;
         var vehiculo = await db.TiposVehiculo.Where(t => t.Id == vehiculoId).Select(t => t.Nombre).FirstOrDefaultAsync();
         if (lavado is null || vehiculo is null) r.Error("General", "La combinación no existe.");
+        else if (tipo!.MontoAlFacturar) r.Error("Valor", $"El lavado {lavado} no lleva tarifa ni valor de pago: se escriben al facturar.");
         if (!Dinero.TryParse(texto, out var monto))
             r.Error("Valor", $"Escriba un monto mayor que cero, de hasta {Dinero.Formato(Dinero.Maximo)} y con máximo 2 decimales.");
         return (monto, lavado ?? "", vehiculo ?? "");
@@ -280,7 +314,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     private static void Escribir(Combinacion c, CampoDinero campo, decimal v) { if (campo == CampoDinero.Tarifa) c.Tarifa = v; else c.ValorPago = v; }
     private static string Clave(int lavadoId, int vehiculoId) => $"{lavadoId}-{vehiculoId}";
 
-    private static string SnapshotLavado(TipoLavado t) => JsonSerializer.Serialize(new { nombre = t.Nombre, exentoItbis = t.ExentoItbis });
+    private static string SnapshotLavado(TipoLavado t) => JsonSerializer.Serialize(new { nombre = t.Nombre, exentoItbis = t.ExentoItbis, montoAlFacturar = t.MontoAlFacturar, eliminado = t.Eliminado });
     private static string SnapshotVehiculo(TipoVehiculo t) => JsonSerializer.Serialize(new { nombre = t.Nombre });
     private static string SnapshotNegocio(string? dir, string? rnc, string? telefono, bool logo) => JsonSerializer.Serialize(new { direccion = dir, rnc, telefono, logo });
     private static string SnapshotCombinacion(string lavado, string vehiculo, CampoDinero campo, decimal v) =>

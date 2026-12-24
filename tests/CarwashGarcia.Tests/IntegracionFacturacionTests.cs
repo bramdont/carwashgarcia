@@ -561,4 +561,46 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Contains("−3", html);
         Assert.Contains($"/Facturas/Detalle/{f.Id}", html); // enlace a la factura
     }
+
+    // ---------- HU-99 y HU-100 ----------
+    [Fact]
+    public async Task El_lavado_personalizado_pide_el_monto_y_lo_cobra()
+    {
+        var personalizado = Leer(db => db.TiposLavado.Single(t => t.MontoAlFacturar).Id);
+        var c = await Sesion(Rol.Lavador); // también lo factura el lavador
+        var lavador = NuevoLavador();
+
+        Assert.Contains("data-personalizado hidden", await c.GetStringAsync("/Facturar")); // con Sencillo no se pide
+        var sinMonto = System.Net.WebUtility.HtmlDecode(await (await Post(c, "AgregarLavada", ("NuevoLavadoId", personalizado.ToString()), ("NuevoVehiculoId", Carro.ToString()))).Content.ReadAsStringAsync());
+        Assert.Contains("escriba el monto de la lavada", sinMonto);
+        Assert.DoesNotContain("data-personalizado hidden", sinMonto);
+
+        var con = await (await Post(c, "AgregarLavada", ("NuevoLavadoId", personalizado.ToString()), ("NuevoVehiculoId", Carro.ToString()), ("NuevoMonto", "875.50"), ("NuevoPago", "300"), ("NuevoLavadorId", lavador.ToString()))).Content.ReadAsStringAsync();
+        Assert.Contains("name=\"Lavadas[0].Monto\" value=\"875.50\"", con);
+        Assert.Contains("RD$875.50", con);
+        Assert.Contains("Pago al lavador: RD$300.00", con);
+
+        var r = await Post(c, "Generar", ("Metodo", "Efectivo"), ("Lavadas[0].LavadoId", personalizado.ToString()), ("Lavadas[0].VehiculoId", Carro.ToString()), ("Lavadas[0].LavadorId", lavador.ToString()), ("Lavadas[0].Monto", "875.50"), ("Lavadas[0].Pago", "300"));
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        Assert.Equal((875.50m, 300m), Leer(db => { var l = db.FacturaLavadas.Single(l => l.LavadorId == lavador); return (l.PrecioBase, l.ValorPago); }));
+        Assert.False(Leer(db => db.Combinaciones.Any(x => x.TipoLavadoId == personalizado)));
+    }
+
+    [Fact]
+    public async Task El_administrador_elimina_y_restaura_un_tipo_de_lavado_desde_la_pantalla()
+    {
+        var nombre = Unico("Quitar ");
+        Servicio(db => { db.TiposLavado.Add(new TipoLavado { Nombre = nombre }); db.SaveChanges(); });
+        var id = Leer(db => db.TiposLavado.Single(t => t.Nombre == nombre).Id);
+        var admin = await Sesion(Rol.Administrador);
+        Task<HttpResponseMessage> Cambiar(HttpClient c, string eliminar) => Http.PostAsync(c, "/Catalogos/Tipos/lavado", $"/Catalogos/Tipos/lavado?handler=Eliminar&id={id}&eliminar={eliminar}", []);
+
+        Assert.Equal(HttpStatusCode.Redirect, (await Cambiar(admin, "true")).StatusCode);
+        Assert.DoesNotContain(nombre, await admin.GetStringAsync("/Facturar"));
+        Assert.DoesNotContain(nombre, await admin.GetStringAsync("/Catalogos/Tarifas"));
+        Assert.Contains($"Restaurar {nombre}", await admin.GetStringAsync("/Catalogos/Tipos/lavado"));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await Cambiar(admin, "false")).StatusCode);
+        Assert.Contains(nombre, await admin.GetStringAsync("/Facturar"));
+    }
 }

@@ -21,7 +21,7 @@ public class CatalogoServiceTests : IDisposable
     public async Task Trae_los_tipos_de_lavado_iniciales_con_Sencillo_por_defecto()
     {
         var lavados = await C.ListarLavadosAsync();
-        Assert.Equal(["Sencillo", "Profundo", "Especial"], lavados.Select(t => t.Nombre));
+        Assert.Equal(["Sencillo", "Profundo", "Especial", "Personalizado"], lavados.Select(t => t.Nombre));
         Assert.Equal(["Sencillo"], lavados.Where(t => t.PorDefecto).Select(t => t.Nombre));
     }
 
@@ -45,7 +45,7 @@ public class CatalogoServiceTests : IDisposable
     {
         Assert.False((await C.CrearTipoLavadoAsync("Premium", false, "x", rol)).Ok);
         Assert.False((await C.EditarTipoLavadoAsync(await IdLavado("Sencillo"), "Otro", true, "x", rol)).Ok);
-        Assert.Equal(3, await _t.Db.TiposLavado.CountAsync());
+        Assert.Equal(4, await _t.Db.TiposLavado.CountAsync());
         Assert.Equal("Sencillo", (await _t.Db.TiposLavado.AsNoTracking().OrderBy(t => t.Id).FirstAsync()).Nombre);
     }
 
@@ -80,7 +80,7 @@ public class CatalogoServiceTests : IDisposable
     {
         var r = await C.CrearTipoLavadoAsync(nombre, false, "admin", Rol.Administrador);
         Assert.Contains(campo, r.Errores.Keys);
-        Assert.Equal(3, await _t.Db.TiposLavado.CountAsync());
+        Assert.Equal(4, await _t.Db.TiposLavado.CountAsync());
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class CatalogoServiceTests : IDisposable
         Assert.False((await C.CrearTipoVehiculoAsync("Tractor", "caja", Rol.Cajero)).Ok);
         var r = await C.CrearTipoVehiculoAsync("Tractor", "admin", Rol.Administrador);
         Assert.True(r.Ok);
-        Assert.Equal(3, r.Avisos.Count); // una por cada tipo de lavado
+        Assert.Equal(3, r.Avisos.Count); // una por cada tipo de lavado con tarifa
         Assert.Contains("Especial × Tractor: falta tarifa y valor de pago", r.Avisos);
         Assert.Single(await Bitacora("TipoVehiculo.Crear"));
     }
@@ -240,8 +240,8 @@ public class CatalogoServiceTests : IDisposable
     public async Task Lista_las_combinaciones_incompletas_indicando_que_falta_y_expone_si_estan_completas()
     {
         var todas = await C.ListarCombinacionesAsync();
-        Assert.Equal(12, todas.Count); // 3 lavados × 4 vehículos
-        Assert.All(todas, c => Assert.Equal("Tarifa y valor de pago", c.Falta));
+        Assert.Equal(16, todas.Count); // 4 lavados × 4 vehículos
+        Assert.All(todas, c => Assert.Equal(c.Lavado == "Personalizado" ? "" : "Tarifa y valor de pago", c.Falta));
 
         int l = await IdLavado("Sencillo"), v = await IdVehiculo("Carro");
         await C.RegistrarAsync(CampoDinero.Tarifa, l, v, "100", "caja", Rol.Cajero);
@@ -256,6 +256,67 @@ public class CatalogoServiceTests : IDisposable
         var soloValor = await IdVehiculo("Motor");
         await C.RegistrarAsync(CampoDinero.ValorPago, l, soloValor, "30", "caja", Rol.Cajero);
         Assert.Equal("Tarifa", (await C.ListarCombinacionesAsync()).Single(c => c.LavadoId == l && c.VehiculoId == soloValor).Falta);
+    }
+
+    // ---------- HU-99 Eliminar tipos de lavado ----------
+    [Fact] // RF-202, RN-58
+    public async Task Un_tipo_eliminado_desaparece_del_catalogo_y_al_restaurarlo_recupera_sus_valores()
+    {
+        int l = await IdLavado("Especial"), v = await IdVehiculo("Carro");
+        await C.RegistrarAsync(CampoDinero.Tarifa, l, v, "900", "caja", Rol.Cajero);
+
+        Assert.True((await C.EliminarTipoLavadoAsync(l, true, "admin", Rol.Administrador)).Ok);
+        Assert.DoesNotContain(await C.ListarLavadosAsync(), t => t.Id == l);
+        Assert.Contains(await C.ListarLavadosEliminadosAsync(), t => t.Id == l);
+        Assert.DoesNotContain(await C.ListarCombinacionesAsync(), c => c.LavadoId == l);
+        Assert.False((await C.RegistrarAsync(CampoDinero.ValorPago, l, v, "90", "caja", Rol.Cajero)).Ok);
+        Assert.False((await C.EditarTipoLavadoAsync(l, "Otro", false, "admin", Rol.Administrador)).Ok);
+        Assert.Contains("Restáurelo", (await C.CrearTipoLavadoAsync("especial", false, "admin", Rol.Administrador)).Errores["Nombre"]); // CL-67
+        Assert.Contains("\"eliminado\":true", Assert.Single(await Bitacora("TipoLavado.Eliminar")).ValorNuevo);
+
+        Assert.True((await C.EliminarTipoLavadoAsync(l, false, "admin", Rol.Administrador)).Ok);
+        Assert.Equal(900m, (await C.ListarCombinacionesAsync()).Single(c => c.LavadoId == l && c.VehiculoId == v).Tarifa);
+        Assert.Single(await Bitacora("TipoLavado.Restaurar"));
+    }
+
+    [Fact]
+    public async Task No_se_elimina_el_tipo_por_defecto_y_solo_elimina_el_administrador()
+    {
+        Assert.Equal(CatalogoService.LavadoPorDefecto, (await C.EliminarTipoLavadoAsync(await IdLavado("Sencillo"), true, "admin", Rol.Administrador)).Errores["General"]);
+        foreach (var rol in new[] { Rol.Cajero, Rol.Lavador })
+            Assert.Equal(CatalogoService.SoloAdministrador, (await C.EliminarTipoLavadoAsync(await IdLavado("Especial"), true, "x", rol)).Errores["General"]);
+        Assert.Empty(await C.ListarLavadosEliminadosAsync());
+    }
+
+    // ---------- HU-100 Lavado personalizado ----------
+    [Theory] // RF-203: los dos valores se escriben al facturar
+    [InlineData(CampoDinero.Tarifa)]
+    [InlineData(CampoDinero.ValorPago)]
+    public async Task El_lavado_personalizado_esta_completo_y_no_admite_valores_en_el_catalogo(CampoDinero campo)
+    {
+        int l = await IdLavado("Personalizado"), v = await IdVehiculo("Carro");
+        Assert.True(await C.CombinacionCompletaAsync(l, v));
+        Assert.Contains("se escriben al facturar", (await C.RegistrarAsync(campo, l, v, "500", "caja", Rol.Cajero)).Errores["Valor"]);
+        Assert.Empty(await _t.Db.Combinaciones.ToListAsync());
+    }
+
+    [Theory] // la migración sobre una base que ya funciona, como producción
+    [InlineData("PERSONALIZADO", 1)] // ya existía: se conserva y pasa a pedir el monto
+    [InlineData("Otro", 2)]          // no existía: se crea
+    public async Task La_migracion_deja_un_lavado_personalizado_sin_tocar_los_demas(string nombre, int personalizado)
+    {
+        using var conn = new Microsoft.Data.Sqlite.SqliteConnection("DataSource=:memory:");
+        conn.Open();
+        using var db = new CarwashGarcia.Web.Data.AppDbContext(new DbContextOptionsBuilder<CarwashGarcia.Web.Data.AppDbContext>().UseSqlite(conn).Options);
+        await db.Database.MigrateAsync("TelefonoDelNegocio");
+        await db.Database.ExecuteSqlRawAsync("INSERT INTO TiposLavado (Nombre, ExentoItbis, PorDefecto) VALUES ({0}, 0, 0)", nombre);
+        await db.Database.MigrateAsync();
+
+        var tipos = await db.TiposLavado.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+        Assert.Equal(personalizado, tipos.Count);
+        Assert.Equal(nombre, tipos[0].Nombre);
+        Assert.Equal("personalizado", Assert.Single(tipos, t => t.MontoAlFacturar).Nombre.ToLowerInvariant());
+        Assert.DoesNotContain(tipos, t => t.Eliminado);
     }
 
     // ---------- HU-16 Datos del negocio ----------

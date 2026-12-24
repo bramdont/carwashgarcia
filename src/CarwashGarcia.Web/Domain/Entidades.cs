@@ -53,6 +53,10 @@ public class TipoLavado
     public bool ExentoItbis { get; set; }
     /// <summary>El tipo que se propone por defecto al facturar (Sencillo).</summary>
     public bool PorDefecto { get; set; }
+    /// <summary>Lavado personalizado: no tiene tarifa ni valor de pago; los dos se escriben en cada factura (RN-57).</summary>
+    public bool MontoAlFacturar { get; set; }
+    /// <summary>Eliminado del catálogo: no se ofrece ni se cobra, pero las facturas que lo usaron lo conservan (RN-58). Es reversible.</summary>
+    public bool Eliminado { get; set; }
 }
 
 public class TipoVehiculo

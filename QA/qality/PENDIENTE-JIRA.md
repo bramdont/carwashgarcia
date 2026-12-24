@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (10)
+## 1. Historias nuevas (12)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -19,14 +19,18 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-96 Mostrar el teléfono del negocio en la factura | EP-02 · SCRUM-188 | Media | 2 | versión 22 |
 | HU-97 Cambiar el nombre de un producto, un tipo de lavado o un tipo de vehículo | EP-03 · SCRUM-197 | Alta | 3 | versión 23 |
 | HU-98 Buscar productos en el almacén mientras se escribe | EP-03 · SCRUM-197 | Media | 3 | versión 23 |
+| HU-99 Eliminar un tipo de lavado | EP-02 · SCRUM-188 | Alta | 3 | versión 24 |
+| HU-100 Facturar un lavado personalizado con su propio monto | EP-05 · SCRUM-208 | Alta | 5 | versión 24 |
 
 Los puntos son una propuesta, sin confirmar.
 
-## 2. Historias que cambiaron (6)
+## 2. Historias que cambiaron (8)
 
 | Historia | Clave | Qué cambiar |
 |---|---|---|
+| HU-09 | SCRUM-189 | Criterio 1: el cuarto tipo inicial es Personalizado; también se eliminan y restauran tipos (HU-99) |
 | HU-16 | SCRUM-196 | Criterio 2: también se edita el teléfono (HU-96) |
+| HU-27 | SCRUM-210 | Criterio 5: el lavado personalizado no toma el precio de la tarifa (HU-100) |
 | HU-18 | SCRUM-199 | «Precio» pasa a «precio de venta» en la historia y en el criterio 1; en la trazabilidad, mención del costo opcional (HU-91) |
 | HU-47 | SCRUM-232 | Criterio 3: los cierres de varios turnos se pueden aprobar el mismo día |
 | HU-50 | SCRUM-235 | Criterio 3 nuevo: los turnos de hoy no cuentan como días anteriores; aviso si un cierre se rechazó |
@@ -35,7 +39,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (56)
+## 3. Casos nuevos (62)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -97,8 +101,14 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU98-03 | HU-98 | Sin coincidencias se dice, y al borrar vuelve la lista completa |
 | CP-HU98-04 | HU-98 | El buscador se combina con «solo existencias negativas» |
 | CP-HU98-05 | HU-98 | En el celular el buscador filtra las tarjetas |
+| CP-HU99-01 | HU-99 | Un tipo eliminado deja de ofrecerse y las facturas emitidas no cambian |
+| CP-HU99-02 | HU-99 | Al restaurar un tipo eliminado recupera sus tarifas |
+| CP-HU99-03 | HU-99 | El tipo por defecto no se elimina y el nombre de uno eliminado no se repite |
+| CP-HU100-01 | HU-100 | Los campos del monto y del pago al lavador aparecen solo con Personalizado, sin recargar |
+| CP-HU100-02 | HU-100 | Se cobra el monto escrito, el lavador gana el pago escrito y nada queda en Tarifas y pagos |
+| CP-HU100-03 | HU-100 | Sin un monto y un pago al lavador válidos no se agrega la lavada |
 
-## 4. Casos que cambiaron (31)
+## 4. Casos que cambiaron (32)
 
 Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
 
@@ -107,6 +117,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU03-03 | SCRUM-374 | Al cambiar el rol la cuenta conserva un único rol y ve solo su menú | menú del lavador con Facturar |
 | CP-HU07-04 ★ | SCRUM-398 | El lavador ve su información y la facturación de lavadas | el lavador ahora factura lavadas |
 | CP-HU07-05 | SCRUM-399 | El servidor rechaza las páginas de otro rol aunque se escriba la URL | páginas que se le niegan a cada rol |
+| CP-HU09-01 | SCRUM-408 | El sistema trae los tipos de lavado iniciales con Sencillo por defecto | se agrega Personalizado a la lista |
 | CP-HU17-01 | SCRUM-448 | Cajero y administrador ven nombre, precio, existencias, ITBIS y estado | el encabezado «precio base» pasa a «precio» |
 | CP-HU18-01 | SCRUM-452 | Cajero y administrador registran un producto con precio en RD$ sin impuestos | etiquetas de costo y precio de venta |
 | CP-HU18-02 | SCRUM-453 | El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales | etiquetas de costo y precio de venta |
@@ -144,7 +155,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97 y HU-98, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99 y HU-100, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 491).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 497).
