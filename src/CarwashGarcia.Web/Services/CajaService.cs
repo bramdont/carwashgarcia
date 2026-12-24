@@ -8,9 +8,16 @@ namespace CarwashGarcia.Web.Services;
 /// <summary>Modelo de la tarjeta de estado de caja de los paneles: la apertura vigente, o null si está cerrada.</summary>
 public record EstadoCaja(AperturaCaja? Apertura);
 
+/// <summary>El cierre del turno anterior, como referencia para escribir el fondo del siguiente (RF-180).</summary>
+public record TurnoAnterior(Turno Turno, decimal ConteoFisico, string Cajero, DateTime FechaEnvioUtc, EstadoCierre Estado);
+
+/// <summary>El turno que se abriría ahora y el último que se cerró, o null si aún no hay cierres.</summary>
+public record TurnoSiguiente(Turno Turno, TurnoAnterior? Anterior);
+
 /// <summary>
 /// Apertura de caja (EP-04). El cajero abre la caja con un fondo inicial de efectivo antes de facturar.
-/// Solo puede haber una apertura abierta; la siguiente se permite cuando se envía el cierre de la actual (RN-26).
+/// Solo puede haber una apertura abierta; la siguiente se permite cuando se envía el cierre de la actual (RN-26). Cada apertura
+/// es un turno, y puede haber varias el mismo día (HU-90).
 /// El administrador tiene los permisos del cajero (RN-41) y factura sobre la misma apertura (RN-21).
 /// </summary>
 public class CajaService(AppDbContext db, TimeProvider clock)
@@ -27,6 +34,17 @@ public class CajaService(AppDbContext db, TimeProvider clock)
     /// <summary>La apertura abierta, o null si la caja está cerrada.</summary>
     public Task<AperturaCaja?> VigenteAsync() =>
         db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
+
+    /// <summary>El turno de una apertura.</summary>
+    public async Task<Turno> TurnoAsync(int aperturaId) => (await Turnos.DeAsync(db, [aperturaId]))[aperturaId];
+
+    /// <summary>Qué turno se abriría ahora y cuánto efectivo se contó al cerrar el anterior (RF-180).</summary>
+    public async Task<TurnoSiguiente> SiguienteAsync()
+    {
+        var c = await db.Cierres.AsNoTracking().OrderByDescending(x => x.AperturaId).ThenByDescending(x => x.Id).FirstOrDefaultAsync();
+        return new TurnoSiguiente(await Turnos.SiguienteAsync(db, clock.GetUtcNow().UtcDateTime),
+            c is null ? null : new TurnoAnterior(await TurnoAsync(c.AperturaId), c.ConteoFisico, c.Cajero, c.FechaEnvioUtc, c.Estado));
+    }
 
     /// <summary>
     /// Punto de enlace para facturación (EP-05, HU-25): la apertura a la que pertenece toda factura nueva,

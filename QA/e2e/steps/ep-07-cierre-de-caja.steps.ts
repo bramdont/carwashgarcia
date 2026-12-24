@@ -1,6 +1,6 @@
 // Pasos de EP-07 · Cierre de caja (HU-43 a HU-50). Ayudas compartidas en ./ayudas-caja-cierre.ts
-import { expect } from '@playwright/test';
-import { Given, When, Then, login, sql, test } from './fixtures';
+import { expect, type Page } from '@playwright/test';
+import { Given, When, Then, hayBD, login, sql, test } from './fixtures';
 import { abrirCaja } from './comunes.steps';
 import * as Pagos from './ayudas-pagos';
 import { RAZON_PAGOS, soloLocal, num, esc, admin_, cajero_, sesion, comoAdmin, abrirMenu, reiniciarCierres, retro, aperturaVigente, facturaMonto, cancelar, total, esperado, enviarCierre, cierrePendiente, decidirCierre, filaCierre } from './ayudas-caja-cierre';
@@ -70,7 +70,7 @@ Then(/^veo los totales:$/, async ({ page }, tabla) => {
 });
 Then(/^el efectivo esperado es "([^"]+)"$/, async ({ page }, v: string) => { soloLocal(); await expect(total(page, 'esperado')).toHaveText(v); });
 Then(/^el resumen no muestra ninguna línea de pagos a lavadores$/, async ({ page }) => expect(page.getByText(/pagos? a lavadores?/i)).toHaveCount(0));
-Then(/^no hay un cierre separado por cajero$/, async ({ page }) => expect(page.getByRole('heading', { name: /^Apertura n\.º/ })).toHaveCount(1));
+Then(/^no hay un cierre separado por cajero$/, async ({ page }) => expect(page.getByRole('heading', { level: 2, name: /^Turno \d+ · / })).toHaveCount(1));
 
 // ---- HU-44 ----
 When(/^escribo "([^"]*)" en el conteo físico$/, async ({ page }, v: string) => page.getByLabel(/^Conteo físico del efectivo/).fill(v));
@@ -195,6 +195,7 @@ Then(/^el sistema lo rechaza e indica que falta resolver "C1"$/, async ({ page }
 Given(/^hoy ya aprobé el cierre "C1", que no estaba atrasado$/, async ({ admin, page, browser, baseURL, ctx }) => {
   const a1 = await cierrePendiente(ctx, admin, browser, baseURL);
   await comoAdmin(page); await decidirCierre(page, a1, 'Aprobar');
+  ctx.datos.c1 = a1;
 });
 Given(/^existe el cierre "C2" "Pendiente de aprobación", enviado hoy y no atrasado$/, async ({ admin, browser, baseURL, ctx }) => {
   await abrirCaja(admin, '1000.00');
@@ -204,7 +205,10 @@ Given(/^existe el cierre "C2" "Pendiente de aprobación", enviado hoy y no atras
   await enviarCierre(p, String(await esperado(p))); await p.context().close();
   ctx.datos.apertura = ap2;
 });
-Then(/^el sistema no permite un segundo cierre aprobado en el día$/, async ({ page }) => expect(page.getByText('Hoy ya se aprobó un cierre.').first()).toBeVisible());
+Then(/^los dos cierres quedan "Aprobado" con fecha de hoy$/, async ({ page, ctx }) => {
+  await expect(page.getByText(/Cierre aprobado/).first()).toBeVisible();
+  if (hayBD()) expect(sql(`SELECT COUNT(*) FROM Cierres WHERE Estado = 'Aprobado' AND AperturaId IN (${ctx.datos.c1},${ctx.datos.apertura}) AND date(FechaResolucionUtc) = date('now');`)).toBe('2');
+});
 Given(/^existen los cierres atrasados "C1", "C2" y "C3", enviados hace 3, 2 y 2 días$/, async ({ admin, browser, baseURL, ctx }) => {
   soloLocal(); reiniciarCierres();
   const ids: string[] = [];
@@ -313,3 +317,52 @@ Then(/^ve una advertencia que menciona los días o la apertura pendientes$/, asy
   expect(page.getByText(/Cierres pendientes de días anteriores/).first()).toBeVisible());
 Then(/^no ve ninguna advertencia de días sin cierre$/, async ({ page }) => expect(page.getByText(/Cierres pendientes de días anteriores/)).toHaveCount(0));
 
+// ---- HU-90 · Cierres por turno ----
+/** Los turnos se numeran por día: los que dejaron otros escenarios se pasan a un día antiguo para empezar por el turno 1. */
+Given(/^hoy no hay turnos de caja$/, async () => {
+  reiniciarCierres();
+  sql("UPDATE Aperturas SET FechaUtc = '2026-01-02 12:00:00' WHERE FechaUtc > strftime('%Y-%m-%d %H:%M:%f', 'now', '-2 days');");
+});
+/** El cajero hace el turno completo: abre, factura en efectivo y, si hay conteo, envía el cierre. Devuelve su apertura. */
+async function turno(p: Page, admin: Page, fondo: string, efectivo: string, conteo?: string, comentario = '') {
+  await abrirCaja(admin, fondo);
+  await facturaMonto(p, admin, num(efectivo));
+  const id = aperturaVigente();
+  if (conteo) await enviarCierre(p, conteo, comentario);
+  return id;
+}
+const comoCajero = async (p: Page) => { const c = cajero_(); await login(p, c.u, c.c); };
+Given(/^el turno 1 de hoy abrió con fondo "([^"]+)" y tiene una factura en efectivo de RD\$([\d.,]+)$/, async ({ page, admin, ctx }, fondo: string, ef: string) => {
+  await comoCajero(page); ctx.datos.apertura = await turno(page, admin, fondo, ef);
+});
+Given(/^hoy se cerraron estos turnos:$/, async ({ admin, browser, baseURL, ctx }, tabla) => {
+  const c = cajero_(); const p = await sesion(browser, baseURL, c.u, c.c);
+  const ids: string[] = [];
+  for (const t of tabla.hashes()) ids.push(await turno(p, admin, t.fondo, t.efectivo, t.conteo, t.comentario));
+  await p.context().close();
+  ctx.datos.ids = ids.join(',');
+});
+Given(/^el administrador rechazó el cierre del turno 1 de hoy$/, async ({ admin, ctx }) => decidirCierre(admin, ctx.datos.ids.split(',')[0], 'Rechazar', 'Rehacer'));
+Given(/^ese turno en realidad abrió ayer$/, async ({ ctx }) => { retro('Aperturas', 'FechaUtc', `Id = ${ctx.datos.apertura}`, '-1 days'); });
+When(/^el cajero envía el cierre con conteo "([^"]+)" y comentario "([^"]*)"$/, async ({ page }, conteo: string, comentario: string) => enviarCierre(page, conteo, comentario));
+When(/^el cajero escribe el conteo "([^"]+)"$/, async ({ page }, conteo: string) => { await page.goto('/Cierre'); await page.getByLabel(/^Conteo físico del efectivo/).fill(conteo); });
+Then(/^se le ofrece "([^"]+)"$/, async ({ page }, enlace: string) => expect(page.getByRole('link', { name: enlace })).toBeVisible());
+When(/^pulso el enlace "([^"]+)"$/, async ({ page }, enlace: string) => { await page.getByRole('link', { name: enlace }).click(); await page.waitForLoadState(); });
+Then(/^Caja dice que se abrirá el turno (\d+) de hoy$/, async ({ page }, n: string) => {
+  const hoy = Pagos.hoyDR().split('-').reverse().join('/');
+  await expect(page.locator('[data-turno-siguiente]')).toHaveText(`Se abrirá el Turno ${n} · ${hoy}.`);
+});
+Then(/^Caja muestra que en el turno anterior se contaron "([^"]+)"$/, async ({ page }, m: string) => expect(page.locator('[data-turno-anterior]')).toContainText(`contó ${m} en efectivo`));
+Then(/^el día de hoy tiene (\d+) turnos, total "([^"]+)", faltantes "([^"]+)" y sobrantes "([^"]+)"$/, async ({ page }, n: string, t: string, f: string, s: string) => {
+  const dia = page.locator(`[data-dia="${Pagos.hoyDR()}"]`);
+  await expect(dia.getByRole('heading')).toContainText(`${n} turnos`);
+  await expect(dia.locator('[data-total-dia]')).toHaveText(t);
+  await expect(dia.locator('[data-faltantes-dia]')).toHaveText(f);
+  await expect(dia.locator('[data-sobrantes-dia]')).toHaveText(s);
+});
+/** Lo que se ve mientras se escribe y lo que calcula el servidor deben coincidir. */
+Then(/^la diferencia mostrada es "([^"]+)"$/, async ({ page }, d: string) => {
+  await expect(page.locator('#diferencia')).toContainText(`Diferencia: ${d} (`);
+  await page.getByRole('button', { name: 'Calcular diferencia' }).click();
+  await expect(page.locator('#diferencia strong')).toHaveText(d);
+});

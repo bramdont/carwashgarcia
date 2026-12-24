@@ -11,7 +11,7 @@ public record VentaPorMetodo(MetodoPago Metodo, string Nombre, decimal Monto, de
 public record LavadasDeLavador(int LavadorId, string Nombre, bool Activo, int Lavadas, decimal ValorPago);
 
 /// <summary>Un cierre en DSH-10: fecha de su apertura, cajero, total, diferencia y estado (HU-85).</summary>
-public record CierreReciente(int CierreId, int AperturaId, DateTime AperturaUtc, string Cajero, decimal TotalGeneral,
+public record CierreReciente(int CierreId, int AperturaId, Turno Turno, DateTime AperturaUtc, string Cajero, decimal TotalGeneral,
     decimal Diferencia, EstadoCierre Estado, bool Atrasado);
 
 /// <summary>
@@ -114,7 +114,7 @@ public static class DashboardGraficos
         var usuarios = filas.Select(f => f.Cajero).Distinct().ToList();
         var nombres = await db.Usuarios.AsNoTracking().Where(u => usuarios.Contains(u.NombreUsuario))
             .ToDictionaryAsync(u => u.NombreUsuario, u => u.Nombre);
-        return filas.Select(f => new CierreReciente(f.CierreId, f.AperturaId, fechas.GetValueOrDefault(f.AperturaId, f.FechaEnvioUtc),
+        return filas.Select(f => new CierreReciente(f.CierreId, f.AperturaId, f.Turno, fechas.GetValueOrDefault(f.AperturaId, f.FechaEnvioUtc),
                 nombres.GetValueOrDefault(f.Cajero) is { Length: > 0 } n ? n : f.Cajero,
                 f.TotalGeneral, f.Diferencia, f.Estado, f.Atrasado))
             .ToList();

@@ -13,13 +13,13 @@
 | EP-04 Apertura de caja | 2 |
 | EP-05 Facturación | 12 |
 | EP-06 Cancelación de facturas | 6 |
-| EP-07 Cierre de caja | 8 |
+| EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
 | EP-09 Pago a lavadores | 7 |
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **76** |
+| **Total** | **77** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -719,7 +719,7 @@ Cierre por apertura con totales por método de pago, conteo físico, diferencia,
 
 1. Un cierre aprobado es definitivo y sus facturas ya no se pueden cancelar.
 2. No se aprueba un cierre mientras haya uno anterior pendiente o rechazado; se indica cuál falta (CL-39).
-3. Solo un cierre aprobado por día, salvo cierres atrasados (CL-15).
+3. Los cierres de varios turnos se pueden aprobar el mismo día (CL-15).
 4. Varios cierres atrasados se pueden aprobar el mismo día, uno por uno y en orden (CL-40).
 5. No existe aprobación masiva.
 6. La aprobación queda en la bitácora.
@@ -761,6 +761,24 @@ Cierre por apertura con totales por método de pago, conteo físico, diferencia,
 
 1. Al abrir el módulo de cierre se muestra la advertencia con los días o aperturas pendientes (CL-17).
 2. El cierre de la apertura incluye las facturas de todos esos días.
+3. Los turnos de hoy no cuentan como días anteriores; si el cierre de uno se rechazó, se avisa aparte que hay que rehacerlo (RF-182).
+
+
+### HU-90 Cerrar la caja por turnos
+
+**Como** cajero, **quiero** cerrar la caja al final de cada turno, **para** entregar el efectivo cuadrado aunque el negocio siga abierto.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-71, RF-178 a RF-182, RN-27, RN-53, CL-15, CL-55, CL-56 (versión 17 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Cada apertura es un turno y se nombra con su orden en el día y la fecha; el día es el de la apertura, aunque se cierre después de medianoche (CL-55).
+2. Tras enviar el cierre se ofrece abrir el siguiente turno, y al abrirlo se ve el efectivo contado en el anterior.
+3. El administrador aprueba el mismo día los cierres de varios turnos, uno por uno y en orden.
+4. Los cierres se agrupan por día con el total, los faltantes y los sobrantes; los rechazados no suman.
+5. Las facturas de cada turno solo cuentan en su cierre, aunque se facture mientras se envía (CL-56).
+6. El lavador no abre ni cierra turnos.
+7. Un conteo escrito como «1,000» se lee como mil.
 
 
 ## EP-08 Solicitudes y notificaciones

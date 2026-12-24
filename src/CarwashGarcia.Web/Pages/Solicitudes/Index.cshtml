@@ -23,7 +23,7 @@
     <table class="w-full min-w-[780px] text-left">
         <thead class="bg-surface-container text-on-surface-variant">
             <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
-                <th class="px-space-md">Apertura</th>
+                <th class="px-space-md">Turno</th>
                 <th class="px-space-md">Enviado por</th>
                 <th class="px-space-md">Enviado el</th>
                 <th class="px-space-md text-right">Total</th>
@@ -36,7 +36,7 @@
             @foreach (var c in CierresPendientes)
             {
                 <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
-                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">n.º @c.AperturaId</td>
+                    <td class="whitespace-nowrap px-space-md font-data-tabular text-data-tabular font-medium">@c.Turno.Etiqueta <span class="block font-normal text-on-surface-variant">Apertura n.º @c.AperturaId</span></td>
                     <td class="px-space-md font-data-tabular text-data-tabular">@c.Cajero</td>
                     <td class="px-space-md font-data-tabular text-data-tabular">@c.FechaEnvioUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(c.TotalGeneral)</td>

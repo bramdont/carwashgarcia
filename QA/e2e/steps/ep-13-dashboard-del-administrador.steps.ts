@@ -965,7 +965,7 @@ Then(/^DSH-10 tiene las columnas "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" y "(
 Then(/^la fila de DSH-10 muestra la fecha de ayer en formato dd\/mm\/aaaa, "([^"]+)", "([^"]+)", "([^"]+)" y "([^"]+)"$/, async ({ page }, cajero: string, total: string, dif: string, estado: string) => {
   await D.requiereGraficos(page, ['DSH-10']);
   const celdas = await filas10(page).first().locator('td').evaluateAll(f => f.map(e => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('.material-symbols-outlined, .cg-corto').forEach(x => x.remove()); return c.textContent!.replace(/\s+/g, ' ').trim(); }));
-  expect(celdas).toEqual([D.ddmmaaaa(1), cajero, total, dif, estado]);
+  expect(celdas).toEqual([`${D.ddmmaaaa(1)} T1`, cajero, total, dif, estado]); // T1: el turno del día (RF-178)
 });
 Then(/^la columna "Diferencia" de DSH-10 muestra "([^"]+)"$/, async ({ page }, t: string) => {
   await D.requiereGraficos(page, ['DSH-10']); expect(await visibles(filas10(page).first().locator('[data-diferencia]'))).toBe(t);
@@ -1009,10 +1009,10 @@ const compacta = async (page: Page) => {
   return { cajero, fecha, difs };
 };
 Then(/^DSH-10 no muestra la columna "Cajero", la fecha se ve como dd\/mm y las diferencias como "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
-  expect(await compacta(page)).toEqual({ cajero: false, fecha: D.ddmmaaaa(1).slice(0, 5), difs: [a, b] });
+  expect(await compacta(page)).toEqual({ cajero: false, fecha: `${D.ddmmaaaa(1).slice(0, 5)} T1`, difs: [a, b] });
 });
 Then(/^DSH-10 muestra la columna "Cajero", la fecha como dd\/mm\/aaaa y las diferencias como "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
-  expect(await compacta(page)).toEqual({ cajero: true, fecha: D.ddmmaaaa(1), difs: [a, b] });
+  expect(await compacta(page)).toEqual({ cajero: true, fecha: `${D.ddmmaaaa(1)} T1`, difs: [a, b] });
 });
 Then(/^ningún texto de DSH-10 está cortado$/, async ({ page }) => {
   const cortados = await D.tarjeta(page, 'DSH-10').evaluate(card => [...card.querySelectorAll<HTMLElement>('*')]
