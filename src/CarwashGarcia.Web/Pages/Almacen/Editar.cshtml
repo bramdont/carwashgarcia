@@ -3,6 +3,7 @@
 @{ ViewData["Title"] = "Editar producto"; }
 @functions {
     public Producto? Producto { get; private set; }
+    [BindProperty] public string? Nombre { get; set; }
     [BindProperty] public string? Precio { get; set; }
     [BindProperty] public string? Costo { get; set; }
     [BindProperty] public bool Exento { get; set; }
@@ -11,6 +12,7 @@
     {
         Producto = await Inventario.ObtenerAsync(id);
         if (Producto is null) return NotFound();
+        Nombre = Producto.Nombre;
         Precio = Producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
         Costo = Producto.Costo?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
         Exento = Producto.ExentoItbis;
@@ -21,13 +23,13 @@
     {
         Producto = await Inventario.ObtenerAsync(id);
         if (Producto is null) return NotFound();
-        var r = await Inventario.ModificarAsync(id, Precio, Exento, User.GetUsuario(), User.GetRol(), Costo ?? "");
+        var r = await Inventario.ModificarAsync(id, Precio, Exento, User.GetUsuario(), User.GetRol(), Costo ?? "", Nombre ?? "");
         if (!r.Ok)
         {
             ModelState.AddErrores(r);
             return Page();
         }
-        TempData["Mensaje"] = $"Cambios guardados en «{Producto.Nombre}». Solo afectan a las facturas nuevas.";
+        TempData["Mensaje"] = $"Cambios guardados en «{Nombre!.Trim()}». Solo afectan a las facturas nuevas.";
         TempData["Atencion"] = string.Join(' ', r.Avisos);
         return RedirectToPage("Index");
     }
@@ -35,12 +37,16 @@
 
 <a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
 <h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Editar «@Producto!.Nombre»</h1>
-<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">El cambio de costo, de precio o de exención solo afecta a las facturas nuevas y queda en la bitácora.</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Los cambios solo afectan a las facturas nuevas (las ya emitidas conservan el nombre y el precio que tenían) y quedan en la bitácora.</p>
 
 <div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
 
 <form method="post" class="cg-card relative mt-space-lg max-w-xl overflow-hidden !p-space-lg" novalidate>
     <div class="flex flex-col gap-space-md">
+        <div>
+            <label for="Nombre" class="cg-label">Nombre *</label>
+            <input id="Nombre" name="Nombre" value="@Nombre" maxlength="100" class="cg-input" autocomplete="off" />
+        </div>
         <div>
             <label for="Costo" class="cg-label">Costo de compra (RD$, sin impuestos)</label>
             <input id="Costo" name="Costo" value="@Costo" inputmode="decimal" placeholder="Sin costo" class="cg-input font-data-tabular sm:w-60" autocomplete="off" />

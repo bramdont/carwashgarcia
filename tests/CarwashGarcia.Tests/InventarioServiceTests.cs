@@ -239,6 +239,38 @@ public class InventarioServiceTests : IDisposable
         Assert.False((await _inv.ModificarAsync(9999, "10", false, "admin1", Rol.Administrador)).Ok);
     }
 
+    [Fact] // HU-97
+    public async Task El_administrador_cambia_el_nombre_y_queda_en_la_bitacora()
+    {
+        var id = await NuevoProducto("Cera", "100", "7");
+        Assert.True((await _inv.ModificarAsync(id, "100", false, "admin1", Rol.Administrador, nombre: "  Cera Premium ")).Ok);
+        var p = (await _inv.ObtenerAsync(id))!;
+        Assert.Equal(("Cera Premium", 100m, 7), (p.Nombre, p.Precio, p.Existencias));
+        var a = await _bd.Db.AuditLogs.AsNoTracking().SingleAsync(x => x.Accion == "Producto.Modificar");
+        Assert.Contains("\"nombre\":\"Cera\"", a.ValorAnterior);
+        Assert.Contains("\"nombre\":\"Cera Premium\"", a.ValorNuevo);
+
+        Assert.True((await _inv.ModificarAsync(id, "100", false, "admin1", Rol.Administrador, nombre: "CERA premium")).Ok); // solo mayúsculas
+        Assert.Equal("CERA premium", (await _inv.ObtenerAsync(id))!.Nombre);
+        Assert.True((await _inv.ModificarAsync(id, "100", false, "admin1", Rol.Administrador, nombre: "CERA premium")).Ok); // sin cambios
+        Assert.Equal(2, await _bd.Db.AuditLogs.CountAsync(x => x.Accion == "Producto.Modificar"));
+    }
+
+    [Fact] // HU-97
+    public async Task Un_nombre_invalido_repetido_o_cambiado_por_un_cajero_no_se_guarda()
+    {
+        var id = await NuevoProducto("Cera");
+        await NuevoProducto("Jabón");
+        foreach (var (nombre, error) in new[] { ("", "El nombre del producto es obligatorio."), ("   ", "El nombre del producto es obligatorio."),
+                     (new string('a', 101), "El nombre no puede pasar de 100 caracteres."), (" jabón ", "Ya existe un producto con ese nombre.") })
+            Assert.Equal(error, (await _inv.ModificarAsync(id, "999", true, "admin1", Rol.Administrador, nombre: nombre)).Errores["Nombre"]);
+        Assert.Equal(InventarioService.SoloAdministrador, (await _inv.ModificarAsync(id, "150", false, "cajero1", Rol.Cajero, nombre: "Otro")).Errores["General"]);
+        _bd.Db.ChangeTracker.Clear();
+        var p = (await _inv.ObtenerAsync(id))!;
+        Assert.Equal(("Cera", 150m, false), (p.Nombre, p.Precio, p.ExentoItbis));
+        Assert.True((await _inv.ModificarAsync(id, "150", false, "admin1", Rol.Administrador, nombre: new string('a', 100))).Ok);
+    }
+
     [Fact]
     public async Task Modificar_no_cambia_las_existencias_ni_el_nombre()
     {

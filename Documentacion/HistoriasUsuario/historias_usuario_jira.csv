@@ -798,3 +798,24 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-198, RF-51, RF-103, CL-64 (versión 22 de los requerimientos)","Medium","configuracion","10"
+"109","Story","HU-97 Cambiar el nombre de un producto, un tipo de lavado o un tipo de vehículo","*Como* administrador, *quiero* corregir o cambiar los nombres del almacén y de los servicios, *para* mantener el catálogo claro sin crear registros nuevos.
+
+h3. Criterios de aceptación
+# Al editar un producto se puede cambiar su nombre, además del costo, el precio y la exención de ITBIS.
+# El nombre del producto es obligatorio, de hasta 100 caracteres y no puede repetirse.
+# El nombre nuevo se usa desde ese momento; las facturas ya emitidas conservan el que tenían.
+# Las pantallas de tipos de lavado y de vehículo explican cómo cambiar un nombre, y Tarifas y pagos lleva a ellas.
+# Solo el administrador cambia nombres, y el cambio queda en la bitácora.
+
+h3. Trazabilidad
+RF-199, RF-200, RF-10, RF-11, RN-05, CL-65 (versión 23 de los requerimientos)","High","almacen","19"
+"110","Story","HU-98 Buscar productos en el almacén mientras se escribe","*Como* cajero o administrador, *quiero* escribir parte del nombre y ver al momento los productos que coinciden, *para* encontrarlos sin recorrer toda la lista ni esperar a que recargue la página.
+
+h3. Criterios de aceptación
+# La lista se filtra con cada letra, sin recargar la página, en computadora y en celular.
+# No importan las mayúsculas, los acentos ni el orden de las palabras.
+# Se dice cuántos productos quedan o que ninguno coincide; al borrar vuelve la lista completa.
+# Se combina con el filtro de existencias negativas, que conserva lo escrito.
+
+h3. Trazabilidad
+RF-201, CL-66 (versión 23 de los requerimientos)","Medium","almacen","19"

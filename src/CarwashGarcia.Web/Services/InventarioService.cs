@@ -21,7 +21,7 @@ public record GananciaUnidad(decimal Monto, decimal Porcentaje)
 
 /// <summary>
 /// Almacén e inventario (EP-03). Regla común RN-05: registrar productos y movimientos lo hace el cajero o el administrador;
-/// modificar precio o exención y dar de baja o reactivar es exclusivo del administrador. El costo de compra lo modifican los dos,
+/// modificar nombre, precio o exención y dar de baja o reactivar es exclusivo del administrador. El costo de compra lo modifican los dos,
 /// y si lo hace un cajero, el administrador recibe un aviso (RN-55).
 /// </summary>
 public class InventarioService(AppDbContext db, TimeProvider clock)
@@ -71,10 +71,7 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
         var r = new Resultado();
         if (!PuedeRegistrar(rol)) return r.Error("General", SinPermisoRegistrar);
 
-        var n = (nombre ?? "").Trim();
-        if (n.Length == 0) r.Error("Nombre", "El nombre del producto es obligatorio.");
-        else if (n.Length > 100) r.Error("Nombre", "El nombre no puede pasar de 100 caracteres.");
-        else if (await db.Productos.AnyAsync(p => p.Nombre.ToLower() == n.ToLower())) r.Error("Nombre", "Ya existe un producto con ese nombre.");
+        var n = await ValidarNombreAsync(r, nombre);
 
         if (!Dinero.TryParse(precio, out var monto)) r.Error("Precio", MensajePrecio);
 
@@ -114,20 +111,22 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
         }
         catch (DbUpdateException)
         {
-            return r.Error("Nombre", "Ya existe un producto con ese nombre.");
+            return r.Error("Nombre", MensajeNombreRepetido);
         }
         AvisarSiPierde(r, monto, montoCosto);
         return r;
     }
 
-    // ---------- Modificar precio, exención y costo (HU-20, HU-91) ----------
+    // ---------- Modificar nombre, precio, exención y costo (HU-20, HU-91, HU-97) ----------
+    /// <param name="nombre">Null deja el nombre como está.</param>
     /// <param name="costo">Null deja el costo como está. Vacío solo vale si el producto aún no tiene costo.</param>
-    public async Task<Resultado> ModificarAsync(int id, string? precio, bool exento, string actor, Rol rol, string? costo = null)
+    public async Task<Resultado> ModificarAsync(int id, string? precio, bool exento, string actor, Rol rol, string? costo = null, string? nombre = null)
     {
         var r = new Resultado();
         if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
         var producto = await db.Productos.FirstOrDefaultAsync(p => p.Id == id);
         if (producto is null) return r.Error("General", "El producto no existe.");
+        var n = nombre is null ? producto.Nombre : await ValidarNombreAsync(r, nombre, id);
         if (!Dinero.TryParse(precio, out var monto)) r.Error("Precio", MensajePrecio);
         var montoCosto = producto.Costo;
         if (costo is not null && !(producto.Costo is null && string.IsNullOrWhiteSpace(costo)))
@@ -139,17 +138,20 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
 
         // Se comparan los valores, no el texto de la instantánea: SQLite devuelve 50.0 y el formulario trae 50.00, que son el
         // mismo precio. Guardar sin cambios no modifica nada ni deja registro en la bitácora (HU-68 criterio 2, SCRUM-696).
-        if (producto.Precio == monto && producto.ExentoItbis == exento && producto.Costo == montoCosto) return r;
+        if (producto.Nombre == n && producto.Precio == monto && producto.ExentoItbis == exento && producto.Costo == montoCosto) return r;
 
         var anterior = Snapshot(producto);
+        producto.Nombre = n;
         producto.Precio = monto;
         producto.Costo = montoCosto;
         producto.ExentoItbis = exento;
         var nuevo = Snapshot(producto);
 
-        // Solo cambia el catálogo: las facturas ya emitidas guardan su propio precio (HU-20 criterio 2).
+        // Solo cambia el catálogo: las facturas ya emitidas guardan su propio nombre y precio (HU-20 criterio 2, HU-97 criterio 3).
         db.AuditLogs.Add(Bitacora(actor, "Producto.Modificar", id.ToString(), anterior, nuevo));
-        await db.SaveChangesAsync();
+        try { await db.SaveChangesAsync(); }
+        catch (DbUpdateConcurrencyException) { return r.Error("General", "Las existencias del producto cambiaron mientras lo editaba; intente guardar de nuevo."); }
+        catch (DbUpdateException) { return r.Error("Nombre", MensajeNombreRepetido); } // otro usuario registró ese nombre a la vez
         AvisarSiPierde(r, monto, montoCosto);
         return r;
     }
@@ -277,6 +279,19 @@ public class InventarioService(AppDbContext db, TimeProvider clock)
     }
 
     // ---------- Soporte ----------
+    private const string MensajeNombreRepetido = "Ya existe un producto con ese nombre.";
+
+    /// <summary>El nombre es obligatorio, de hasta 100 caracteres y único sin distinguir mayúsculas.</summary>
+    /// <param name="id">El producto que se está editando, que puede conservar su propio nombre.</param>
+    private async Task<string> ValidarNombreAsync(Resultado r, string? nombre, int id = 0)
+    {
+        var n = (nombre ?? "").Trim();
+        if (n.Length == 0) r.Error("Nombre", "El nombre del producto es obligatorio.");
+        else if (n.Length > 100) r.Error("Nombre", "El nombre no puede pasar de 100 caracteres.");
+        else if (await db.Productos.AnyAsync(p => p.Id != id && p.Nombre.ToLower() == n.ToLower())) r.Error("Nombre", MensajeNombreRepetido);
+        return n;
+    }
+
     private const string MensajePrecio = "Escriba un precio mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.";
 
     private const string MensajeCosto = "Escriba un costo mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.";

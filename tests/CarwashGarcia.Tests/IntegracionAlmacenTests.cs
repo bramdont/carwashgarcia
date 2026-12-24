@@ -159,17 +159,54 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
     public async Task El_administrador_edita_precio_y_exencion()
     {
         var admin = await Sesion(Rol.Administrador);
-        var id = NuevoProducto(Unico("P"), precio: "100", exento: false);
+        var nombre = Unico("P");
+        var id = NuevoProducto(nombre, precio: "100", exento: false);
         var url = $"/Almacen/Editar/{id}";
-        var r = await Http.PostAsync(admin, url, url, ("Precio", "175.25"), ("Exento", "true"));
+        var r = await Http.PostAsync(admin, url, url, ("Nombre", nombre), ("Precio", "175.25"), ("Exento", "true"));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         var p = Leer(id);
         Assert.Equal((175.25m, true), (p.Precio, p.ExentoItbis));
         Assert.Contains("Solo afectan a las facturas nuevas", await admin.TextoAsync("/Almacen"));
 
-        var mal = await Http.PostAsync(admin, url, url, ("Precio", "0"));
+        var mal = await Http.PostAsync(admin, url, url, ("Nombre", nombre), ("Precio", "0"));
         Assert.Contains("Escriba un precio mayor que cero", await mal.Content.TextoAsync());
         Assert.Equal(175.25m, Leer(id).Precio);
+    }
+
+    [Fact] // HU-97
+    public async Task El_administrador_cambia_el_nombre_desde_la_edicion()
+    {
+        var admin = await Sesion(Rol.Administrador);
+        var (viejo, nuevo, otro) = (Unico("Viejo"), Unico("Nuevo"), Unico("Otro"));
+        var id = NuevoProducto(viejo);
+        NuevoProducto(otro);
+        var url = $"/Almacen/Editar/{id}";
+        Assert.Contains($"name=\"Nombre\" value=\"{viejo}\"", await admin.TextoAsync(url));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Nombre", nuevo), ("Precio", "100"))).StatusCode);
+        var lista = await admin.TextoAsync("/Almacen");
+        Assert.Contains($"Cambios guardados en «{nuevo}»", lista);
+        Assert.DoesNotContain(viejo, lista);
+
+        var repetido = await (await Http.PostAsync(admin, url, url, ("Nombre", otro.ToUpperInvariant()), ("Precio", "100"))).Content.TextoAsync();
+        Assert.Contains("Ya existe un producto con ese nombre.", repetido);
+        Assert.Contains($"value=\"{otro.ToUpperInvariant()}\"", repetido); // conserva lo escrito
+        Assert.Contains("El nombre del producto es obligatorio.", await (await Http.PostAsync(admin, url, url, ("Nombre", " "), ("Precio", "100"))).Content.TextoAsync());
+        Assert.Equal(nuevo, Leer(id).Nombre);
+    }
+
+    [Fact] // HU-98: la página trae todas las filas y el buscador las filtra en el navegador
+    public async Task El_buscador_del_almacen_conserva_lo_escrito_y_no_filtra_en_el_servidor()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var nombre = Unico("P");
+        NuevoProducto(nombre);
+        var html = await cajero.TextoAsync("/Almacen?Buscar=%22%3E%3Cb%3Ezzz");
+        Assert.Contains(nombre, html);
+        Assert.Contains("data-buscador=\"#productos\"", html);
+        Assert.Matches(new System.Text.RegularExpressions.Regex(@"/js/buscador\.js\?v="), html);
+        Assert.DoesNotContain("<b>zzz", await cajero.GetStringAsync("/Almacen?Buscar=%22%3E%3Cb%3Ezzz")); // lo escrito va escapado
+        Assert.Equal(HttpStatusCode.OK, (await cajero.GetAsync("/js/buscador.js")).StatusCode);
     }
 
     [Fact] // CL-28: aunque el cajero intente el POST directo, se rechaza
@@ -313,14 +350,15 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
     public async Task Editar_del_administrador_cambia_el_costo_sin_generar_aviso_y_admite_un_producto_sin_costo()
     {
         var admin = await Sesion(Rol.Administrador);
-        var id = NuevoProducto(Unico("P"), precio: "100");
+        var nombre = Unico("P");
+        var id = NuevoProducto(nombre, precio: "100");
         var url = $"/Almacen/Editar/{id}";
-        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Precio", "110"), ("Costo", ""))).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Nombre", nombre), ("Precio", "110"), ("Costo", ""))).StatusCode);
         Assert.Null(Leer(id).Costo);
         Assert.Contains("Sin costo", await admin.TextoAsync("/Almacen"));
-        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Precio", "110"), ("Costo", "70"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Nombre", nombre), ("Precio", "110"), ("Costo", "70"))).StatusCode);
         Assert.Equal(70m, Leer(id).Costo);
-        Assert.Contains("no se puede dejar vacío", await (await Http.PostAsync(admin, url, url, ("Precio", "110"), ("Costo", ""))).Content.TextoAsync());
+        Assert.Contains("no se puede dejar vacío", await (await Http.PostAsync(admin, url, url, ("Nombre", nombre), ("Precio", "110"), ("Costo", ""))).Content.TextoAsync());
         Assert.False(_app.Servicio(sp => sp.GetRequiredService<AppDbContext>().AvisosCosto.Any(a => a.ProductoId == id)));
     }
 }
