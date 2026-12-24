@@ -373,6 +373,6 @@ Then(/^la siguiente factura generada no reutiliza el número de "([^"]+)"$/, asy
 Then(/^el producto "([^"]+)" vuelve a tener existencias "([^"]+)" y sigue "Dado de baja"$/, async ({ admin }, p: string, e: string) => {
   await admin.goto('/Almacen');
   const fila = admin.getByRole('row').filter({ has: admin.getByRole('cell', { name: p, exact: true }) });
-  await expect(fila.getByRole('cell').nth(2)).toHaveText(new RegExp(`(^|\\s)${escapar(e)}\\s*$`));
-  await expect(fila.getByRole('cell').nth(4)).toContainText('Dado de baja');
+  await expect(fila.locator('[data-campo="existencias"]')).toHaveText(new RegExp(`(^|\\s)${escapar(e)}\\s*$`));
+  await expect(fila.locator('[data-campo="estado"]')).toContainText('Dado de baja');
 });

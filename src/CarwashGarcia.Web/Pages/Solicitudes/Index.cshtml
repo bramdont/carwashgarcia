@@ -1,20 +1,32 @@
 @page
 @inject CancelacionService Cancelaciones
 @inject CierreService Cierres
+@inject InventarioService Inventario
 @{ ViewData["Title"] = "Bandeja de solicitudes"; }
 @functions {
     public List<SolicitudPendiente> Cancelaciones_ { get; private set; } = [];
     public List<CierrePendiente> CierresPendientes { get; private set; } = [];
+    public List<AvisoCosto> AvisosCosto { get; private set; } = [];
 
     public async Task OnGetAsync()
     {
         Cancelaciones_ = await Cancelaciones.PendientesAsync();
         CierresPendientes = await Cierres.PendientesAsync();
+        AvisosCosto = await Inventario.AvisosCostoAsync(User.GetRol());
+    }
+
+    /// <summary>Los avisos de costo no se aprueban ni se rechazan: solo se marcan como vistos (HU-91).</summary>
+    public async Task<IActionResult> OnPostVistosAsync(int hastaId)
+    {
+        var r = await Inventario.MarcarAvisosVistosAsync(hastaId, User.GetUsuario(), User.GetRol());
+        if (!r.Ok) return Forbid();
+        TempData["Mensaje"] = "Cambios de costo marcados como vistos.";
+        return RedirectToPage();
     }
 }
 
 <h1 class="font-headline-lg text-headline-lg tracking-tight">Bandeja de solicitudes</h1>
-<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Lo que espera su decisión: cierres de caja enviados por el cajero y cancelaciones de facturas. Abra cada una para revisarla; se resuelven de una en una.</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Lo que espera su decisión: cierres de caja enviados por el cajero y cancelaciones de facturas. Abra cada una para revisarla; se resuelven de una en una. Al final están los avisos de cambios de costo, que solo se marcan como vistos.</p>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
 
@@ -84,6 +96,50 @@
             @if (Cancelaciones_.Count == 0)
             {
                 <tr><td colspan="6" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay solicitudes de cancelación pendientes.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div id="cambios-costo" class="mt-space-lg flex scroll-mt-20 flex-wrap items-end justify-between gap-space-sm">
+    <h2 class="font-headline-sm text-headline-sm">Cambios de costo <span class="font-body-md text-body-md text-on-surface-variant">(costos de compra que cambió un cajero)</span></h2>
+    @if (AvisosCosto.Any(a => a.VistoUtc is null))
+    {
+        <form method="post" asp-page-handler="Vistos" asp-route-hastaId="@AvisosCosto.Where(a => a.VistoUtc is null).Max(a => a.Id)">
+            <button type="submit" class="cg-btn-secondary !py-1.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">done_all</span> Marcar como vistos</button>
+        </form>
+    }
+</div>
+<div class="mt-space-sm overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[780px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-md">Producto</th>
+                <th class="px-space-md text-right">Costo anterior</th>
+                <th class="px-space-md text-right">Costo nuevo</th>
+                <th class="px-space-md">Cambiado por</th>
+                <th class="px-space-md">Fecha</th>
+                <th class="px-space-md">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in AvisosCosto)
+            {
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-md font-body-md text-body-md font-medium">@a.Producto</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(a.CostoAnterior)</td>
+                    <td class="px-space-md text-right font-data-tabular text-data-tabular font-semibold">@Dinero.Formato(a.CostoNuevo)</td>
+                    <td class="px-space-md font-body-md text-body-md">@a.UsuarioNombre <span class="block font-data-tabular text-data-tabular text-on-surface-variant">@@@a.Usuario</span></td>
+                    <td class="px-space-md font-data-tabular text-data-tabular">@a.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="px-space-md">
+                        @if (a.VistoUtc is null) { <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Sin ver</span> }
+                        else { <span class="cg-badge border border-outline-variant bg-surface-container-high text-on-surface-variant" title="@($"{a.VistoPor}, {a.VistoUtc.Value.ToLocalTime():dd/MM/yyyy HH:mm}")">Visto</span> }
+                    </td>
+                </tr>
+            }
+            @if (AvisosCosto.Count == 0)
+            {
+                <tr><td colspan="6" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">Ningún cajero ha cambiado un costo.</td></tr>
             }
         </tbody>
     </table>

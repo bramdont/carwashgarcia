@@ -11,7 +11,7 @@ Feature: HU-18 Registrar producto nuevo
     When abro "Almacén" desde el menú
     And pulso "Nuevo producto"
     And escribo "<producto>" en "Nombre"
-    And escribo "199.99" en "Precio base"
+    And escribo "199.99" en "Precio de venta (RD$, sin impuestos)"
     And escribo "5" en "Existencias iniciales"
     And pulso "Registrar"
     Then veo el mensaje "Producto «<producto>» registrado."
@@ -27,7 +27,7 @@ Feature: HU-18 Registrar producto nuevo
     Given inicié sesión como administrador
     When abro la dirección "/Almacen/Crear"
     And escribo "<producto>" en "Nombre"
-    And escribo "<precio>" en "Precio base"
+    And escribo "<precio>" en "Precio de venta (RD$, sin impuestos)"
     And pulso "Registrar"
     Then <resultado>
 
@@ -45,7 +45,7 @@ Feature: HU-18 Registrar producto nuevo
     Given inicié sesión como administrador
     When abro la dirección "/Almacen/Crear"
     And escribo "<producto>" en "Nombre"
-    And escribo "50.00" en "Precio base"
+    And escribo "50.00" en "Precio de venta (RD$, sin impuestos)"
     And <accion> la casilla "Exento de ITBIS"
     And pulso "Registrar"
     Then la fila "<producto>" muestra en ITBIS "<itbis>"
@@ -69,7 +69,7 @@ Feature: HU-18 Registrar producto nuevo
     Given inicié sesión como administrador
     When abro la dirección "/Almacen/Crear"
     And escribo "<producto>" en "Nombre"
-    And escribo "10.00" en "Precio base"
+    And escribo "10.00" en "Precio de venta (RD$, sin impuestos)"
     And escribo "<existencias>" en "Existencias iniciales"
     And pulso "Registrar"
     Then <resultado>
@@ -89,7 +89,7 @@ Feature: HU-18 Registrar producto nuevo
     And inicié sesión como administrador
     When abro la dirección "/Almacen/Crear"
     And escribo "<nombre>" en "Nombre"
-    And escribo "10.00" en "Precio base"
+    And escribo "10.00" en "Precio de venta (RD$, sin impuestos)"
     And pulso "Registrar"
     Then veo el error "<mensaje>"
 

@@ -8,7 +8,8 @@ import { cancelar, comoAdmin } from './ayudas-caja-cierre';
 type Tabla = { raw(): string[][] };
 const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fila = (p: Page, nombre: string): Locator => p.getByRole('row').filter({ has: p.getByRole('cell', { name: nombre, exact: true }) });
-const celda = (p: Page, nombre: string, i: number) => fila(p, nombre).getByRole('cell').nth(i);   // 0 nombre · 1 precio · 2 existencias · 3 ITBIS · 4 estado
+const CAMPOS = ['producto', 'precio', 'existencias', 'itbis', 'estado'] as const;   // sin «costo» ni «ganancia»: los pasos existentes no los verifican por posición
+const celda = (p: Page, nombre: string, i: number) => fila(p, nombre).locator(`[data-campo="${CAMPOS[i]}"]`);
 const idProducto = async (admin: Page, nombre: string) => {
   await admin.goto('/Almacen');
   const h = await fila(admin, nombre).getByRole('link', { name: 'Historial' }).getAttribute('href');
@@ -120,7 +121,7 @@ When(/^abro directamente la edición del producto "([^"]+)"$/, async ({ page, ad
 });
 async function cambiarProducto(admin: Page, p: string, precio: string, exento?: boolean) {
   await admin.goto('/Almacen'); await fila(admin, p).getByRole('link', { name: 'Editar' }).click();
-  await admin.getByLabel(/^Precio base/).fill(precio);
+  await admin.getByLabel(/^Precio de venta/).fill(precio);
   if (exento !== undefined) { const c = admin.getByLabel('Exento de ITBIS'); if (exento) await c.check(); else await c.uncheck(); }
   await admin.getByRole('button', { name: 'Guardar' }).click();
   await expect(admin.getByRole('status')).toBeVisible();
@@ -203,4 +204,78 @@ Then(/^el producto "([^"]+)" sigue en la lista de existencias negativas con exis
 Then(/^el producto "([^"]+)" ya no aparece en la lista y no se muestra el indicador$/, async ({ page }, p: string) => {
   await page.goto('/Almacen?Negativos=true'); await expect(fila(page, p)).toHaveCount(0);
   await page.goto('/Almacen'); await expect(page.getByText(/tienen? existencias negativas/)).toHaveCount(0);
+});
+
+// ---------- HU-91: costo de compra y precio de venta ----------
+Given(/^existe el producto "([^"]+)" con costo "([^"]*)", precio "([^"]+)" y existencias "([^"]+)"$/, async ({ admin, ctx }, p: string, costo: string, precio: string, e: string) => {
+  ctx.datos.producto = p;
+  if (hayBD()) {
+    // Si ya existe se actualiza (no se borra): puede tener movimientos, ventas o avisos de una corrida anterior.
+    const nombre = p.replace(/'/g, "''");
+    if (Number(sql(`SELECT COUNT(*) FROM Productos WHERE Nombre = '${nombre}';`)) > 0)
+      sql(`UPDATE Productos SET Precio = ${precio}, Costo = ${costo || 'NULL'}, Existencias = ${e}, ExentoItbis = 0, Activo = 1 WHERE Nombre = '${nombre}';`);
+    else
+      sql(`INSERT INTO Productos (Nombre, Precio, Costo, Existencias, ExentoItbis, Activo) VALUES ('${nombre}', ${precio}, ${costo || 'NULL'}, ${e}, 0, 1);`);
+    return;
+  }
+  await admin.goto('/Almacen/Crear');
+  await admin.getByLabel('Nombre').fill(p);
+  if (costo) await admin.getByLabel('Costo de compra (RD$, sin impuestos)').fill(costo);
+  await admin.getByLabel('Precio de venta (RD$, sin impuestos)').fill(precio);
+  await admin.getByLabel('Existencias iniciales').fill(e);
+  await admin.getByRole('button', { name: 'Registrar' }).click();
+  await expect(admin.getByRole('status').filter({ hasText: 'registrado' })).toBeVisible();
+});
+Then(/^la fila "([^"]+)" muestra costo "([^"]+)" y precio "([^"]+)"$/, async ({ page }, p: string, costo: string, precio: string) => {
+  await expect(fila(page, p).locator('[data-campo="costo"]')).toHaveText(costo);
+  await expect(fila(page, p).locator('[data-campo="precio"]')).toHaveText(precio);
+});
+When(/^cambio el costo de "([^"]+)" a "([^"]+)" desde Almacén$/, async ({ page }, p: string, costo: string) => {
+  await page.goto('/Almacen');
+  await fila(page, p).getByRole('link', { name: 'Costo' }).click();
+  await page.getByLabel(/^Costo de compra/).fill(costo);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+});
+When(/^cambio el precio y costo de "([^"]+)" a precio "([^"]+)" y costo "([^"]+)" en Editar$/, async ({ page, admin }, p: string, precio: string, costo: string) => {
+  const id = await idProducto(admin, p);
+  await page.goto(`/Almacen/Editar/${id}`);
+  await page.getByLabel(/^Precio de venta/).fill(precio);
+  await page.getByLabel('Costo de compra (RD$, sin impuestos)').fill(costo);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+});
+When(/^abro directamente la pantalla de costo del producto "([^"]+)"$/, async ({ page, admin }, p: string) => {
+  const id = await idProducto(admin, p);
+  await page.goto(`/Almacen/Costo/${id}`);
+});
+Then(/^la campana de avisos muestra cambios de costo sin ver$/, async ({ page }) => {
+  // El conteo es global (otros casos pueden dejar avisos), así que solo se exige que haya al menos uno.
+  await expect(page.locator('#contador-avisos')).toBeVisible();
+  expect(Number(await page.locator('#contador-avisos').textContent())).toBeGreaterThanOrEqual(1);
+});
+Then(/^la campana de avisos no muestra cambios de costo sin ver$/, async ({ page }) => {
+  await expect(page.locator('#campana-avisos')).toBeVisible();
+  await expect(page.locator('#contador-avisos')).toHaveCount(0);
+});
+const avisosDe = (page: Page, p: string) => page.locator('#cambios-costo + div').getByRole('row').filter({ hasText: p });
+Then(/^"([^"]+)" no tiene ningún aviso de cambio de costo$/, async ({ page }, p: string) => {
+  await page.goto('/Solicitudes');
+  await expect(page.locator('#cambios-costo + div thead th', { hasText: 'Costo anterior' })).toBeVisible();
+  await expect(avisosDe(page, p)).toHaveCount(0);
+});
+Then(/^veo el aviso de cambio de costo de "([^"]+)": anterior "([^"]+)", nuevo "([^"]+)", cambiado por "([^"]+)"$/, async ({ page }, p: string, anterior: string, nuevo: string, quien: string) => {
+  const aviso = avisosDe(page, p).filter({ hasText: 'Sin ver' }); // los de corridas anteriores ya están vistos
+  await expect(aviso).toHaveCount(1);
+  for (const texto of [anterior, nuevo, quien]) await expect(aviso).toContainText(texto);
+});
+Then(/^la fila "([^"]+)" muestra ganancia "([^"]+)"$/, async ({ page }, p: string, g: string) => {
+  await expect(fila(page, p).locator('[data-campo="ganancia"]')).toHaveText(g);
+});
+Then(/^aparece la columna "([^"]+)"$/, async ({ page }, col: string) => expect(page.locator('main thead th', { hasText: col })).toBeVisible());
+Then(/^no aparece la columna "([^"]+)"$/, async ({ page }, col: string) => {
+  // Por etiqueta y no por rol: un <th> sin scope tiene rol «cell» y la comprobación pasaría siempre.
+  await expect(page.locator('main thead th', { hasText: 'Precio de venta' })).toBeVisible();
+  await expect(page.locator('main thead th', { hasText: col })).toHaveCount(0);
+});
+Then(/^veo un aviso que dice que cada unidad de "([^"]+)" se vende con pérdida$/, async ({ page }, _p: string) => {
+  await expect(page.getByRole('status').filter({ hasText: 'se vende con pérdida' })).toBeVisible();
 });

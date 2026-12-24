@@ -84,11 +84,32 @@ public class Producto
 {
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
-    /// <summary>Precio base en RD$, sin impuestos (RN-15).</summary>
+    /// <summary>Precio de venta (precio base de la factura) en RD$, sin impuestos (RN-15).</summary>
     public decimal Precio { get; set; }
+    /// <summary>Costo de compra por unidad en RD$, sin impuestos (RN-54). Null = «Sin costo»: no se conoce, que no es lo mismo que cero.</summary>
+    public decimal? Costo { get; set; }
     public int Existencias { get; set; }
     public bool ExentoItbis { get; set; }
     public bool Activo { get; set; } = true;
+}
+
+/// <summary>
+/// Aviso al administrador de que un cajero cambió un costo ya registrado (RF-186, RN-55). No espera una decisión: solo se marca
+/// como visto. Lo demás no cambia y no se borra (ver AppDbContext).
+/// </summary>
+public class AvisoCosto
+{
+    public int Id { get; set; }
+    public int ProductoId { get; set; }
+    /// <summary>Nombre del producto al momento del cambio.</summary>
+    public string Producto { get; set; } = "";
+    public decimal CostoAnterior { get; set; }
+    public decimal CostoNuevo { get; set; }
+    public string Usuario { get; set; } = "";
+    public string UsuarioNombre { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    public string? VistoPor { get; set; }
+    public DateTime? VistoUtc { get; set; }
 }
 
 public enum TipoMovimiento { Entrada, Salida }
@@ -248,6 +269,8 @@ public class FacturaProducto
     public int Cantidad { get; set; }
     /// <summary>Precio base unitario congelado al generar la factura.</summary>
     public decimal PrecioBase { get; set; }
+    /// <summary>Costo de compra unitario congelado al generar la factura (RN-54). Null si no se conocía. No se muestra en la factura.</summary>
+    public decimal? Costo { get; set; }
     public bool ExentoItbis { get; set; }
     /// <summary>ITBIS de toda la línea (precio base × cantidad × 18 %).</summary>
     public decimal Itbis { get; set; }

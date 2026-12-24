@@ -185,7 +185,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             Productos = ev.Productos.Select(p => new FacturaProducto
             {
                 ProductoId = p.Producto.Id, Producto = p.Producto.Nombre, Cantidad = p.Fila.Cantidad,
-                PrecioBase = p.Producto.Precio, ExentoItbis = p.Producto.ExentoItbis, Itbis = p.Itbis,
+                PrecioBase = p.Producto.Precio, Costo = p.Producto.Costo, ExentoItbis = p.Producto.ExentoItbis, Itbis = p.Itbis,
             }).ToList(),
         };
         db.Facturas.Add(factura);

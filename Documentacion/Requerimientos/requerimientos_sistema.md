@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 17** (2026-12-23).
+> **Versión 18** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -8,6 +8,7 @@
 > 4. Ampliación de la versión 13: dashboard y módulo de reportes del administrador (se cita como **V13**). Se construye solo con los datos que el sistema ya registra; lo que necesitaba validación del cliente está en los supuestos S-53 a S-59, confirmados en la versión 14.
 > 5. Ampliación de la versión 16: los lavadores facturan lavadas (se cita como **V16**), confirmada por el cliente el 2026-12-23.
 > 6. Ampliación de la versión 17: cierres de caja por turno (se cita como **V17**), pedida por el cliente el 2026-12-23.
+> 7. Ampliación de la versión 18: costo de compra separado del precio de venta en el almacén (se cita como **V18**), pedida por el cliente el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -36,6 +37,7 @@
 | 14 | 2026-11-28 | El cliente confirma los supuestos S-53 a S-59: gráficos interactivos dentro del propio módulo con Chart.js servido desde el servidor, sin herramienta externa de inteligencia de negocios (S-53); QuestPDF y ClosedXML para exportar (S-54); nuevo atributo fecha y hora de cancelación en Factura (S-55, sección 8.1); ventas asignadas a la fecha de la factura en hora de República Dominicana (S-56); reportes calculados al momento (S-57); resolución de referencia 1920×1080 (S-58) y volumen de referencia de 150 facturas por día durante 2 años (S-59). Solo queda vigente S-52. |
 | 15 | 2026-11-28 | Decisiones del cliente sobre el dashboard: la referencia 1920×1080 es el área visible del navegador y el dashboard es responsive en áreas menores (RF-145, S-58); los montos se escriben sin espacio entre RD$ y la cifra en todo el sistema, por ejemplo RD$1,250.00 (RNF-30); los porcentajes de DSH-08 se calculan por el método del resto mayor (RF-154); DSH-06 muestra los 3 productos más negativos, con empate por nombre (RF-152); una apertura con cierre enviado no cuenta como abierta en DSH-03 (RF-149, CL-49); desde un cierre de DSH-10, REP-05 se abre con la fecha de su apertura (RF-157); en el panel del administrador, el dashboard reemplaza los indicadores de RF-129 y RF-134 (DSH-05 y DSH-06). |
 | 16 | 2026-12-23 | Los **lavadores facturan lavadas** (HU-89, confirmado por el cliente): solo lavadas, no productos; el dinero va a la caja común, sobre la apertura que hizo el cajero o el administrador; la referencia es obligatoria para el lavador con Tarjeta o Transferencia; solo ve e imprime sus facturas; la factura impresa dice quién atendió en lugar de «Cajero», y el cierre muestra lo cobrado por persona. Nuevos RF-173 a RF-177, RN-52 y CL-54; se ajustan RF-30, RF-51, RF-93, RF-114, RF-138, RN-21 y RN-41. |
+| 18 | 2026-12-24 | **Costo de compra separado del precio de venta** (HU-91, pedido por el cliente): cada producto del almacén tiene ahora un costo de compra, además del precio de venta que aparece en la factura. El costo es opcional: si falta, el producto se muestra «Sin costo», no en cero. Lo registran y modifican el cajero y el administrador; si un cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo (el mismo cambio hecho por el administrador, o completar un costo que faltaba, no avisa). Vender por debajo del costo avisa, pero no se impide. Cada línea de factura guarda el costo del momento, sin mostrarlo ahí. Es la base para la futura gráfica de margen de ganancia. Nuevos RF-183 a RF-187, RN-54, RN-55 y CL-57; se ajustan RF-21, RF-24 y el glosario de Producto. |
 | 17 | 2026-12-23 | **Cierres de caja por turno** (HU-90, pedido por el cliente): cada apertura de caja es un turno y se pueden cerrar y aprobar varios el mismo día, uno por uno y en orden. Los cierres se agrupan por día, con el total, los faltantes y los sobrantes. Abren y cierran el cajero o el administrador, no el lavador. Además, la coma de miles se lee completa en todos los montos, y facturar o cancelar mientras se envía el cierre ya no puede descuadrarlo. Nuevos RF-178 a RF-182, RN-53, CL-55 y CL-56; se ajustan RF-71, RF-149, RF-156, RN-26, RN-27, CL-15, CL-40 y S-33. |
 
 ---
@@ -74,7 +76,7 @@ Portal web para administrar el carwash García. Permite:
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
 - Varias cajas a la vez o cierres por cajero: cada turno tiene un solo cierre para todo el negocio (P-08, V17).
 - **Datos fiscales** (NCF / e-CF): quedan **fuera de alcance por el momento** (§6, P-01). La factura del sistema no es un comprobante fiscal.
-- **Indicadores y reportes sin datos en el sistema** (V13): gastos, costos de productos, ganancias o rentabilidad, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen.
+- **Indicadores y reportes sin datos en el sistema** (V13): gastos, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen. El costo de compra por producto se registra desde la versión 18, y la ganancia por unidad la ve el administrador en Almacén; la gráfica de margen de ganancia del periodo en el dashboard queda para la siguiente mejora.
 
 ---
 
@@ -85,7 +87,7 @@ Cada usuario tiene **un único rol** (P-25).
 | Actor | Responsabilidades | Restricciones |
 |---|---|---|
 | **Administrador (super admin)** | Tiene todos los permisos del cajero más los propios (P-25), y puede facturar en paralelo con el cajero (P-31). Crea, edita, reactiva y elimina lógicamente usuarios, y restablece contraseñas. Es el único que crea y modifica tipos de lavado y de vehículo, da de baja o reactiva productos, y modifica tarifas, valores de pago, precios y exenciones de ITBIS después del registro inicial. Atiende las solicitudes de cancelación y de aprobación de cierre desde su sesión, y puede cancelar facturas directamente. Realiza y revierte pagos a lavadores. Consulta todas las lavadas de un lavador (incluidas las canceladas con su motivo) y la bitácora de auditoría. Configura si los lavadores ven montos y los datos del negocio de la factura. Consulta el dashboard de indicadores y genera y exporta los reportes del módulo de reportes (V13). | No tiene los permisos del lavador: no se le asignan lavadas ni tiene historial de lavador (P-25). |
-| **Cajero** | Abre la caja con el fondo inicial. Factura lavadas y productos, imprime y reimprime facturas, y despacha artículos. Consulta el almacén, registra productos nuevos y registra movimientos de existencias (entradas y salidas con motivo). Registra tarifas y valores de pago iniciales para los tipos que ya existen. Solicita cancelaciones. Realiza el cierre de caja con el conteo físico y lo envía a aprobación. | No crea tipos de lavado ni de vehículo. No modifica precios, tarifas, valores de pago ni exenciones ya registrados. No da de baja productos. No edita facturas generadas. No cancela facturas sin aprobación del administrador. No accede a usuarios, pagos a lavadores ni bitácora. Tampoco accede al dashboard del administrador ni al módulo de reportes (V13). |
+| **Cajero** | Abre la caja con el fondo inicial. Factura lavadas y productos, imprime y reimprime facturas, y despacha artículos. Consulta el almacén, registra productos nuevos, registra y modifica el costo de compra de los productos (V18) y registra movimientos de existencias (entradas y salidas con motivo). Registra tarifas y valores de pago iniciales para los tipos que ya existen. Solicita cancelaciones. Realiza el cierre de caja con el conteo físico y lo envía a aprobación. | No crea tipos de lavado ni de vehículo. No modifica precios, tarifas, valores de pago ni exenciones ya registrados. No da de baja productos. No edita facturas generadas. No cancela facturas sin aprobación del administrador. No accede a usuarios, pagos a lavadores ni bitácora. Tampoco accede al dashboard del administrador ni al módulo de reportes (V13). |
 | **Lavador** | Consulta su propio historial de lavadas (sin canceladas) y sus pagos recibidos, con filtros por periodo. Si el administrador lo permite, ve también los montos. Factura lavadas sobre la caja que abrió el cajero o el administrador, y consulta, imprime y reimprime las facturas que hizo él (V16). | No factura productos. No abre ni cierra la caja, no cancela facturas ni solicita cancelaciones, y no ve las facturas de otros (V16). No administra usuarios, precios ni artículos. Solo ve su propia información. |
 | **Cliente** (actor externo, no usa el sistema) | Recibe el servicio y paga. Si se le identifica, su nombre va en la factura; si no, la factura dice "Cliente general". | No tiene cuenta. |
 
@@ -101,7 +103,7 @@ Cada usuario tiene **un único rol** (P-25).
 | **Combinación** | Par (tipo de lavado, tipo de vehículo). Base para tarifas y valores de pago. |
 | **Tarifa** | Precio fijo, sin impuestos, que se cobra al cliente por una combinación. |
 | **Valor de pago a lavador** | Monto que recibe el lavador por cada lavada de una combinación. Es igual para todos los lavadores (P-19). |
-| **Producto / artículo** | Bien del almacén que se vende en la factura. Tiene precio base, existencias y marca de exento de ITBIS. |
+| **Producto / artículo** | Bien del almacén que se vende en la factura. Tiene costo de compra (interno, opcional), precio de venta (precio base en la factura), existencias y marca de exento de ITBIS. |
 | **Existencias** | Cantidad disponible de un producto. Puede quedar negativa si se factura con existencias insuficientes (S-22). |
 | **Movimiento de inventario** | Registro de una entrada o salida de existencias con cantidad, motivo, usuario y fecha. |
 | **Dar de baja (producto)** | Retirar un producto del catálogo activo sin borrar su historial. Solo el administrador; es reversible (P-12). |
@@ -235,9 +237,9 @@ Cada usuario tiene **un único rol** (P-25).
 
 ### PR-09 Gestión de almacén — §2-Almacén, P-12, P-14, P-20, M-08
 1. El cajero consulta la disponibilidad de productos.
-2. Registra productos nuevos (nombre, precio inicial, existencias iniciales, marca de exento).
+2. Registra productos nuevos (nombre, costo de compra opcional, precio de venta inicial, existencias iniciales, marca de exento).
 3. Registra movimientos de existencias: entradas o salidas, indicando la cantidad y el motivo.
-4. El administrador modifica precios y exenciones, y da de baja o reactiva productos.
+4. El administrador modifica precios y exenciones, y da de baja o reactiva productos. El costo de compra lo modifican el cajero y el administrador; si un cajero cambia uno ya registrado, el administrador recibe un aviso (V18).
 5. El sistema muestra un indicador y una lista de los productos con existencias negativas, para que el cajero registre la entrada que falta (M-18).
 
 ### PR-10 Gestión de usuarios — §3, P-21, P-25
@@ -299,10 +301,15 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | ID | Descripción | Actor | Prioridad | Fuente |
 |---|---|---|---|---|
 | RF-20 | El cajero debe poder consultar la disponibilidad (existencias) de los productos. | Cajero | Alta | §2-Almacén |
-| RF-21 | El cajero debe poder registrar un producto nuevo con nombre, precio inicial (sin impuestos) y existencias iniciales. | Cajero | Alta | §2-Almacén |
+| RF-21 | El cajero debe poder registrar un producto nuevo con nombre, precio de venta inicial (sin impuestos), costo de compra inicial opcional y existencias iniciales. | Cajero | Alta | §2-Almacén, V18 |
 | RF-22 | Al registrar un producto, el cajero o el administrador debe poder marcarlo como exento de ITBIS. | Cajero, Administrador | Alta | §2-Facturación |
 | RF-23 | El cajero debe poder registrar movimientos de entrada y de salida de existencias de un producto registrado. | Cajero | Alta | §2-Almacén, P-20, M-08 |
 | RF-24 | Solo el administrador debe poder modificar el precio de un producto después de su registro inicial. | Administrador | Alta | §2-Almacén |
+| RF-183 | El sistema debe permitir registrar un costo de compra opcional por producto, separado del precio de venta que aparece en la factura; si no se indica, el producto queda «Sin costo». | Cajero, Administrador | Alta | V18 |
+| RF-184 | El cajero y el administrador deben poder modificar el costo de compra de un producto en cualquier momento. | Cajero, Administrador | Alta | V18 |
+| RF-185 | El administrador debe ver, por producto, la ganancia por unidad (precio de venta menos costo) en RD$ y en porcentaje del precio de venta. | Administrador | Media | V18 |
+| RF-186 | Cuando un cajero modifica un costo de compra ya registrado, el sistema debe avisar al administrador indicando quién lo hizo, el producto, el valor anterior y el nuevo, y marcar el aviso como visto cuando el administrador lo revise. | Sistema | Alta | V18 |
+| RF-187 | El sistema debe advertir, sin impedirlo, cuando el precio de venta de un producto sea menor que su costo de compra. | Sistema | Media | V18 |
 | RF-25 | Solo el administrador debe poder dar de baja un producto, conservando su historial. | Administrador | Media | §2-Almacén, P-12 |
 | RF-26 | El sistema debe permitir que un producto activo tenga cero existencias. | Sistema | Alta | §2-Almacén |
 | RF-27 | Solo el administrador debe poder modificar la marca de exento de ITBIS de un producto. | Administrador | Alta | P-14 |
@@ -442,7 +449,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 ### 5.10 Auditoría
 | ID | Descripción | Actor | Prioridad | Fuente |
 |---|---|---|---|---|
-| RF-131 | El sistema debe registrar en una bitácora cada cambio a tarifas, valores de pago, precios, exenciones de ITBIS, tipos de lavado y de vehículo, datos del negocio, usuarios y configuración de visibilidad, con usuario, fecha y hora, valor anterior y valor nuevo. | Sistema | Media | M-07 |
+| RF-131 | El sistema debe registrar en una bitácora cada cambio a tarifas, valores de pago, precios, costos de compra (V18), exenciones de ITBIS, tipos de lavado y de vehículo, datos del negocio, usuarios y configuración de visibilidad, con usuario, fecha y hora, valor anterior y valor nuevo. | Sistema | Media | M-07 |
 | RF-132 | La bitácora debe registrar también movimientos de inventario, cancelaciones, aperturas, cierres (envío, corrección, aprobación, rechazo), pagos y reversiones. | Sistema | Media | M-07 |
 | RF-133 | Solo el administrador debe poder consultar la bitácora. | Administrador | Media | M-07 (S-39) |
 
@@ -538,7 +545,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-02 | Cualquier tipo de vehículo puede recibir cualquier tipo de lavado. | §2-Config |
 | RN-03 | Las tarifas son precios fijos, no incluyen impuestos y no admiten descuentos ni excepciones. | §2-Config, P-24 |
 | RN-04 | El precio de una lavada es la tarifa de su combinación. | §2-Facturación |
-| RN-05 | **Regla general de catálogos:** tarifas, valores de pago y productos los registra inicialmente el cajero o el administrador; modificar precios, tarifas, valores de pago y exenciones de ITBIS, crear o modificar tipos de lavado y de vehículo, y dar de baja o reactivar productos es exclusivo del administrador. Las existencias las mueve el cajero mediante movimientos. | §2, §3, P-12, P-14, P-15, M-16 |
+| RN-05 | **Regla general de catálogos:** tarifas, valores de pago y productos los registra inicialmente el cajero o el administrador; modificar precios, tarifas, valores de pago y exenciones de ITBIS, crear o modificar tipos de lavado y de vehículo, y dar de baja o reactivar productos es exclusivo del administrador. Las existencias las mueve el cajero mediante movimientos. El costo de compra es la excepción: también lo modifica el cajero (RN-55, V18). | §2, §3, P-12, P-14, P-15, M-16 |
 | RN-06 | Un cambio de tarifa o de precio solo afecta facturas nuevas; un cambio de valor de pago solo afecta lavadas nuevas. Los valores ya facturados no cambian. | §2-Config, §2-Almacén, P-03 |
 | RN-07 | El tipo de lavado por defecto es **Sencillo**. | §2-Facturación |
 | RN-08 | Cada lavada requiere exactamente un lavador activo. | §2-Facturación |
@@ -587,6 +594,8 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-51 | El dashboard y el módulo de reportes son exclusivos del administrador. Los demás roles conservan solo las consultas que ya tienen (RF-07, RF-130, RN-39). | RN-41, V13 |
 | RN-52 | El lavador factura solo lavadas, sobre la apertura de caja que hizo el cajero o el administrador, y el dinero va a esa caja común. No abre ni cierra la caja, no cancela ni solicita cancelar facturas, y no ve las facturas de otros. | V16 |
 | RN-53 | Cada apertura de caja es un turno. Los turnos van uno detrás de otro: entre el envío de un cierre y la apertura siguiente nadie puede facturar. Los abren y los cierran el cajero o el administrador. | V17 |
+| RN-54 | El costo de compra es un dato interno, sin ITBIS: se congela en cada línea de factura al generarla (igual que el precio y el ITBIS), nunca se muestra en la factura, y si no se conoce al facturar queda vacío, no en cero. | V18 |
+| RN-55 | Modificar el costo de compra es de cajero y administrador (a diferencia del precio de venta, exclusivo del administrador, RN-05). Si lo hace un cajero sobre un costo ya registrado, genera un aviso; completar un costo que faltaba o el cambio hecho por el administrador no avisa. | V18 |
 
 ---
 
@@ -669,14 +678,15 @@ erDiagram
 | **TipoVehiculo** | id, nombre, estado | — |
 | **Tarifa** | tipo de lavado, tipo de vehículo, precio base | Única por combinación. |
 | **ValorPagoLavador** | tipo de lavado, tipo de vehículo, monto | Única por combinación; igual para todos los lavadores. |
-| **Producto** | id, nombre, precio base, existencias (pueden ser negativas), exento ITBIS, estado (activo/de baja) | — |
+| **Producto** | id, nombre, costo de compra (opcional, V18), precio base (precio de venta), existencias (pueden ser negativas), exento ITBIS, estado (activo/de baja) | — |
 | **MovimientoInventario** | id, producto, tipo (entrada/salida), cantidad, motivo, usuario, fecha y hora, factura (si es automático) | Motivo obligatorio en salidas manuales. |
 | **DatosNegocio** | logo, dirección, RNC | Registro único; lo mantiene el administrador. |
 | **Configuracion** | lavadores ven montos (sí/no), minutos de expiración de sesión del administrador (30), minutos de expiración de sesión del lavador (15), intentos fallidos máximos (10), minutos de bloqueo (60) | Global (P-10, P-27, P-36). |
 | **AperturaCaja** | id, fecha y hora, cajero, fondo inicial, estado (abierta / cierre enviado / cerrada) | Agrupa las facturas hasta su cierre aprobado (P-33). Solo una apertura abierta a la vez. |
 | **Factura** | número (≥ 8 dígitos), fecha y hora, nombre del cliente (por defecto "Cliente general"), cajero, apertura de caja, aplica ITBIS, subtotal, total ITBIS, total, método de pago, referencia de transacción, estado (generada / cancelación solicitada / cancelada), motivo de cancelación, administrador que autorizó, cierre de caja | 0..n lavadas y 0..n líneas de producto; al menos un ítem (S-02). |
 | **Lavada** | factura, tipo de lavado, tipo de vehículo, placa (opcional), lavador, precio base, ITBIS, valor de pago congelado, estado de pago (pendiente/pagada), pago | Lavador obligatorio. |
-| **LineaProducto** | factura, producto, cantidad, precio base unitario, ITBIS | Valores congelados al facturar. |
+| **LineaProducto** | factura, producto, cantidad, precio base unitario, ITBIS, costo unitario (opcional, V18) | Valores congelados al facturar. El costo no se muestra en la factura. |
+| **AvisoCosto** (V18) | id, producto, costo anterior, costo nuevo, usuario que lo cambió, fecha y hora, visto por, visto el | Se crea cuando un cajero cambia un costo ya registrado. No se borra; solo se marca como visto. |
 | **Solicitud** | id, tipo (cancelación/cierre), factura o cierre, solicitante, fecha, estado (pendiente/aprobada/rechazada), administrador que resolvió, fecha de resolución, motivo, casilla "descontar del pago siguiente" | Bandeja del administrador. |
 | **CierreCaja** | id, fecha y hora, cajero, apertura, fondo inicial, total general, total efectivo, total tarjeta, total transferencia, efectivo esperado, conteo físico, diferencia, comentario de la diferencia, estado (pendiente/aprobado/rechazado), administrador que resolvió | Una apertura puede tener varios cierres rechazados y como máximo uno aprobado. Un día puede tener varios cierres aprobados, uno por turno (V17). |
 | **PagoLavador** | id, lavador, fecha, fecha inicio, fecha fin, monto bruto, descuentos aplicados, reintegros aplicados, monto neto | Incluye 1..n lavadas (M-02); las facturas se obtienen de las lavadas. |
@@ -738,7 +748,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-43 | Se revierte el pago posterior que había restado ese descuento, después de haber revertido el pago original. | El descuento no vuelve a pendientes (su pago de origen ya no existe); si el reintegro sigue pendiente se anula, y si ya se sumó se crea un descuento por el mismo monto. | RN-49 (S-51) |
 | CL-26 | Cambia la tarifa o el valor de pago mientras se arma una factura. | Se usan los valores vigentes al generar la factura (S-13). | RN-06 |
 | CL-27 | Se desactiva un lavador con lavadas pendientes o descuentos pendientes. | Deja de aparecer en el módulo de pagos y no se le pueden asignar lavadas; sus pendientes se conservan y reaparecen si se reactiva. | RF-76, RF-09 |
-| CL-28 | El cajero intenta modificar una tarifa, valor de pago, precio o exención ya registrados. | El sistema rechaza la acción. | RN-05 |
+| CL-28 | El cajero intenta modificar una tarifa, valor de pago, precio o exención ya registrados. | El sistema rechaza la acción. El costo de compra sí puede modificarlo (RN-55, V18). | RN-05 |
 | CL-29 | El cajero registra una salida de existencias sin motivo. | El sistema no la registra. | RF-105 |
 | CL-30 | Un lavador intenta ver información de otro lavador. | El sistema lo impide. | RF-93 |
 | CL-31 | Un usuario inactivo intenta iniciar sesión. | El sistema rechaza el acceso. | RF-05 |
@@ -757,6 +767,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-54 | Un lavador intenta abrir o imprimir la factura de otra persona escribiendo su dirección o buscando su número. | El sistema responde que no existe. | RF-176, RN-52 |
 | CL-55 | Un turno abierto en la noche se cierra después de medianoche. | Pertenece al día en que abrió; el siguiente es el turno 1 del día nuevo. | RF-178, RF-179 |
 | CL-56 | Alguien genera o cancela una factura en el mismo instante en que se envía el cierre. | Una operación espera a la otra: la factura queda sumada en el cierre, o se rechaza porque ya no hay caja abierta. | RF-72, RF-120 |
+| CL-57 | El precio de venta de un producto queda por debajo de su costo de compra. | El sistema avisa que cada unidad se vende con pérdida, pero permite guardar el cambio. | RF-187, RN-54 |
 
 ---
 

@@ -277,13 +277,13 @@ Productos, precios, existencias, movimientos de inventario y control de existenc
 
 ### HU-18 Registrar producto nuevo
 
-**Como** cajero, **quiero** registrar un producto con nombre, precio inicial, existencias iniciales y marca de exento de ITBIS, **para** poder venderlo en las facturas.
+**Como** cajero, **quiero** registrar un producto con nombre, precio de venta inicial, existencias iniciales y marca de exento de ITBIS, **para** poder venderlo en las facturas.
 
-**Prioridad:** Alta · **Trazabilidad:** RF-21, RF-22, RN-15
+**Prioridad:** Alta · **Trazabilidad:** RF-21, RF-22, RN-15. Desde la versión 18 también puede indicarse un costo de compra opcional (HU-91).
 
 **Criterios de aceptación:**
 
-1. El precio es en RD$ y sin impuestos.
+1. El precio de venta es en RD$ y sin impuestos.
 2. La marca de exento de ITBIS se define al registrar.
 3. Disponible para cajero y administrador.
 4. Las existencias iniciales generan un movimiento de entrada.
@@ -355,6 +355,24 @@ Productos, precios, existencias, movimientos de inventario y control de existenc
 2. Al abrirlo se ve la lista de esos productos con su existencia actual.
 3. Disponible para cajero y administrador.
 4. Al registrar la entrada que corrige la existencia, el producto sale de la lista.
+
+
+### HU-91 Separar el costo de compra del precio de venta
+
+**Como** administrador, **quiero** registrar el costo de compra de un producto aparte de su precio de venta, **para** saber cuánto gano con cada uno sin que el costo aparezca en la factura.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-21, RF-183 a RF-187, RN-15, RN-54, RN-55, CL-57 (versión 18 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Un producto puede registrarse sin costo; se muestra «Sin costo», nunca como cero.
+2. El costo debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales; en la factura solo aparece el precio de venta.
+3. El cajero o el administrador pueden cambiar el costo después del registro. Si el cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo; completar un costo que faltaba no avisa.
+4. El administrador ve el aviso en la campana del encabezado y en la bandeja de solicitudes, y lo marca como visto.
+5. El lavador no ve ni modifica el costo.
+6. El administrador ve la ganancia por unidad (RD$ y porcentaje del precio de venta); el cajero no.
+7. Si el precio de venta queda por debajo del costo, el sistema avisa que se vende con pérdida, sin impedirlo.
+8. El costo se congela en cada línea de factura al generarla, igual que el precio y el ITBIS.
 
 
 ## EP-04 Apertura de caja
@@ -797,6 +815,7 @@ Bandeja del administrador para cancelaciones y cierres, indicadores y estado de 
 1. La bandeja lista cancelaciones y cierres pendientes con fecha, solicitante y detalle.
 2. Desde la bandeja se aprueba o rechaza cada elemento.
 3. Los cierres atrasados se muestran marcados.
+4. Al final muestra los cambios de costo de compra hechos por un cajero, que no se aprueban ni se rechazan: solo se marcan como vistos (HU-91, RF-186).
 
 
 ### HU-52 Indicador de solicitudes pendientes

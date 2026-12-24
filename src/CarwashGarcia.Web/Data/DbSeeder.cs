@@ -88,17 +88,17 @@ public static class DbSeeder
 
         if (!await db.Productos.AnyAsync())
         {
-            (string Nombre, decimal Precio, int Existencias, bool Exento)[] productos =
+            (string Nombre, decimal Precio, decimal Costo, int Existencias, bool Exento)[] productos =
             [
-                ("Ambientador", 150m, 20, false),
-                ("Cera líquida", 350m, 10, false),
-                ("Shampoo para autos", 250m, 12, false),
-                ("Toalla de microfibra", 200m, 15, false),
-                ("Agua 500 ml", 35m, 48, true),
+                ("Ambientador", 150m, 90m, 20, false),
+                ("Cera líquida", 350m, 220m, 10, false),
+                ("Shampoo para autos", 250m, 160m, 12, false),
+                ("Toalla de microfibra", 200m, 120m, 15, false),
+                ("Agua 500 ml", 35m, 18m, 48, true),
             ];
             foreach (var p in productos)
             {
-                var producto = new Producto { Nombre = p.Nombre, Precio = p.Precio, Existencias = p.Existencias, ExentoItbis = p.Exento };
+                var producto = new Producto { Nombre = p.Nombre, Precio = p.Precio, Costo = p.Costo, Existencias = p.Existencias, ExentoItbis = p.Exento };
                 db.Productos.Add(producto);
                 await db.SaveChangesAsync(); // para tener el Id del movimiento
                 db.Movimientos.Add(new MovimientoInventario
