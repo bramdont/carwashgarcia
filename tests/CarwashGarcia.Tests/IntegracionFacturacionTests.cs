@@ -474,6 +474,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
             var n = db.DatosNegocio.First();
             n.Direccion = "Av. Central 5, Santo Domingo";
             n.Rnc = "131123456";
+            n.Telefono = "809-555-0196";
             db.SaveChanges();
         });
         var cajero = await Sesion(Rol.Cajero);
@@ -487,6 +488,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
             Assert.Contains(medida, html);                                   // tamaño de página de impresión
             Assert.Contains("Av. Central 5, Santo Domingo", html);            // criterio 1: dirección y RNC
             Assert.Contains("RNC: 131123456", html);
+            Assert.Contains("Tel.: 809-555-0196", html);                      // HU-96
             Assert.Contains(f.NumeroFormato, html);
             Assert.Contains("Ana Pérez", html);
             Assert.Contains(f.CajeroNombre, html);

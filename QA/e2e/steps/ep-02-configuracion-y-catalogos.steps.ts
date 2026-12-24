@@ -263,3 +263,9 @@ Then(/^la impresión muestra el logo, la dirección "([^"]+)" y "([^"]+)"$/, asy
   const t = (await page.locator('.hoja').innerText()).replace(/\s+/g, ' ');
   expect(t).toContain(direccion); expect(t).toContain(rnc);
 });
+
+// ---------- HU-96 · teléfono del negocio en la factura ----------
+Then(/^el encabezado de la factura (no )?dice "([^"]+)"$/, async ({ page }, no: string | undefined, t: string) => {
+  const encabezado = page.locator('.hoja .centro').first();
+  if (no) await expect(encabezado).not.toContainText(t); else await expect(encabezado).toContainText(t);
+});

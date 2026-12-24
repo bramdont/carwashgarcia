@@ -73,6 +73,7 @@
             @if (Negocio.Logo is { Length: > 0 }) { <img class="logo" src="/negocio/logo" alt="Logo" /> }
             <h1>Carwash García</h1>
             @if (!string.IsNullOrWhiteSpace(Negocio.Direccion)) { <div>@Negocio.Direccion</div> }
+            @if (!string.IsNullOrWhiteSpace(Negocio.Telefono)) { <div>Tel.: @Negocio.Telefono</div> }
             @if (!string.IsNullOrWhiteSpace(Negocio.Rnc)) { <div>RNC: @Negocio.Rnc</div> }
         </div>
         <div class="linea"></div>

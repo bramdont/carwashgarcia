@@ -329,8 +329,8 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         rol is Rol.Administrador or Rol.Cajero ? q : q.Where(f => f.CajeroUsuario == actor);
 
     /// <summary>Lo mismo que <see cref="ListarAsync"/>, pero solo con las facturas que puede ver quien consulta. Es la que usan las páginas.</summary>
-    public Task<List<FacturaResumen>> ListarVisiblesAsync(string actor, Rol rol, int? numero = null, DateOnly? desde = null, DateOnly? hasta = null) =>
-        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta);
+    public Task<List<FacturaResumen>> ListarVisiblesAsync(string actor, Rol rol, int? numero = null, DateOnly? desde = null, DateOnly? hasta = null, MetodoPago? metodo = null) =>
+        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta, metodo);
 
     /// <summary>La factura, o null si no existe o si quien consulta no puede verla (CL-54). Es la que usan las páginas.</summary>
     public Task<Factura?> ObtenerVisibleAsync(int id, string actor, Rol rol) =>
@@ -338,13 +338,14 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
 
     /// <summary>Facturas de la más reciente a la más antigua, con búsqueda por número y por rango de fechas (en hora local).</summary>
     public Task<List<FacturaResumen>> ListarAsync(int? numero = null, DateOnly? desde = null, DateOnly? hasta = null) =>
-        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta);
+        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta, null);
 
-    private static async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta)
+    private static async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta, MetodoPago? metodo)
     {
         if (numero is { } n) q = q.Where(f => f.Numero == n);
         if (desde is { } d) { var u = ALocalUtc(d); q = q.Where(f => f.FechaUtc >= u); }
         if (hasta is { } h) { var u = ALocalUtc(h.AddDays(1)); q = q.Where(f => f.FechaUtc < u); }
+        if (metodo is { } m) q = q.Where(f => f.MetodoPago == m);
         var filas = await q.OrderByDescending(f => f.Numero).Take(MaxFacturasListadas + 1)
             .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
         return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado)).ToList();

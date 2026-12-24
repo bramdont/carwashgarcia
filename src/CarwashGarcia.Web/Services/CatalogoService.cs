@@ -208,7 +208,9 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         return n.Logo is { Length: > 0 } && n.LogoContentType is not null ? (n.Logo, n.LogoContentType) : null;
     }
 
-    public async Task<Resultado> GuardarNegocioAsync(string? direccion, string? rnc, byte[]? logo, string actor, Rol rol)
+    public const string MensajeTelefono = "El teléfono debe tener 10 dígitos, por ejemplo 809-555-0100.";
+
+    public async Task<Resultado> GuardarNegocioAsync(string? direccion, string? rnc, byte[]? logo, string actor, Rol rol, string? telefono = null)
     {
         var r = new Resultado();
         if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
@@ -218,6 +220,10 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         var rncLimpio = new string((rnc ?? "").Where(char.IsDigit).ToArray());
         if (!string.IsNullOrWhiteSpace(rnc) && (rncLimpio.Length is not (9 or 11) || rnc.Any(ch => !char.IsDigit(ch) && ch is not ('-' or ' '))))
             r.Error("Rnc", "El RNC debe tener 9 dígitos (o 11 si es cédula); puede llevar guiones.");
+        var tel = new string((telefono ?? "").Where(char.IsAsciiDigit).ToArray());
+        if (tel.Length == 11 && tel[0] == '1') tel = tel[1..]; // código de país
+        if (!string.IsNullOrWhiteSpace(telefono) && (tel.Length != 10 || telefono.Any(ch => !char.IsAsciiDigit(ch) && !"-+(). ".Contains(ch))))
+            r.Error("Telefono", MensajeTelefono);
         string? tipoLogo = null;
         if (logo is { Length: > 0 })
         {
@@ -229,12 +235,13 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         var negocio = await db.DatosNegocio.FirstOrDefaultAsync();
         if (negocio is null) db.DatosNegocio.Add(negocio = new DatosNegocio());
 
-        var anterior = SnapshotNegocio(negocio.Direccion, negocio.Rnc, negocio.Logo is not null);
+        var anterior = SnapshotNegocio(negocio.Direccion, negocio.Rnc, negocio.Telefono, negocio.Logo is not null);
         negocio.Direccion = dir;
+        negocio.Telefono = tel.Length == 0 ? null : $"{tel[..3]}-{tel[3..6]}-{tel[6..]}";
         negocio.Rnc = rncLimpio.Length == 0 ? null : rncLimpio;
         var logoCambia = tipoLogo is not null;
         if (logoCambia) { negocio.Logo = logo; negocio.LogoContentType = tipoLogo; }
-        var nuevo = SnapshotNegocio(negocio.Direccion, negocio.Rnc, negocio.Logo is not null);
+        var nuevo = SnapshotNegocio(negocio.Direccion, negocio.Rnc, negocio.Telefono, negocio.Logo is not null);
         if (anterior == nuevo && !logoCambia) return r;
 
         db.AuditLogs.Add(Bitacora(actor, "Negocio.Editar", DatosNegocio.IdUnico.ToString(), anterior, nuevo + (logoCambia ? " (logo actualizado)" : "")));
@@ -275,7 +282,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
 
     private static string SnapshotLavado(TipoLavado t) => JsonSerializer.Serialize(new { nombre = t.Nombre, exentoItbis = t.ExentoItbis });
     private static string SnapshotVehiculo(TipoVehiculo t) => JsonSerializer.Serialize(new { nombre = t.Nombre });
-    private static string SnapshotNegocio(string? dir, string? rnc, bool logo) => JsonSerializer.Serialize(new { direccion = dir, rnc, logo });
+    private static string SnapshotNegocio(string? dir, string? rnc, string? telefono, bool logo) => JsonSerializer.Serialize(new { direccion = dir, rnc, telefono, logo });
     private static string SnapshotCombinacion(string lavado, string vehiculo, CampoDinero campo, decimal v) =>
         JsonSerializer.Serialize(new Dictionary<string, object> { ["lavado"] = lavado, ["vehiculo"] = vehiculo, [campo == CampoDinero.Tarifa ? "tarifa" : "valorPago"] = Dinero.DosDecimales(v) });
 

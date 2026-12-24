@@ -294,6 +294,30 @@ public class CatalogoServiceTests : IDisposable
         Assert.Equal(2, (await Bitacora("Negocio.Editar")).Count);
     }
 
+    [Theory] // HU-96
+    [InlineData("8095550196", "809-555-0196")]
+    [InlineData(" (809) 555 0196 ", "809-555-0196")]
+    [InlineData("+1 849-555-0196", "849-555-0196")]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public async Task El_telefono_del_negocio_se_guarda_con_formato_y_queda_en_bitacora(string? escrito, string? guardado)
+    {
+        await C.GuardarNegocioAsync("Calle 1", null, null, "admin", Rol.Administrador, "829-555-0100");
+        Assert.True((await C.GuardarNegocioAsync("Calle 1", null, null, "admin", Rol.Administrador, escrito)).Ok);
+        Assert.Equal(guardado, (await C.ObtenerNegocioAsync()).Telefono);
+        var log = (await Bitacora("Negocio.Editar"))[^1];
+        Assert.Contains("829-555-0100", log.ValorAnterior);
+        if (guardado is not null) Assert.Contains(guardado, log.ValorNuevo);
+    }
+
+    [Theory] // HU-96
+    [InlineData("809555019")]
+    [InlineData("80955501967")]
+    [InlineData("809-555-01AB")]
+    [InlineData("809-555-0196 ext. 2")]
+    public async Task Un_telefono_que_no_tiene_10_digitos_se_rechaza(string telefono) =>
+        Assert.Equal(CatalogoService.MensajeTelefono, (await C.GuardarNegocioAsync("Calle", null, null, "admin", Rol.Administrador, telefono)).Errores["Telefono"]);
+
     [Fact]
     public async Task Solo_el_administrador_modifica_los_datos_del_negocio()
     {
