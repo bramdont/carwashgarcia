@@ -998,7 +998,13 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("ExentoItbis")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MontoAlFacturar")
                         .HasColumnType("bit");
 
                     b.Property<string>("Nombre")

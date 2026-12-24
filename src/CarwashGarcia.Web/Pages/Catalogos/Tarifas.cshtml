@@ -36,7 +36,7 @@
 @if (EsAdmin)
 {
     <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
-        Para cambiar los nombres, vaya a <a asp-page="Tipos" asp-route-tipo="lavado" class="text-primary underline">Tipos de lavado</a> o a <a asp-page="Tipos" asp-route-tipo="vehiculo" class="text-primary underline">Tipos de vehículo</a>.
+        Para cambiar los nombres o eliminar un tipo de lavado, vaya a <a asp-page="Tipos" asp-route-tipo="lavado" class="text-primary underline">Tipos de lavado</a> o a <a asp-page="Tipos" asp-route-tipo="vehiculo" class="text-primary underline">Tipos de vehículo</a>.
     </p>
 }
 
@@ -66,8 +66,14 @@
                 <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
                     <td class="px-space-md font-body-md text-body-md font-medium">@f.Lavado</td>
                     <td class="px-space-md font-body-md text-body-md">@f.Vehiculo</td>
-                    <td class="px-space-md"><partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.Tarifa), f, f.Tarifa, EsAdmin, Incompletas)" /></td>
-                    <td class="px-space-md"><partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.ValorPago), f, f.ValorPago, EsAdmin, Incompletas)" /></td>
+                    <td class="px-space-md">
+                        @if (f.MontoAlFacturar) { <span class="font-body-md text-body-md text-on-surface-variant">Se escribe al facturar</span> }
+                        else { <partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.Tarifa), f, f.Tarifa, EsAdmin, Incompletas)" /> }
+                    </td>
+                    <td class="px-space-md">
+                        @if (f.MontoAlFacturar) { <span class="font-body-md text-body-md text-on-surface-variant">Se escribe al facturar</span> }
+                        else { <partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.ValorPago), f, f.ValorPago, EsAdmin, Incompletas)" /> }
+                    </td>
                     <td class="px-space-md">
                         @if (f.Completa)
                         {
