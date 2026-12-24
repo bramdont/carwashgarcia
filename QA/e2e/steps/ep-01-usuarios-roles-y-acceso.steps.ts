@@ -183,3 +183,47 @@ Given(/^el nombre de la cuenta "([^"]+)" es "([^"]+)"$/, async ({ admin }, usuar
   const campo = admin.getByLabel('Nombre completo');
   if ((await campo.inputValue()) !== nombre) { await campo.fill(nombre); await admin.getByRole('button', { name: 'Guardar cambios' }).click(); await admin.waitForLoadState(); }
 });
+
+// ---------- HU-93: tablas en pantallas pequeñas ----------
+const marcoTabla = (p: Page) => p.locator('.cg-tabla').first();
+/** Textos y controles de las tablas que se salen de su marco, y desplazamiento horizontal de las tablas y de la página. */
+const desbordes = (p: Page) => p.evaluate(() => {
+  const r: string[] = [], ancho = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > ancho) r.push(`la página se desplaza ${document.documentElement.scrollWidth - ancho} px`);
+  document.querySelectorAll<HTMLElement>('.cg-tabla').forEach(m => {
+    const marco = m.getBoundingClientRect();
+    if (m.scrollWidth > m.clientWidth + 1) r.push(`una tabla se desplaza ${m.scrollWidth - m.clientWidth} px`);
+    m.querySelectorAll('td, td a, td button, td input, td select').forEach(e => {
+      if (!(e as HTMLElement).offsetWidth) return;
+      const rango = document.createRange(); rango.selectNodeContents(e);
+      if ([e.getBoundingClientRect(), ...rango.getClientRects()].some(c => c.right > marco.right + 1 || c.left < marco.left - 1)) r.push(`fuera de la tabla: ${e.textContent!.trim().slice(0, 40)}`);
+    });
+  });
+  return r;
+});
+When(/^abro la tabla de "([^"]+)"$/, async ({ page }, ruta: string) => { await page.goto(ruta); await expect(marcoTabla(page)).toBeVisible(); });
+When(/^el área visible cambia a (\d+) × (\d+) píxeles$/, async ({ page }, w: string, h: string) => page.setViewportSize({ width: +w, height: +h }));
+Then(/^cada fila de la tabla se ve como una tarjeta con los datos "([^"]+)"$/, async ({ page }, datos: string) => {
+  await expect(marcoTabla(page)).toHaveClass(/cg-tarjetas/);
+  const filas = await marcoTabla(page).locator('tbody tr').evaluateAll(fs => fs.map(f => [...f.querySelectorAll('td[data-columna]')].filter(c => (c as HTMLElement).offsetWidth)
+    .map(c => getComputedStyle(c, '::before').content.replace(/^"|"$/g, ''))));
+  expect(filas.length).toBeGreaterThan(0);
+  for (const f of filas) expect(f).toEqual(datos.split(', '));
+});
+Then(/^la tabla se ve con sus columnas "([^"]+)"$/, async ({ page }, columnas: string) => {
+  await expect(marcoTabla(page)).not.toHaveClass(/cg-tarjetas/);
+  await expect(marcoTabla(page).locator('thead th')).toHaveText(columnas.split(', '));
+  const alto = await marcoTabla(page).locator('thead').evaluate(e => e.getBoundingClientRect().height);
+  expect(alto).toBeGreaterThan(20);
+});
+Then(/^ningún dato ni botón de la tabla queda fuera de la pantalla$/, async ({ page }) => expect(await desbordes(page)).toEqual([]));
+Then(/^la página no se desplaza hacia los lados$/, async ({ page }) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0));
+Then(/^ninguna de estas pantallas se desplaza hacia los lados ni corta sus tablas:$/, async ({ page }, tabla) => {
+  for (const [ruta] of tabla.raw() as string[][]) {
+    await page.goto(ruta);
+    await expect.poll(() => desbordes(page), { message: ruta }).toEqual([]);
+  }
+});
+When(/^pulso "([^"]+)" en la primera tarjeta$/, async ({ page }, b: string) => marcoTabla(page).locator('tbody tr').first().getByRole('link', { name: b }).click());
+Then(/^se abre la pantalla "([^"]+)"$/, async ({ page }, ruta: string) => expect.poll(() => new URL(page.url()).pathname).toBe(ruta));

@@ -13,7 +13,7 @@ Feature: HU-35 Reimprimir una factura
   Scenario Outline: CP-HU35-01 Cajero y administrador reimprimen desde la lista de facturas
     Given existe el usuario "<usuario>" de nombre "Reimp HU35" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    When abro "Facturas" desde el menú
+    When abro "Lista de facturas" desde el menú
     And pulso "Imprimir" en la fila de "F-RE"
     Then se abre en una pestaña nueva la impresión de la factura "F-RE"
 
@@ -36,5 +36,5 @@ Feature: HU-35 Reimprimir una factura
     When genero una factura y pulso "Imprimir"
     Then la impresión falla en la impresora
     And la factura figura como "Generada" en la lista de facturas
-    When enciendo la impresora y reimprimo la factura desde "Facturas"
+    When enciendo la impresora y reimprimo la factura desde "Lista de facturas"
     Then la factura se imprime completa y sin marca de copia

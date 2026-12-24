@@ -67,7 +67,7 @@
         <p class="mt-0.5 font-body-md text-body-md text-on-surface-variant">Hola, @nombre · Resumen del negocio · <span data-rango class="font-data-tabular">@rango</span></p>
     </div>
     <div class="flex flex-wrap items-center gap-space-sm">
-        <nav class="flex rounded-md border border-outline-variant bg-surface-container-low p-[3px]" aria-label="Periodo del dashboard">
+        <nav class="flex flex-wrap rounded-md border border-outline-variant bg-surface-container-low p-[3px]" aria-label="Periodo del dashboard">
             @foreach (var p in DashboardService.Periodos)
             {
                 var activo = p.Clave == d.Opcion.Clave;
@@ -294,7 +294,7 @@
         @if (g is null) { Pendiente(); }
         else
         {
-            <div class="cg-dash-cuerpo cg-cierres">
+            <div class="cg-dash-cuerpo cg-cierres cg-tabla">
                 <table class="cg-cierres-tabla">
                     <thead>
                         <tr>
@@ -311,7 +311,7 @@
                             var fecha = c.AperturaUtc.ToLocalTime();
                             var (clase, icono, texto) = EstadoCierreDash(c.Estado);
                             <tr data-cierre="@c.CierreId" data-estado="@c.Estado">
-                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span> <span class="cg-turno" title="Turno @c.Turno.Numero del día" data-turno="@c.Turno.Numero">T@(c.Turno.Numero)</span></td>
+                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span> <span class="cg-turno" title="Turno @c.Turno.Numero del día" data-turno="@c.Turno.Numero">T@(c.Turno.Numero)</span><span class="cg-corto cg-cajero-corto">@c.Cajero</span></td>
                                 <td class="cg-col-cajero">@c.Cajero</td>
                                 <td class="r num">@M(c.TotalGeneral)</td>
                                 <td class="r num" data-diferencia>

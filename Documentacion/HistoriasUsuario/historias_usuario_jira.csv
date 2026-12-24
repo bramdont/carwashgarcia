@@ -768,3 +768,13 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-21, RF-183 a RF-187, RN-15, RN-54, RN-55, CL-57 (versión 18 de los requerimientos)","High","almacen","19"
+"106","Story","HU-93 Ver las tablas completas en el celular","*Como* usuario del sistema, *quiero* ver todos los datos de las tablas en el celular sin desplazarme hacia los lados, *para* consultar y trabajar desde cualquier pantalla.
+
+h3. Criterios de aceptación
+# En una pantalla donde la tabla no cabe, cada fila se ve como una tarjeta con el nombre de cada dato encima de su valor; no hay que desplazarse hacia los lados.
+# La tarjeta muestra todos los datos y botones de la fila, y los botones funcionan igual que en la tabla.
+# Aplica a todas las tablas del portal, desde 320 px de ancho, incluida la de últimos cierres del dashboard.
+# Si la tabla cabe, se ve como tabla; al girar el celular o cambiar el ancho se acomoda sin recargar la página.
+
+h3. Trazabilidad
+RNF-34, CL-60 (versión 20 de los requerimientos)","High","usuarios","1"

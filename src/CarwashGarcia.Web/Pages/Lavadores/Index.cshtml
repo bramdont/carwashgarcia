@@ -82,7 +82,7 @@
     <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant">
         @filas.Count lavada(s): @filas.Count(f => f.Estado == EstadoLavada.Pagada) pagada(s), @filas.Count(f => f.Estado == EstadoLavada.Pendiente) pendiente(s), @filas.Count(f => f.Estado == EstadoLavada.Cancelada) cancelada(s).
     </p>
-    <div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
         <table class="w-full min-w-[900px] text-left" data-lavadas>
             <thead class="bg-surface-container text-on-surface-variant">
                 <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
@@ -108,7 +108,7 @@
                                 default: <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Cancelada</span> break;
                             }
                         </td>
-                        <td class="px-space-md py-space-sm font-body-md text-body-md">@(l.MotivoCancelacion ?? "")</td>
+                        <td class="cg-ancha px-space-md py-space-sm font-body-md text-body-md">@(l.MotivoCancelacion ?? "")</td>
                     </tr>
                 }
                 @if (filas.Count == 0)
