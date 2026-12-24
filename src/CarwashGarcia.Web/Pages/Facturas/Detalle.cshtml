@@ -184,6 +184,11 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
         <div class="flex justify-between"><dt>Subtotal</dt><dd>@Dinero.Formato(Factura.Subtotal)</dd></div>
         <div class="flex justify-between"><dt>ITBIS @(Factura.AplicaItbis ? "(18 %)" : "(no aplicado)")</dt><dd>@Dinero.Formato(Factura.Itbis)</dd></div>
         <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd>@Dinero.Formato(Factura.Total)</dd></div>
+        @if (Factura.MontoRecibido is { } recibido)
+        {
+            <div class="flex justify-between"><dt>Recibido</dt><dd>@Dinero.Formato(recibido)</dd></div>
+            <div class="flex justify-between"><dt>Devuelta</dt><dd>@Dinero.Formato(Factura.Devuelta!.Value)</dd></div>
+        }
     </dl>
 </div>
 <p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">Esta factura es inmutable: sus precios, ITBIS y valores de pago quedaron congelados al generarla. No es un comprobante fiscal.</p>
