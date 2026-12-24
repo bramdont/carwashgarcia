@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 20** (2026-12-24).
+> **Versión 21** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -11,6 +11,7 @@
 > 7. Ampliación de la versión 18: costo de compra separado del precio de venta en el almacén (se cita como **V18**), pedida por el cliente el 2026-12-24.
 > 8. Ampliación de la versión 19: gráfica de margen de ganancia en el dashboard (se cita como **V19**), pedida por el cliente el 2026-12-24.
 > 9. Ampliación de la versión 20: tablas legibles en el celular y opción «Lista de facturas» (se cita como **V20**), pedida por el cliente el 2026-12-24.
+> 10. Ampliación de la versión 21: impresión directa de la factura en la impresora Bluetooth (se cita como **V21**), pedida el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -43,6 +44,7 @@
 | 18 | 2026-12-24 | **Costo de compra separado del precio de venta** (HU-91, pedido por el cliente): cada producto del almacén tiene ahora un costo de compra, además del precio de venta que aparece en la factura. El costo es opcional: si falta, el producto se muestra «Sin costo», no en cero. Lo registran y modifican el cajero y el administrador; si un cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo (el mismo cambio hecho por el administrador, o completar un costo que faltaba, no avisa). Vender por debajo del costo avisa, pero no se impide. Cada línea de factura guarda el costo del momento, sin mostrarlo ahí. Es la base para la futura gráfica de margen de ganancia. Nuevos RF-183 a RF-187, RN-54, RN-55 y CL-57; se ajustan RF-21, RF-24 y el glosario de Producto. |
 | 19 | 2026-12-24 | **Gráfica de margen de ganancia en el dashboard** (HU-92, pedida por el cliente): el nuevo elemento DSH-11 muestra la ganancia bruta del periodo en RD$, el margen en % y barras por día. Resta al precio de las lavadas el pago al lavador, y al de los productos su costo de compra, todo sin ITBIS. Lo vendido sin costo conocido va aparte. No descuenta gastos como luz, agua o alquiler, que el sistema no registra. Queda confirmado que el costo de compra se escribe **sin ITBIS** (RN-54). Nuevos DSH-11, RF-188 a RF-190, RN-56, CL-58 y CL-59; se ajustan RF-145 y RF-157. |
 | 20 | 2026-12-24 | **Tablas en pantallas pequeñas** (HU-93): si una tabla no cabe en su espacio, cada fila se muestra como una tarjeta con todos sus datos y botones, sin desplazamiento horizontal; en DSH-10 el nombre del cajero ya no se oculta. La opción **Facturas** del administrador y del cajero pasa a llamarse **Lista de facturas**, para no confundirla con **Facturar**; el lavador conserva **Mis facturas**. Nuevos RF-191, RNF-34 y CL-60. |
+| 21 | 2026-12-24 | **Impresión directa por Bluetooth** (HU-94): la factura en formato térmico se puede imprimir desde el portal en una impresora Bluetooth de 58 mm, sin otra aplicación, desde Chrome en Android (138 o posterior) y en computadora. La impresión normal del navegador se conserva. Nuevos: RF-192, RF-193, CL-61 y CL-62. |
 
 ---
 
@@ -358,6 +360,8 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-51 | El cajero debe poder imprimir una factura generada con logo, dirección y RNC del negocio, número, fecha y hora, cliente, quién atendió («Atendido por», V16), ítems, ITBIS, total y método de pago. | Cajero | Alta | §2-Facturación, P-22 |
 | RF-113 | La factura debe poder imprimirse en formato de impresora térmica (58 mm) y en formato carta. | Cajero | Alta | P-22 |
 | RF-114 | El cajero y el administrador deben poder reimprimir una factura generada, sin marca de copia. El lavador, solo las suyas (V16). | Cajero, Administrador, Lavador | Media | P-13, M-13 |
+| RF-192 | La factura en formato térmico debe poder imprimirse directo en una impresora Bluetooth de 58 mm desde el portal, sin otra aplicación, en los navegadores que lo permiten (Chrome en Android desde la versión 138 y en computadora). Sale el mismo contenido de la hoja en pantalla. | Cajero, Administrador, Lavador | Alta | V21 |
+| RF-193 | El portal debe recordar la impresora elegida en ese navegador y permitir elegir otra. | Sistema | Media | V21 |
 | RF-173 | El lavador debe poder generar facturas con una o varias lavadas. El sistema debe proponerlo a él como lavador de cada lavada y permitirle elegir a otro lavador activo. | Lavador | Alta | V16 |
 | RF-174 | El sistema no debe permitir que el lavador facture productos: no se los muestra y rechaza el envío que los incluya. | Lavador | Alta | V16 |
 | RF-175 | Si el lavador cobra con Tarjeta o Transferencia, el sistema debe exigir la referencia de la transacción. Para el cajero y el administrador sigue siendo opcional (RF-111). | Lavador | Alta | V16 |
@@ -782,6 +786,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-58 | En el periodo se vendieron productos cuyo costo no se conocía al facturar (por ejemplo, todo lo facturado antes de la versión 18). | DSH-11 no los suma en la ganancia ni en el margen y muestra aparte su monto sin ITBIS. Si solo hubo productos sin costo, la ganancia es RD$0.00 y no hay margen. | RF-190, RN-56 |
 | CL-59 | Se cambia el costo de compra de un producto ya vendido. | La ganancia de las facturas anteriores no cambia: usa el costo guardado en cada línea. | RN-54, RN-56 |
 | CL-60 | Se gira el celular o se cambia el ancho de la ventana con una tabla abierta. | La tabla pasa a tarjetas o vuelve a ser tabla sin recargar la página ni perder lo escrito. | RNF-34 |
+| CL-61 | La impresora Bluetooth está apagada, lejos o en uso por otra aplicación. | Se avisa qué revisar; la factura ya está guardada y se puede volver a imprimir. | RF-192, RF-114 |
+| CL-62 | El navegador no permite usar impresoras Bluetooth (iPhone, Firefox, Chrome antiguo). | No se ofrece el botón; queda la impresión normal. En Android se indica que se use Chrome actualizado. | RF-192 |
 
 ---
 

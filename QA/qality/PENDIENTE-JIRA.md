@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (5)
+## 1. Historias nuevas (6)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -14,6 +14,7 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-91 Separar el costo de compra del precio de venta | EP-03 · SCRUM-197 | Alta | 5 | versión 18 |
 | HU-92 Ver el margen de ganancia en el dashboard | EP-13 · SCRUM-699 | Alta | 5 | versión 19 |
 | HU-93 Ver las tablas completas en el celular | EP-01 · SCRUM-179 | Alta | 3 | versión 20 |
+| HU-94 Imprimir la factura directo en la impresora Bluetooth | EP-05 · SCRUM-208 | Alta | 5 | versión 21 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -29,7 +30,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (31)
+## 3. Casos nuevos (37)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -66,6 +67,12 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU93-04 | HU-93 | Al girar o cambiar el ancho la tabla se acomoda sin recargar |
 | CP-HU93-05 | HU-93 | Los botones de la tarjeta funcionan igual que en la tabla |
 | CP-HU93-06 | HU-93 | Un texto muy largo sin espacios no ensancha la tabla |
+| CP-HU94-01 | HU-94 | La primera vez se elige la impresora y después se imprime directo en ella |
+| CP-HU94-02 | HU-94 | La impresora recibe la factura completa al ancho del rollo de 58 mm |
+| CP-HU94-03 | HU-94 | Si no se puede imprimir se dice el motivo y se puede intentar de nuevo |
+| CP-HU94-04 | HU-94 | En un navegador sin esta función solo queda la impresión normal |
+| CP-HU94-05 | HU-94 | En formato carta no se ofrece la impresión por Bluetooth |
+| CP-HU94-06 | HU-94 | Impresión real por Bluetooth en la impresora del negocio |
 
 ## 4. Casos que cambiaron (31)
 
@@ -113,7 +120,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92 y HU-93, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93 y HU-94, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 466).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 472).
