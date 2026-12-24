@@ -18,7 +18,7 @@
 
     private async Task<bool> Cargar(int id)
     {
-        Factura = await Facturas.ObtenerAsync(id);
+        Factura = await Facturas.ObtenerVisibleAsync(id, User.GetUsuario(), User.GetRol());
         if (Factura is null) return false;
         Cancelacion = await Cancelaciones.ObtenerCancelacionAsync(id);
         Pendiente = await Cancelaciones.SolicitudPendienteAsync(id);
@@ -61,7 +61,7 @@
     };
 }
 
-<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Facturas</a>
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> @(User.GetRol() == Rol.Lavador ? "Mis facturas" : "Facturas")</a>
 
 <div class="mt-space-sm flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
     <div>

@@ -385,10 +385,6 @@ Then(/^el menú no muestra la opción "([^"]+)"$/, async ({ page }, o: string) =
   if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Abrir menú' }).click();
   await expect(menu.getByRole('link', { name: o })).toHaveCount(0);
 });
-Then(/^el menú solo muestra la opción "([^"]+)"$/, async ({ page }, o: string) => {
-  await mostrarMenu(page);
-  await expect(page.getByRole('dialog', { name: 'Menú principal' }).getByRole('navigation').getByRole('link')).toHaveText([new RegExp(o)]);
-});
 Then(/^la bitácora tiene un registro "([^"]+)"(.*)$/, async ({ ctx, admin }, accion: string, resto: string) => {
   ctx.datos.accionBitacora = accion;
   if (!hayBD()) {

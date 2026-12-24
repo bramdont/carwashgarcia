@@ -255,9 +255,9 @@ Then(/^la impresión muestra el logo, "([^"]+)", "([^"]+)" y "([^"]+)"$/, async 
   await expect(page.locator('.hoja img.logo')).toBeVisible(); const t = await hoja(page); for (const x of [n, d, r]) expect(t).toContain(x);
 });
 // La etiqueta depende del diseño: carta dice «Factura n.º» y el ticket térmico de 58 mm, más corto, «Factura» (SCRUM-697).
-Then(/^muestra "([^"]+)" con el número de "([^"]+)", la fecha y hora, el cliente "([^"]+)" y el cajero "([^"]+)"$/, async ({ page, ctx }, etiqueta: string, a: string, c: string, caj: string) => {
+Then(/^muestra "([^"]+)" con el número de "([^"]+)", la fecha y hora, el cliente "([^"]+)" y atendido por "([^"]+)"$/, async ({ page, ctx }, etiqueta: string, a: string, c: string, caj: string) => {
   const t = await hoja(page); expect(t).toContain(`${etiqueta} ${num8(ctx.alias.get(a)!.numero)}`); expect(t).toContain(num8(ctx.alias.get(a)!.numero)); expect(t).toMatch(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
-  expect(t).toContain(c); expect(t).toContain(ctx.cuentas.get('cajero_hu34')?.nombre ?? caj);
+  expect(t).toContain(c); expect(t).toContain(`Atendido por ${ctx.cuentas.get('cajero_hu34')?.nombre ?? caj}`);
 });
 Then(/^muestra la línea "([^"]+)" con cantidad "([^"]+)" e importe "([^"]+)"$/, async ({ page }, l: string, c: string, i: string) => {
   const t = await hoja(page); expect(t).toContain(l); expect(t).toMatch(new RegExp(`${esc(l)}.*\\b${esc(c)}\\b.*${esc(i)}`));
@@ -319,4 +319,35 @@ When(/^se ejecutan las pruebas de integración de facturación del proyecto$/, a
 Then(/^pasa "([^"]+)"$/, async ({ ctx }, prueba: string) => pasaLaPrueba(ctx.datos.salidaDotnet, prueba));
 Then(/^pasan las pruebas que comprueban que el contexto de datos rechaza modificar o borrar facturas generadas$/, async ({ ctx }) => {
   pasaLaPrueba(ctx.datos.salidaDotnet, 'Una_factura_generada_no_se_puede_modificar_ni_en_sus_importes_ni_en_sus_lineas_ni_borrar');
+});
+
+// ---------- HU-89: el lavador factura lavadas ----------
+Given(/^"([^"]+)" generó la factura "([^"]+)" con la lavada "([^"]+)" × "([^"]+)"$/, async ({ browser, baseURL, ctx }, u: string, a: string, l: string, v: string) => {
+  // Sin elegir lavador: el sistema propone a quien factura.
+  const k = credenciales(ctx, u, 'Clave-QA-2026'); const p = await sesion(browser, baseURL, k.u, k.c);
+  await p.goto('/Facturar'); await agregarLavada(p, l, v); ctx.alias.set(a, await generar(p)); await p.context().close();
+});
+When(/^genero la factura "([^"]+)"$/, async ({ page, ctx }, a: string) => { ctx.alias.set(a, await generar(page)); });
+Then(/^"Lavador" tiene seleccionado a "([^"]+)"$/, async ({ page, ctx }, lav: string) =>
+  expect(page.getByLabel('Lavador', { exact: true }).locator('option:checked')).toHaveText(nombreLavador(ctx, lav)));
+Then(/^no se ofrecen productos en Facturar$/, async ({ page }) => {
+  await expect(page.getByLabel('Producto', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Agregar producto' })).toHaveCount(0);
+});
+Then(/^la lista de facturas incluye "([^"]+)" y no incluye "([^"]+)"$/, async ({ page, ctx }, si: string, no: string) => {
+  await expect(page.getByRole('row').filter({ hasText: num8(ctx.alias.get(si)!.numero) })).toHaveCount(1);
+  await expect(page.getByRole('row').filter({ hasText: num8(ctx.alias.get(no)!.numero) })).toHaveCount(0);
+});
+Then(/^el detalle y la impresión de "([^"]+)" responden que no existen$/, async ({ page, ctx }, a: string) => {
+  for (const ruta of ['Detalle', 'Imprimir']) expect((await page.goto(`/Facturas/${ruta}/${ctx.alias.get(a)!.id}`))!.status()).toBe(404);
+});
+Then(/^no puedo cancelar la factura ni solicitar su cancelación$/, async ({ page }) =>
+  expect(page.getByRole('button', { name: /cancelar factura|solicitar cancelación/i })).toHaveCount(0));
+Then(/^la impresión dice "Atendido por" con el nombre de "([^"]+)"$/, async ({ page, ctx }, u: string) => expect(await hoja(page)).toContain(`Atendido por ${nombreLavador(ctx, u)}`));
+Then(/^"Cobrado por persona" incluye a "([^"]+)" y suma lo mismo que el total general$/, async ({ page, ctx }, u: string) => {
+  const monto = (s: string) => Math.round(parseFloat(s.replace(/[^\d.]/g, '')) * 100);
+  const filas = page.locator('table[data-por-persona] tbody tr');
+  await expect(filas.filter({ hasText: nombreLavador(ctx, u) })).toHaveCount(1);
+  const totales = await filas.locator('td:last-child').allInnerTexts();
+  expect(totales.reduce((s, t) => s + monto(t), 0)).toBe(monto(await page.locator('[data-total="general"]').innerText()));
 });

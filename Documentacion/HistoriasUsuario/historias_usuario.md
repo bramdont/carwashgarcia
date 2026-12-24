@@ -11,7 +11,7 @@
 | EP-02 Configuración y catálogos | 8 |
 | EP-03 Almacén e inventario | 7 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 11 |
+| EP-05 Facturación | 12 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 8 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **75** |
+| **Total** | **76** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -542,6 +542,23 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 1. No existe la opción de editar; cualquier intento por el servidor se rechaza (CL-08).
 2. La única transición permitida es a Cancelada (pasando por Cancelación solicitada si la pide el cajero).
+
+
+### HU-89 Facturar lavadas como lavador
+
+**Como** lavador, **quiero** facturar las lavadas que se hacen, **para** cobrarle al cliente sin esperar al cajero.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-173 a RF-177, RN-52, CL-54 (versión 16 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. El lavador tiene en su menú Facturar y Mis facturas, y genera facturas de lavadas sobre la caja que abrió el cajero o el administrador. Sale propuesto como lavador y puede elegir a otro.
+2. No se le ofrecen productos y el servidor rechaza un envío que los incluya.
+3. Con Tarjeta o Transferencia la referencia es obligatoria para él.
+4. Si la caja está cerrada, se le indica que pida al cajero o al administrador que la abra.
+5. Solo ve e imprime sus facturas; la de otra persona no existe para él (CL-54). No cancela ni solicita cancelaciones.
+6. La factura impresa dice «Atendido por» con el nombre de quien la hizo.
+7. El cierre muestra lo cobrado por persona, y la suma coincide con los totales.
 
 
 ## EP-06 Cancelación de facturas

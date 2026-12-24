@@ -12,6 +12,9 @@ public record TotalesVentas(int Facturas, decimal Efectivo, decimal Tarjeta, dec
     public decimal Total => Efectivo + Tarjeta + Transferencia;
 }
 
+/// <summary>Lo que cobró una persona (cajero, administrador o lavador) en una apertura de caja (RF-177).</summary>
+public record VentasPersona(string Usuario, string Nombre, TotalesVentas Totales);
+
 /// <summary>Ventas de un día local: lavadas (precio base + ITBIS) y productos (precio base unitario × cantidad + ITBIS).</summary>
 public record VentasDia(DateOnly Dia, decimal Lavadas, decimal Productos)
 {
@@ -47,6 +50,19 @@ public class VentasService(AppDbContext db)
     /// <summary>Totales por método de las facturas no canceladas de una apertura: los del cierre de caja (RF-68).</summary>
     public Task<TotalesVentas> TotalesDeAperturaAsync(int aperturaId) =>
         TotalesAsync(NoCanceladas(db.Facturas.AsNoTracking()).Where(f => f.AperturaId == aperturaId));
+
+    /// <summary>
+    /// Los mismos totales de <see cref="TotalesDeAperturaAsync"/> repartidos por quien hizo cada factura, en orden alfabético (RF-177).
+    /// Se agrupa por usuario; el nombre es el de su factura más reciente.
+    /// </summary>
+    public async Task<List<VentasPersona>> PorPersonaDeAperturaAsync(int aperturaId)
+    {
+        var filas = await NoCanceladas(db.Facturas.AsNoTracking()).Where(f => f.AperturaId == aperturaId).OrderBy(f => f.Id)
+            .Select(f => new { f.CajeroUsuario, f.CajeroNombre, f.MetodoPago, f.Total }).ToListAsync();
+        return filas.GroupBy(f => f.CajeroUsuario)
+            .Select(g => new VentasPersona(g.Key, g.Last().CajeroNombre, Sumar(g.Select(f => (f.MetodoPago, f.Total)).ToList())))
+            .OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p.Usuario, StringComparer.Ordinal).ToList();
+    }
 
     /// <summary>Totales por método de las facturas no canceladas del periodo: DSH-01 y DSH-08.</summary>
     public Task<TotalesVentas> TotalesDelPeriodoAsync(Periodo periodo) => TotalesAsync(DelPeriodo(periodo));
@@ -85,7 +101,12 @@ public class VentasService(AppDbContext db)
     {
         // Se suma en memoria: SQLite no suma decimales en la base.
         var filas = await facturas.Select(f => new { f.MetodoPago, f.Total }).ToListAsync();
-        decimal Suma(MetodoPago m) => Dinero.DosDecimales(filas.Where(f => f.MetodoPago == m).Sum(f => f.Total));
+        return Sumar(filas.Select(f => (f.MetodoPago, f.Total)).ToList());
+    }
+
+    private static TotalesVentas Sumar(List<(MetodoPago Metodo, decimal Total)> filas)
+    {
+        decimal Suma(MetodoPago m) => Dinero.DosDecimales(filas.Where(f => f.Metodo == m).Sum(f => f.Total));
         return new TotalesVentas(filas.Count, Suma(MetodoPago.Efectivo), Suma(MetodoPago.Tarjeta), Suma(MetodoPago.Transferencia));
     }
 }
