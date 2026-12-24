@@ -29,7 +29,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (30)
+## 3. Casos nuevos (31)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -65,6 +65,7 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU93-03 | HU-93 | En la computadora las tablas se siguen viendo como tablas |
 | CP-HU93-04 | HU-93 | Al girar o cambiar el ancho la tabla se acomoda sin recargar |
 | CP-HU93-05 | HU-93 | Los botones de la tarjeta funcionan igual que en la tabla |
+| CP-HU93-06 | HU-93 | Un texto muy largo sin espacios no ensancha la tabla |
 
 ## 4. Casos que cambiaron (31)
 
@@ -115,4 +116,4 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92 y HU-93, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 465).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 466).

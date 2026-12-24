@@ -216,6 +216,10 @@ Then(/^la tabla se ve con sus columnas "([^"]+)"$/, async ({ page }, columnas: s
   const alto = await marcoTabla(page).locator('thead').evaluate(e => e.getBoundingClientRect().height);
   expect(alto).toBeGreaterThan(20);
 });
+Then(/^la tabla se ve como (tarjetas|tabla)$/, async ({ page }, vista: string) => {
+  const marco = expect(marcoTabla(page));
+  await (vista === 'tarjetas' ? marco : marco.not).toHaveClass(/cg-tarjetas/);
+});
 Then(/^ningún dato ni botón de la tabla queda fuera de la pantalla$/, async ({ page }) => expect(await desbordes(page)).toEqual([]));
 Then(/^la página no se desplaza hacia los lados$/, async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0));
