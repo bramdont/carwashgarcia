@@ -1236,3 +1236,54 @@ Then(/^ningún enlace del dashboard lleva a una página inexistente$/, async ({ 
 // Con el módulo de reportes disponible (aún no existe): el caso ya se omitió en el paso anterior.
 When(/^pulso (?:"Ver REP-0\d" en DSH-\d\d|el botón "Ir a Reportes"|la barra de .+ en DSH-0\d|el segmento "[^"]+" de DSH-08|la fila del cierre de ayer en DSH-10)$/, async () => { test.skip(true, RAZON_REPORTES); });
 Then(/^se abre (?:el reporte REP-\d\d|el módulo de Reportes).*$/, async () => { test.skip(true, RAZON_REPORTES); });
+
+// ---------- HU-95: del dashboard a la página de cada cifra ----------
+const url = (page: Page) => new URL(page.url());
+/** Punto de la página donde está una barra, un segmento o un texto de la leyenda, según Chart.js. */
+async function puntoDe(page: Page, id: string, que: { etiqueta?: string; ayer?: boolean; leyenda?: string }) {
+  await D.alDashboard(page);
+  const canvas = D.tarjeta(page, id).locator('canvas');
+  await canvas.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); // termina la animación de entrada
+  return canvas.evaluate((c, q) => {
+    const ch = (window as any).Chart.getChart(c), r = c.getBoundingClientRect();
+    if (q.leyenda) { const i = ch.legend.legendItems.findIndex((x: any) => x.text === q.leyenda), h = ch.legend.legendHitBoxes[i]; return { x: r.left + h.left + h.width / 2, y: r.top + h.top + h.height / 2 }; }
+    const i = q.ayer ? ch.data.labels.length - 2 : ch.data.labels.findIndex((l: any) => String(l).startsWith(q.etiqueta!));
+    const e = ch.getDatasetMeta(0).data[i], p = ch.config.type === 'doughnut' ? e.tooltipPosition(true) : e.getCenterPoint(true);
+    return { x: r.left + p.x, y: r.top + p.y };
+  }, que);
+}
+When(/^pulso el título o la tarjeta "(DSH-\d\d)"$/, async ({ page }, id: string) => {
+  if (!url(page).pathname.startsWith(D.DASHBOARD)) await page.goto(D.DASHBOARD);
+  const t = D.tarjeta(page, id); const titulo = t.locator('h2 a');
+  if (await titulo.count()) await titulo.click(); else await t.click();
+});
+When(/^hago clic en la barra de ayer de (DSH-\d\d)$/, async ({ page }, id: string) => { const p = await puntoDe(page, id, { ayer: true }); await page.mouse.click(p.x, p.y); });
+When(/^hago clic en (?:el segmento|la barra de) "([^"]+)" de (DSH-\d\d)$/, async ({ page }, etiqueta: string, id: string) => { const p = await puntoDe(page, id, { etiqueta }); await page.mouse.click(p.x, p.y); });
+When(/^hago clic en la leyenda "([^"]+)" de (DSH-\d\d)$/, async ({ page }, leyenda: string, id: string) => { const p = await puntoDe(page, id, { leyenda }); await page.mouse.click(p.x, p.y); });
+When(/^toco con el dedo la barra de "([^"]+)" de (DSH-\d\d)$/, async ({ page }, etiqueta: string, id: string) => {
+  const p = await puntoDe(page, id, { etiqueta });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});
+Then(/^sigo en el dashboard y veo "([^"]+)"$/, async ({ page }, t: string) => { await expect(page.getByRole('status').filter({ hasText: t })).toBeVisible(); expect(url(page).pathname).toBe(D.DASHBOARD); });
+When(/^hago clic en el primer cierre de DSH-10$/, async ({ page, ctx }) => {
+  await D.alDashboard(page);
+  const fila = D.tarjeta(page, 'DSH-10').locator('tr[data-cierre]').first(); ctx.datos.destino = (await fila.getAttribute('data-destino'))!;
+  await fila.locator('[data-diferencia]').click();
+});
+Then(/^llego al detalle de ese cierre$/, async ({ page, ctx }) => { await page.waitForURL(u => u.pathname + u.search === ctx.datos.destino); await expect(page.getByRole('heading', { level: 1 })).toContainText(/cierre/i); });
+Then(/^llego a "([^"]+)" (sin periodo|con (?:el periodo de los últimos 7 días|el periodo propio de la página|la fecha de (?:ayer|hoy)))$/, async ({ page }, titulo: string, periodo: string) => {
+  await expect(page.getByRole('heading', { level: 1, name: titulo, exact: true })).toBeVisible();
+  if (/sin periodo|propio/.test(periodo)) return;
+  const [desde, hasta] = /7 días/.test(periodo) ? [6, 0] : /ayer/.test(periodo) ? [1, 1] : [0, 0];
+  await expect(page.getByLabel('Desde', { exact: true })).toHaveValue(isoDia(desde)); await expect(page.getByLabel('Hasta', { exact: true })).toHaveValue(isoDia(hasta));
+});
+Then(/^la lista tiene (\d+) facturas?$/, async ({ page }, n: string) => expect(page.getByRole('link', { name: 'Ver', exact: true })).toHaveCount(+n));
+Then(/^veo "(\d+ lavada\(s\)[^"]+)"$/, async ({ page }, t: string) => expect(page.getByText(t)).toBeVisible());
+Then(/^la fila de "([^"]+)" del resumen de lavadas muestra "(\d+)" lavadas? y "([^"]+)"$/, async ({ page }, n: string, cuantas: string, monto: string) => {
+  const fila = page.locator('[data-resumen] tbody tr').filter({ hasText: n }); await expect(fila.locator('td').nth(1)).toHaveText(String(cuantas)); await expect(fila).toContainText(monto);
+});
+Then(/^la fila de "([^"]+)" de lo pendiente de pago muestra "([^"]+)"$/, async ({ page }, n: string, monto: string) => expect(page.locator('[data-pendientes] tbody tr').filter({ hasText: n })).toContainText(monto));
+Then(/^el cálculo del pago muestra un monto bruto de "([^"]+)"$/, async ({ page }, monto: string) => expect(page.locator('[data-total="bruto"]')).toHaveText(monto));

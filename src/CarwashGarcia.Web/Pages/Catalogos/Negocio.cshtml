@@ -4,6 +4,7 @@
 @functions {
     [BindProperty] public string? Direccion { get; set; }
     [BindProperty] public string? Rnc { get; set; }
+    [BindProperty] public string? Telefono { get; set; }
     [BindProperty] public IFormFile? Logo { get; set; }
     public bool TieneLogo { get; private set; }
 
@@ -12,6 +13,7 @@
         var n = await Catalogo.ObtenerNegocioAsync();
         Direccion = n.Direccion;
         Rnc = n.Rnc;
+        Telefono = n.Telefono;
         TieneLogo = n.Logo is not null;
     }
 
@@ -30,7 +32,7 @@
         }
         if (!ModelState.IsValid) return await Rechazar();
 
-        var r = await Catalogo.GuardarNegocioAsync(Direccion, Rnc, bytes, User.GetUsuario(), User.GetRol());
+        var r = await Catalogo.GuardarNegocioAsync(Direccion, Rnc, bytes, User.GetUsuario(), User.GetRol(), Telefono);
         if (!r.Ok)
         {
             ModelState.AddErrores(r);
@@ -48,7 +50,7 @@
 }
 
 <h1 class="font-headline-lg text-headline-lg tracking-tight">Datos del negocio</h1>
-<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">El logo, la dirección y el RNC aparecen en las facturas impresas. Hay un único registro.</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">El logo, la dirección, el teléfono y el RNC aparecen en las facturas impresas. Hay un único registro.</p>
 
 <partial name="_Mensajes" />
 
@@ -70,6 +72,10 @@
         <div>
             <label for="Direccion" class="cg-label">Dirección</label>
             <textarea id="Direccion" name="Direccion" rows="2" maxlength="300" class="cg-input">@Direccion</textarea>
+        </div>
+        <div>
+            <label for="Telefono" class="cg-label">Teléfono</label>
+            <input id="Telefono" name="Telefono" value="@Telefono" type="tel" maxlength="20" placeholder="809-555-0100" class="cg-input font-data-tabular sm:w-60" autocomplete="off" />
         </div>
         <div>
             <label for="Rnc" class="cg-label">RNC</label>

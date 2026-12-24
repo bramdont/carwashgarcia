@@ -107,6 +107,34 @@ public class IntegracionDashboardGraficosTests : IClassFixture<AppFactory>
         Assert.Equal(HttpStatusCode.OK, (await _app.NuevoCliente().GetAsync("/js/dashboard-graficos.js")).StatusCode);
     }
 
+    [Fact] // HU-95: cada tarjeta lleva a su página con el periodo, y cada barra o segmento a lo suyo
+    public async Task HU95_Las_tarjetas_y_las_graficas_llevan_a_su_pagina_con_el_mismo_periodo()
+    {
+        Sembrar();
+        var c = await Sesion(Rol.Administrador);
+        var html = await c.TextoAsync("/Portal/Administrador?periodo=7d");
+        var periodo = $"Desde={_hoy.AddDays(-6):yyyy-MM-dd}&Hasta={_hoy:yyyy-MM-dd}";
+        foreach (var (dsh, pagina) in new[] { ("DSH-01", "/Facturas?"), ("DSH-02", "/Lavadores?") })
+            Assert.Matches($"<a href=\"{Regex.Escape(pagina + periodo)}\" data-dsh=\"{dsh}\"", html);
+        foreach (var (dsh, pagina) in new[] { ("DSH-07", "/Facturas?" + periodo), ("DSH-11", "/Facturas?" + periodo), ("DSH-08", "/Facturas?" + periodo), ("DSH-09", "/Lavadores?" + periodo), ("DSH-10", "/Cierre") })
+        {
+            Assert.Contains($"data-destino=\"{pagina}\"", Seccion(html, dsh));
+            Assert.Contains($"<a href=\"{pagina}\"", Seccion(html, dsh)); // el título es un enlace normal: sirve con el teclado
+        }
+
+        string[] Destinos(string dsh) => JsonSerializer.Deserialize<string[]>(Regex.Match(Seccion(html, dsh), "data-destinos=\"(\\[.*?\\])\"").Groups[1].Value)!;
+        Assert.Equal(Enumerable.Range(0, 7).Select(i => _hoy.AddDays(i - 6)).Select(d => $"/Facturas?Desde={d:yyyy-MM-dd}&Hasta={d:yyyy-MM-dd}"), Destinos("DSH-07"));
+        Assert.Equal(["Efectivo", "Tarjeta", "Transferencia"], Destinos("DSH-08").Select(u => u.Split("Metodo=")[1]));
+        Assert.All(Destinos("DSH-09"), u => Assert.Matches("LavadorId=\\d+", u));
+
+        foreach (var u in Destinos("DSH-08").Concat(Destinos("DSH-09")).Concat(Regex.Matches(html, "href=\"(/[^\"]*)\" (?:data-dsh|title)").Select(m => m.Groups[1].Value)).Distinct())
+            Assert.Equal(HttpStatusCode.OK, (await c.GetAsync(u)).StatusCode);
+        var tarjeta = await c.TextoAsync(Destinos("DSH-08")[1]);
+        Assert.Contains("<option value=\"Tarjeta\" selected", tarjeta);
+        Assert.Contains(">Tarjeta</td>", tarjeta);
+        Assert.DoesNotContain(">Efectivo</td>", tarjeta);
+    }
+
     [Fact] // CP-HU82-02, CP-HU82-03, CP-HU82-05, CP-HU82-06
     public async Task CP_HU82_ventas_diarias_con_7_barras_hoy_resaltado_y_dias_vacios()
     {
@@ -151,7 +179,7 @@ public class IntegracionDashboardGraficosTests : IClassFixture<AppFactory>
         // Tres días con una lavada de RD$300.00 (pago 120) y un producto de RD$100.00 sin costo.
         Assert.Matches(new Regex(@"data-valor class="""">RD\$540\.00</b>"), s);
         Assert.Matches(new Regex(@"data-margen class="""">60\.0%</b>"), s);
-        Assert.Contains("<b>RD$300.00</b> en productos sin costo, no incluidos.", s);
+        Assert.Contains("<b>RD$300.00</b> en productos sin costo, no incluidos.", Regex.Replace(s, "</?a[^>]*>", "")); // «productos sin costo» lleva al Almacén (HU-95)
         Assert.Equal(7, dias.Count);
         Assert.Equal(180m, dias[^4].GetProperty("ganancia").GetDecimal());
         Assert.Equal("60.0%", dias[^4].GetProperty("margen").GetString());

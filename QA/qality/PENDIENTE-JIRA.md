@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (6)
+## 1. Historias nuevas (8)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -15,13 +15,16 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-92 Ver el margen de ganancia en el dashboard | EP-13 · SCRUM-699 | Alta | 5 | versión 19 |
 | HU-93 Ver las tablas completas en el celular | EP-01 · SCRUM-179 | Alta | 3 | versión 20 |
 | HU-94 Imprimir la factura directo en la impresora Bluetooth | EP-05 · SCRUM-208 | Alta | 5 | versión 21 |
+| HU-95 Ir del dashboard a la página que explica cada cifra | EP-13 · SCRUM-699 | Alta | 5 | versión 22 |
+| HU-96 Mostrar el teléfono del negocio en la factura | EP-02 · SCRUM-188 | Media | 2 | versión 22 |
 
 Los puntos son una propuesta, sin confirmar.
 
-## 2. Historias que cambiaron (5)
+## 2. Historias que cambiaron (6)
 
 | Historia | Clave | Qué cambiar |
 |---|---|---|
+| HU-16 | SCRUM-196 | Criterio 2: también se edita el teléfono (HU-96) |
 | HU-18 | SCRUM-199 | «Precio» pasa a «precio de venta» en la historia y en el criterio 1; en la trazabilidad, mención del costo opcional (HU-91) |
 | HU-47 | SCRUM-232 | Criterio 3: los cierres de varios turnos se pueden aprobar el mismo día |
 | HU-50 | SCRUM-235 | Criterio 3 nuevo: los turnos de hoy no cuentan como días anteriores; aviso si un cierre se rechazó |
@@ -30,7 +33,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (37)
+## 3. Casos nuevos (48)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -73,6 +76,17 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU94-04 | HU-94 | En un navegador sin esta función solo queda la impresión normal |
 | CP-HU94-05 | HU-94 | En formato carta no se ofrece la impresión por Bluetooth |
 | CP-HU94-06 | HU-94 | Impresión real por Bluetooth en la impresora del negocio |
+| CP-HU95-01 | HU-95 | Cada tarjeta abre su página con el periodo del dashboard |
+| CP-HU95-02 | HU-95 | Al pulsar la barra de un día se abren las facturas de ese día |
+| CP-HU95-03 | HU-95 | Al pulsar un método de pago se abren las facturas pagadas con ese método |
+| CP-HU95-04 | HU-95 | Al pulsar la barra de un lavador se abren sus lavadas |
+| CP-HU95-05 | HU-95 | Al pulsar un cierre se abre el detalle de ese cierre |
+| CP-HU95-06 | HU-95 | Sin elegir un lavador se ve el resumen de todos y lo pendiente de cada uno |
+| CP-HU95-07 | HU-95 | En una pantalla táctil el primer toque muestra el valor y el segundo abre el detalle |
+| CP-HU95-08 | HU-95 | Pulsar la leyenda, el periodo o Actualizar no sale del dashboard |
+| CP-HU96-01 | HU-96 | El teléfono aparece en el encabezado de la factura, en 58 mm y en carta |
+| CP-HU96-02 | HU-96 | El teléfono tiene 10 dígitos y es opcional |
+| CP-HU96-03 | HU-96 | Sin teléfono la factura no muestra un renglón vacío |
 
 ## 4. Casos que cambiaron (31)
 
@@ -120,7 +134,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93 y HU-94, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95 y HU-96, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 472).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 483).

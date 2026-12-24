@@ -8,7 +8,7 @@
 | Épica | Historias |
 |---|---|
 | EP-01 Usuarios, roles y acceso | 9 |
-| EP-02 Configuración y catálogos | 8 |
+| EP-02 Configuración y catálogos | 9 |
 | EP-03 Almacén e inventario | 7 |
 | EP-04 Apertura de caja | 2 |
 | EP-05 Facturación | 13 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **79** |
+| **Total** | **80** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -266,8 +266,21 @@ Tipos de lavado, tipos de vehículo, tarifas, valores de pago a lavadores, exenc
 **Criterios de aceptación:**
 
 1. Existe un único registro de datos del negocio.
-2. Se puede subir el logo y editar dirección y RNC.
+2. Se puede subir el logo y editar dirección, teléfono (HU-96) y RNC.
 3. Los cambios quedan en la bitácora.
+
+
+### HU-96 Mostrar el teléfono del negocio en la factura
+
+**Como** administrador, **quiero** registrar el teléfono del negocio, **para** que el cliente lo encuentre en el encabezado de su factura.
+
+**Prioridad:** Media · **Trazabilidad:** RF-198, RF-51, RF-103, CL-64 (versión 22 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Datos del negocio tiene el campo Teléfono y su cambio queda en la bitácora.
+2. El teléfono aparece en el encabezado de la factura, en 58 mm y en carta.
+3. Es opcional y debe tener 10 dígitos; sin teléfono, la factura no muestra ese renglón.
 
 
 ## EP-03 Almacén e inventario
@@ -1203,3 +1216,18 @@ Pantalla única de indicadores y gráficos en el Panel de administración. Las h
 7. Sin ventas en el periodo muestra RD$0.00 y «Sin datos en el periodo».
 8. Cambiar después el costo de un producto no cambia la ganancia de lo ya facturado.
 9. La gráfica dice que es ganancia bruta y que no descuenta gastos como luz o alquiler.
+
+
+### HU-95 Ir del dashboard a la página que explica cada cifra
+
+**Como** administrador, **quiero** pulsar una tarjeta o una gráfica del dashboard y llegar a la página con su detalle, **para** revisar una cifra sin buscar la opción en el menú ni volver a elegir el periodo.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-194 a RF-197, RF-157, CL-63 (versión 22 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Cada tarjeta y el título de cada gráfica abren la página de su cifra; si depende del periodo, se abre con el mismo.
+2. Una barra, un segmento o una fila abre su propio detalle: el día, el método de pago, el lavador o el cierre.
+3. Sin elegir un lavador, Lavadas por lavador resume a todos y Pago a lavadores muestra lo pendiente de cada uno.
+4. En una pantalla táctil, el primer toque en una barra o un segmento muestra los valores y el segundo abre el detalle.
+5. La leyenda, el periodo y Actualizar siguen haciendo lo mismo, sin salir del dashboard.
