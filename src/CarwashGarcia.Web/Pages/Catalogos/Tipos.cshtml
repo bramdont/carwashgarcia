@@ -5,7 +5,9 @@
     [BindProperty(SupportsGet = true)] public string Tipo { get; set; } = "lavado";
     [BindProperty] public string? Nombre { get; set; }
     [BindProperty] public bool Exento { get; set; }
+    [BindProperty] public bool MontoAlFacturar { get; set; }
     public List<TipoLavado> Lavados { get; private set; } = [];
+    public List<TipoLavado> Eliminados { get; private set; } = [];
     public List<TipoVehiculo> Vehiculos { get; private set; } = [];
     bool EsLavado => Tipo == "lavado";
     string Titulo => EsLavado ? "Tipos de lavado" : "Tipos de vehículo";
@@ -14,7 +16,11 @@
 
     private async Task Cargar()
     {
-        if (EsLavado) Lavados = await Catalogo.ListarLavadosAsync();
+        if (EsLavado)
+        {
+            Lavados = await Catalogo.ListarLavadosAsync();
+            Eliminados = await Catalogo.ListarLavadosEliminadosAsync();
+        }
         else Vehiculos = await Catalogo.ListarVehiculosAsync();
     }
 
@@ -22,7 +28,7 @@
     {
         var rol = User.GetRol();
         var r = EsLavado
-            ? await Catalogo.CrearTipoLavadoAsync(Nombre, Exento, User.GetUsuario(), rol)
+            ? await Catalogo.CrearTipoLavadoAsync(Nombre, Exento, User.GetUsuario(), rol, MontoAlFacturar)
             : await Catalogo.CrearTipoVehiculoAsync(Nombre, User.GetUsuario(), rol);
         if (!r.Ok) return await Rechazar(r);
 
@@ -31,15 +37,28 @@
         return RedirectToPage(new { tipo = Tipo });
     }
 
-    public async Task<IActionResult> OnPostEditarAsync(int id, string? nombreEdit, bool exentoEdit)
+    public async Task<IActionResult> OnPostEditarAsync(int id, string? nombreEdit, bool exentoEdit, bool montoEdit)
     {
         var rol = User.GetRol();
         var r = EsLavado
-            ? await Catalogo.EditarTipoLavadoAsync(id, nombreEdit, exentoEdit, User.GetUsuario(), rol)
+            ? await Catalogo.EditarTipoLavadoAsync(id, nombreEdit, exentoEdit, User.GetUsuario(), rol, montoEdit)
             : await Catalogo.EditarTipoVehiculoAsync(id, nombreEdit, User.GetUsuario(), rol);
         if (!r.Ok) return await Rechazar(r);
 
         TempData["Mensaje"] = "Cambios guardados.";
+        return RedirectToPage(new { tipo = Tipo });
+    }
+
+    /// <summary>Elimina o restaura un tipo de lavado (HU-99). Los de vehículo no se eliminan.</summary>
+    public async Task<IActionResult> OnPostEliminarAsync(int id, bool eliminar)
+    {
+        if (!EsLavado) return NotFound();
+        var r = await Catalogo.EliminarTipoLavadoAsync(id, eliminar, User.GetUsuario(), User.GetRol());
+        if (!r.Ok) return await Rechazar(r);
+
+        TempData["Mensaje"] = eliminar
+            ? "Tipo de lavado eliminado. Ya no aparece para facturar; las facturas emitidas no cambian."
+            : "Tipo de lavado restaurado, con las tarifas y los valores de pago que tenía.";
         return RedirectToPage(new { tipo = Tipo });
     }
 
@@ -72,6 +91,9 @@
             <label class="flex items-center gap-space-xs pb-2 font-body-md text-body-md">
                 <input type="checkbox" name="Exento" value="true" checked="@Exento" class="h-4 w-4 accent-primary-container" /> Exento de ITBIS
             </label>
+            <label class="flex items-center gap-space-xs pb-2 font-body-md text-body-md">
+                <input type="checkbox" name="MontoAlFacturar" value="true" checked="@MontoAlFacturar" class="h-4 w-4 accent-primary-container" /> Monto al facturar
+            </label>
         }
         <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">add</span> Crear</button>
     </div>
@@ -79,6 +101,10 @@
 
 <h2 class="mt-space-lg font-headline-sm text-headline-sm">@Titulo registrados</h2>
 <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Para cambiar un nombre, escríbalo en su casilla y pulse «Guardar». Las facturas ya emitidas conservan el nombre que tenían.</p>
+@if (EsLavado)
+{
+    <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Con «Monto al facturar» el lavado no lleva tarifa: quien factura escribe cuánto se cobra.</p>
+}
 <div class="mt-space-md flex flex-col gap-space-sm">
     @if (EsLavado)
     {
@@ -89,8 +115,17 @@
                 <label class="flex items-center gap-space-xs font-body-md text-body-md">
                     <input type="checkbox" name="exentoEdit" value="true" checked="@t.ExentoItbis" class="h-4 w-4 accent-primary-container" /> Exento de ITBIS
                 </label>
+                <label class="flex items-center gap-space-xs font-body-md text-body-md">
+                    <input type="checkbox" name="montoEdit" value="true" checked="@t.MontoAlFacturar" class="h-4 w-4 accent-primary-container" /> Monto al facturar
+                </label>
                 @if (t.PorDefecto) { <span class="cg-badge border border-secondary/30 bg-secondary/10 text-secondary">Por defecto</span> }
-                <button type="submit" class="cg-btn-secondary sm:ml-auto"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+                <div class="flex flex-wrap gap-space-xs sm:ml-auto">
+                    <button type="submit" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+                    @if (!t.PorDefecto)
+                    {
+                        <button type="submit" asp-page-handler="Eliminar" asp-route-tipo="@Tipo" asp-route-id="@t.Id" asp-route-eliminar="true" class="cg-btn-danger" aria-label="Eliminar @t.Nombre"><span class="material-symbols-outlined text-[18px]">delete</span> Eliminar</button>
+                    }
+                </div>
             </form>
         }
         @if (Lavados.Count == 0) { <p class="cg-card text-center text-on-surface-variant">Aún no hay tipos de lavado.</p> }
@@ -107,3 +142,19 @@
         @if (Vehiculos.Count == 0) { <p class="cg-card text-center text-on-surface-variant">Aún no hay tipos de vehículo.</p> }
     }
 </div>
+@if (EsLavado && Eliminados.Count > 0)
+{
+    <h2 class="mt-space-lg font-headline-sm text-headline-sm">Tipos de lavado eliminados</h2>
+    <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">No aparecen para facturar ni en Tarifas y pagos. Las facturas que los usaron no cambian.</p>
+    <ul id="eliminados" class="mt-space-md flex flex-col gap-space-sm">
+        @foreach (var t in Eliminados)
+        {
+            <li>
+                <form method="post" asp-page-handler="Eliminar" asp-route-tipo="@Tipo" asp-route-id="@t.Id" asp-route-eliminar="false" class="cg-card flex flex-wrap items-center justify-between gap-space-sm">
+                    <span class="font-body-md text-body-md text-on-surface-variant">@t.Nombre</span>
+                    <button type="submit" class="cg-btn-secondary" aria-label="Restaurar @t.Nombre"><span class="material-symbols-outlined text-[18px]">restore_from_trash</span> Restaurar</button>
+                </form>
+            </li>
+        }
+    </ul>
+}

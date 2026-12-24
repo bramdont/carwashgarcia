@@ -6,13 +6,18 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CarwashGarcia.Web.Services;
 
-/// <summary>Línea de lavada del borrador. Los precios no viajan con el borrador: siempre se leen del catálogo.</summary>
+/// <summary>
+/// Línea de lavada del borrador. Los precios no viajan con el borrador: siempre se leen del catálogo. La única excepción es
+/// el lavado personalizado, que no tiene tarifa: su monto se escribe al facturar y no pasa al catálogo (RN-57).
+/// </summary>
 public class LavadaFila
 {
     public int LavadoId { get; set; }
     public int VehiculoId { get; set; }
     public string? Placa { get; set; }
     public int? LavadorId { get; set; }
+    /// <summary>Lo escrito como monto del lavado personalizado; en los demás tipos se ignora y manda la tarifa.</summary>
+    public string? Monto { get; set; }
 }
 
 public class ProductoFila
@@ -93,14 +98,19 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     public async Task<VistaFactura> PrepararAsync(BorradorFactura b) => (await EvaluarAsync(b)).Vista;
 
     /// <summary>Por qué una combinación no se puede facturar, o null si está completa (HU-15 criterio 3, CL-05).</summary>
-    public async Task<string?> ProblemaDeCombinacionAsync(int lavadoId, int vehiculoId)
+    public async Task<string?> ProblemaDeCombinacionAsync(int lavadoId, int vehiculoId, string? monto = null)
     {
         var lavado = await db.TiposLavado.AsNoTracking().FirstOrDefaultAsync(t => t.Id == lavadoId);
         var vehiculo = await db.TiposVehiculo.AsNoTracking().FirstOrDefaultAsync(t => t.Id == vehiculoId);
         if (lavado is null || vehiculo is null) return "La combinación no existe.";
         var c = await db.Combinaciones.AsNoTracking().FirstOrDefaultAsync(x => x.TipoLavadoId == lavadoId && x.TipoVehiculoId == vehiculoId);
-        return FaltaDe(c, lavado.Nombre, vehiculo.Nombre);
+        return FaltaDe(c, lavado, vehiculo.Nombre) ?? ProblemaDeMonto(lavado, monto);
     }
+
+    public static readonly string MontoInvalido = $"escriba el monto de la lavada, mayor que cero, de hasta {Dinero.Formato(Dinero.Maximo)} y con máximo 2 decimales";
+
+    private static string? ProblemaDeMonto(TipoLavado lavado, string? monto) =>
+        lavado.MontoAlFacturar && !Dinero.TryParse(monto, out _) ? MontoInvalido : null; // CL-68
 
     // ---------- Generar la factura (HU-31, HU-32) ----------
     /// <summary>
@@ -266,11 +276,11 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
 
             string? problema = null;
             if (lavado is null || vehiculo is null) problema = "el tipo de lavado o de vehículo ya no existe";
-            else if (FaltaDe(combo, lavado.Nombre, vehiculo.Nombre) is { } falta) problema = falta; // CL-05
+            else if ((FaltaDe(combo, lavado, vehiculo.Nombre) ?? ProblemaDeMonto(lavado, f.Monto)) is { } falta) problema = falta; // CL-05
             else if (f.LavadorId is null) problema = "no tiene lavador asignado"; // CL-04
             else if (lavador is null || lavador.Rol != Rol.Lavador || !lavador.Activo) problema = "el lavador seleccionado no está activo";
 
-            var tarifa = combo?.Tarifa ?? 0m;
+            var tarifa = lavado is { MontoAlFacturar: true } ? (Dinero.TryParse(f.Monto, out var monto) ? monto : 0m) : combo?.Tarifa ?? 0m;
             var exento = lavado?.ExentoItbis ?? false;
             var itbis = ItbisCalculo.Linea(tarifa, 1, exento, b.AplicaItbis);
             lineasLavada.Add(new LineaLavadaVista(n, lavado?.Nombre ?? "(desconocido)", vehiculo?.Nombre ?? "(desconocido)", f.Placa,
@@ -315,13 +325,15 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         return new Evaluacion(vista, errores, evalLavadas, evalProductos);
     }
 
-    private static string? FaltaDe(Combinacion? c, string lavado, string vehiculo) => (c?.Tarifa, c?.ValorPago) switch
-    {
-        (null, null) => $"la combinación {lavado} × {vehiculo} no tiene tarifa ni valor de pago",
-        (null, _) => $"la combinación {lavado} × {vehiculo} no tiene tarifa",
-        (_, null) => $"la combinación {lavado} × {vehiculo} no tiene valor de pago",
-        _ => null,
-    };
+    private static string? FaltaDe(Combinacion? c, TipoLavado lavado, string vehiculo) => lavado.Eliminado
+        ? $"el tipo de lavado {lavado.Nombre} fue eliminado y ya no se factura" // CL-67
+        : (c?.Tarifa is null && !lavado.MontoAlFacturar, c?.ValorPago is null) switch
+        {
+            (true, true) => $"la combinación {lavado.Nombre} × {vehiculo} no tiene tarifa ni valor de pago",
+            (true, _) => $"la combinación {lavado.Nombre} × {vehiculo} no tiene tarifa",
+            (_, true) => $"la combinación {lavado.Nombre} × {vehiculo} no tiene valor de pago",
+            _ => null,
+        };
 
     // ---------- Consulta (HU-33, HU-36) ----------
     /// <summary>Las facturas que puede ver quien consulta: el lavador, solo las que hizo él; el cajero y el administrador, todas (RF-176).</summary>

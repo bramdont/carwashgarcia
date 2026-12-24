@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 23** (2026-12-24).
+> **Versión 24** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -14,6 +14,7 @@
 > 10. Ampliación de la versión 21: impresión directa de la factura en la impresora Bluetooth (se cita como **V21**), pedida el 2026-12-24.
 > 11. Ampliación de la versión 22: ir del dashboard a la página de cada cifra y teléfono del negocio en la factura (se cita como **V22**), pedida por el cliente el 2026-12-24.
 > 12. Ampliación de la versión 23: cambiar los nombres del catálogo y buscador del almacén (se cita como **V23**), pedida por el cliente el 2026-12-24.
+> 13. Ampliación de la versión 24: eliminar tipos de lavado y lavado personalizado con monto al facturar (se cita como **V24**), pedida por el cliente el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -49,6 +50,7 @@
 | 21 | 2026-12-24 | **Impresión directa por Bluetooth** (HU-94): la factura en formato térmico se puede imprimir desde el portal en una impresora Bluetooth de 58 mm, sin otra aplicación, desde Chrome en Android (138 o posterior) y en computadora. La impresión normal del navegador se conserva. Nuevos: RF-192, RF-193, CL-61 y CL-62. |
 | 22 | 2026-12-24 | **Del dashboard al detalle** (HU-95): las tarjetas y gráficas abren la página del portal que explica su cifra, con el mismo periodo; las barras y los segmentos abren su propio día, lavador o método de pago. Para eso, Lavadas por lavador resume a todos los lavadores, Pago a lavadores muestra lo pendiente de cada uno y la Lista de facturas se filtra por método de pago. **Teléfono del negocio en la factura** (HU-96). Nuevos: RF-194 a RF-198, CL-63 y CL-64; se ajustan RF-51, RF-103 y RF-157. |
 | 23 | 2026-12-24 | **Cambiar nombres** (HU-97): el administrador puede cambiar el nombre de un producto; en los tipos de lavado y de vehículo ya podía, y ahora la pantalla lo explica. Las facturas emitidas conservan el nombre que tenían. **Buscador del almacén** (HU-98): la lista se filtra por nombre mientras se escribe, sin recargar la página. Nuevos: RF-199 a RF-201, CL-65 y CL-66; se ajustan RF-24 y RN-05. |
+| 24 | 2026-12-24 | **Eliminar tipos de lavado** (HU-99): el administrador puede quitar del catálogo un tipo que ya no ofrece, y restaurarlo; las facturas emitidas no cambian. **Lavado personalizado** (HU-100): es un tipo de lavado más del catálogo, sin tarifa; quien factura escribe el monto, que vale solo para esa factura. Nuevos: RF-202 a RF-204, RN-57, RN-58, CL-67 y CL-68; se ajustan RF-12, RF-38, RN-03 y RN-04. |
 
 ---
 
@@ -108,7 +110,7 @@ Cada usuario tiene **un único rol** (P-25).
 | Término | Definición |
 |---|---|
 | **Lavada** | Servicio de lavado aplicado a un vehículo, registrado como línea de una factura, con tipo de lavado, tipo de vehículo, placa (opcional), lavador, precio y valor de pago al lavador congelados al facturar. |
-| **Tipo de lavado** | Categoría del servicio. Valores iniciales: **Sencillo** (por defecto), **Profundo**, **Especial**. |
+| **Tipo de lavado** | Categoría del servicio. Valores iniciales: **Sencillo** (por defecto), **Profundo**, **Especial** y **Personalizado**, cuyo monto se escribe al facturar (V24). |
 | **Tipo de vehículo** | Categoría del vehículo. Valores iniciales: **Motor** (motocicleta), **Carro**, **Camión**, **Autobús**. |
 | **Combinación** | Par (tipo de lavado, tipo de vehículo). Base para tarifas y valores de pago. |
 | **Tarifa** | Precio fijo, sin impuestos, que se cobra al cliente por una combinación. |
@@ -297,7 +299,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 |---|---|---|---|---|
 | RF-10 | Solo el administrador debe poder crear y modificar tipos de lavado. | Administrador | Alta | §2-Config, §3, P-15 |
 | RF-11 | Solo el administrador debe poder crear y modificar tipos de vehículo. | Administrador | Alta | §2-Config, §3, P-15 |
-| RF-12 | El sistema debe incluir los tipos de lavado iniciales Sencillo, Profundo y Especial. | Sistema | Alta | §2-Facturación |
+| RF-12 | El sistema debe incluir los tipos de lavado iniciales Sencillo, Profundo, Especial y Personalizado (V24). | Sistema | Alta | §2-Facturación, V24 |
 | RF-13 | El sistema debe incluir los tipos de vehículo iniciales Motor, Carro, Camión y Autobús. | Sistema | Alta | §2-Facturación |
 | RF-14 | El cajero o el administrador debe poder registrar la tarifa (precio fijo, sin impuestos) de una combinación que aún no la tenga. | Cajero, Administrador | Alta | §2-Config |
 | RF-15 | Solo el administrador debe poder modificar una tarifa ya registrada. | Administrador | Alta | §2-Config |
@@ -305,6 +307,8 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-17 | Solo el administrador debe poder modificar un valor de pago ya registrado. El cambio solo afecta las lavadas facturadas después. | Administrador | Alta | §2-Pago lavadores, P-03 |
 | RF-18 | Al crear un tipo de lavado, el administrador debe poder marcarlo como exento de ITBIS. | Administrador | Alta | §2-Facturación, P-15 |
 | RF-19 | Solo el administrador debe poder modificar la marca de exento de ITBIS de un tipo de lavado. | Administrador | Alta | P-14 |
+| RF-202 | El administrador debe poder eliminar un tipo de lavado, salvo el que se propone por defecto, y restaurarlo después con las tarifas y los valores de pago que tenía. Un tipo eliminado no aparece en Facturar ni en Tarifas y pagos. | Administrador | Alta | V24 |
+| RF-203 | El administrador debe poder marcar un tipo de lavado con «Monto al facturar» (así viene Personalizado): no lleva tarifa, pero sí valor de pago al lavador por tipo de vehículo. | Administrador | Alta | V24 |
 | RF-102 | El sistema debe avisar qué combinaciones no tienen tarifa o valor de pago, en particular al crear un tipo de lavado o de vehículo. | Sistema | Media | M-12 |
 | RF-103 | El administrador debe poder registrar y modificar los datos del negocio que van en la factura: logo, dirección, teléfono (V22) y RNC. | Administrador | Alta | P-22 (S-24), V22 |
 
@@ -349,7 +353,8 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-35 | Cada lavada debe registrar tipo de vehículo. | Cajero | Alta | §2-Facturación |
 | RF-36 | Cada lavada debe permitir registrar la placa del vehículo de forma opcional. | Cajero | Alta | §2-Facturación |
 | RF-37 | Cada lavada debe tener un lavador activo asignado; el sistema no debe permitir generar la factura si alguna lavada no lo tiene. | Cajero | Alta | §2-Facturación (S-27) |
-| RF-38 | El sistema debe asignar a cada lavada el precio de la tarifa vigente de su combinación. | Sistema | Alta | §2-Facturación |
+| RF-38 | El sistema debe asignar a cada lavada el precio de la tarifa vigente de su combinación, salvo en el lavado personalizado (RF-204). | Sistema | Alta | §2-Facturación |
+| RF-204 | Al elegir un lavado con «Monto al facturar», el formulario debe mostrar, sin recargar la página, un campo obligatorio para el monto que se cobra, sin ITBIS. Con los demás tipos el campo no aparece. | Cajero, Administrador, Lavador | Alta | V24 |
 | RF-39 | El cajero debe poder agregar productos activos del almacén con su cantidad. | Cajero | Alta | §2-Facturación (S-04) |
 | RF-40 | Si la cantidad de un producto supera sus existencias, el sistema debe mostrar una advertencia que pida actualizar la existencia del producto en el almacén, y permitir generar la factura. | Sistema | Alta | §2-Facturación, P-02, S-22 |
 | RF-41 | El sistema debe permitir facturas solo de productos; en ellas no se asigna lavador. | Cajero | Alta | §2-Facturación |
@@ -568,8 +573,8 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 |---|---|---|
 | RN-01 | Existe una tarifa por cada combinación tipo de lavado × tipo de vehículo. | §2-Config |
 | RN-02 | Cualquier tipo de vehículo puede recibir cualquier tipo de lavado. | §2-Config |
-| RN-03 | Las tarifas son precios fijos, no incluyen impuestos y no admiten descuentos ni excepciones. | §2-Config, P-24 |
-| RN-04 | El precio de una lavada es la tarifa de su combinación. | §2-Facturación |
+| RN-03 | Las tarifas son precios fijos, no incluyen impuestos y no admiten descuentos ni excepciones, salvo el lavado personalizado (RN-57). | §2-Config, P-24 |
+| RN-04 | El precio de una lavada es la tarifa de su combinación o, en el lavado personalizado, el monto escrito al facturar (RN-57). | §2-Facturación |
 | RN-05 | **Regla general de catálogos:** tarifas, valores de pago y productos los registra inicialmente el cajero o el administrador; modificar nombres de productos (V23), precios, tarifas, valores de pago y exenciones de ITBIS, crear o modificar tipos de lavado y de vehículo, y dar de baja o reactivar productos es exclusivo del administrador. Las existencias las mueve el cajero mediante movimientos. El costo de compra es la excepción: también lo modifica el cajero (RN-55, V18). | §2, §3, P-12, P-14, P-15, M-16 |
 | RN-06 | Un cambio de tarifa o de precio solo afecta facturas nuevas; un cambio de valor de pago solo afecta lavadas nuevas. Los valores ya facturados no cambian. | §2-Config, §2-Almacén, P-03 |
 | RN-07 | El tipo de lavado por defecto es **Sencillo**. | §2-Facturación |
@@ -622,6 +627,8 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-54 | El costo de compra es un dato interno, sin ITBIS: se congela en cada línea de factura al generarla (igual que el precio y el ITBIS), nunca se muestra en la factura, y si no se conoce al facturar queda vacío, no en cero. | V18 |
 | RN-55 | Modificar el costo de compra es de cajero y administrador (a diferencia del precio de venta, exclusivo del administrador, RN-05). Si lo hace un cajero sobre un costo ya registrado, genera un aviso; completar un costo que faltaba o el cambio hecho por el administrador no avisa. | V18 |
 | RN-56 | La **ganancia bruta** es, sin ITBIS y solo con facturas no canceladas (RN-50), el precio base de las lavadas menos el valor de pago congelado del lavador, más el precio de los productos menos su costo de compra congelado (RN-54). Los productos sin costo conocido no entran ni en la ganancia ni en el ingreso del margen. No resta gastos (luz, agua, alquiler, insumos, sueldos) ni considera descuentos o reintegros a lavadores. | V19 |
+| RN-57 | El monto de un lavado personalizado vale solo para la factura en la que se escribe: no se guarda como tarifa ni se propone después. La factura sí conserva su precio, como toda línea facturada (RN-17), porque de él dependen el total, la reimpresión y el cierre de caja. El pago al lavador no depende de ese monto: es el valor de pago de la combinación (RN-33). | V24 |
+| RN-58 | Eliminar un tipo de lavado lo quita del catálogo sin borrar su registro: las facturas, los pagos y los reportes que lo usaron no cambian. | V24 |
 
 ---
 
@@ -804,6 +811,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-64 | Se escribe un teléfono del negocio que no tiene 10 dígitos. | El sistema no lo guarda y muestra un ejemplo del formato. Si se deja vacío, la factura no muestra ese renglón. | RF-198 |
 | CL-65 | Se cambia el nombre de un producto por uno que ya tiene otro producto, aunque esté dado de baja. | El sistema no lo guarda y avisa que ya existe. | RF-199 |
 | CL-66 | Ningún producto coincide con lo escrito en el buscador del almacén. | Se dice que no hay coincidencias; al borrar el texto vuelve la lista completa. | RF-201 |
+| CL-67 | Se elimina un tipo de lavado mientras alguien arma una factura con él, o se crea otro con el nombre de uno eliminado. | La factura no se genera e indica que el tipo fue eliminado. El nombre no se repite: el sistema pide restaurar el eliminado. | RF-202 |
+| CL-68 | Se agrega un lavado personalizado sin monto, con cero, con texto o con más de 2 decimales. | El sistema no lo agrega y explica qué monto se espera. | RF-204 |
 
 ---
 

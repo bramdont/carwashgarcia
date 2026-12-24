@@ -8,10 +8,10 @@
 | Épica | Historias |
 |---|---|
 | EP-01 Usuarios, roles y acceso | 9 |
-| EP-02 Configuración y catálogos | 9 |
+| EP-02 Configuración y catálogos | 10 |
 | EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 13 |
+| EP-05 Facturación | 14 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **82** |
+| **Total** | **84** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -170,7 +170,7 @@ Tipos de lavado, tipos de vehículo, tarifas, valores de pago a lavadores, exenc
 
 **Criterios de aceptación:**
 
-1. El sistema trae los tipos iniciales Sencillo (por defecto), Profundo y Especial.
+1. El sistema trae los tipos iniciales Sencillo (por defecto), Profundo, Especial y Personalizado (HU-100).
 2. Solo el administrador crea y modifica tipos de lavado.
 3. Al crear un tipo se puede marcar como exento de ITBIS; solo el administrador modifica esa marca después.
 4. Al crear un tipo, el sistema avisa de las combinaciones que quedan sin tarifa o valor de pago.
@@ -281,6 +281,21 @@ Tipos de lavado, tipos de vehículo, tarifas, valores de pago a lavadores, exenc
 1. Datos del negocio tiene el campo Teléfono y su cambio queda en la bitácora.
 2. El teléfono aparece en el encabezado de la factura, en 58 mm y en carta.
 3. Es opcional y debe tener 10 dígitos; sin teléfono, la factura no muestra ese renglón.
+
+
+### HU-99 Eliminar un tipo de lavado
+
+**Como** administrador, **quiero** eliminar los tipos de lavado que ya no ofrezco, **para** que nadie los elija por error al facturar.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-202, RN-05, RN-58, CL-67 (versión 24 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Al eliminar un tipo de lavado, deja de aparecer en Facturar y en Tarifas y pagos.
+2. Las facturas, los pagos y los reportes que lo usaron no cambian.
+3. El tipo eliminado se puede restaurar, con las tarifas y los valores de pago que tenía.
+4. El tipo por defecto no se puede eliminar, y el nombre de uno eliminado no se puede repetir.
+5. Solo el administrador elimina y restaura, y queda en la bitácora.
 
 
 ## EP-03 Almacén e inventario
@@ -648,6 +663,21 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 3. Sale completa en el rollo de 58 mm: logo, datos, renglones, totales, método de pago y leyendas, con acentos y montos legibles y sin publicidad.
 4. Si la impresora no responde o no se elige ninguna, se dice qué revisar y se puede intentar de nuevo.
 5. En formato carta o en un navegador que no lo permite no aparece el botón y queda la impresión normal.
+
+
+### HU-100 Facturar un lavado personalizado con su propio monto
+
+**Como** cajero, administrador o lavador, **quiero** escribir cuánto se cobra por un lavado personalizado al facturarlo, **para** cobrar trabajos especiales sin crear una tarifa para cada uno.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-203, RF-204, RN-33, RN-57, CL-68 (versión 24 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Al elegir Personalizado aparece el campo del monto sin recargar la página; con los demás tipos no aparece.
+2. La factura cobra el monto escrito y, si se aplica, le suma el ITBIS.
+3. El monto no se guarda como tarifa ni se propone en la factura siguiente; Tarifas y pagos dice «Se escribe al facturar».
+4. Sin un monto mayor que cero y con máximo 2 decimales la lavada no se agrega.
+5. El lavador cobra el valor de pago registrado para Personalizado y el tipo de vehículo.
 
 
 ## EP-06 Cancelación de facturas

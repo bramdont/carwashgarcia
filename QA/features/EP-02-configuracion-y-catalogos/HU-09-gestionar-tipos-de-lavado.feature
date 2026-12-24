@@ -10,10 +10,11 @@ Feature: HU-09 Gestionar tipos de lavado
     And inicié sesión como administrador
     When abro "Tipos de lavado" desde el menú
     Then veo los tipos de lavado en este orden:
-      | nombre   | por defecto | exento |
-      | Sencillo | sí          | no     |
-      | Profundo | no          | no     |
-      | Especial | no          | no     |
+      | nombre        | por defecto | exento |
+      | Sencillo      | sí          | no     |
+      | Profundo      | no          | no     |
+      | Especial      | no          | no     |
+      | Personalizado | no          | no     |
 
   @CP-HU09-02 @CA-2 @CA-3 @positivo @automatizable
   Scenario Outline: CP-HU09-02 El administrador crea un tipo de lavado indicando si es exento de ITBIS

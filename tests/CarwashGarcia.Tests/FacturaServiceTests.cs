@@ -72,6 +72,53 @@ public class FacturaServiceTests : IDisposable
 
     private Task<int> CuentaFacturas() => _bd.Db.Facturas.CountAsync();
 
+    // ---------- HU-99 y HU-100 ----------
+    private const int Personalizado = 4;
+
+    private LavadaFila Libre(string? monto) { var l = L(Personalizado); l.Monto = monto; return l; }
+
+    [Fact] // RF-203, RF-204, RN-57
+    public async Task El_lavado_personalizado_cobra_el_monto_escrito_y_no_lo_guarda_como_tarifa()
+    {
+        Assert.True((await _bd.Catalogo.RegistrarAsync(CampoDinero.ValorPago, Personalizado, Carro, "150", "admin1", Rol.Administrador)).Ok);
+
+        var f = await Facturar(B(itbis: true, lavadas: [Libre("1,234.50"), Libre("700")]));
+
+        Assert.Equal([1234.50m, 700m], f.Lavadas.OrderBy(l => l.Id).Select(l => l.PrecioBase));
+        Assert.All(f.Lavadas, l => Assert.Equal((150m, "Personalizado"), (l.ValorPago, l.Lavado)));
+        Assert.Equal(1934.50m, f.Subtotal);
+        Assert.Equal(348.21m, f.Itbis); // 222.21 + 126.00
+        Assert.Null((await _bd.Db.Combinaciones.AsNoTracking().SingleAsync(c => c.TipoLavadoId == Personalizado && c.TipoVehiculoId == Carro)).Tarifa);
+    }
+
+    [Theory] // CL-68
+    [InlineData(null)] [InlineData("")] [InlineData("0")] [InlineData("-50")] [InlineData("abc")] [InlineData("10.555")] [InlineData("10000000")]
+    public async Task Sin_un_monto_valido_el_lavado_personalizado_no_se_factura(string? monto)
+    {
+        Assert.True((await _bd.Catalogo.RegistrarAsync(CampoDinero.ValorPago, Personalizado, Carro, "150", "admin1", Rol.Administrador)).Ok);
+        Assert.Contains("escriba el monto", (await Rechazada(B(lavadas: [Libre(monto)]))).Errores["Lavada_1"]);
+        Assert.Equal(FacturaService.MontoInvalido, await _fac.ProblemaDeCombinacionAsync(Personalizado, Carro, monto));
+        Assert.Equal(0, await CuentaFacturas());
+    }
+
+    [Fact] // el monto enviado no puede cambiar el precio de un lavado con tarifa
+    public async Task En_un_lavado_con_tarifa_se_ignora_el_monto_enviado()
+    {
+        var l = L(); l.Monto = "1";
+        Assert.Equal(250m, (await Facturar(B(lavadas: [l]))).Total);
+    }
+
+    [Fact] // CL-67, RN-58
+    public async Task Un_tipo_eliminado_no_se_factura_y_las_facturas_anteriores_lo_conservan()
+    {
+        var antes = await Facturar(B(lavadas: [L(Profundo)]));
+        Assert.True((await _bd.Catalogo.EliminarTipoLavadoAsync(Profundo, true, "admin1", Rol.Administrador)).Ok);
+
+        Assert.Contains("fue eliminado", (await Rechazada(B(lavadas: [L(Profundo)]))).Errores["Lavada_1"]);
+        Assert.Contains("fue eliminado", await _fac.ProblemaDeCombinacionAsync(Profundo, Carro));
+        Assert.Equal(("Profundo", 500m), (await _fac.ObtenerAsync(antes.Id))!.Lavadas.Select(l => (l.Lavado, l.PrecioBase)).Single());
+    }
+
     // ---------- HU-26 iniciar una factura ----------
     [Fact] // criterio 3 (CL-07)
     public async Task Sin_cliente_la_factura_dice_Cliente_general()

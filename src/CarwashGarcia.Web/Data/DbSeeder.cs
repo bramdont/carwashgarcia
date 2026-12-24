@@ -15,7 +15,8 @@ public static class DbSeeder
             db.TiposLavado.AddRange(
                 new TipoLavado { Nombre = "Sencillo", PorDefecto = true },
                 new TipoLavado { Nombre = "Profundo" },
-                new TipoLavado { Nombre = "Especial" });
+                new TipoLavado { Nombre = "Especial" },
+                new TipoLavado { Nombre = "Personalizado", MontoAlFacturar = true });
         if (!await db.TiposVehiculo.AnyAsync())
             db.TiposVehiculo.AddRange(new TipoVehiculo { Nombre = "Motor" }, new TipoVehiculo { Nombre = "Carro" },
                 new TipoVehiculo { Nombre = "Camión" }, new TipoVehiculo { Nombre = "Autobús" });
@@ -80,7 +81,7 @@ public static class DbSeeder
                     var tarifa = TarifaBase(v.Nombre) * Factor(l.Nombre);
                     db.Combinaciones.Add(new Combinacion
                     {
-                        TipoLavadoId = l.Id, TipoVehiculoId = v.Id, Tarifa = tarifa, ValorPago = Math.Round(tarifa * 0.3m, 0),
+                        TipoLavadoId = l.Id, TipoVehiculoId = v.Id, Tarifa = l.MontoAlFacturar ? null : tarifa, ValorPago = Math.Round(tarifa * 0.3m, 0),
                     });
                 }
             cargado.Add($"{lavados.Count * vehiculos.Count} combinaciones");

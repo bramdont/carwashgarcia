@@ -391,3 +391,33 @@ Then(/^la conexión con la impresora queda cerrada$/, async ({ page }) => expect
 Then(/^puedo volver a imprimir por Bluetooth$/, async ({ page }) => expect(botonBluetooth(page)).toBeEnabled());
 Then(/^no se ofrece imprimir por Bluetooth$/, async ({ page }) => expect(botonBluetooth(page)).toHaveCount(0));
 Then(/^se ofrece la impresión normal$/, async ({ page }) => expect(page.getByRole('button', { name: 'Imprimir', exact: true })).toBeVisible());
+
+// ---------- HU-99 y HU-100: tipos eliminados y lavado personalizado ----------
+const montoLavada = (p: Page) => p.getByLabel('Monto (RD$, sin ITBIS) *', { exact: true });
+Then(/^el detalle de esa factura sigue mostrando "([^"]+)"$/, async ({ admin, ctx }, t: string) => {
+  await admin.goto(`/Facturas/Detalle/${ctx.alias.get('F-generada')!.id}`);
+  await expect(admin.getByRole('cell', { name: t })).toBeVisible();
+});
+Then(/^no se pide el monto de la lavada$/, async ({ page }) => {
+  await expect(montoLavada(page)).toBeHidden();
+  await page.evaluate(() => { (window as any).sinRecargar = true; });
+});
+Then(/^se pide el monto de la lavada sin recargar la página$/, async ({ page }) => {
+  await expect(montoLavada(page)).toBeVisible();
+  expect(await page.evaluate(() => (window as any).sinRecargar)).toBe(true);
+});
+Then(/^el campo del monto está vacío$/, async ({ page }) => { await expect(montoLavada(page)).toBeVisible(); await expect(montoLavada(page)).toHaveValue(''); });
+When(/^agrego un lavado personalizado de "([^"]*)" para "([^"]+)" con el lavador "([^"]+)"$/, async ({ page, ctx }, monto: string, v: string, lav: string) => {
+  await page.getByLabel('Tipo de lavado').selectOption({ label: 'Personalizado' });
+  await montoLavada(page).fill(monto);
+  await agregarLavada(page, 'Personalizado', v, nombreLavador(ctx, lav));
+});
+Then(/^el total de la factura generada es "([^"]+)"$/, async ({ page }, t: string) => {
+  await expect(page).toHaveURL(/\/Facturas\/Detalle\/\d+/);
+  await expect(dd(page, 'Total')).toHaveText(t);
+});
+Then(/^en Tarifas y pagos la fila "([^"]+)" × "([^"]+)" dice "([^"]+)"$/, async ({ admin }, l: string, v: string, t: string) => {
+  await admin.goto('/Catalogos/Tarifas');
+  const f = admin.getByRole('row').filter({ has: admin.getByRole('cell', { name: l, exact: true }) }).filter({ has: admin.getByRole('cell', { name: v, exact: true }) });
+  await expect(f).toContainText(t);
+});

@@ -37,8 +37,9 @@ public class DemoSeederTests
         Assert.True(await SembrarAsync(b, Config(true)));
 
         var combinaciones = await b.Db.Combinaciones.ToListAsync();
-        Assert.Equal(3 * 4, combinaciones.Count); // todas las combinaciones de los tipos iniciales
-        Assert.All(combinaciones, c => { Assert.True(c.Tarifa > 0); Assert.True(c.ValorPago > 0); }); // todas completas
+        Assert.Equal(4 * 4, combinaciones.Count); // todas las combinaciones de los tipos iniciales
+        var libre = (await b.Db.TiposLavado.SingleAsync(t => t.MontoAlFacturar)).Id;
+        Assert.All(combinaciones, c => { Assert.Equal(c.TipoLavadoId == libre, c.Tarifa is null); Assert.True(c.ValorPago > 0); }); // todas completas; el personalizado no lleva tarifa
 
         var productos = await b.Db.Productos.ToListAsync();
         Assert.Equal(5, productos.Count);
@@ -66,7 +67,7 @@ public class DemoSeederTests
         await SembrarAsync(b, Config(true));
         await SembrarAsync(b, Config(true));
 
-        Assert.Equal(12, await b.Db.Combinaciones.CountAsync());
+        Assert.Equal(16, await b.Db.Combinaciones.CountAsync());
         Assert.Equal(5, await b.Db.Productos.CountAsync());
         Assert.Equal(5, await b.Db.Movimientos.CountAsync());
         Assert.Equal(3, await b.Db.Usuarios.CountAsync(u => DbSeeder.UsuariosDemo.Contains(u.NombreUsuario)));
@@ -109,7 +110,7 @@ public class DemoSeederTests
         using var b = new BaseDatos();
         await SembrarAsync(b, Config(true, contrasena));
 
-        Assert.Equal(12, await b.Db.Combinaciones.CountAsync());
+        Assert.Equal(16, await b.Db.Combinaciones.CountAsync());
         Assert.Equal(0, await b.Db.Usuarios.CountAsync());
     }
 }
