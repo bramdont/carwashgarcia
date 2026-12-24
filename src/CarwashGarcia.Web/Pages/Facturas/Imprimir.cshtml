@@ -28,6 +28,8 @@
         body { margin: 0; background: #e5e7eb; color: @(Termico ? "#000" : "#111"); font-family: @(Termico ? "Arial, Helvetica, Roboto, sans-serif" : "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"); font-size: 13px; font-weight: @(Termico ? "700" : "400"); line-height: @(Termico ? "1.3" : "normal"); }
         .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px; background: #0f2336; font-family: system-ui, sans-serif; }
         .barra a, .barra button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid #2c4a66; background: #16324c; color: #f9fafb; text-decoration: none; cursor: pointer; }
+        .barra button:disabled { opacity: 0.6; cursor: default; }
+        .barra p { flex-basis: 100%; margin: 0; color: #f9fafb; font-size: 14px; text-align: center; }
         .barra .activo { background: #0e6e9a; border-color: #0e6e9a; }
         .hoja { background: #fff; margin: 14px auto; padding: @(Termico ? "3mm 4mm" : "16mm"); width: @(Termico ? "58mm" : "210mm"); max-width: 100%;@(Termico ? " overflow-wrap: break-word;" : "") }
         .centro { text-align: center; }
@@ -54,9 +56,16 @@
 <body>
     <div class="barra">
         <button type="button" onclick="window.print()">Imprimir</button>
+        @if (Termico)
+        {
+            @* Impresión directa (HU-94): wwwroot/js/impresora.js los muestra solo si el navegador puede usar la impresora. *@
+            <button type="button" id="imprimir-bt" hidden>Imprimir por Bluetooth</button>
+            <button type="button" id="otra-impresora" hidden>Elegir otra impresora</button>
+        }
         <a asp-page="Imprimir" asp-route-id="@Factura!.Id" asp-route-formato="termico" class="@(Termico ? "activo" : "")">Térmico 58 mm</a>
         <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" class="@(Termico ? "" : "activo")">Carta</a>
         <a asp-page="Detalle" asp-route-id="@Factura.Id">Volver</a>
+        @if (Termico) { <p id="estado-bt" role="status" hidden></p> }
     </div>
 
     <div class="hoja">
@@ -145,5 +154,6 @@
             <div>¡Gracias por su visita!</div>
         </div>
     </div>
+    @if (Termico) { <script src="~/js/impresora.js" asp-append-version="true"></script> }
 </body>
 </html>
