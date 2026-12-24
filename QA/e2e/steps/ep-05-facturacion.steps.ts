@@ -49,7 +49,7 @@ Then(/^la lista "([^"]+)" no ofrece a "([^"]+)" ni a "([^"]+)"$/, async ({ page 
 When(/^pulso "Agregar lavada" sin elegir el tipo de vehículo$/, async ({ page }) => page.getByRole('button', { name: 'Agregar lavada' }).click());
 
 // ---------- HU-28: productos ----------
-Then(/^no veo la advertencia "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByText(t)).toHaveCount(0));
+Then(/^no veo la advertencia "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByText(t)).toBeHidden());
 Then(/^veo la advertencia "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('status').filter({ hasText: t })).toBeVisible());
 Then(/^se genera la factura$/, async ({ page }) => expect(page).toHaveURL(/\/Facturas\/Detalle\/\d+/));
 Then(/^el detalle muestra "([^"]+)" con cantidad "([^"]+)" y lavador "([^"]+)"$/, async ({ page }, p: string, c: string, lav: string) => {
@@ -428,3 +428,20 @@ Then(/^el lavador "([^"]+)" tiene pendientes de pago "([^"]+)" y "([^"]+)" por e
   const r = sql(`SELECT l.ValorPago FROM FacturaLavadas l JOIN Usuarios u ON u.Id = l.LavadorId WHERE u.NombreUsuario = '${ctx.cuentas.get(u)?.usuario ?? u}' ORDER BY l.Id DESC LIMIT 2;`);
   expect(r.split(/\s+/).filter(Boolean).map(Number).reverse()).toEqual([Number(a), Number(b)]);
 });
+Then(/^la línea no muestra la marca "([^"]+)"$/, async ({ page }, m: string) => expect(page.locator('tbody').getByText(m, { exact: true })).toBeHidden());
+
+// ---------- HU-101: armar la factura sin recargar ----------
+When(/^empiezo a vigilar las recargas y los envíos de la página$/, async ({ page, ctx }) => {
+  const envios: string[] = []; (ctx as any).envios = envios;
+  page.on('request', r => { if (r.isNavigationRequest() || r.method() !== 'GET') envios.push(`${r.method()} ${r.url()}`); });
+});
+Then(/^la página no se recargó ni envió nada$/, async ({ ctx }) => expect((ctx as any).envios).toEqual([]));
+When(/^en otra ventana el administrador cambia el precio de "([^"]+)" a "([^"]+)"$/, async ({ admin }, p: string, precio: string) => {
+  await admin.goto('/Almacen');
+  await admin.getByRole('row').filter({ has: admin.getByRole('cell', { name: p, exact: true }) }).getByRole('link', { name: 'Editar' }).click();
+  await admin.getByLabel(/^Precio de venta/).fill(precio);
+  await admin.getByRole('button', { name: 'Guardar' }).click();
+  await expect(admin.getByRole('status').first()).toBeVisible();
+});
+When(/^abro "Facturar" con el reloj del navegador controlado$/, async ({ page }) => { await page.clock.install(); await page.goto('/Facturar'); });
+When(/^pasan 2 minutos y la sesión vence$/, async ({ page }) => { await page.context().clearCookies(); await page.clock.fastForward('02:00'); });

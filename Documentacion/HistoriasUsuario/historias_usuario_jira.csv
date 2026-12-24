@@ -841,3 +841,15 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-203, RF-204, RN-33, RN-57, CL-68 (versión 24 de los requerimientos)","High","facturacion","30"
+"113","Story","HU-101 Armar la factura sin recargar la página","*Como* cajero, administrador o lavador, *quiero* agregar y quitar lavadas y productos sin que la página se recargue, *para* facturar más rápido y que solo se guarde al generar la factura.
+
+h3. Criterios de aceptación
+# Agregar, cambiar o quitar lavadas y productos no recarga la página ni guarda nada.
+# Los totales, el ITBIS, la devuelta y el aviso de existencias se actualizan al momento.
+# Se puede quitar cualquier línea, y las que quedan conservan sus datos.
+# Al presionar Generar factura se envía todo, el sistema lo valida y guarda la factura con las líneas y el total que se ven.
+# Si un precio cambió mientras se armaba, la factura no se genera: se avisa el total anterior y el nuevo, y al generarla otra vez se cobra el nuevo.
+# Si la sesión venció, al agregar otra línea se avisa sin perder lo que lleva la factura.
+
+h3. Trazabilidad
+RF-205, RF-206, RN-59, CL-69, CL-70 (versión 25 de los requerimientos)","High","facturacion","30"

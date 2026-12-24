@@ -1,4 +1,6 @@
 @page
+@using System.Globalization
+@using System.Text.Json
 @using Microsoft.EntityFrameworkCore
 @inject FacturaService Facturas
 @inject CatalogoService Catalogo
@@ -14,6 +16,8 @@
     [BindProperty] public string? Referencia { get; set; }
     /// <summary>Con cuánto paga el cliente en efectivo (opcional). La factura lo guarda y lo imprime con la devuelta si cubre el total.</summary>
     [BindProperty] public string? PagaCon { get; set; }
+    /// <summary>El total que mostraba la pantalla al generar. Si los precios cambiaron, el servidor avisa en vez de cobrar otro total (HU-101).</summary>
+    [BindProperty] public string? TotalVisto { get; set; }
     [BindProperty] public List<LavadaFila> Lavadas { get; set; } = [];
     [BindProperty] public List<ProductoFila> Productos { get; set; } = [];
 
@@ -41,9 +45,39 @@
 
     bool PideMonto => TiposLavado.Any(t => t.Id == NuevoLavadoId && t.MontoAlFacturar);
 
-    BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon);
+    BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon,
+        decimal.TryParse(TotalVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var visto) ? visto : null);
 
     public async Task OnGetAsync() => await Cargar();
+
+    /// <summary>Los datos con los que facturar.js calcula: van en la página y se vuelven a pedir al agregar líneas.</summary>
+    public string Datos { get; private set; } = "{}";
+
+    public async Task<IActionResult> OnGetDatosAsync()
+    {
+        await Cargar();
+        return Content(Datos, "application/json");
+    }
+
+    private async Task<string> ArmarDatosAsync() => JsonSerializer.Serialize(new
+    {
+        combinaciones = (await Facturas.CombinacionesAsync()).ToDictionary(c => $"{c.LavadoId}-{c.VehiculoId}",
+            c => new { precio = c.Precio, exento = c.Exento, libre = c.Libre, problema = c.Problema }),
+        productos = ProductosActivos.ToDictionary(p => p.Id.ToString(),
+            p => new { nombre = p.Nombre, precio = p.Precio, exento = p.ExentoItbis, existencias = p.Existencias, opcion = Opcion(p) }),
+        lavadorPropuesto = EsLavador ? User.GetId().ToString() : "",
+        maxCantidad = FacturaService.MaxCantidad,
+        mensajes = new
+        {
+            monto = FacturaService.MontoInvalido, pago = FacturaService.PagoInvalido, pagoMayor = FacturaService.PagoMayorQueMonto,
+            sinTipo = "el tipo de lavado o de vehículo ya no está disponible", sinLavador = "no tiene lavador asignado",
+            sinProducto = "el producto ya no está disponible", cantidad = $"la cantidad debe ser un entero entre 1 y {FacturaService.MaxCantidad:N0}",
+            cantidadNueva = CantidadInvalida,
+        },
+    });
+
+    static readonly string CantidadInvalida = $"La cantidad debe ser un entero entre 1 y {FacturaService.MaxCantidad:N0}.";
+    static string Opcion(Producto p) => $"{p.Nombre} · {Moneda(p.Precio)} · existencias {p.Existencias}";
 
     private async Task Cargar()
     {
@@ -59,6 +93,7 @@
         else ProductosActivos = await Inventario.ListarActivosAsync();
         if (NuevoLavadoId == 0) NuevoLavadoId = (TiposLavado.FirstOrDefault(t => t.PorDefecto) ?? TiposLavado.FirstOrDefault())?.Id ?? 0; // Sencillo por defecto
         Vista = await Facturas.PrepararAsync(Borrador());
+        Datos = await ArmarDatosAsync();
     }
 
     public async Task<IActionResult> OnPostActualizarAsync()
@@ -97,7 +132,7 @@
         var producto = ProductosActivos.FirstOrDefault(p => p.Id == NuevoProductoId);
         if (producto is null) ModelState.AddModelError("", "Elija un producto activo del almacén.");
         else if (!int.TryParse((NuevaCantidad ?? "").Trim(), out var cantidad) || cantidad < 1 || cantidad > FacturaService.MaxCantidad)
-            ModelState.AddModelError("", $"La cantidad debe ser un entero entre 1 y {FacturaService.MaxCantidad:N0}.");
+            ModelState.AddModelError("", CantidadInvalida);
         else
         {
             if (Productos.FirstOrDefault(p => p.ProductoId == producto.Id) is { } existente) existente.Cantidad += cantidad;
@@ -163,9 +198,14 @@
 }
 else
 {
-    <form method="post" novalidate class="mt-space-lg flex flex-col gap-space-lg">
+    <form id="factura" method="post" novalidate autocomplete="off" class="mt-space-lg flex flex-col gap-space-lg">
+        <input type="hidden" name="TotalVisto" value="@Vista.Total.ToString("F2", CultureInfo.InvariantCulture)" />
+        <p id="factura-aviso" class="sr-only" aria-live="polite"></p>
+        <div id="sesion-vencida" hidden class="cg-alert-error" role="alert">
+            Su sesión venció por inactividad. Lo que lleva de la factura sigue aquí: <a href="/Login" target="_blank" rel="noopener" class="underline">inicie sesión en otra pestaña</a> y vuelva a esta para generarla.
+        </div>
         @* Primer botón del formulario: lo que dispara la tecla Enter es solo recalcular, nunca agregar ni generar. *@
-        <button type="submit" asp-page-handler="Actualizar" class="hidden" tabindex="-1" aria-hidden="true"></button>
+        <button type="submit" asp-page-handler="Actualizar" data-accion="actualizar" class="hidden" tabindex="-1" aria-hidden="true"></button>
         <section class="cg-card relative overflow-hidden">
             <h2 class="font-headline-sm text-headline-sm">Datos de la factura</h2>
             <div class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-3">
@@ -215,12 +255,13 @@ else
                         @foreach (var l in LavadoresActivos) { <option value="@l.Id" selected="@(l.Id == NuevoLavadorId)">@l.Nombre</option> }
                     </select>
                 </div>
-                <button type="submit" asp-page-handler="AgregarLavada" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add</span> Agregar lavada</button>
+                <button type="submit" asp-page-handler="AgregarLavada" data-accion="agregar-lavada" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add</span> Agregar lavada</button>
             </div>
 
-            @if (Vista.Lavadas.Count > 0)
-            {
-                <div class="mt-space-md cg-tabla rounded-lg border border-outline-variant/60">
+            <p id="error-lavada" class="cg-error mt-space-sm" role="alert" hidden></p>
+
+            <div id="tabla-lavadas" class="mt-space-md" hidden="@(Vista.Lavadas.Count == 0)">
+                <div class="cg-tabla rounded-lg border border-outline-variant/60">
                     <table class="w-full min-w-[720px] text-left">
                         <thead class="bg-surface-container text-on-surface-variant">
                             <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
@@ -228,40 +269,13 @@ else
                                 <th class="px-space-md text-right">Precio base</th><th class="px-space-md"></th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @foreach (var l in Vista.Lavadas)
-                            {
-                                var i = l.Indice - 1;
-                                <tr class="border-b border-outline-variant/30 last:border-0 @(l.Problema is null ? "" : "bg-error-container/20")">
-                                    <td class="px-space-md py-space-sm font-body-md text-body-md">
-                                        <input type="hidden" name="Lavadas[@i].LavadoId" value="@Lavadas[i].LavadoId" />
-                                        <input type="hidden" name="Lavadas[@i].VehiculoId" value="@Lavadas[i].VehiculoId" />
-                                        <input type="hidden" name="Lavadas[@i].Placa" value="@Lavadas[i].Placa" />
-                                        <input type="hidden" name="Lavadas[@i].Monto" value="@Lavadas[i].Monto" />
-                                        <input type="hidden" name="Lavadas[@i].Pago" value="@Lavadas[i].Pago" />
-                                        <span class="font-medium">@l.Lavado × @l.Vehiculo</span>
-                                        @if (l.Exento) { <span class="cg-badge ml-1 border border-secondary/30 bg-secondary/10 text-secondary">Exento</span> }
-                                        @if (l.PagoEscrito is { } pago) { <p class="font-body-sm text-body-sm text-on-surface-variant">Pago al lavador: @Moneda(pago)</p> }
-                                        @if (l.Problema is not null) { <p class="cg-error">@l.Problema</p> }
-                                    </td>
-                                    <td class="px-space-md font-data-tabular text-data-tabular">@(string.IsNullOrEmpty(l.Placa) ? "—" : l.Placa)</td>
-                                    <td class="px-space-md">
-                                        <select name="Lavadas[@i].LavadorId" aria-label="Lavador de la lavada @l.Indice" class="cg-input !py-1.5">
-                                            <option value="">— Sin lavador —</option>
-                                            @foreach (var lav in LavadoresActivos) { <option value="@lav.Id" selected="@(lav.Id == l.LavadorId)">@lav.Nombre</option> }
-                                        </select>
-                                    </td>
-                                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Moneda(l.Precio)</td>
-                                    <td class="px-space-md text-right">
-                                        <button type="submit" asp-page-handler="QuitarLavada" asp-route-indice="@i" class="cg-btn-danger !px-3 !py-1.5" aria-label="Quitar la lavada @l.Indice"><span class="material-symbols-outlined text-[18px]">delete</span></button>
-                                    </td>
-                                </tr>
-                            }
+                        <tbody id="filas-lavadas">
+                            @foreach (var l in Vista.Lavadas) { await FilaLavada(l, Lavadas[l.Indice - 1]); }
                         </tbody>
                     </table>
                 </div>
-            }
-            else { <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">Aún no hay lavadas.@(EsLavador ? "" : " Puede facturar solo productos.")</p> }
+            </div>
+            <p id="sin-lavadas" class="mt-space-md font-body-md text-body-md text-on-surface-variant" hidden="@(Vista.Lavadas.Count > 0)">Aún no hay lavadas.@(EsLavador ? "" : " Puede facturar solo productos.")</p>
         </section>
 
         @if (EsLavador)
@@ -277,29 +291,27 @@ else
                     <label for="NuevoProductoId" class="cg-label">Producto</label>
                     <select id="NuevoProductoId" name="NuevoProductoId" class="cg-input">
                         <option value="0">— Seleccione —</option>
-                        @foreach (var p in ProductosActivos) { <option value="@p.Id" selected="@(p.Id == NuevoProductoId)">@p.Nombre · @Moneda(p.Precio) · existencias @p.Existencias</option> }
+                        @foreach (var p in ProductosActivos) { <option value="@p.Id" selected="@(p.Id == NuevoProductoId)">@Opcion(p)</option> }
                     </select>
                 </div>
                 <div>
                     <label for="NuevaCantidad" class="cg-label">Cantidad</label>
                     <input id="NuevaCantidad" name="NuevaCantidad" value="@NuevaCantidad" inputmode="numeric" class="cg-input font-data-tabular" autocomplete="off" />
                 </div>
-                <button type="submit" asp-page-handler="AgregarProducto" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add</span> Agregar producto</button>
+                <button type="submit" asp-page-handler="AgregarProducto" data-accion="agregar-producto" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add</span> Agregar producto</button>
             </div>
 
-            @if (Vista.Advertencias.Count > 0)
-            {
-                <div class="mt-space-md rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm text-tertiary" role="status">
-                    <p class="flex items-center gap-space-xs font-label-lg text-label-lg"><span class="material-symbols-outlined text-[18px]">warning</span> Existencias insuficientes</p>
-                    <ul class="mt-space-xs list-disc pl-6 font-body-md text-body-md">
-                        @foreach (var a in Vista.Advertencias) { <li>@a</li> }
-                    </ul>
-                </div>
-            }
+            <p id="error-producto" class="cg-error mt-space-sm" role="alert" hidden></p>
 
-            @if (Vista.Productos.Count > 0)
-            {
-                <div class="mt-space-md cg-tabla rounded-lg border border-outline-variant/60">
+            <div id="existencias" class="mt-space-md rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm text-tertiary" role="status" hidden="@(Vista.Advertencias.Count == 0)">
+                <p class="flex items-center gap-space-xs font-label-lg text-label-lg"><span class="material-symbols-outlined text-[18px]">warning</span> Existencias insuficientes</p>
+                <ul class="mt-space-xs list-disc pl-6 font-body-md text-body-md">
+                    @foreach (var a in Vista.Advertencias) { <li>@a</li> }
+                </ul>
+            </div>
+
+            <div id="tabla-productos" class="mt-space-md" hidden="@(Vista.Productos.Count == 0)">
+                <div class="cg-tabla rounded-lg border border-outline-variant/60">
                     <table class="w-full min-w-[720px] text-left">
                         <thead class="bg-surface-container text-on-surface-variant">
                             <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
@@ -307,32 +319,13 @@ else
                                 <th class="px-space-md text-right">Importe</th><th class="px-space-md"></th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @foreach (var p in Vista.Productos)
-                            {
-                                var i = p.Indice - 1;
-                                <tr class="border-b border-outline-variant/30 last:border-0 @(p.Problema is null ? "" : "bg-error-container/20")">
-                                    <td class="px-space-md py-space-sm font-body-md text-body-md">
-                                        <input type="hidden" name="Productos[@i].ProductoId" value="@Productos[i].ProductoId" />
-                                        <span class="font-medium">@p.Producto</span>
-                                        @if (p.Exento) { <span class="cg-badge ml-1 border border-secondary/30 bg-secondary/10 text-secondary">Exento</span> }
-                                        @if (p.Problema is not null) { <p class="cg-error">@p.Problema</p> }
-                                    </td>
-                                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Moneda(p.Precio)</td>
-                                    <td class="px-space-md">
-                                        <input name="Productos[@i].Cantidad" value="@Productos[i].Cantidad" inputmode="numeric" aria-label="Cantidad de @p.Producto" class="cg-input !w-24 !py-1.5 font-data-tabular" autocomplete="off" />
-                                    </td>
-                                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Moneda(p.Importe)</td>
-                                    <td class="px-space-md text-right">
-                                        <button type="submit" asp-page-handler="QuitarProducto" asp-route-indice="@i" class="cg-btn-danger !px-3 !py-1.5" aria-label="Quitar @p.Producto"><span class="material-symbols-outlined text-[18px]">delete</span></button>
-                                    </td>
-                                </tr>
-                            }
+                        <tbody id="filas-productos">
+                            @foreach (var p in Vista.Productos) { await FilaProducto(p, Productos[p.Indice - 1]); }
                         </tbody>
                     </table>
                 </div>
-            }
-            else { <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">Aún no hay productos.</p> }
+            </div>
+            <p id="sin-productos" class="mt-space-md font-body-md text-body-md text-on-surface-variant" hidden="@(Vista.Productos.Count > 0)">Aún no hay productos.</p>
         </section>
         }
 
@@ -357,11 +350,11 @@ else
                 <div>
                     <h2 class="font-headline-sm text-headline-sm">Totales</h2>
                     <dl class="mt-space-md flex flex-col gap-space-xs font-data-tabular text-data-tabular">
-                        <div class="flex justify-between"><dt>Subtotal</dt><dd>@Moneda(Vista.Subtotal)</dd></div>
-                        <div class="flex justify-between"><dt>ITBIS @(ConItbis ? "(18 %)" : "(no aplicado)")</dt><dd>@Moneda(Vista.Itbis)</dd></div>
-                        <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd>@Moneda(Vista.Total)</dd></div>
+                        <div class="flex justify-between"><dt>Subtotal</dt><dd id="t-subtotal">@Moneda(Vista.Subtotal)</dd></div>
+                        <div class="flex justify-between"><dt id="t-itbis-nombre">ITBIS @(ConItbis ? "(18 %)" : "(no aplicado)")</dt><dd id="t-itbis">@Moneda(Vista.Itbis)</dd></div>
+                        <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd id="t-total">@Moneda(Vista.Total)</dd></div>
                     </dl>
-                    <div id="devuelta" hidden="@(Metodo != MetodoPago.Efectivo)" data-total="@Vista.Total.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" class="mt-space-md border-t border-outline-variant/60 pt-space-md">
+                    <div id="devuelta" hidden="@(Metodo != MetodoPago.Efectivo)" class="mt-space-md border-t border-outline-variant/60 pt-space-md">
                         <div class="flex items-center justify-between gap-space-md">
                             <label for="PagaCon" class="cg-label !mb-0">Paga con <span class="text-outline">(opcional)</span></label>
                             <input id="PagaCon" name="PagaCon" value="@PagaCon" inputmode="decimal" maxlength="15" placeholder="0.00" aria-describedby="devuelta-resultado" class="cg-input !w-40 text-right font-data-tabular" autocomplete="off" />
@@ -371,74 +364,70 @@ else
                 </div>
             </div>
             <div class="mt-space-lg flex flex-wrap justify-end gap-space-sm">
-                <button type="submit" asp-page-handler="Actualizar" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">calculate</span> Actualizar totales</button>
+                <noscript><button type="submit" asp-page-handler="Actualizar" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">calculate</span> Actualizar totales</button></noscript>
                 <button type="submit" asp-page-handler="Generar" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Generar factura</button>
             </div>
         </section>
     </form>
+
+    @* Las filas que agrega facturar.js: el mismo marcado que las que dibuja el servidor. *@
+    <template id="plantilla-lavada">@{ await FilaLavada(new(1, "", "", null, null, null, 0, false, 0, null), new()); }</template>
+    @if (!EsLavador) { <template id="plantilla-producto">@{ await FilaProducto(new(1, "", 1, 0, false, 0, 0, 0, null, null), new()); }</template> }
+    <script id="datos-factura" type="application/json">@Html.Raw(Datos)</script>
 }
 
 @section Scripts {
-<script>
-    // El monto y el pago al lavador solo se piden con un lavado personalizado; al elegir otro se borra lo escrito.
-    (function () {
-        var tipo = document.getElementById('NuevoLavadoId'), fila = document.getElementById('nueva-lavada');
-        if (!tipo || !fila) return;
-        var cajas = fila.querySelectorAll('[data-personalizado]');
-        function mostrar() {
-            var o = tipo.options[tipo.selectedIndex], pide = !!(o && o.dataset.monto);
-            fila.classList.toggle('lg:grid-cols-4', pide);
-            fila.classList.toggle('lg:grid-cols-5', !pide);
-            cajas.forEach(function (c) { c.hidden = !pide; if (!pide) c.querySelector('input').value = ''; });
-            return pide;
-        }
-        tipo.addEventListener('change', function () { if (mostrar()) document.getElementById('NuevoMonto').focus(); });
-        window.addEventListener('pageshow', mostrar); // también al volver atrás
-    })();
-</script>
-<script>
-    // Calcula la devuelta mientras se escribe, sin recargar. Al generar, el servidor la repite con el total real de la factura.
-    (function () {
-        var caja = document.getElementById('devuelta'), campo = document.getElementById('PagaCon');
-        if (!caja || !campo) return;
-        var metodo = document.getElementById('Metodo'), salida = document.getElementById('devuelta-resultado');
-        var texto = salida.querySelector('span'), monto = salida.querySelector('strong');
-        var total = Math.round(parseFloat(caja.dataset.total) * 100); // en centavos
-        var delTotal = document.querySelectorAll('input[name="ConItbis"], input[name^="Productos["][name$=".Cantidad"]');
+<script src="~/js/facturar.js" asp-append-version="true"></script>
+}
 
-        function centavos(t) { // null si no es un monto válido; «1,000» es mil y «150,50» es 150.50
-            t = t.replace(/\s/g, '');
-            if (/^\d{1,3}(,\d{3})+$/.test(t) || t.indexOf('.') >= 0) t = t.replace(/,/g, ''); else t = t.replace(',', '.');
-            var c = /^\d+(\.\d{0,2})?$/.test(t) ? Math.round(parseFloat(t) * 100) : 0;
-            return c > 0 && c <= 999999999 ? c : null;
-        }
-        function mostrar(t, c, color) {
-            texto.textContent = t;
-            monto.textContent = c === null ? '' : 'RD$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            texto.className = c === null ? 'font-body-sm text-body-sm text-on-surface-variant' : 'font-headline-sm text-headline-sm ' + color;
-            monto.className = 'font-headline-sm text-headline-sm ' + color;
-        }
-        // El total en pantalla es el del último cálculo del servidor: si se tocó el ITBIS o una cantidad, ya no vale.
-        function desactualizado() {
-            return Array.prototype.some.call(delTotal, function (e) {
-                return e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue;
-            });
-        }
-        function calcular() {
-            caja.hidden = metodo.value !== 'Efectivo';
-            if (campo.value.trim() === '') return mostrar('', null, '');
-            var c = centavos(campo.value);
-            if (c === null) return mostrar('Escriba un monto válido, por ejemplo 1000.', null, '');
-            if (desactualizado()) return mostrar('Actualice los totales para ver la devuelta.', null, '');
-            if (total === 0) return mostrar('Agregue lo que va a cobrar para ver la devuelta.', null, '');
-            var d = c - total;
-            if (d < 0) mostrar('Faltan', -d, 'text-error'); else if (d === 0) mostrar('Sin devuelta', null, ''); else mostrar('Devuelta', d, 'text-success');
-        }
-        campo.addEventListener('input', calcular);
-        campo.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); }); // aquí Enter no recarga
-        metodo.addEventListener('change', calcular);
-        delTotal.forEach(function (e) { e.addEventListener('input', calcular); });
-        window.addEventListener('pageshow', calcular); // también al volver atrás, cuando el navegador repone lo escrito
-    })();
-</script>
+@{
+    async Task FilaLavada(LineaLavadaVista l, LavadaFila f)
+    {
+        var i = l.Indice - 1;
+        <tr class="border-b border-outline-variant/30 last:border-0 @(l.Problema is null ? "" : "bg-error-container/20")">
+            <td class="px-space-md py-space-sm font-body-md text-body-md">
+                <input type="hidden" data-campo="LavadoId" name="Lavadas[@i].LavadoId" value="@f.LavadoId" />
+                <input type="hidden" data-campo="VehiculoId" name="Lavadas[@i].VehiculoId" value="@f.VehiculoId" />
+                <input type="hidden" data-campo="Placa" name="Lavadas[@i].Placa" value="@f.Placa" />
+                <input type="hidden" data-campo="Monto" name="Lavadas[@i].Monto" value="@f.Monto" />
+                <input type="hidden" data-campo="Pago" name="Lavadas[@i].Pago" value="@f.Pago" />
+                <span data-parte="nombre" class="font-medium">@l.Lavado × @l.Vehiculo</span>
+                <span data-parte="exento" hidden="@(!l.Exento)" class="cg-badge ml-1 border border-secondary/30 bg-secondary/10 text-secondary">Exento</span>
+                <p data-parte="pago" hidden="@(l.PagoEscrito is null)" class="font-body-sm text-body-sm text-on-surface-variant">Pago al lavador: @Moneda(l.PagoEscrito ?? 0)</p>
+                <p data-parte="problema" hidden="@(l.Problema is null)" class="cg-error">@l.Problema</p>
+            </td>
+            <td data-parte="placa" class="px-space-md font-data-tabular text-data-tabular">@(string.IsNullOrEmpty(l.Placa) ? "—" : l.Placa)</td>
+            <td class="px-space-md">
+                <select data-campo="LavadorId" name="Lavadas[@i].LavadorId" aria-label="Lavador de la lavada @l.Indice" class="cg-input !py-1.5">
+                    <option value="">— Sin lavador —</option>
+                    @foreach (var lav in LavadoresActivos) { <option value="@lav.Id" selected="@(lav.Id == l.LavadorId)">@lav.Nombre</option> }
+                </select>
+            </td>
+            <td data-parte="precio" class="px-space-md text-right font-data-tabular text-data-tabular">@Moneda(l.Precio)</td>
+            <td class="px-space-md text-right">
+                <button type="submit" asp-page-handler="QuitarLavada" asp-route-indice="@i" data-accion="quitar-lavada" class="cg-btn-danger !px-3 !py-1.5" aria-label="Quitar la lavada @l.Indice"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+            </td>
+        </tr>
+    }
+
+    async Task FilaProducto(LineaProductoVista p, ProductoFila f)
+    {
+        var i = p.Indice - 1;
+        <tr class="border-b border-outline-variant/30 last:border-0 @(p.Problema is null ? "" : "bg-error-container/20")">
+            <td class="px-space-md py-space-sm font-body-md text-body-md">
+                <input type="hidden" data-campo="ProductoId" name="Productos[@i].ProductoId" value="@f.ProductoId" />
+                <span data-parte="nombre" class="font-medium">@p.Producto</span>
+                <span data-parte="exento" hidden="@(!p.Exento)" class="cg-badge ml-1 border border-secondary/30 bg-secondary/10 text-secondary">Exento</span>
+                <p data-parte="problema" hidden="@(p.Problema is null)" class="cg-error">@p.Problema</p>
+            </td>
+            <td data-parte="precio" class="px-space-md text-right font-data-tabular text-data-tabular">@Moneda(p.Precio)</td>
+            <td class="px-space-md">
+                <input data-campo="Cantidad" name="Productos[@i].Cantidad" value="@f.Cantidad" inputmode="numeric" aria-label="Cantidad de @p.Producto" class="cg-input !w-24 !py-1.5 font-data-tabular" autocomplete="off" />
+            </td>
+            <td data-parte="importe" class="px-space-md text-right font-data-tabular text-data-tabular">@Moneda(p.Importe)</td>
+            <td class="px-space-md text-right">
+                <button type="submit" asp-page-handler="QuitarProducto" asp-route-indice="@i" data-accion="quitar-producto" class="cg-btn-danger !px-3 !py-1.5" aria-label="Quitar @p.Producto"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+            </td>
+        </tr>
+    }
 }

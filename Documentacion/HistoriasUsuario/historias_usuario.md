@@ -11,7 +11,7 @@
 | EP-02 Configuración y catálogos | 10 |
 | EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 14 |
+| EP-05 Facturación | 15 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **84** |
+| **Total** | **85** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -678,6 +678,22 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 3. El monto y el pago no se guardan en Tarifas y pagos, que dice «Se escribe al facturar», ni se proponen en la factura siguiente.
 4. La lavada no se agrega si el monto o el pago no son mayores que cero y con máximo 2 decimales, o si el pago es mayor que el monto.
 5. El pago escrito queda pendiente de pago al lavador, como en las demás lavadas.
+
+
+### HU-101 Armar la factura sin recargar la página
+
+**Como** cajero, administrador o lavador, **quiero** agregar y quitar lavadas y productos sin que la página se recargue, **para** facturar más rápido y que solo se guarde al generar la factura.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-205, RF-206, RN-59, CL-69, CL-70 (versión 25 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Agregar, cambiar o quitar lavadas y productos no recarga la página ni guarda nada.
+2. Los totales, el ITBIS, la devuelta y el aviso de existencias se actualizan al momento.
+3. Se puede quitar cualquier línea, y las que quedan conservan sus datos.
+4. Al presionar Generar factura se envía todo, el sistema lo valida y guarda la factura con las líneas y el total que se ven.
+5. Si un precio cambió mientras se armaba, la factura no se genera: se avisa el total anterior y el nuevo, y al generarla otra vez se cobra el nuevo.
+6. Si la sesión venció, al agregar otra línea se avisa sin perder lo que lleva la factura.
 
 
 ## EP-06 Cancelación de facturas
