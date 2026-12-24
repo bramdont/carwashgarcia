@@ -25,12 +25,15 @@ public record CombinacionVista(int LavadoId, string Lavado, int VehiculoId, stri
 /// <summary>Datos de una celda de tarifa o valor de pago en la pantalla de tarifas.</summary>
 public record CeldaDinero(string Campo, CombinacionVista Fila, decimal? Valor, bool Modificable, bool Incompletas);
 
-public static class Dinero
+public static partial class Dinero
 {
     public const decimal Maximo = 9_999_999.99m;
 
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\d{1,3}(,\d{3})+$")]
+    private static partial System.Text.RegularExpressions.Regex ConMiles();
+
     /// <summary>
-    /// Acepta "150", "150.50" y "150,50". Devuelve false si no es un monto positivo (o cero, si se permite)
+    /// Acepta "150", "150.50", "150,50" y la coma de miles ("1,000" es mil, no uno). Devuelve false si no es un monto positivo (o cero, si se permite)
     /// con a lo sumo 2 decimales.
     /// </summary>
     public static bool TryParse(string? texto, out decimal valor, bool permitirCero = false)
@@ -38,7 +41,7 @@ public static class Dinero
         valor = 0;
         var t = (texto ?? "").Trim().Replace(" ", "");
         if (t.Length == 0) return false;
-        if (t.Contains(',') && !t.Contains('.')) t = t.Replace(',', '.');
+        if (t.Contains(',') && !t.Contains('.') && !ConMiles().IsMatch(t)) t = t.Replace(',', '.');
         else t = t.Replace(",", ""); // coma como separador de miles
         return decimal.TryParse(t, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor)
                && (permitirCero ? valor >= 0 : valor > 0) && valor <= Maximo && decimal.Round(valor, 2) == valor;

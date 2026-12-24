@@ -119,12 +119,16 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-cierres-tabla .cg-vacio { text-align: center; padding: 18px 8px; color: rgb(var(--c-on-surface-variant)); white-space: normal; }
 .cg-neg { color: rgb(var(--c-error)); font-weight: 650; }
 .cg-pos { color: rgb(var(--c-success)); font-weight: 650; }
+.cg-turno { color: rgb(var(--c-on-surface-variant)); font-weight: 650; }
 .cg-corto { display: none; }
+/* Con el turno junto a la fecha, la versión completa solo cabe en 520 px con menos margen entre columnas. */
+@container (max-width: 560px) {
+  .cg-cierres-tabla td, .cg-cierres-tabla th { padding-left: 6px; padding-right: 6px; }
+}
 @container (max-width: 517px) { /* tarjeta de menos de 520 px */
   .cg-cierres-tabla .cg-col-cajero { display: none; }
   .cg-cierres-tabla .cg-largo { display: none; }
   .cg-cierres-tabla .cg-corto { display: inline; }
-  .cg-cierres-tabla td, .cg-cierres-tabla th { padding-left: 6px; padding-right: 6px; }
 }
 .cg-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; line-height: 16px; padding: 2px 8px 2px 6px; border-radius: 999px; white-space: nowrap; }
 .cg-pill .material-symbols-outlined { font-size: 14px; }
@@ -132,11 +136,11 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-pill-ok { background: rgb(var(--c-success) / .14); color: rgb(var(--c-success)); }
 .cg-pill-aviso { background: rgb(var(--c-tertiary) / .14); color: rgb(var(--c-tertiary)); }
 .cg-pill-error { background: rgb(var(--c-error) / .12); color: rgb(var(--c-error)); }
-/* Tarjeta muy angosta (teléfono): la diferencia en dos líneas (Falt. / −RD$500.00) para que el estado no se corte. */
+/* Tarjeta muy angosta (teléfono): la diferencia (Falt. / −RD$500.00) y la fecha (23/12 / T1) en dos líneas para que el estado no se corte. */
 @container (max-width: 417px) { /* tarjeta de menos de 420 px */
   .cg-cierres-tabla { font-size: 11.5px; }
   .cg-cierres-tabla td, .cg-cierres-tabla th { padding-left: 4px; padding-right: 4px; }
-  .cg-cierres-tabla .cg-neg .cg-corto, .cg-cierres-tabla .cg-pos .cg-corto { display: block; }
+  .cg-cierres-tabla .cg-neg .cg-corto, .cg-cierres-tabla .cg-pos .cg-corto, .cg-cierres-tabla .cg-turno { display: block; }
   .cg-cierres-tabla .cg-pill { padding: 2px 6px 2px 4px; }
 }
 

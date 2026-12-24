@@ -434,29 +434,105 @@ public class CierreServiceTests : IDisposable
         Assert.Equal(EstadoCierre.Pendiente, (await Cierre(c2.Id)).Estado);
     }
 
-    [Fact] // CL-15 (QA CP-HU47-03): un cierre aprobado por día; al día siguiente se puede aprobar el otro
-    public async Task Solo_se_aprueba_un_cierre_por_dia_salvo_los_atrasados()
+    [Fact] // CL-15, RF-71 (QA CP-HU47-03): los cierres de varios turnos se aprueban el mismo día
+    public async Task Los_cierres_de_varios_turnos_se_aprueban_el_mismo_dia_en_orden()
     {
         var c1 = await EnviarBien(_apertura1, "1000");
-        var segunda = await Abrir("800");
-        var c2 = await EnviarBien(segunda, "800");
+        var c2 = await EnviarBien(await Abrir("800"), "800");
+        var c3 = await EnviarBien(await Abrir("500"), "500");
 
-        Assert.True((await Aprobar(c1)).Ok);
-        var r = await Aprobar(c2); // enviado hoy, no atrasado
-        Assert.Contains("Hoy ya se aprobó un cierre", r.Errores["General"]);
-        Assert.Equal(EstadoCierre.Pendiente, (await Cierre(c2.Id)).Estado);
-
-        _bd.Reloj.Avanzar(TimeSpan.FromHours(20)); // mañana, y aún no está atrasado
-        Assert.True((await Aprobar(c2)).Ok);
+        Assert.False((await Aprobar(c2)).Ok); // sigue el orden
+        foreach (var c in new[] { c1, c2, c3 })
+        {
+            Assert.True((await Aprobar(c)).Ok);
+            Assert.Equal((EstadoCierre.Aprobado, false), ((await Cierre(c.Id)).Estado, (await Cierre(c.Id)).FueAtrasadoAlAprobar));
+        }
     }
 
-    [Fact] // los rechazados no cuentan para el límite de un cierre por día
-    public async Task Un_cierre_rechazado_no_cuenta_para_el_limite_diario()
+    // ---------- HU-90 cierres por turno ----------
+    [Fact] // RF-178: el número es el orden dentro del día local de la apertura
+    public async Task Cada_apertura_es_un_turno_numerado_dentro_de_su_dia()
     {
-        var c1 = await EnviarBien(_apertura1, "1000");
-        Assert.True((await Rechazar(c1)).Ok);
-        var rehecho = await EnviarBien(_apertura1, "1000");
-        Assert.True((await Aprobar(rehecho)).Ok); // el rechazo de hoy no impide aprobar el rehecho de hoy
+        await EnviarBien(_apertura1, "1000");
+        var segunda = await Abrir(); await EnviarBien(segunda, "1000");
+        _bd.Reloj.Avanzar(TimeSpan.FromDays(1));
+        var tercera = await Abrir();
+
+        var dia = VentasService.DiaLocal((await Apertura(_apertura1)).FechaUtc);
+        var turnos = await Turnos.DeAsync(_bd.Db, [_apertura1, tercera]);
+        Assert.Equal(new Turno(1, dia), turnos[_apertura1]);
+        Assert.Equal(new Turno(2, dia), turnos[segunda]); // también trae los demás turnos de esos días
+        Assert.Equal(new Turno(1, dia.AddDays(1)), turnos[tercera]);
+        Assert.Equal($"Turno 2 · {dia:dd/MM/yyyy}", turnos[segunda].Etiqueta);
+        Assert.Empty(await Turnos.DeAsync(_bd.Db, []));
+    }
+
+    [Fact] // CL-55: un turno que pasa de medianoche es del día en que abrió
+    public async Task Un_turno_que_pasa_de_medianoche_es_del_dia_en_que_abrio()
+    {
+        var abierta = await Apertura(_apertura1);
+        _bd.Reloj.Avanzar(TimeSpan.FromHours(24));
+        await EnviarBien(_apertura1, "1000");
+        var siguiente = await Abrir();
+        var turnos = await Turnos.DeAsync(_bd.Db, [_apertura1, siguiente]);
+        Assert.Equal(new Turno(1, VentasService.DiaLocal(abierta.FechaUtc)), turnos[_apertura1]);
+        Assert.Equal(1, turnos[siguiente].Numero);
+    }
+
+    [Fact] // RF-179
+    public async Task Los_cierres_se_agrupan_por_dia_con_total_faltantes_y_sobrantes()
+    {
+        await Facturar(500m);
+        var c1 = await EnviarBien(_apertura1, "1480", "Faltan 20");
+        var segunda = await Abrir("100");
+        await Facturar(300m, MetodoPago.Tarjeta);
+        var c2 = await EnviarBien(segunda, "150", "Sobran 50");
+        Assert.True((await Rechazar(c2)).Ok);
+
+        var dia = Assert.Single(await _cie.PorDiaAsync());
+        Assert.Equal((500m, 20m, 0m, 2, 1), (dia.Total, dia.Faltantes, dia.Sobrantes, dia.Turnos, dia.SinCierre)); // el rechazado no suma
+        Assert.Equal([c2.Id, c1.Id], dia.Cierres.Select(c => c.CierreId)); // pero se ve
+
+        await EnviarBien(segunda, "150", "Sobran 50");
+        _bd.Reloj.Avanzar(TimeSpan.FromDays(1));
+        await EnviarBien(await Abrir("0"), "0");
+        var dias = await _cie.PorDiaAsync();
+        Assert.Equal(2, dias.Count);
+        Assert.Equal((0m, 1, 0), (dias[0].Total, dias[0].Turnos, dias[0].SinCierre)); // el más reciente primero
+        Assert.Equal((800m, 20m, 50m, 2, 0), (dias[1].Total, dias[1].Faltantes, dias[1].Sobrantes, dias[1].Turnos, dias[1].SinCierre));
+        Assert.Equal(3, dias[1].Cierres.Count);
+        Assert.Single(await _cie.PorDiaAsync(dias: 1));
+    }
+
+    [Fact] // RF-180: al abrir se dice qué turno sigue y cuánto se contó en el anterior
+    public async Task La_caja_dice_que_turno_sigue_y_el_efectivo_contado_en_el_anterior()
+    {
+        await EnviarBien(_apertura1, "990", "Faltan 10");
+        var s = await _caja.SiguienteAsync();
+        Assert.Equal(2, s.Turno.Numero);
+        Assert.Equal((1, 990m, "cajero1"), (s.Anterior!.Turno.Numero, s.Anterior.ConteoFisico, s.Anterior.Cajero));
+
+        _bd.Reloj.Avanzar(TimeSpan.FromDays(1));
+        s = await _caja.SiguienteAsync();
+        Assert.Equal((1, 990m), (s.Turno.Numero, s.Anterior!.ConteoFisico));
+    }
+
+    [Fact]
+    public async Task Sin_cierres_anteriores_el_siguiente_turno_no_tiene_referencia()
+    {
+        using var bd = new BaseDatos();
+        var s = await new CajaService(bd.Db, bd.Reloj).SiguienteAsync();
+        Assert.Equal((1, null), (s.Turno.Numero, s.Anterior));
+    }
+
+    [Theory] // RF-181: la coma de miles no convierte mil en uno
+    [InlineData("1,000", 1000)]
+    [InlineData("12,345.50", 12345.50)]
+    [InlineData("1000,50", 1000.50)]
+    public async Task El_conteo_con_coma_de_miles_se_lee_completo(string conteo, decimal esperado)
+    {
+        var c = await EnviarBien(_apertura1, conteo, "Prueba");
+        Assert.Equal(esperado, c.ConteoFisico);
     }
 
     [Fact] // criterio 4 (CL-40, QA CP-HU47-04)
@@ -483,7 +559,7 @@ public class CierreServiceTests : IDisposable
         }
     }
 
-    [Fact] // los atrasados quedan fuera del límite: el cierre de hoy se puede aprobar el mismo día que los atrasados
+    [Fact] // los atrasados y el cierre de hoy se aprueban el mismo día
     public async Task Aprobar_atrasados_no_impide_aprobar_el_cierre_normal_del_dia()
     {
         var atrasado = await EnviarBien(_apertura1, "1000");
@@ -492,7 +568,7 @@ public class CierreServiceTests : IDisposable
         var normal = await EnviarBien(a2, "100");
 
         Assert.True((await Aprobar(atrasado)).Ok);
-        Assert.True((await Aprobar(normal)).Ok); // no atrasado, y el único aprobado "normal" de hoy
+        Assert.True((await Aprobar(normal)).Ok); // no atrasado
     }
 
     [Fact] // criterio 5 (QA CP-HU47-05): no hay aprobación masiva en el servicio
@@ -645,11 +721,17 @@ public class CierreServiceTests : IDisposable
         var tercera = await Abrir();
         Assert.True((await Rechazar(c1)).Ok);
 
+        // Los turnos de hoy no son «de días anteriores»: el enviado solo espera, y el rechazado se avisa aparte (RF-182).
+        Assert.Empty(await _cie.AdvertenciasAsync());
+        Assert.Contains($"apertura n.º {_apertura1}", Assert.Single(await _cie.PorRehacerHoyAsync()));
+
+        _bd.Reloj.Avanzar(TimeSpan.FromDays(1));
+        Assert.Empty(await _cie.PorRehacerHoyAsync());
         var advertencias = await _cie.AdvertenciasAsync();
-        Assert.Equal(2, advertencias.Count);
+        Assert.Equal(3, advertencias.Count);
         Assert.Contains(advertencias, a => a.Contains($"apertura n.º {_apertura1}") && a.Contains("rechazado"));
         Assert.Contains(advertencias, a => a.Contains($"apertura n.º {segunda}") && a.Contains("pendiente de aprobación"));
-        Assert.DoesNotContain(advertencias, a => a.Contains($"apertura n.º {tercera}")); // la vigente es de hoy
+        Assert.Contains(advertencias, a => a.Contains($"apertura n.º {tercera}") && a.Contains("1 día")); // la vigente es de ayer
         Assert.Equal(EstadoCierre.Pendiente, (await Cierre(c2.Id)).Estado);
     }
 

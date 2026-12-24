@@ -212,6 +212,8 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     /// </summary>
     private async Task<string?> BloqueoDeCierreAsync(int aperturaId)
     {
+        // Con el bloqueo, si alguien envía el cierre a la vez, uno espera al otro: el cierre no suma una factura que se está cancelando.
+        await FacturaService.EsperarFacturasEnCursoAsync(db);
         var estado = await db.Aperturas.AsNoTracking().Where(a => a.Id == aperturaId).Select(a => a.Estado).FirstAsync();
         return estado switch
         {
