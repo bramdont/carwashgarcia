@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const env = Object.fromEntries(readFileSync('.env.example','utf8').split('\n').map(l=>l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map(m=>[m[1],m[2].replace(/^"|"$/g,'')]));
-const base = 'http://localhost:5080';
+const base = process.env.QA_BASE_URL ?? 'http://localhost:5080';
 const b = await chromium.launch(); const p = await b.newPage({ baseURL: base });
 await p.goto('/Login');
 await p.getByLabel(/usuario/i).first().fill(env.QA_ADMIN_USUARIO);

@@ -172,10 +172,10 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-20, RF-26","High","almacen","19"
-"21","Story","HU-18 Registrar producto nuevo","*Como* cajero, *quiero* registrar un producto con nombre, precio inicial, existencias iniciales y marca de exento de ITBIS, *para* poder venderlo en las facturas.
+"21","Story","HU-18 Registrar producto nuevo","*Como* cajero, *quiero* registrar un producto con nombre, precio de venta inicial, existencias iniciales y marca de exento de ITBIS, *para* poder venderlo en las facturas.
 
 h3. Criterios de aceptación
-# El precio es en RD$ y sin impuestos.
+# El precio de venta es en RD$ y sin impuestos.
 # La marca de exento de ITBIS se define al registrar.
 # Disponible para cajero y administrador.
 # Las existencias iniciales generan un movimiento de entrada.
@@ -502,6 +502,7 @@ h3. Criterios de aceptación
 # La bandeja lista cancelaciones y cierres pendientes con fecha, solicitante y detalle.
 # Desde la bandeja se aprueba o rechaza cada elemento.
 # Los cierres atrasados se muestran marcados.
+# Al final muestra los cambios de costo de compra hechos por un cajero, que no se aprueban ni se rechazan: solo se marcan como vistos (HU-91, RF-186).
 
 h3. Trazabilidad
 RF-128, RF-141","High","solicitudes","58"
@@ -727,3 +728,43 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RNF-25, RNF-13","Medium","plataforma","82"
+"102","Story","HU-89 Facturar lavadas como lavador","*Como* lavador, *quiero* facturar las lavadas que se hacen, *para* cobrarle al cliente sin esperar al cajero.
+
+h3. Criterios de aceptación
+# El lavador tiene en su menú Facturar y Mis facturas, y genera facturas de lavadas sobre la caja que abrió el cajero o el administrador. Sale propuesto como lavador y puede elegir a otro.
+# No se le ofrecen productos y el servidor rechaza un envío que los incluya.
+# Con Tarjeta o Transferencia la referencia es obligatoria para él.
+# Si la caja está cerrada, se le indica que pida al cajero o al administrador que la abra.
+# Solo ve e imprime sus facturas; la de otra persona no existe para él (CL-54). No cancela ni solicita cancelaciones.
+# La factura impresa dice «Atendido por» con el nombre de quien la hizo.
+# El cierre muestra lo cobrado por persona, y la suma coincide con los totales.
+
+h3. Trazabilidad
+RF-173 a RF-177, RN-52, CL-54 (versión 16 de los requerimientos)","High","facturacion","30"
+"103","Story","HU-90 Cerrar la caja por turnos","*Como* cajero, *quiero* cerrar la caja al final de cada turno, *para* entregar el efectivo cuadrado aunque el negocio siga abierto.
+
+h3. Criterios de aceptación
+# Cada apertura es un turno y se nombra con su orden en el día y la fecha; el día es el de la apertura, aunque se cierre después de medianoche (CL-55).
+# Tras enviar el cierre se ofrece abrir el siguiente turno, y al abrirlo se ve el efectivo contado en el anterior.
+# El administrador aprueba el mismo día los cierres de varios turnos, uno por uno y en orden.
+# Los cierres se agrupan por día con el total, los faltantes y los sobrantes; los rechazados no suman.
+# Las facturas de cada turno solo cuentan en su cierre, aunque se facture mientras se envía (CL-56).
+# El lavador no abre ni cierra turnos.
+# Un conteo escrito como «1,000» se lee como mil.
+
+h3. Trazabilidad
+RF-71, RF-178 a RF-182, RN-27, RN-53, CL-15, CL-55, CL-56 (versión 17 de los requerimientos)","High","cierre","49"
+"104","Story","HU-91 Separar el costo de compra del precio de venta","*Como* administrador, *quiero* registrar el costo de compra de un producto aparte de su precio de venta, *para* saber cuánto gano con cada uno sin que el costo aparezca en la factura.
+
+h3. Criterios de aceptación
+# Un producto puede registrarse sin costo; se muestra «Sin costo», nunca como cero.
+# El costo debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales; en la factura solo aparece el precio de venta.
+# El cajero o el administrador pueden cambiar el costo después del registro. Si el cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo; completar un costo que faltaba no avisa.
+# El administrador ve el aviso en la campana del encabezado y en la bandeja de solicitudes, y lo marca como visto.
+# El lavador no ve ni modifica el costo.
+# El administrador ve la ganancia por unidad (RD$ y porcentaje del precio de venta); el cajero no.
+# Si el precio de venta queda por debajo del costo, el sistema avisa que se vende con pérdida, sin impedirlo.
+# El costo se congela en cada línea de factura al generarla, igual que el precio y el ITBIS.
+
+h3. Trazabilidad
+RF-21, RF-183 a RF-187, RN-15, RN-54, RN-55, CL-57 (versión 18 de los requerimientos)","High","almacen","19"

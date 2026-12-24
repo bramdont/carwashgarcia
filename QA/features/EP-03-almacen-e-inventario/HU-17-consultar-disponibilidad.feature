@@ -11,7 +11,7 @@ Feature: HU-17 Consultar disponibilidad de productos
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
     When abro "Almacén" desde el menú
     Then veo estas filas de productos:
-      | producto  | precio base | existencias | itbis   | estado |
+      | producto  | precio     | existencias | itbis   | estado |
       | Cera HU17 | RD$250.00   | 8           | Gravado | Activo |
       | Agua HU17 | RD$35.50    | 20          | Exento  | Activo |
 

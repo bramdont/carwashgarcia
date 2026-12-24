@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CarwashGarcia.Tests;
 
-/// <summary>Lo que dibuja la pantalla para DSH-07 a DSH-10 (HU-82 a HU-86), con datos.</summary>
+/// <summary>Lo que dibuja la pantalla para DSH-07 a DSH-11 (HU-82 a HU-86 y HU-92), con datos.</summary>
 public class IntegracionDashboardGraficosTests : IClassFixture<AppFactory>
 {
     private readonly AppFactory _app;
@@ -140,6 +140,25 @@ public class IntegracionDashboardGraficosTests : IClassFixture<AppFactory>
         Assert.Equal(_hoy.ToString("dd/MM"), dias[^1].GetProperty("eje").GetString());
     }
 
+    [Fact] // CP-HU92-01, 02 y 04: cifra, margen, lo vendido sin costo y los datos de las barras
+    public async Task CP_HU92_margen_de_ganancia_con_cifra_barras_y_productos_sin_costo()
+    {
+        Sembrar();
+        var c = await Sesion(Rol.Administrador);
+        var s = Seccion(await c.TextoAsync("/Portal/Administrador?periodo=7d"), "DSH-11");
+        var dias = Datos(Seccion(await Crudo(c, "/Portal/Administrador?periodo=7d"), "DSH-11"), "margen-ganancia").GetProperty("dias").EnumerateArray().ToList();
+
+        // Tres días con una lavada de RD$300.00 (pago 120) y un producto de RD$100.00 sin costo.
+        Assert.Matches(new Regex(@"data-valor class="""">RD\$540\.00</b>"), s);
+        Assert.Matches(new Regex(@"data-margen class="""">60\.0%</b>"), s);
+        Assert.Contains("<b>RD$300.00</b> en productos sin costo, no incluidos.", s);
+        Assert.Equal(7, dias.Count);
+        Assert.Equal(180m, dias[^4].GetProperty("ganancia").GetDecimal());
+        Assert.Equal("60.0%", dias[^4].GetProperty("margen").GetString());
+        Assert.Equal("—", dias[^1].GetProperty("margen").GetString());
+        Assert.Contains("<td>RD$180.00</td><td>RD$0.00</td><td>RD$180.00</td><td>60.0%</td>", s); // tabla para lectores de pantalla
+    }
+
     [Fact] // CP-HU83-01 y CP-HU83-04: leyenda con monto y porcentaje, en el orden fijo de los métodos
     public async Task CP_HU83_leyenda_de_metodos_con_monto_y_porcentaje()
     {
@@ -239,6 +258,11 @@ public class IntegracionDashboardGraficosVacioTests : IClassFixture<AppFactory>
         Assert.Equal(3, Regex.Matches(html, @"data-porcentaje>0\.0%</span>").Count);
         Assert.Contains("data-total>RD$0.00</b>", html);
         Assert.True(Regex.Matches(html, "Sin datos en el periodo").Count >= 3); // DSH-07, DSH-08 y DSH-09
+        var margen = html[html.IndexOf("data-dsh=\"DSH-11\"", StringComparison.Ordinal)..];
+        margen = margen[..margen.IndexOf("</section>", StringComparison.Ordinal)];
+        Assert.Contains("RD$0.00</b>", margen);
+        Assert.Contains("Sin datos en el periodo", margen);
+        Assert.DoesNotContain("data-margen", margen);
     }
 }
 

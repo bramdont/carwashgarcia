@@ -35,7 +35,7 @@ public record DatosDashboard(PeriodoDashboard Opcion, Periodo Periodo, DateOnly 
     ResumenVentas Ventas, int Lavadas, List<LavadasDeTipo> LavadasPorTipo,
     CajaActual? Caja, PorPagarLavadores PorPagar, PendientesAprobacion Pendientes, ExistenciasNegativas Negativos)
 {
-    /// <summary>Datos de DSH-07 a DSH-10 (HU-82 a HU-85).</summary>
+    /// <summary>Datos de DSH-07 a DSH-11 (HU-82 a HU-85 y HU-92).</summary>
     public GraficosDashboard? Graficos { get; init; }
 }
 

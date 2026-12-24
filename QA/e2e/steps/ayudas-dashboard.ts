@@ -9,7 +9,7 @@ import { expect, type Page } from '@playwright/test';
 import { sql, hayBD, test, env, login } from './fixtures';
 import { aUtc, haceDias, m2 } from './ayudas-pagos';
 
-export const HU_DASHBOARD = /^HU-(7[6-9]|8[0-8])$/;
+export const HU_DASHBOARD = /^HU-(7[6-9]|8[0-8]|92)$/;
 export const RAZON_GRAFICOS = 'Depende del contenido de los gráficos y la tabla del dashboard (HU-82 a HU-85: DSH-07 a DSH-10), que todavía no se desarrolla.';
 export const RAZON_RD = 'Depende del formato RD$ sin espacio en el cierre de caja (RNF-30 v15), que todavía no está en la aplicación.';
 const q = (s: string) => s.replace(/'/g, "''");
@@ -71,7 +71,8 @@ export type EstadoFactura = 'Generada' | 'CancelacionSolicitada' | 'Cancelada';
 /** «Cancelación solicitada» → CancelacionSolicitada (como se guarda en la base). */
 export const estadoFactura = (s: string): EstadoFactura => s.startsWith('Cancelaci') && s !== 'Cancelada' ? 'CancelacionSolicitada' : s as EstadoFactura;
 export type Lavada = { tipo?: string; base: number; itbis?: number; lavador?: string; pago?: number };
-export type LineaProducto = { base: number; cantidad?: number; itbis?: number };
+/** `costo` es el costo de compra congelado en la línea; sin él, la línea queda «sin costo» (NULL). */
+export type LineaProducto = { base: number; cantidad?: number; itbis?: number; costo?: number };
 
 /**
  * Inserta una factura con fecha local exacta. Sin lavadas ni productos, `total` se vuelve un producto sin ITBIS por ese monto.
@@ -102,8 +103,8 @@ export function factura(o: { fecha: string; total?: number | string; metodo?: Me
   if (productos.length) {
     const pid = producto('Producto QA Dashboard', 100000);
     for (const p of productos)
-      sql(`INSERT INTO FacturaProductos (FacturaId, ProductoId, Producto, Cantidad, PrecioBase, ExentoItbis, Itbis)
-           VALUES (${id}, ${pid}, 'Producto QA Dashboard', ${p.cantidad ?? 1}, '${m2(p.base)}', ${(p.itbis ?? 0) > 0 ? 0 : 1}, '${m2(p.itbis ?? 0)}');`);
+      sql(`INSERT INTO FacturaProductos (FacturaId, ProductoId, Producto, Cantidad, PrecioBase, ExentoItbis, Itbis, Costo)
+           VALUES (${id}, ${pid}, 'Producto QA Dashboard', ${p.cantidad ?? 1}, '${m2(p.base)}', ${(p.itbis ?? 0) > 0 ? 0 : 1}, '${m2(p.itbis ?? 0)}', ${p.costo == null ? 'NULL' : `'${m2(p.costo)}'`});`);
   }
   if (estado === 'Cancelada')
     sql(`INSERT INTO Cancelaciones (FacturaId, Motivo, SolicitadaPor, AutorizadaPor, FechaUtc) VALUES (${id}, 'Cancelación de prueba', NULL, 'qa.admin', '${aUtc(o.fecha)}');`);
@@ -154,7 +155,7 @@ export const DASHBOARD = '/Portal/Administrador';
 export const tarjeta = (p: Page, id: string) => p.locator(`[data-dsh="${id}"]`);
 export const valor = (p: Page, id: string) => tarjeta(p, id).locator('[data-valor]');
 export const etiqueta = (p: Page, id: string) => tarjeta(p, id).locator('[data-etiqueta]');
-export const TODAS = ['DSH-01', 'DSH-02', 'DSH-03', 'DSH-04', 'DSH-05', 'DSH-06', 'DSH-07', 'DSH-08', 'DSH-09', 'DSH-10'];
+export const TODAS = ['DSH-01', 'DSH-02', 'DSH-03', 'DSH-04', 'DSH-05', 'DSH-06', 'DSH-07', 'DSH-08', 'DSH-09', 'DSH-10', 'DSH-11'];
 export const PERIODOS: Record<string, string> = { 'Hoy': 'hoy', 'Últimos 7 días': '7d', 'Últimos 30 días': '30d' };
 /** Texto visible normalizado (espacios simples). */
 export const limpio = (s: string) => s.replace(/[\s ]+/g, ' ').trim();

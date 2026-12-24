@@ -4,25 +4,27 @@
 @functions {
     [BindProperty] public string? Nombre { get; set; }
     [BindProperty] public string? Precio { get; set; }
+    [BindProperty] public string? Costo { get; set; }
     [BindProperty] public string? Existencias { get; set; }
     [BindProperty] public bool Exento { get; set; }
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var r = await Inventario.CrearAsync(Nombre, Precio, Existencias, Exento, User.GetUsuario(), User.GetRol());
+        var r = await Inventario.CrearAsync(Nombre, Precio, Existencias, Exento, User.GetUsuario(), User.GetRol(), Costo);
         if (!r.Ok)
         {
             ModelState.AddErrores(r);
             return Page();
         }
         TempData["Mensaje"] = $"Producto «{Nombre!.Trim()}» registrado.";
+        TempData["Atencion"] = string.Join(' ', r.Avisos);
         return RedirectToPage("Index");
     }
 }
 
 <a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
 <h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Nuevo producto</h1>
-<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Las existencias iniciales generan un movimiento de entrada. La marca de exento de ITBIS se define ahora; solo el administrador puede cambiarla después.</p>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Las existencias iniciales generan un movimiento de entrada. La marca de exento de ITBIS se define ahora; solo el administrador puede cambiarla después. En la factura solo aparece el precio de venta; el costo de compra es para uso interno.</p>
 
 <div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
 
@@ -32,9 +34,13 @@
             <label for="Nombre" class="cg-label">Nombre *</label>
             <input id="Nombre" name="Nombre" value="@Nombre" maxlength="100" class="cg-input" autocomplete="off" />
         </div>
-        <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-space-md sm:grid-cols-3">
             <div>
-                <label for="Precio" class="cg-label">Precio base (RD$, sin impuestos) *</label>
+                <label for="Costo" class="cg-label">Costo de compra (RD$, sin impuestos)</label>
+                <input id="Costo" name="Costo" value="@Costo" inputmode="decimal" placeholder="Sin costo" class="cg-input font-data-tabular" autocomplete="off" />
+            </div>
+            <div>
+                <label for="Precio" class="cg-label">Precio de venta (RD$, sin impuestos) *</label>
                 <input id="Precio" name="Precio" value="@Precio" inputmode="decimal" placeholder="0.00" class="cg-input font-data-tabular" autocomplete="off" />
             </div>
             <div>

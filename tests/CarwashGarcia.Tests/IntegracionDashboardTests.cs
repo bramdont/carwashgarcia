@@ -32,7 +32,7 @@ public class IntegracionDashboardTests : IClassFixture<AppFactory>
         var html = await (await Sesion(Rol.Administrador)).TextoAsync("/Portal/Administrador");
 
         var orden = Regex.Matches(html, "data-dsh=\"(DSH-\\d\\d)\"").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(["DSH-01", "DSH-02", "DSH-03", "DSH-04", "DSH-05", "DSH-06", "DSH-07", "DSH-08", "DSH-10", "DSH-09"], orden);
+        Assert.Equal(["DSH-01", "DSH-02", "DSH-03", "DSH-04", "DSH-05", "DSH-06", "DSH-07", "DSH-11", "DSH-08", "DSH-10", "DSH-09"], orden);
         Assert.Contains("<h1 class=\"font-headline-lg text-headline-lg tracking-tight\">Panel de administración</h1>", html);
         Assert.Contains("aria-current=\"true\"", html); // el periodo por defecto queda marcado
         Assert.Matches("data-periodo-opcion=\"hoy\" aria-current=\"true\"", html);
@@ -52,7 +52,7 @@ public class IntegracionDashboardTests : IClassFixture<AppFactory>
         var hoy = DateOnly.FromDateTime(_app.Reloj.Ahora.UtcDateTime.ToLocalTime());
         var html = await (await Sesion(Rol.Administrador)).TextoAsync($"/Portal/Administrador?periodo={periodo}");
         Assert.Contains($"{hoy.AddDays(-diasAtras):dd/MM/yyyy} – {hoy:dd/MM/yyyy}", html);
-        Assert.Equal(5, Regex.Matches(html, $">{etiqueta}</span>").Count); // DSH-01, 02, 07, 08 y 09
+        Assert.Equal(6, Regex.Matches(html, $">{etiqueta}</span>").Count); // DSH-01, 02, 07, 08, 09 y 11
         Assert.Equal(5, Regex.Matches(html, ">AHORA</span>").Count); // DSH-03 a 06 y DSH-10
     }
 

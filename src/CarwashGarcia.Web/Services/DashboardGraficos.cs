@@ -14,15 +14,18 @@ public record LavadasDeLavador(int LavadorId, string Nombre, bool Activo, int La
 public record CierreReciente(int CierreId, int AperturaId, Turno Turno, DateTime AperturaUtc, string Cajero, decimal TotalGeneral,
     decimal Diferencia, EstadoCierre Estado, bool Atrasado);
 
+/// <summary>DSH-11: la ganancia bruta del periodo elegido y la de cada barra; con el periodo Hoy, las barras son 7 días (HU-92).</summary>
+public record MargenDeGanancia(Ganancia Periodo, List<GananciaDia> Dias);
+
 /// <summary>
-/// Lo que dibujan DSH-07 a DSH-10. <see cref="VentasDiarias"/> son 7 días con el periodo Hoy (el último es hoy) y los días del
+/// Lo que dibujan DSH-07 a DSH-11. <see cref="VentasDiarias"/> son 7 días con el periodo Hoy (el último es hoy) y los días del
 /// periodo con 7 o 30 días (HU-82 CA-2).
 /// </summary>
 public record GraficosDashboard(List<VentasDia> VentasDiarias, List<VentaPorMetodo> PorMetodo, List<LavadasDeLavador> PorLavador,
-    List<CierreReciente> Cierres);
+    List<CierreReciente> Cierres, MargenDeGanancia Margen);
 
 /// <summary>
-/// Datos de los gráficos y de la tabla de cierres del dashboard (EP-13, HU-82 a HU-85). Solo consulta y se calcula al momento
+/// Datos de los gráficos y de la tabla de cierres del dashboard (EP-13, HU-82 a HU-85 y HU-92). Solo consulta y se calcula al momento
 /// (S-57). Las ventas salen del servicio único <see cref="VentasService"/> (RNF-33), así que la suma de las barras de DSH-07 y la
 /// de los métodos de DSH-08 dan lo mismo que DSH-01; las lavadas de DSH-09 suman lo mismo que DSH-02.
 /// </summary>
@@ -38,12 +41,14 @@ public static class DashboardGraficos
         Periodo rango, DateOnly hoy, ResumenVentas resumen)
     {
         var ventas = new VentasService(db);
-        var diarias = opcion.Dias == 1
-            ? await ventas.PorDiaAsync(new Periodo(hoy.AddDays(-(DiasConPeriodoHoy - 1)), hoy))
-            : resumen.Dias;
+        var barras = opcion.Dias == 1 ? new Periodo(hoy.AddDays(-(DiasConPeriodoHoy - 1)), hoy) : rango;
+        var diarias = opcion.Dias == 1 ? await ventas.PorDiaAsync(barras) : resumen.Dias;
+        var ganancias = await ventas.GananciaPorDiaAsync(barras);
+        var delPeriodo = Ganancia.Sumar(ganancias.Where(g => g.Dia >= rango.Desde && g.Dia <= rango.Hasta).Select(g => g.Ganancia).ToList());
         var t = resumen.Totales;
         return new GraficosDashboard(diarias, PorMetodo(t.Efectivo, t.Tarjeta, t.Transferencia),
-            await PorLavadorAsync(db, ventas, rango), await CierresAsync(db, clock));
+            await PorLavadorAsync(db, ventas, rango), await CierresAsync(db, clock),
+            new MargenDeGanancia(delPeriodo, ganancias));
     }
 
     /// <summary>

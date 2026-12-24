@@ -1,5 +1,5 @@
 /* Dashboard del administrador (EP-13, Pages/Portal/_Dashboard.cshtml). Distribución de la maqueta oficial
-   (Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html): 6 tarjetas, Ventas diarias + Ventas por método,
+   (Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html): 6 tarjetas, Ventas diarias + Margen de ganancia (HU-92) + Ventas por método,
    Últimos cierres + Lavadas por lavador. Igual en modo claro y oscuro: los colores salen de los tokens de tema.css.
 
    - Responsive según el ancho disponible (container queries): 1, 2, 3 o 6 columnas, sin desplazamiento horizontal (HU-76 CA-2).
@@ -18,14 +18,14 @@
 }
 @container (min-width: 880px) {
   .cg-dash-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cg-c-ventas { grid-column: span 2; }
+  .cg-c-ventas { grid-column: span 3; }
+  .cg-c-margen { grid-column: span 2; }
   .cg-c-metodo { grid-column: span 1; }
   .cg-c-cierres, .cg-c-lav { grid-column: span 3; }
 }
 @container (min-width: 1200px) {
   .cg-dash-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cg-c-ventas { grid-column: span 4; }
-  .cg-c-metodo { grid-column: span 2; }
+  .cg-c-ventas, .cg-c-margen, .cg-c-metodo { grid-column: span 2; }
   .cg-c-cierres, .cg-c-lav { grid-column: span 3; }
 }
 @media (min-height: 820px) {
@@ -68,7 +68,7 @@ html:not(.dark) .cg-kpi-destacado .cg-kpi-valor small { color: #E9F7FC; }
 html:not(.dark) .cg-kpi-destacado .cg-kpi-icono { background: rgb(255 255 255 / .18); color: #FFFFFF; }
 html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); color: #FFFFFF; }
 
-/* ---------- Tarjetas de gráficos y de la tabla (DSH-07 a DSH-10) ---------- */
+/* ---------- Tarjetas de gráficos y de la tabla (DSH-07 a DSH-11) ---------- */
 .cg-dash-grafico { display: flex; flex-direction: column; padding: 0 !important; min-height: 280px; }
 .cg-dash-cuerpo { position: relative; flex: 1; min-height: 140px; margin: 8px 12px 12px; }
 .cg-dash-cuerpo:not(:has(canvas, table)) { border: 1px dashed rgb(var(--c-outline-variant)); border-radius: 10px; }
@@ -80,6 +80,12 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-serie-1 { background: var(--cg-s1); } .cg-serie-2 { background: var(--cg-s2); } .cg-serie-3 { background: var(--cg-s3); }
 
 .cg-dash-nota { margin: -6px 14px 10px; font-size: 12px; color: rgb(var(--c-on-surface-variant)); }
+
+/* DSH-11: ganancia y margen del periodo sobre las barras. */
+.cg-margen-cifra { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 16px 0; font-size: 12.5px; color: rgb(var(--c-on-surface-variant)); }
+.cg-margen-cifra b { font-weight: 750; color: rgb(var(--c-on-surface)); font-variant-numeric: tabular-nums; }
+.cg-margen-cifra > b { font-size: 20px; line-height: 1.15; letter-spacing: -.02em; }
+.cg-margen-cifra b.cg-neg { color: rgb(var(--c-error)); }
 
 /* DSH-08: dona a la izquierda y leyenda con monto y % a la derecha; en tarjetas angostas, una debajo de la otra. */
 .cg-metodo { container-type: inline-size; display: flex; align-items: center; gap: 18px; }

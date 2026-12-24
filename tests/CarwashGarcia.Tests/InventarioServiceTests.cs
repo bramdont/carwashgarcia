@@ -381,4 +381,134 @@ public class InventarioServiceTests : IDisposable
         var (r, _) = await new FacturaService(_bd.Db, _bd.Reloj).GenerarAsync(borrador, "cajero1", "Cajero Uno", Rol.Cajero);
         Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
     }
+
+    // ---------- HU-91 costo de compra ----------
+    private async Task<int> ConCosto(string? costo, string precio = "150", string nombre = "Cera")
+    {
+        Assert.True((await _inv.CrearAsync(nombre, precio, "10", false, "cajero1", Rol.Cajero, costo)).Ok);
+        return (await _bd.Db.Productos.SingleAsync(p => p.Nombre == nombre)).Id;
+    }
+
+    [Fact]
+    public async Task El_costo_se_registra_aparte_del_precio_y_es_opcional()
+    {
+        var con = (await _inv.ObtenerAsync(await ConCosto("90,50")))!;
+        var sin = (await _inv.ObtenerAsync(await ConCosto(" ", nombre: "Agua")))!;
+        Assert.Equal((150m, (decimal?)90.50m), (con.Precio, con.Costo));
+        Assert.Null(sin.Costo); // «Sin costo», no cero
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-5")]
+    [InlineData("abc")]
+    [InlineData("1.234")]
+    public async Task Un_costo_invalido_no_registra_ni_modifica(string costo)
+    {
+        Assert.True((await _inv.CrearAsync("Mala", "10", "1", false, "u", Rol.Cajero, costo)).Errores.ContainsKey("Costo"));
+        var id = await ConCosto("90");
+        Assert.True((await _inv.CambiarCostoAsync(id, costo, "cajero1", Rol.Cajero)).Errores.ContainsKey("Costo"));
+        Assert.True((await _inv.ModificarAsync(id, "150", false, "admin1", Rol.Administrador, costo)).Errores.ContainsKey("Costo"));
+        Assert.Equal(90m, (await _inv.ObtenerAsync(id))!.Costo);
+        Assert.Equal(0, await _inv.ContarAvisosCostoAsync());
+    }
+
+    [Fact]
+    public async Task Si_el_cajero_cambia_un_costo_registrado_el_administrador_recibe_el_aviso_completo()
+    {
+        _bd.AgregarUsuario("cajera9", "Clave-QA-2026", Rol.Cajero, nombre: "Ana Pérez");
+        var id = await ConCosto("90");
+        Assert.True((await _inv.CambiarCostoAsync(id, "110.50", "cajera9", Rol.Cajero)).Ok);
+
+        var a = Assert.Single(await _inv.AvisosCostoAsync(Rol.Administrador));
+        Assert.Equal(("Cera", 90m, 110.50m, "cajera9", "Ana Pérez"), (a.Producto, a.CostoAnterior, a.CostoNuevo, a.Usuario, a.UsuarioNombre));
+        Assert.Equal(_bd.Reloj.GetUtcNow().UtcDateTime, a.FechaUtc);
+        Assert.Null(a.VistoUtc);
+        var log = await _bd.Db.AuditLogs.SingleAsync(x => x.Accion == "Producto.Costo");
+        Assert.Contains("\"costo\":90.00", log.ValorAnterior);
+        Assert.Contains("\"costo\":110.50", log.ValorNuevo);
+    }
+
+    [Fact]
+    public async Task No_avisa_el_registro_inicial_ni_guardar_lo_mismo_ni_el_cambio_del_administrador()
+    {
+        var id = await ConCosto(null);
+        Assert.True((await _inv.CambiarCostoAsync(id, "90", "cajero1", Rol.Cajero)).Ok);          // completa el que faltaba
+        _bd.Db.ChangeTracker.Clear();
+        Assert.True((await _inv.CambiarCostoAsync(id, "90.00", "cajero1", Rol.Cajero)).Ok);       // sin cambio
+        Assert.True((await _inv.CambiarCostoAsync(id, "95", "admin1", Rol.Administrador)).Ok);
+        Assert.True((await _inv.ModificarAsync(id, "150", false, "admin1", Rol.Administrador, "97")).Ok);
+        Assert.Equal(97m, (await _inv.ObtenerAsync(id))!.Costo);
+        Assert.Equal(0, await _inv.ContarAvisosCostoAsync());
+        Assert.Equal(2, await _bd.Db.AuditLogs.CountAsync(x => x.Accion == "Producto.Costo"));    // la bitácora sí los tiene
+    }
+
+    [Fact]
+    public async Task El_lavador_no_cambia_el_costo_y_solo_el_administrador_ve_y_marca_los_avisos()
+    {
+        var id = await ConCosto("90");
+        Assert.False((await _inv.CambiarCostoAsync(id, "1", "lav", Rol.Lavador)).Ok);
+        await _inv.CambiarCostoAsync(id, "100", "cajero1", Rol.Cajero);
+        Assert.Empty(await _inv.AvisosCostoAsync(Rol.Cajero));
+        Assert.False((await _inv.MarcarAvisosVistosAsync(int.MaxValue, "cajero1", Rol.Cajero)).Ok);
+        Assert.Equal(1, await _inv.ContarAvisosCostoAsync());
+    }
+
+    [Fact]
+    public async Task Marcar_vistos_no_toca_un_aviso_que_llego_despues_de_abrir_la_pantalla()
+    {
+        var id = await ConCosto("90");
+        await _inv.CambiarCostoAsync(id, "100", "cajero1", Rol.Cajero);
+        var enPantalla = (await _inv.AvisosCostoAsync(Rol.Administrador)).Max(a => a.Id);
+        await _inv.CambiarCostoAsync(id, "110", "cajero1", Rol.Cajero);
+
+        Assert.True((await _inv.MarcarAvisosVistosAsync(enPantalla, "admin1", Rol.Administrador)).Ok);
+        var avisos = await _inv.AvisosCostoAsync(Rol.Administrador);
+        Assert.Equal([110m, 100m], avisos.Select(a => a.CostoNuevo)); // primero los que faltan por ver
+        Assert.Null(avisos[0].VistoUtc);
+        Assert.Equal("admin1", avisos[1].VistoPor);
+    }
+
+    [Fact]
+    public async Task Un_aviso_no_se_borra_ni_se_altera()
+    {
+        var id = await ConCosto("90");
+        await _inv.CambiarCostoAsync(id, "100", "cajero1", Rol.Cajero);
+        var a = await _bd.Db.AvisosCosto.SingleAsync();
+        a.CostoNuevo = 1;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _bd.Db.SaveChangesAsync());
+        _bd.Db.ChangeTracker.Clear();
+        _bd.Db.AvisosCosto.Remove(await _bd.Db.AvisosCosto.SingleAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _bd.Db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Vender_por_debajo_del_costo_avisa_pero_se_guarda()
+    {
+        var r = await _inv.CrearAsync("Perdida", "100", "1", false, "u", Rol.Cajero, "120");
+        Assert.True(r.Ok);
+        Assert.Contains("se vende con pérdida", Assert.Single(r.Avisos));
+        var id = (await _bd.Db.Productos.SingleAsync()).Id;
+        Assert.Empty((await _inv.CambiarCostoAsync(id, "100", "u", Rol.Cajero)).Avisos); // igual al precio: no hay pérdida
+        Assert.Single((await _inv.ModificarAsync(id, "80", false, "a", Rol.Administrador)).Avisos);
+    }
+
+    [Fact]
+    public async Task El_costo_registrado_no_se_puede_dejar_vacio()
+    {
+        var id = await ConCosto("90");
+        Assert.True((await _inv.ModificarAsync(id, "150", false, "a", Rol.Administrador, "")).Errores.ContainsKey("Costo"));
+        Assert.True((await _inv.ModificarAsync(id, "160", false, "a", Rol.Administrador)).Ok); // sin indicarlo, se conserva
+        Assert.Equal(90m, (await _inv.ObtenerAsync(id))!.Costo);
+    }
+
+    [Theory]
+    [InlineData(150, 100, "RD$50.00 (33.3%)")]
+    [InlineData(100, 120, "-RD$20.00 (-20.0%)")]
+    [InlineData(100, 100, "RD$0.00 (0.0%)")]
+    public void Ganancia_por_unidad(int precio, int costo, string texto) =>
+        Assert.Equal(texto, GananciaUnidad.De(new Producto { Precio = precio, Costo = costo })!.Texto);
+
+    [Fact]
+    public void Sin_costo_no_hay_ganancia_que_mostrar() => Assert.Null(GananciaUnidad.De(new Producto { Precio = 100 }));
 }

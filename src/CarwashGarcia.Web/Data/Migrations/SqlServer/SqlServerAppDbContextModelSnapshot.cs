@@ -100,6 +100,59 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.ToTable("AuditLogs");
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.AvisoCosto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("CostoAnterior")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CostoNuevo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Producto")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("UsuarioNombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("VistoPor")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("VistoUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
+
+                    b.HasIndex("VistoUtc");
+
+                    b.ToTable("AvisosCosto", (string)null);
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Cancelacion", b =>
                 {
                     b.Property<int>("Id")
@@ -519,6 +572,10 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.Property<int>("Cantidad")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("Costo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("ExentoItbis")
                         .HasColumnType("bit");
 
@@ -778,6 +835,10 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("Costo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("ExentoItbis")
                         .HasColumnType("bit");
 
@@ -1016,6 +1077,15 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                         .IsUnique();
 
                     b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.AvisoCosto", b =>
+                {
+                    b.HasOne("CarwashGarcia.Web.Domain.Producto", null)
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Cancelacion", b =>
