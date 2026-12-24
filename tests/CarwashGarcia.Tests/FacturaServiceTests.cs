@@ -425,12 +425,70 @@ public class FacturaServiceTests : IDisposable
         Assert.Equal(apertura.Id, (await _fac.ObtenerAsync(delCajero.Id))!.AperturaId);
     }
 
-    [Fact]
-    public async Task El_lavador_no_puede_facturar()
+    // ---------- HU-89 el lavador factura lavadas ----------
+    [Fact] // RF-173, RN-52
+    public async Task El_lavador_factura_lavadas_en_la_caja_que_abrio_el_cajero_y_la_factura_queda_a_su_nombre()
     {
-        var r = await Rechazada(B(lavadas: [L()]), Rol.Lavador);
-        Assert.Equal(FacturaService.SinPermiso, r.Errores["General"]);
+        var otro = _bd.AgregarUsuario("lavador2", "Secreta123", Rol.Lavador, nombre: "Otro Lavador");
+        var ajena = L(Profundo);
+        ajena.LavadorId = otro.Id; // puede facturar la lavada de un compañero
+        var f = await Facturar(B(lavadas: [L(), ajena]), Rol.Lavador, "lavador1");
+        Assert.Equal((await _caja.VigenteAsync())!.Id, f.AperturaId);
+        Assert.Equal(("lavador1", "Nombre lavador1", 750m), (f.CajeroUsuario, f.CajeroNombre, f.Total));
+        Assert.Equal([_lavador.Id, otro.Id], f.Lavadas.Select(l => l.LavadorId));
+    }
+
+    [Fact] // RF-174: ni solos ni junto a una lavada, y sin tocar las existencias
+    public async Task El_lavador_no_factura_productos()
+    {
+        var id = await NuevoProducto("Cera", existencias: "10");
+        foreach (var b in new[] { B(productos: [P(id)]), B(lavadas: [L()], productos: [P(id)]) })
+            Assert.Equal(FacturaService.SoloLavadas, (await Rechazada(b, Rol.Lavador)).Errores["General"]);
         Assert.Equal(0, await CuentaFacturas());
+        Assert.Equal(10, (await _inv.ObtenerAsync(id))!.Existencias);
+    }
+
+    [Theory] // RF-175: solo al lavador se le exige la referencia
+    [InlineData(MetodoPago.Tarjeta)]
+    [InlineData(MetodoPago.Transferencia)]
+    public async Task Al_lavador_se_le_exige_la_referencia_si_no_cobra_en_efectivo(MetodoPago metodo)
+    {
+        foreach (var vacia in new string?[] { null, "", "   " })
+            Assert.Equal(FacturaService.ReferenciaObligatoria, (await Rechazada(B(metodo: metodo, referencia: vacia, lavadas: [L()]), Rol.Lavador)).Errores["Referencia"]);
+        Assert.Equal(0, await CuentaFacturas());
+
+        Assert.Equal("4321", (await Facturar(B(metodo: metodo, referencia: "4321", lavadas: [L()]), Rol.Lavador, "lavador1")).ReferenciaPago);
+        Assert.Null((await Facturar(B(metodo: metodo, lavadas: [L()]))).ReferenciaPago); // el cajero, como siempre
+        Assert.Null((await Facturar(B(lavadas: [L()]), Rol.Lavador, "lavador1")).ReferenciaPago); // en efectivo no hace falta
+    }
+
+    [Fact]
+    public async Task Con_la_caja_cerrada_al_lavador_se_le_dice_que_pida_abrirla()
+    {
+        (await _bd.Db.Aperturas.SingleAsync()).Estado = EstadoApertura.CierreEnviado;
+        await _bd.Db.SaveChangesAsync();
+        Assert.Equal(CajaService.CajaCerradaLavador, (await Rechazada(B(lavadas: [L()]), Rol.Lavador)).Errores["General"]);
+        Assert.Equal(CajaService.CajaCerrada, (await Rechazada(B(lavadas: [L()]))).Errores["General"]);
+    }
+
+    [Fact] // RF-176, CL-54
+    public async Task El_lavador_solo_consulta_las_facturas_que_hizo_el()
+    {
+        var delCajero = await Facturar(B(lavadas: [L()])); // la lavada es suya, pero la factura no
+        var propia = await Facturar(B(lavadas: [L()]), Rol.Lavador, "lavador1");
+        var deOtro = await Facturar(B(lavadas: [L()]), Rol.Lavador, "lavador2");
+
+        Assert.Equal([propia.Numero], (await _fac.ListarVisiblesAsync("lavador1", Rol.Lavador)).Select(f => f.Numero));
+        Assert.Empty(await _fac.ListarVisiblesAsync("lavador1", Rol.Lavador, numero: deOtro.Numero)); // tampoco buscándola por número
+        Assert.NotNull(await _fac.ObtenerVisibleAsync(propia.Id, "lavador1", Rol.Lavador));
+        Assert.Null(await _fac.ObtenerVisibleAsync(delCajero.Id, "lavador1", Rol.Lavador));
+        Assert.Null(await _fac.ObtenerVisibleAsync(deOtro.Id, "lavador1", Rol.Lavador));
+
+        foreach (var (actor, rol) in new[] { ("cajero1", Rol.Cajero), ("admin1", Rol.Administrador) })
+        {
+            Assert.Equal(3, (await _fac.ListarVisiblesAsync(actor, rol)).Count);
+            Assert.NotNull(await _fac.ObtenerVisibleAsync(propia.Id, actor, rol));
+        }
     }
 
     // ---------- HU-21: la baja de un producto no toca lo ya facturado ----------

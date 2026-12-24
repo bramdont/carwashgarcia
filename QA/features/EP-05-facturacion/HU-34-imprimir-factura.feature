@@ -20,7 +20,7 @@ Feature: HU-34 Imprimir factura en formato térmico o carta
     Given inicié sesión como "cajero_hu34" con contraseña "Clave-QA-2026"
     When abro la impresión de la factura "F-IMP" en formato "<formato>"
     Then la impresión muestra el logo, "Carwash García", "Calle Duarte 10, La Vega" y "RNC: 131123456"
-    And muestra "<etiqueta>" con el número de "F-IMP", la fecha y hora, el cliente "Cliente HU34" y el cajero "Cajera Impresa HU34"
+    And muestra "<etiqueta>" con el número de "F-IMP", la fecha y hora, el cliente "Cliente HU34" y atendido por "Cajera Impresa HU34"
     And muestra la línea "Lavado Sencillo — Carro HU34" con cantidad "1" e importe "RD$300.00"
     And muestra "Subtotal RD$300.00", "ITBIS (18 %) RD$54.00" y "TOTAL RD$354.00"
     And muestra el método de pago "Tarjeta" y la referencia "4321"

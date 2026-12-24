@@ -36,6 +36,31 @@
         <p class="font-body-sm text-body-sm text-on-surface-variant">Las tarjetas y transferencias no entran en el cuadre del efectivo.</p>
     </div>
 
+    @if (Model.PorPersona.Count > 0)
+    {
+        <h3 class="cg-label mt-space-md">Cobrado por persona</h3>
+        <div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60">
+            <table class="w-full min-w-[640px] text-left" data-por-persona>
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Persona</th><th class="px-space-md text-right">Facturas</th><th class="px-space-md text-right">Efectivo</th>
+                        <th class="px-space-md text-right">Tarjeta</th><th class="px-space-md text-right">Transferencia</th><th class="px-space-md text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.PorPersona)
+                    {
+                        <tr class="h-10 border-b border-outline-variant/30 last:border-0 font-data-tabular text-data-tabular">
+                            <td class="px-space-md font-body-md text-body-md">@p.Nombre</td><td class="px-space-md text-right">@p.Totales.Facturas</td>
+                            <td class="px-space-md text-right">@Dinero.Formato(p.Totales.Efectivo)</td><td class="px-space-md text-right">@Dinero.Formato(p.Totales.Tarjeta)</td>
+                            <td class="px-space-md text-right">@Dinero.Formato(p.Totales.Transferencia)</td><td class="px-space-md text-right font-semibold">@Dinero.Formato(p.Totales.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
     @foreach (var rech in Model.Historial.Where(c => c.Estado == EstadoCierre.Rechazado))
     {
         <p class="mt-space-sm font-body-md text-body-md text-error">

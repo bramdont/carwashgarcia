@@ -11,7 +11,7 @@
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        Factura = await Facturas.ObtenerAsync(id);
+        Factura = await Facturas.ObtenerVisibleAsync(id, User.GetUsuario(), User.GetRol());
         if (Factura is null) return NotFound();
         Negocio = await Catalogo.ObtenerNegocioAsync();
         return Page();
@@ -71,7 +71,7 @@
             <tr><td>@(Termico ? "Factura" : "Factura n.º")</td><td class="der"><strong>@Factura.NumeroFormato</strong></td></tr>
             <tr><td>@(Termico ? "Fecha" : "Fecha y hora")</td><td class="der">@Factura.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
             <tr><td>Cliente</td><td class="der">@Factura.Cliente</td></tr>
-            <tr><td>Cajero</td><td class="der">@Factura.CajeroNombre</td></tr>
+            <tr><td>Atendido por</td><td class="der">@Factura.CajeroNombre</td></tr>
         </table>
         @if (Factura.Estado != EstadoFactura.Generada)
         {

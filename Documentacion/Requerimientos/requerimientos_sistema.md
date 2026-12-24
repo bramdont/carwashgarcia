@@ -1,11 +1,12 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 15** (2026-11-28).
+> **Versión 16** (2026-12-23).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
 > 3. Mejoras aprobadas por el cliente M-02 a M-22 (se citan como **M-xx**).
 > 4. Ampliación de la versión 13: dashboard y módulo de reportes del administrador (se cita como **V13**). Se construye solo con los datos que el sistema ya registra; lo que necesitaba validación del cliente está en los supuestos S-53 a S-59, confirmados en la versión 14.
+> 5. Ampliación de la versión 16: los lavadores facturan lavadas (se cita como **V16**), confirmada por el cliente el 2026-12-23.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -33,6 +34,7 @@
 | 13 | 2026-11-28 | Se agregan el **dashboard del administrador** (sección 5.11, elementos DSH-01 a DSH-10, RF-145 a RF-159) y el **módulo de reportes con exportación a PDF y Excel** (sección 5.12, reportes REP-01 a REP-12, RF-160 a RF-172), construidos solo con datos que el sistema ya registra. Nuevas reglas RN-50 y RN-51, requerimientos no funcionales RNF-27 a RNF-33 y casos límite CL-45 a CL-53. Se actualizan los módulos (1.1, 1.2 y 1.3), las responsabilidades del administrador y del cajero (sección 2), el glosario y el modelo de datos (sección 8.1: fecha de cancelación de la factura). Nuevos supuestos S-53 a S-59, en estado *Vigente*, entre ellos la herramienta gráfica propuesta (S-53). No se modifica ningún requerimiento existente. |
 | 14 | 2026-11-28 | El cliente confirma los supuestos S-53 a S-59: gráficos interactivos dentro del propio módulo con Chart.js servido desde el servidor, sin herramienta externa de inteligencia de negocios (S-53); QuestPDF y ClosedXML para exportar (S-54); nuevo atributo fecha y hora de cancelación en Factura (S-55, sección 8.1); ventas asignadas a la fecha de la factura en hora de República Dominicana (S-56); reportes calculados al momento (S-57); resolución de referencia 1920×1080 (S-58) y volumen de referencia de 150 facturas por día durante 2 años (S-59). Solo queda vigente S-52. |
 | 15 | 2026-11-28 | Decisiones del cliente sobre el dashboard: la referencia 1920×1080 es el área visible del navegador y el dashboard es responsive en áreas menores (RF-145, S-58); los montos se escriben sin espacio entre RD$ y la cifra en todo el sistema, por ejemplo RD$1,250.00 (RNF-30); los porcentajes de DSH-08 se calculan por el método del resto mayor (RF-154); DSH-06 muestra los 3 productos más negativos, con empate por nombre (RF-152); una apertura con cierre enviado no cuenta como abierta en DSH-03 (RF-149, CL-49); desde un cierre de DSH-10, REP-05 se abre con la fecha de su apertura (RF-157); en el panel del administrador, el dashboard reemplaza los indicadores de RF-129 y RF-134 (DSH-05 y DSH-06). |
+| 16 | 2026-12-23 | Los **lavadores facturan lavadas** (HU-89, confirmado por el cliente): solo lavadas, no productos; el dinero va a la caja común, sobre la apertura que hizo el cajero o el administrador; la referencia es obligatoria para el lavador con Tarjeta o Transferencia; solo ve e imprime sus facturas; la factura impresa dice quién atendió en lugar de «Cajero», y el cierre muestra lo cobrado por persona. Nuevos RF-173 a RF-177, RN-52 y CL-54; se ajustan RF-30, RF-51, RF-93, RF-114, RF-138, RN-21 y RN-41. |
 
 ---
 
@@ -60,7 +62,7 @@ Portal web para administrar el carwash García. Permite:
 | Cierre de caja | Cierre con totales por método de pago, conteo físico de efectivo y aprobación del administrador. |
 | Solicitudes | Bandeja del administrador para aprobar cancelaciones y cierres. |
 | Pago a lavadores | Cálculo, registro y reversión de pagos por periodo, con descuentos pendientes (exclusivo del administrador). |
-| Portal del lavador | Consulta del historial propio de lavadas y pagos. |
+| Portal del lavador | Consulta del historial propio de lavadas y pagos. Factura lavadas y consulta sus propias facturas (V16). |
 | Auditoría | Bitácora de cambios sensibles. |
 | Dashboard | Pantalla única de indicadores y gráficos clave de ventas, caja, lavadores, inventario y aprobaciones pendientes, en el panel de administración (exclusivo del administrador, V13). |
 | Reportes | Reportes detallados con filtros y exportación a PDF y Excel (exclusivo del administrador, V13). |
@@ -82,7 +84,7 @@ Cada usuario tiene **un único rol** (P-25).
 |---|---|---|
 | **Administrador (super admin)** | Tiene todos los permisos del cajero más los propios (P-25), y puede facturar en paralelo con el cajero (P-31). Crea, edita, reactiva y elimina lógicamente usuarios, y restablece contraseñas. Es el único que crea y modifica tipos de lavado y de vehículo, da de baja o reactiva productos, y modifica tarifas, valores de pago, precios y exenciones de ITBIS después del registro inicial. Atiende las solicitudes de cancelación y de aprobación de cierre desde su sesión, y puede cancelar facturas directamente. Realiza y revierte pagos a lavadores. Consulta todas las lavadas de un lavador (incluidas las canceladas con su motivo) y la bitácora de auditoría. Configura si los lavadores ven montos y los datos del negocio de la factura. Consulta el dashboard de indicadores y genera y exporta los reportes del módulo de reportes (V13). | No tiene los permisos del lavador: no se le asignan lavadas ni tiene historial de lavador (P-25). |
 | **Cajero** | Abre la caja con el fondo inicial. Factura lavadas y productos, imprime y reimprime facturas, y despacha artículos. Consulta el almacén, registra productos nuevos y registra movimientos de existencias (entradas y salidas con motivo). Registra tarifas y valores de pago iniciales para los tipos que ya existen. Solicita cancelaciones. Realiza el cierre de caja con el conteo físico y lo envía a aprobación. | No crea tipos de lavado ni de vehículo. No modifica precios, tarifas, valores de pago ni exenciones ya registrados. No da de baja productos. No edita facturas generadas. No cancela facturas sin aprobación del administrador. No accede a usuarios, pagos a lavadores ni bitácora. Tampoco accede al dashboard del administrador ni al módulo de reportes (V13). |
-| **Lavador** | Consulta su propio historial de lavadas (sin canceladas) y sus pagos recibidos, con filtros por periodo. Si el administrador lo permite, ve también los montos. | No administra usuarios, precios ni artículos. Solo ve su propia información. |
+| **Lavador** | Consulta su propio historial de lavadas (sin canceladas) y sus pagos recibidos, con filtros por periodo. Si el administrador lo permite, ve también los montos. Factura lavadas sobre la caja que abrió el cajero o el administrador, y consulta, imprime y reimprime las facturas que hizo él (V16). | No factura productos. No abre ni cierra la caja, no cancela facturas ni solicita cancelaciones, y no ve las facturas de otros (V16). No administra usuarios, precios ni artículos. Solo ve su propia información. |
 | **Cliente** (actor externo, no usa el sistema) | Recibe el servicio y paga. Si se le identifica, su nombre va en la factura; si no, la factura dice "Cliente general". | No tiene cuenta. |
 
 ---
@@ -155,7 +157,7 @@ Cada usuario tiene **un único rol** (P-25).
 3. Solo puede haber una apertura sin cierre enviado. La apertura siguiente se puede hacer en cuanto se envía el cierre de la actual (P-33).
 
 ### PR-03 Facturación — §2-Facturación, §4, P-02, P-16, P-23, P-31, P-33
-1. El cajero selecciona **Facturar** en el menú de hamburguesa. El sistema solo lo permite si la caja está abierta. Que factura un solo cajero a la vez es una práctica del negocio, no un bloqueo del sistema; el administrador puede facturar en paralelo con el cajero.
+1. El cajero selecciona **Facturar** en el menú de hamburguesa. El sistema solo lo permite si la caja está abierta. Que factura un solo cajero a la vez es una práctica del negocio, no un bloqueo del sistema; el administrador puede facturar en paralelo con el cajero, y los lavadores también (V16). Desde la versión 16, donde este proceso dice «el cajero» aplica también al lavador, que solo factura lavadas (paso 4) y no productos (paso 5).
 2. El sistema muestra la fecha y hora actuales.
 3. El cajero ingresa el nombre del cliente o lo deja vacío; vacío se guarda como **Cliente general**.
 4. **Si hay lavadas**, por cada una el cajero indica:
@@ -166,7 +168,7 @@ Cada usuario tiene **un único rol** (P-25).
    El sistema obtiene el precio de la tarifa de la combinación. Puede agregar varias lavadas.
 5. **Si hay productos**, el cajero los agrega con su cantidad. Si no hay existencias suficientes, el sistema muestra un aviso pero permite continuar.
 6. El cajero activa o desactiva el checkbox de **ITBIS**. Si está activo, el sistema calcula el 18% de cada ítem no exento, lo redondea a 2 decimales y agrega la suma al final de la factura.
-7. El cajero elige el método de pago (por defecto **Efectivo**). Si es Tarjeta o Transferencia, puede registrar la referencia de la transacción.
+7. El cajero elige el método de pago (por defecto **Efectivo**). Si es Tarjeta o Transferencia, puede registrar la referencia de la transacción; el lavador debe registrarla (V16).
 8. El cajero selecciona **Generar factura**. El sistema:
    a. asigna el siguiente número consecutivo (≥ 8 dígitos);
    b. registra un movimiento de salida por cada producto y descuenta las existencias;
@@ -313,8 +315,8 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-108 | El cajero debe poder abrir la caja ingresando el fondo inicial de efectivo. | Cajero | Alta | P-09 |
 | RF-109 | El sistema debe permitir facturar solo si la caja está abierta. | Sistema | Alta | P-09, P-33 |
 | RF-110 | ~~El sistema debe impedir que dos usuarios facturen al mismo tiempo.~~ **Eliminado en v3:** es una práctica del negocio y el administrador puede facturar en paralelo (P-31). | — | — | P-31 |
-| RF-138 | El sistema debe permitir que el administrador y el cajero facturen al mismo tiempo sobre la misma apertura de caja. | Cajero, Administrador | Alta | P-31 |
-| RF-30 | El sistema debe ofrecer la opción **Facturar** en el menú de hamburguesa. | Cajero | Alta | §2-Facturación |
+| RF-138 | El sistema debe permitir que el administrador, el cajero y los lavadores facturen al mismo tiempo sobre la misma apertura de caja. | Cajero, Administrador, Lavador | Alta | P-31, V16 |
+| RF-30 | El sistema debe ofrecer la opción **Facturar** en el menú de hamburguesa. | Cajero, Administrador, Lavador | Alta | §2-Facturación, V16 |
 | RF-31 | El formulario de factura debe mostrar la fecha y hora actuales. | Sistema | Alta | §2-Facturación |
 | RF-32 | El nombre del cliente debe ser opcional; si queda vacío, el sistema debe guardar **Cliente general**. | Cajero | Alta | §2-Facturación, P-16 |
 | RF-33 | El cajero debe poder agregar cero, una o varias lavadas a una factura. | Cajero | Alta | §2-Facturación |
@@ -337,9 +339,13 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-49 | Al generar la factura, el sistema debe asociar cada lavada a su lavador como pendiente de pago. | Sistema | Alta | §2-Facturación |
 | RF-50 | Al generar la factura, el sistema debe guardar el precio base y el ITBIS de cada ítem vigentes en ese momento. | Sistema | Alta | §2-Config, §2-Almacén |
 | RF-112 | Al generar la factura, el sistema debe guardar en cada lavada el valor de pago al lavador vigente en ese momento. | Sistema | Alta | P-03, M-03 |
-| RF-51 | El cajero debe poder imprimir una factura generada con logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago. | Cajero | Alta | §2-Facturación, P-22 |
+| RF-51 | El cajero debe poder imprimir una factura generada con logo, dirección y RNC del negocio, número, fecha y hora, cliente, quién atendió («Atendido por», V16), ítems, ITBIS, total y método de pago. | Cajero | Alta | §2-Facturación, P-22 |
 | RF-113 | La factura debe poder imprimirse en formato de impresora térmica (58 mm) y en formato carta. | Cajero | Alta | P-22 |
-| RF-114 | El cajero y el administrador deben poder reimprimir una factura generada, sin marca de copia. | Cajero, Administrador | Media | P-13, M-13 |
+| RF-114 | El cajero y el administrador deben poder reimprimir una factura generada, sin marca de copia. El lavador, solo las suyas (V16). | Cajero, Administrador, Lavador | Media | P-13, M-13 |
+| RF-173 | El lavador debe poder generar facturas con una o varias lavadas. El sistema debe proponerlo a él como lavador de cada lavada y permitirle elegir a otro lavador activo. | Lavador | Alta | V16 |
+| RF-174 | El sistema no debe permitir que el lavador facture productos: no se los muestra y rechaza el envío que los incluya. | Lavador | Alta | V16 |
+| RF-175 | Si el lavador cobra con Tarjeta o Transferencia, el sistema debe exigir la referencia de la transacción. Para el cajero y el administrador sigue siendo opcional (RF-111). | Lavador | Alta | V16 |
+| RF-176 | El lavador debe poder consultar, imprimir y reimprimir solo las facturas que generó él. | Lavador | Alta | V16 |
 | RF-52 | El sistema no debe permitir editar una factura generada. | Sistema | Alta | §2-Facturación |
 
 ### 5.5 Cancelación de facturas
@@ -372,6 +378,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-141 | El sistema debe marcar como **atrasado** un cierre que lleva más de 1 día sin aprobarse desde que se envió a aprobación, y mostrar esa marca en la bandeja del administrador. | Sistema | Alta | S-49 (S-50) |
 | RF-72 | Las facturas generadas después de enviar el cierre deben pertenecer a la apertura siguiente y a su cierre. | Sistema | Alta | §2-Cierre, P-33 |
 | RF-73 | El cierre no debe incluir ni descontar pagos a lavadores. | Sistema | Alta | §2-Cierre |
+| RF-177 | El cierre debe mostrar lo cobrado por cada persona que facturó en la apertura: cantidad de facturas y totales de Efectivo, Tarjeta y Transferencia, sin las canceladas. Es informativo: hay un solo conteo de efectivo y una sola diferencia. | Cajero, Administrador | Media | V16 |
 | RF-120 | El cierre debe incluir todas las facturas no canceladas de su apertura de caja, aunque abarquen varios días. | Sistema | Alta | P-07, P-33, M-06 |
 | RF-121 | Debe existir un único cierre para todo el negocio, no uno por cajero. | Sistema | Alta | P-08 |
 | RF-122 | El cajero debe ingresar el conteo físico de efectivo; el sistema debe calcular la diferencia = conteo físico − (fondo inicial + total en Efectivo). | Cajero | Alta | P-09, M-05 (S-34) |
@@ -409,7 +416,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-90 | El lavador debe poder consultar su historial de lavadas con fecha, tipo de vehículo, tipo de lavado y placa (si existe). | Lavador | Alta | §2-Lavadores |
 | RF-91 | El historial del lavador debe poder filtrarse por los últimos 7 días, 15 días, 30 días, 3 meses o 6 meses, contando el día de hoy. | Lavador | Media | §2-Lavadores, P-17 (S-35) |
 | RF-92 | El historial del lavador no debe mostrar lavadas de facturas canceladas. | Sistema | Alta | §2-Lavadores |
-| RF-93 | El lavador solo debe poder ver su propia información. | Sistema | Alta | §3 |
+| RF-93 | El lavador solo debe poder ver su propia información, incluidas únicamente las facturas que hizo él (RF-176). | Sistema | Alta | §3 |
 | RF-94 | El sistema debe mostrar al lavador la cantidad de sus lavadas pendientes de pago. | Sistema | Media | §2-Lavadores |
 | RF-95 | El administrador debe poder configurar, para todos los lavadores a la vez, si ven los montos. | Administrador | Media | §2-Lavadores, P-10 |
 | RF-96 | Si la configuración lo permite, el sistema debe mostrar al lavador el monto acumulado pendiente de pago y, por separado, sus descuentos y reintegros pendientes. | Sistema | Media | §2-Lavadores, P-04, P-41 (S-36) |
@@ -538,7 +545,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-18 | Se puede facturar un producto con existencias insuficientes; el sistema solo avisa. | P-02 |
 | RN-19 | Generar una factura descuenta los productos del almacén y suma las lavadas a los pendientes de pago de cada lavador. | §2-Facturación |
 | RN-20 | Si el cliente no se identifica, la factura usa el nombre **Cliente general**. | P-16 |
-| RN-21 | Solo se puede facturar con la caja abierta. El administrador puede facturar en paralelo con el cajero; que facture un solo cajero a la vez es una práctica del negocio, no una regla del sistema. | P-09, P-31, P-33 |
+| RN-21 | Solo se puede facturar con la caja abierta. El administrador puede facturar en paralelo con el cajero; que facture un solo cajero a la vez es una práctica del negocio, no una regla del sistema. Los lavadores también facturan sobre esa misma apertura (RN-52). | P-09, P-31, P-33, V16 |
 | RN-22 | Una factura solo se cancela con aprobación del administrador (o por el administrador directamente) y si no está en un cierre pendiente ni aprobado. | §2-Facturación, P-05, P-06 |
 | RN-23 | Una factura con lavadas ya pagadas solo se cancela si se marca **Cancelar y descontar del pago siguiente**; cada lavada pagada genera un descuento pendiente al lavador. | P-04 |
 | RN-24 | Cancelar una factura regresa los productos al almacén, excluye sus lavadas no pagadas del pago a lavadores y excluye la factura del cierre. | §2-Facturación |
@@ -563,12 +570,13 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-38 | Los lavadores inactivos no aparecen en el módulo de pagos ni se les pueden asignar lavadas. | P-11 (S-27) |
 | RN-39 | El lavador ve solo su información, sin lavadas canceladas. Los montos solo se muestran si el administrador lo habilita para todos los lavadores. | §2-Lavadores, §3, P-10 |
 | RN-40 | Los atajos y filtros de periodo cuentan el día de hoy: 7 días = hoy + 6 días anteriores. | P-17 |
-| RN-41 | Cada usuario tiene un único rol. El administrador tiene los permisos del cajero, pero no los del lavador. | P-25 |
+| RN-41 | Cada usuario tiene un único rol. El administrador tiene los permisos del cajero, pero no los del lavador. Facturar lavadas es común a los tres roles (RN-52). | P-25, V16 |
 | RN-42 | La eliminación de usuarios es lógica y reversible. | §3, P-21 |
 | RN-43 | Un producto puede darse de baja o quedarse en cero existencias. La baja es reversible. | §2-Almacén, P-12 |
 | RN-44 | Toda salida manual de existencias requiere un motivo. | P-20 |
 | RN-50 | En el dashboard y en los reportes, las ventas son la suma del total de las facturas no canceladas (en estado Generada o Cancelación solicitada), asignadas a la fecha de la factura, en RD$ y con totales por método de pago. Las facturas canceladas solo aparecen en los reportes de detalle y de cancelaciones, sin sumar a las ventas. | RN-47, RF-70, V13 (S-56, S-57) |
 | RN-51 | El dashboard y el módulo de reportes son exclusivos del administrador. Los demás roles conservan solo las consultas que ya tienen (RF-07, RF-130, RN-39). | RN-41, V13 |
+| RN-52 | El lavador factura solo lavadas, sobre la apertura de caja que hizo el cajero o el administrador, y el dinero va a esa caja común. No abre ni cierra la caja, no cancela ni solicita cancelar facturas, y no ve las facturas de otros. | V16 |
 
 ---
 
@@ -736,6 +744,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-51 | En un reporte, la fecha de inicio es posterior a la final. | El sistema rechaza el rango y no genera el reporte ni la exportación. | RF-162 |
 | CL-52 | Un lavador inactivo tiene lavadas en el periodo o saldo pendiente. | Aparece en DSH-09 y REP-06 marcado como inactivo; en REP-08 aparece solo si se marca **incluir inactivos**. | RF-155, RF-163, CL-27 |
 | CL-53 | Un cierre fue rechazado y rehecho. | REP-05 y DSH-10 muestran ambos registros con su estado; las ventas no se duplican, porque se calculan desde las facturas y no desde los cierres. | RF-156, RNF-33 |
+| CL-54 | Un lavador intenta abrir o imprimir la factura de otra persona escribiendo su dirección o buscando su número. | El sistema responde que no existe. | RF-176, RN-52 |
 
 ---
 

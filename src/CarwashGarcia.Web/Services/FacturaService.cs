@@ -80,18 +80,21 @@ public static partial class Devuelta
 }
 
 /// <summary>
-/// Facturación (EP-05). Cajero y administrador facturan sobre la misma apertura de caja y pueden hacerlo a la vez (RN-21, RN-41).
+/// Facturación (EP-05). Cajero, administrador y lavadores facturan sobre la misma apertura de caja y pueden hacerlo a la vez (RN-21, RN-41).
+/// El lavador solo factura lavadas y solo consulta las facturas que hizo él (HU-89, RN-52).
 /// Una factura generada es inmutable: precios, ITBIS y valores de pago quedan congelados (RNF-05, RNF-06).
 /// </summary>
 public class FacturaService(AppDbContext db, TimeProvider clock)
 {
     public const string SinPermiso = "Su rol no puede facturar.";
+    public const string SoloLavadas = "Los productos los factura el cajero o el administrador.";
+    public const string ReferenciaObligatoria = "Escriba la referencia del pago con tarjeta o transferencia.";
     public const string ClienteGeneral = "Cliente general";
     public const int MaxCantidad = 10_000;
     public const int MaxFacturasListadas = 500;
     private const int MaxIntentos = 5;
 
-    private static bool PuedeFacturar(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
+    private static bool PuedeFacturar(Rol rol) => rol is Rol.Administrador or Rol.Cajero or Rol.Lavador;
 
     // ---------- Vista previa mientras se arma la factura (HU-26 a HU-30) ----------
     public async Task<VistaFactura> PrepararAsync(BorradorFactura b) => (await EvaluarAsync(b)).Vista;
@@ -121,6 +124,12 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var referencia = string.IsNullOrWhiteSpace(b.Referencia) ? null : b.Referencia.Trim();
         if (referencia?.Length > 50) r.Error("Referencia", "La referencia no puede pasar de 50 caracteres.");
         if (!Enum.IsDefined(b.Metodo)) r.Error("Metodo", "Elija un método de pago.");
+        if (rol == Rol.Lavador)
+        {
+            if (b.Productos.Count > 0) return (r.Error("General", SoloLavadas), null); // RF-174
+            // RF-175: sin efectivo de por medio el cuadre no detecta un cobro que no se hizo; la referencia permite comprobarlo.
+            if (b.Metodo != MetodoPago.Efectivo && referencia is null) r.Error("Referencia", ReferenciaObligatoria);
+        }
         if (b.Lavadas.Count == 0 && b.Productos.Count == 0) // CL-06
             r.Error("General", "Agregue al menos una lavada o un producto para generar la factura.");
         if (!r.Ok) return (r, null);
@@ -130,7 +139,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             db.ChangeTracker.Clear();
             try
             {
-                return await IntentarAsync(b, cliente, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, r);
+                return await IntentarAsync(b, cliente, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, rol, r);
             }
             catch (DbUpdateConcurrencyException) when (intento < MaxIntentos)
             {
@@ -146,17 +155,17 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     }
 
     // Si se sale sin confirmar, la transacción se revierte completa (también el incremento del contador: sin saltos de número).
-    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Resultado r) =>
-        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, cliente, referencia, actor, nombreActor, r));
+    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Rol rol, Resultado r) =>
+        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, cliente, referencia, actor, nombreActor, rol, r));
 
-    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Resultado r)
+    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Rol rol, Resultado r)
     {
 
         // La primera escritura toma el bloqueo: las demás facturas esperan aquí y leen el estado ya actualizado (RNF-22).
         var numero = await SiguienteNumeroAsync();
 
         var apertura = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
-        if (apertura is null) return (r.Error("General", CajaService.CajaCerrada), null); // HU-25, CL-19
+        if (apertura is null) return (r.Error("General", rol == Rol.Lavador ? CajaService.CajaCerradaLavador : CajaService.CajaCerrada), null); // HU-25, CL-19
 
         var ev = await EvaluarAsync(b);
         if (ev.Errores.Count > 0)
@@ -314,10 +323,24 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     };
 
     // ---------- Consulta (HU-33, HU-36) ----------
+    /// <summary>Las facturas que puede ver quien consulta: el lavador, solo las que hizo él; el cajero y el administrador, todas (RF-176).</summary>
+    private static IQueryable<Factura> VisiblesPara(IQueryable<Factura> q, string actor, Rol rol) =>
+        rol is Rol.Administrador or Rol.Cajero ? q : q.Where(f => f.CajeroUsuario == actor);
+
+    /// <summary>Lo mismo que <see cref="ListarAsync"/>, pero solo con las facturas que puede ver quien consulta. Es la que usan las páginas.</summary>
+    public Task<List<FacturaResumen>> ListarVisiblesAsync(string actor, Rol rol, int? numero = null, DateOnly? desde = null, DateOnly? hasta = null) =>
+        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta);
+
+    /// <summary>La factura, o null si no existe o si quien consulta no puede verla (CL-54). Es la que usan las páginas.</summary>
+    public Task<Factura?> ObtenerVisibleAsync(int id, string actor, Rol rol) =>
+        VisiblesPara(db.Facturas.AsNoTracking(), actor, rol).Include(f => f.Lavadas).Include(f => f.Productos).FirstOrDefaultAsync(f => f.Id == id);
+
     /// <summary>Facturas de la más reciente a la más antigua, con búsqueda por número y por rango de fechas (en hora local).</summary>
-    public async Task<List<FacturaResumen>> ListarAsync(int? numero = null, DateOnly? desde = null, DateOnly? hasta = null)
+    public Task<List<FacturaResumen>> ListarAsync(int? numero = null, DateOnly? desde = null, DateOnly? hasta = null) =>
+        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta);
+
+    private static async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta)
     {
-        var q = db.Facturas.AsNoTracking().AsQueryable();
         if (numero is { } n) q = q.Where(f => f.Numero == n);
         if (desde is { } d) { var u = ALocalUtc(d); q = q.Where(f => f.FechaUtc >= u); }
         if (hasta is { } h) { var u = ALocalUtc(h.AddDays(1)); q = q.Where(f => f.FechaUtc < u); }

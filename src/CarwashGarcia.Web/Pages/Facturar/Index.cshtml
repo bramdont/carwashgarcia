@@ -32,6 +32,9 @@
     public List<Producto> ProductosActivos { get; private set; } = [];
     public VistaFactura Vista { get; private set; } = new([], [], 0, 0, 0, []);
 
+    /// <summary>El lavador factura solo lavadas, con él mismo como lavador propuesto (HU-89). Lo que no puede hacer lo rechaza también el servicio.</summary>
+    bool EsLavador => User.GetRol() == Rol.Lavador;
+
     BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon);
 
     public async Task OnGetAsync() => await Cargar();
@@ -42,7 +45,12 @@
         TiposLavado = await Catalogo.ListarLavadosAsync();
         TiposVehiculo = await Catalogo.ListarVehiculosAsync();
         LavadoresActivos = await Usuarios.LavadoresActivos().AsNoTracking().OrderBy(u => u.Nombre).ToListAsync();
-        ProductosActivos = await Inventario.ListarActivosAsync();
+        if (EsLavador)
+        {
+            Productos.Clear(); // ni los productos ni sus precios son para él
+            NuevoLavadorId ??= User.GetId();
+        }
+        else ProductosActivos = await Inventario.ListarActivosAsync();
         if (NuevoLavadoId == 0) NuevoLavadoId = (TiposLavado.FirstOrDefault(t => t.PorDefecto) ?? TiposLavado.FirstOrDefault())?.Id ?? 0; // Sencillo por defecto
         Vista = await Facturas.PrepararAsync(Borrador());
     }
@@ -73,6 +81,11 @@
     public async Task<IActionResult> OnPostAgregarProductoAsync()
     {
         await Cargar();
+        if (EsLavador)
+        {
+            ModelState.AddModelError("", FacturaService.SoloLavadas);
+            return Page();
+        }
         var producto = ProductosActivos.FirstOrDefault(p => p.Id == NuevoProductoId);
         if (producto is null) ModelState.AddModelError("", "Elija un producto activo del almacén.");
         else if (!int.TryParse((NuevaCantidad ?? "").Trim(), out var cantidad) || cantidad < 1 || cantidad > FacturaService.MaxCantidad)
@@ -122,7 +135,8 @@
 
 <h1 class="font-headline-lg text-headline-lg tracking-tight">Facturar</h1>
 <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
-    Agregue lavadas y productos, elija el método de pago y genere la factura. El cajero y el administrador facturan sobre la misma apertura de caja.
+    @(EsLavador ? "Agregue las lavadas, elija el método de pago y genere la factura. El dinero va a la caja que abrió el cajero o el administrador."
+                : "Agregue lavadas y productos, elija el método de pago y genere la factura. El cajero, el administrador y los lavadores facturan sobre la misma apertura de caja.")
 </p>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
@@ -135,8 +149,8 @@
             <span class="material-symbols-outlined text-tertiary">lock</span>
             <h2 class="font-headline-sm text-headline-sm">La caja está cerrada</h2>
         </div>
-        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@CajaService.CajaCerrada</p>
-        <a asp-page="/Caja/Index" class="cg-btn-primary mt-space-md"><span class="material-symbols-outlined text-[18px]">lock_open</span> Abrir caja</a>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@(EsLavador ? CajaService.CajaCerradaLavador : CajaService.CajaCerrada)</p>
+        @if (!EsLavador) { <a asp-page="/Caja/Index" class="cg-btn-primary mt-space-md"><span class="material-symbols-outlined text-[18px]">lock_open</span> Abrir caja</a> }
     </div>
 }
 else
@@ -228,9 +242,15 @@ else
                     </table>
                 </div>
             }
-            else { <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">Aún no hay lavadas. Puede facturar solo productos.</p> }
+            else { <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">Aún no hay lavadas.@(EsLavador ? "" : " Puede facturar solo productos.")</p> }
         </section>
 
+        @if (EsLavador)
+        {
+            <p class="font-body-md text-body-md text-on-surface-variant">@FacturaService.SoloLavadas</p>
+        }
+        else
+        {
         <section class="cg-card">
             <h2 class="font-headline-sm text-headline-sm">Productos</h2>
             <div class="mt-space-md grid grid-cols-1 gap-space-sm sm:grid-cols-4 sm:items-end">
@@ -295,6 +315,7 @@ else
             }
             else { <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">Aún no hay productos.</p> }
         </section>
+        }
 
         <section class="cg-card relative overflow-hidden">
             <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
@@ -307,7 +328,7 @@ else
                         </select>
                     </div>
                     <div>
-                        <label for="Referencia" class="cg-label">Referencia <span class="text-outline">(opcional, solo tarjeta o transferencia)</span></label>
+                        <label for="Referencia" class="cg-label">Referencia <span class="text-outline">@(EsLavador ? "(obligatoria con tarjeta o transferencia)" : "(opcional, solo tarjeta o transferencia)")</span></label>
                         <input id="Referencia" name="Referencia" value="@Referencia" maxlength="50" class="cg-input font-data-tabular sm:w-72" placeholder="Aprobación o últimos dígitos" autocomplete="off" />
                     </div>
                     <label class="flex items-center gap-space-xs font-body-md text-body-md">
