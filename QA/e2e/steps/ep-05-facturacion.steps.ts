@@ -351,3 +351,43 @@ Then(/^"Cobrado por persona" incluye a "([^"]+)" y suma lo mismo que el total ge
   const totales = await filas.locator('td:last-child').allInnerTexts();
   expect(totales.reduce((s, t) => s + monto(t), 0)).toBe(monto(await page.locator('[data-total="general"]').innerText()));
 });
+
+
+// ---------- HU-94: impresión directa por Bluetooth (impresora simulada en el navegador) ----------
+type Simulada = { bytes: number[]; pedidos: number; abierta: boolean };
+Given(/^el navegador tiene una impresora Bluetooth "(encendida|apagada|sin elegir)"$/, async ({ page }, situacion: string) => page.addInitScript(modo => {
+  const sim: Simulada = { bytes: [], pedidos: 0, abierta: false }; (window as any).impresora = sim;
+  const puerto = {
+    writable: null as unknown,
+    async open() { if (modo === 'apagada') throw new DOMException('', 'NetworkError'); sim.abierta = true; this.writable = new WritableStream({ write(x: Uint8Array) { sim.bytes.push(...x); } }); },
+    async close() { sim.abierta = false; }, async forget() { /* no hace falta */ },
+  };
+  Object.defineProperty(navigator, 'serial', { configurable: true, value: {
+    async getPorts() { return localStorage.getItem('impresoraElegida') ? [puerto] : []; },
+    async requestPort() { sim.pedidos++; if (modo === 'sin elegir') throw new DOMException('', 'NotFoundError'); localStorage.setItem('impresoraElegida', 'sí'); return puerto; },
+  } });
+}, situacion));
+Given(/^el navegador no puede usar impresoras Bluetooth$/, async ({ page }) => page.addInitScript(() => { delete (Navigator.prototype as any).serial; }));
+const botonBluetooth = (p: Page) => p.getByRole('button', { name: 'Imprimir por Bluetooth' });
+const simulada = (p: Page) => p.evaluate(() => (window as any).impresora as Simulada);
+When(/^imprimo por Bluetooth$/, async ({ page }) => { await botonBluetooth(page).click(); await expect(botonBluetooth(page)).toBeEnabled({ timeout: 20_000 }); });
+Then(/^la página avisa "([^"]+)"$/, async ({ page }, aviso: string) => expect(page.getByRole('status')).toContainText(aviso));
+Then(/^el navegador pidió elegir la impresora (\d+) (?:vez|veces)$/, async ({ page }, n: string) => expect((await simulada(page)).pedidos).toBe(+n));
+Then(/^la impresora recibe una imagen de (\d+) puntos de ancho con todos los renglones de la hoja$/, async ({ page }, ancho: string) => {
+  const b = (await simulada(page)).bytes; const filas: number[][] = [];
+  expect(b.slice(0, 2)).toEqual([0x1b, 0x40]);
+  let i = 2;
+  while (b[i] === 0x1d && b[i + 1] === 0x76) {
+    const w = b[i + 4] + b[i + 5] * 256, h = b[i + 6] + b[i + 7] * 256; expect(w * 8).toBe(+ancho); i += 8;
+    for (let f = 0; f < h; f++, i += w) filas.push(b.slice(i, i + w));
+  }
+  expect(b.slice(i)).toEqual([0x1b, 0x64, 4]);   // tras la imagen solo queda avanzar el papel
+  // Renglones impresos = bloques de filas con tinta. Los puntos separadores también cuentan, por eso «al menos» los textos de la hoja.
+  const renglones = filas.filter((f, k) => f.some(x => x) && !(filas[k - 1] ?? []).some(x => x)).length;
+  const esperados = await page.locator('.hoja').evaluate(h => h.querySelectorAll('h1, .centro > div, tr, .encabezado, .item > div, .pie > div').length);
+  expect(renglones).toBeGreaterThanOrEqual(esperados);
+});
+Then(/^la conexión con la impresora queda cerrada$/, async ({ page }) => expect((await simulada(page)).abierta).toBe(false));
+Then(/^puedo volver a imprimir por Bluetooth$/, async ({ page }) => expect(botonBluetooth(page)).toBeEnabled());
+Then(/^no se ofrece imprimir por Bluetooth$/, async ({ page }) => expect(botonBluetooth(page)).toHaveCount(0));
+Then(/^se ofrece la impresión normal$/, async ({ page }) => expect(page.getByRole('button', { name: 'Imprimir', exact: true })).toBeVisible());

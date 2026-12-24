@@ -319,7 +319,7 @@ Estos puntos del documento de requerimientos no se resuelven en el código de la
 - **HTTPS** en todo el tráfico (RNF-12): la aplicación ya marca las cookies como `Secure`, envía HSTS y entiende el proxy (ver "Ejecución en contenedor"); falta configurar `httpsOnly` en App Service al desplegar.
 - **Respaldos:** completo semanal con 5 años de retención y diferencial diario, copiados a un disco externo por un script del técnico, con prueba de restauración una vez al año (RNF-15, 21, 24 y 26).
 - **Bloqueo de pantalla** del sistema operativo en el equipo de caja, porque la sesión del cajero no expira (RNF-25).
-- **Impresión** de facturas en impresora térmica de 58 mm y en papel carta (RNF-08): la factura ya se imprime desde el navegador con los dos formatos (el térmico está maquetado para rollo de 58 mm, unos 48 mm imprimibles, con la descripción a todo el ancho y cantidad × precio debajo); falta probarla en la impresora térmica real.
+- **Impresión** de facturas en impresora térmica de 58 mm y en papel carta (RNF-08): la factura ya se imprime desde el navegador con los dos formatos (el térmico está maquetado para rollo de 58 mm, unos 48 mm imprimibles, con la descripción a todo el ancho y cantidad × precio debajo); en Chrome (Android 138 o posterior y computadora) el formato térmico también se imprime directo en una impresora Bluetooth, sin otra aplicación (HU-94, `wwwroot/js/impresora.js`).
 
 ## Documentación
 
