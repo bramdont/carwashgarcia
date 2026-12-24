@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (13)
+## 1. Historias nuevas (15)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -22,10 +22,12 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-99 Eliminar un tipo de lavado | EP-02 · SCRUM-188 | Alta | 3 | versión 24 |
 | HU-100 Facturar un lavado personalizado con su propio monto | EP-05 · SCRUM-208 | Alta | 5 | versión 24 |
 | HU-101 Armar la factura sin recargar la página | EP-05 · SCRUM-208 | Alta | 5 | versión 25 |
+| HU-102 Pagar a un lavador con dinero de la caja | EP-09 · SCRUM-240 | Alta | 8 | versión 26 |
+| HU-103 Ver en el dashboard lo pagado a los lavadores | EP-13 · SCRUM-699 | Media | 2 | versión 26 |
 
 Los puntos son una propuesta, sin confirmar.
 
-## 2. Historias que cambiaron (8)
+## 2. Historias que cambiaron (10)
 
 | Historia | Clave | Qué cambiar |
 |---|---|---|
@@ -37,10 +39,12 @@ Los puntos son una propuesta, sin confirmar.
 | HU-50 | SCRUM-235 | Criterio 3 nuevo: los turnos de hoy no cuentan como días anteriores; aviso si un cierre se rechazó |
 | HU-51 | SCRUM-237 | Criterio 4 nuevo: cambios de costo de compra al final de la bandeja |
 | HU-76 | SCRUM-700 | El dashboard muestra DSH-01 a DSH-11 (antes DSH-10); la segunda fila incluye «Margen de ganancia» |
+| HU-43 | SCRUM-228 | Criterios 4 y 5: el efectivo esperado resta lo pagado a lavadores con dinero de la caja (HU-102) |
+| HU-57 | SCRUM-244 | Criterio 4: solo el pago con dinero de fuera deja igual el cierre (HU-102) |
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (67)
+## 3. Casos nuevos (77)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -113,8 +117,18 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU101-03 | HU-101 | Tras quitar una línea del medio se genera la factura con las líneas y el total que se ven |
 | CP-HU101-04 | HU-101 | Si un precio cambió mientras se armaba la factura, se avisa del total nuevo antes de cobrar |
 | CP-HU101-05 | HU-101 | Si la sesión venció, se avisa sin perder lo que lleva la factura |
+| CP-HU102-01 | HU-102 | Un pago con dinero de la caja se resta del efectivo esperado y el cajero lo ve en el cierre |
+| CP-HU102-02 | HU-102 | Un pago con dinero de fuera no cambia la caja |
+| CP-HU102-03 | HU-102 | El origen del dinero es obligatorio y ninguna opción viene marcada |
+| CP-HU102-04 | HU-102 | Si el efectivo de la caja no alcanza, solo se puede pagar con dinero de fuera |
+| CP-HU102-05 | HU-102 | Sin caja abierta solo se puede pagar con dinero de fuera |
+| CP-HU102-06 | HU-102 | Al revertir un pago de la caja se indica si el dinero volvió |
+| CP-HU102-07 | HU-102 | El cierre cuadra con lo pagado y no cambia si el pago se revierte en otro turno |
+| CP-HU102-08 | HU-102 | Los pagos anteriores dicen que su origen no se registró |
+| CP-HU103-01 | HU-103 | La tarjeta Por pagar a lavadores suma lo pagado en el periodo y separa lo que salió de la caja |
+| CP-HU103-02 | HU-103 | Un pago revertido no cuenta como pagado |
 
-## 4. Casos que cambiaron (36)
+## 4. Casos que cambiaron (38)
 
 Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
 
@@ -156,6 +170,8 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU35-03 | SCRUM-537 | Si falla la impresión original la factura queda generada y se puede reimprimir | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU86-07 | SCRUM-788 | La preferencia de tema se conserva al recargar y al navegar | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU86-08 | SCRUM-789 | Sin preferencia guardada se usa el modo por defecto del portal | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU43-05 ★ | SCRUM-578 | El resumen no incluye ni descuenta los pagos a lavadores hechos con dinero de fuera | ahora los pagos con dinero de la caja sí se descuentan |
+| CP-HU57-04 ★ | SCRUM-636 | El pago con dinero de fuera de la caja no afecta el cierre | ahora los pagos con dinero de la caja sí se descuentan |
 
 ## 5. Por redactar antes de cargar
 
@@ -165,7 +181,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100 y HU-101, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102 y HU-103, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 502).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 512).

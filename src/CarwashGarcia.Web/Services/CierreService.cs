@@ -8,11 +8,14 @@ namespace CarwashGarcia.Web.Services;
 
 /// <summary>Totales de las facturas no canceladas de una apertura, calculados en el momento (RF-68, RF-69, RF-70, RF-120).</summary>
 public record ResumenCierre(int AperturaId, DateTime AperturaFechaUtc, string AperturaUsuario, EstadoApertura EstadoApertura,
-    decimal FondoInicial, int Facturas, decimal Efectivo, decimal Tarjeta, decimal Transferencia)
+    decimal FondoInicial, int Facturas, decimal Efectivo, decimal Tarjeta, decimal Transferencia, decimal PagadoLavadores)
 {
     public decimal TotalGeneral => Efectivo + Tarjeta + Transferencia;
-    /// <summary>Fondo inicial + ventas en efectivo (RF-122). Las tarjetas y transferencias no entran en el cuadre (S-34).</summary>
-    public decimal EfectivoEsperado => FondoInicial + Efectivo;
+    /// <summary>
+    /// Fondo inicial + ventas en efectivo − lo pagado a lavadores con dinero de la caja (RF-122, RF-209). Las tarjetas y
+    /// transferencias no entran en el cuadre (S-34).
+    /// </summary>
+    public decimal EfectivoEsperado => FondoInicial + Efectivo - PagadoLavadores;
 }
 
 /// <summary>Cierre pendiente para la bandeja del administrador, en el orden en que debe aprobarse.</summary>
@@ -38,6 +41,7 @@ public record DiaCierres(DateOnly Dia, List<CierreFila> Cierres, int Turnos, int
 /// el cierre pendiente o aprobado, el historial con los rechazados, lo cobrado por cada persona y los valores que el usuario escribió en los formularios.
 /// </summary>
 public record PanelCierre(ResumenCierre Resumen, Turno Turno, CierreCaja? Activo, List<CierreCaja> Historial, bool EsAdmin, List<VentasPersona> PorPersona,
+    List<MovimientoCaja> Movimientos,
     string? FormConteo = null, string? FormComentario = null, string? FormFondo = null)
 {
     public decimal Fondo => Activo?.FondoInicial ?? Resumen.FondoInicial;
@@ -45,6 +49,7 @@ public record PanelCierre(ResumenCierre Resumen, Turno Turno, CierreCaja? Activo
     public decimal Tarjeta => Activo?.TotalTarjeta ?? Resumen.Tarjeta;
     public decimal Transferencia => Activo?.TotalTransferencia ?? Resumen.Transferencia;
     public decimal TotalGeneral => Activo?.TotalGeneral ?? Resumen.TotalGeneral;
+    public decimal PagadoLavadores => Activo?.PagadoLavadores ?? Resumen.PagadoLavadores;
     public decimal EfectivoEsperado => Activo?.EfectivoEsperado ?? Resumen.EfectivoEsperado;
     public bool Rechazado => Activo is null && Resumen.EstadoApertura == EstadoApertura.CierreRechazado;
     /// <summary>Se puede enviar el cierre cuando la apertura está abierta o su cierre fue rechazado.</summary>
@@ -80,8 +85,13 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         if (a is null) return null;
         // Mismo cálculo que el dashboard: el servicio único de ventas (HU-77, RNF-33).
         var t = await new VentasService(db).TotalesDeAperturaAsync(aperturaId);
-        return new ResumenCierre(a.Id, a.FechaUtc, a.Usuario, a.Estado, a.FondoInicial, t.Facturas, t.Efectivo, t.Tarjeta, t.Transferencia);
+        return new ResumenCierre(a.Id, a.FechaUtc, a.Usuario, a.Estado, a.FondoInicial, t.Facturas, t.Efectivo, t.Tarjeta, t.Transferencia,
+            -(await MovimientosAsync(aperturaId)).Sum(m => m.Efecto));
     }
+
+    /// <summary>El efectivo que salió o volvió a la caja sin ser una venta, en orden (HU-102).</summary>
+    public Task<List<MovimientoCaja>> MovimientosAsync(int aperturaId) =>
+        db.MovimientosCaja.AsNoTracking().Where(m => m.AperturaId == aperturaId).OrderBy(m => m.Id).ToListAsync();
 
     /// <summary>El panel de cierre de una apertura, o null si no existe.</summary>
     public async Task<PanelCierre?> PanelAsync(int aperturaId, bool esAdmin)
@@ -90,7 +100,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         if (resumen is null) return null;
         var historial = await CierresDeAperturaAsync(aperturaId);
         return new PanelCierre(resumen, await TurnoAsync(aperturaId), historial.FirstOrDefault(c => c.Estado is EstadoCierre.Pendiente or EstadoCierre.Aprobado), historial, esAdmin,
-            await new VentasService(db).PorPersonaDeAperturaAsync(aperturaId));
+            await new VentasService(db).PorPersonaDeAperturaAsync(aperturaId), await MovimientosAsync(aperturaId));
     }
 
     /// <summary>Todos los cierres de la apertura, del más reciente al más antiguo; los rechazados se conservan (HU-48 criterio 4).</summary>
@@ -231,7 +241,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
             AperturaId = aperturaId, Cajero = actor, FechaEnvioUtc = ahora, PrimerEnvioUtc = anteriores.FirstOrDefault()?.PrimerEnvioUtc ?? ahora,
             FondoInicial = a.FondoInicial, ConteoFisico = conteo, Comentario = texto,
             TotalGeneral = resumen.TotalGeneral, TotalEfectivo = resumen.Efectivo, TotalTarjeta = resumen.Tarjeta, TotalTransferencia = resumen.Transferencia,
-            EfectivoEsperado = resumen.EfectivoEsperado, Diferencia = diferencia, Estado = EstadoCierre.Pendiente,
+            PagadoLavadores = resumen.PagadoLavadores, EfectivoEsperado = resumen.EfectivoEsperado, Diferencia = diferencia, Estado = EstadoCierre.Pendiente,
         };
         db.Cierres.Add(cierre);
         a.Estado = EstadoApertura.CierreEnviado; // desde aquí se permite la apertura siguiente (HU-45 criterio 3)
@@ -239,7 +249,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Cierre.Enviar", "Cierre", cierre.Id.ToString(), null, JsonSerializer.Serialize(new
         {
             apertura = aperturaId, cajero = actor, total = cierre.TotalGeneral, efectivo = cierre.TotalEfectivo, tarjeta = cierre.TotalTarjeta,
-            transferencia = cierre.TotalTransferencia, efectivoEsperado = cierre.EfectivoEsperado, conteoFisico = conteo, diferencia, comentario = texto,
+            transferencia = cierre.TotalTransferencia, pagadoLavadores = cierre.PagadoLavadores, efectivoEsperado = cierre.EfectivoEsperado, conteoFisico = conteo, diferencia, comentario = texto,
         })));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
@@ -261,7 +271,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         if (c is null) return r.Error("General", "El cierre no existe.");
         if (c.Estado != EstadoCierre.Pendiente) return r.Error("General", "Solo se puede corregir un cierre pendiente de aprobación.");
 
-        var esperado = fondo + c.TotalEfectivo;
+        var esperado = fondo + c.TotalEfectivo - c.PagadoLavadores; // lo pagado a lavadores quedó fijo al enviar
         var diferencia = conteo - esperado;
         if (diferencia != 0 && texto is null) return r.Error("Comentario", ComentarioObligatorio(diferencia));
 

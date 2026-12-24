@@ -8,6 +8,7 @@
     [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
     [BindProperty(SupportsGet = true)] public string? Atajo { get; set; }
     [BindProperty] public string? Firma { get; set; }
+    [BindProperty] public OrigenPago? Origen { get; set; }
 
     public List<LavadorOpcion> Lavadores { get; private set; } = [];
     public Periodo Periodo { get; private set; } = null!;
@@ -15,6 +16,7 @@
     /// <summary>Sin un lavador elegido se ve lo pendiente de cada uno (HU-95).</summary>
     public List<PendienteLavador>? Pendientes { get; private set; }
     public string? ErrorPeriodo { get; private set; }
+    public CajaParaPagar? Caja { get; private set; }
     DateOnly Hoy => Periodo.Hoy(Reloj);
 
     private async Task Cargar()
@@ -31,6 +33,7 @@
         var (r, calculo) = await Pagos.CalcularAsync(id, Periodo, User.GetRol());
         ModelState.AddErrores(r);
         Calculo = calculo;
+        if (calculo is { PuedeRegistrar: true, MontoNeto: > 0 }) Caja = await Pagos.CajaAsync();
     }
 
     public Task OnGetAsync() => Cargar();
@@ -38,7 +41,7 @@
     public async Task<IActionResult> OnPostRegistrarAsync()
     {
         Periodo = Periodo.Resolver(Desde, Hasta, null, Periodo.AtajosPago, Periodo.Dias7, Hoy);
-        var (r, pagoId) = await Pagos.RegistrarAsync(LavadorId ?? 0, Periodo, Firma, User.GetUsuario(), User.GetRol());
+        var (r, pagoId) = await Pagos.RegistrarAsync(LavadorId ?? 0, Periodo, Firma, User.GetUsuario(), User.GetRol(), Origen);
         if (!r.Ok)
         {
             ModelState.AddErrores(r);
@@ -46,17 +49,18 @@
             await Cargar(); // muestra el cálculo actualizado
             return Page();
         }
-        TempData["Mensaje"] = "Pago registrado: sus lavadas quedaron pagadas y sus descuentos y reintegros aplicados.";
+        TempData["Mensaje"] = "Pago registrado: sus lavadas quedaron pagadas y sus descuentos y reintegros aplicados."
+            + (Origen == OrigenPago.Caja ? " El dinero se restó del efectivo de la caja abierta." : "");
         return RedirectToPage("Detalle", new { id = pagoId });
     }
 
-    static string Origen(EstadoFactura e) => e == EstadoFactura.CancelacionSolicitada ? "Cancelación solicitada" : "";
+    static string NotaFactura(EstadoFactura e) => e == EstadoFactura.CancelacionSolicitada ? "Cancelación solicitada" : "";
 }
 
 <div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
     <div>
         <h1 class="font-headline-lg text-headline-lg tracking-tight">Pago a lavadores</h1>
-        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Elija un lavador activo y el periodo. El pago incluye sus lavadas no pagadas ni canceladas con factura dentro del periodo, menos sus descuentos pendientes y más sus reintegros pendientes. No forma parte del cierre de caja.</p>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Elija un lavador activo y el periodo. El pago incluye sus lavadas no pagadas ni canceladas con factura dentro del periodo, menos sus descuentos pendientes y más sus reintegros pendientes. Al confirmarlo se indica si el dinero sale de la caja abierta o de fuera de la caja.</p>
     </div>
     <a asp-page="Historial" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">request_quote</span> Historial de pagos</a>
 </div>
@@ -149,7 +153,7 @@
                             <td class="px-space-md font-data-tabular text-data-tabular">@l.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                             <td class="px-space-md font-data-tabular text-data-tabular">
                                 <a asp-page="/Facturas/Detalle" asp-route-id="@l.FacturaId" class="underline">@l.FacturaFormato</a>
-                                @if (Origen(l.EstadoFactura) is { Length: > 0 } nota) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary">@nota</span> }
+                                @if (NotaFactura(l.EstadoFactura) is { Length: > 0 } nota) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary">@nota</span> }
                             </td>
                             <td class="px-space-md">@l.Lavado</td><td class="px-space-md">@l.Vehiculo</td>
                             <td class="px-space-md font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>
@@ -186,13 +190,39 @@
             }
             else
             {
-                <form method="post" asp-page-handler="Registrar" class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+                <form method="post" asp-page-handler="Registrar" class="flex flex-col gap-space-md">
                     <input type="hidden" name="LavadorId" value="@c.Lavador.Id" />
                     <input type="hidden" name="Desde" value="@c.Periodo.Desde.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="Hasta" value="@c.Periodo.Hasta.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="Firma" value="@c.Firma" />
+                    @if (c.MontoNeto > 0)
+                    {
+                        var sinCaja = PagoService.ImpedimentoCaja(Caja, c.MontoNeto);
+                        <fieldset data-origen>
+                            <legend class="cg-label">¿De dónde sale el dinero? *</legend>
+                            <div class="mt-space-xs grid grid-cols-1 gap-space-sm sm:grid-cols-2">
+                                <label class="flex items-start gap-space-sm rounded-lg border border-outline-variant/60 px-space-md py-space-sm @(sinCaja is null ? "cursor-pointer has-[:checked]:border-primary" : "opacity-60")">
+                                    <input type="radio" name="Origen" value="Caja" required checked="@(sinCaja is null && Origen == OrigenPago.Caja)" disabled="@(sinCaja is not null)" class="mt-1 shrink-0" />
+                                    <span class="min-w-0">
+                                        <span class="block font-label-lg text-label-lg">Efectivo de la caja abierta@(Caja is { } caja ? $" (hay {Dinero.FormatoDiferencia(caja.Efectivo)})" : "")</span>
+                                        <span class="block font-body-sm text-body-sm text-on-surface-variant">Se resta del efectivo esperado del turno y aparece en su cierre.</span>
+                                    </span>
+                                </label>
+                                <label class="flex cursor-pointer items-start gap-space-sm rounded-lg border border-outline-variant/60 px-space-md py-space-sm has-[:checked]:border-primary">
+                                    <input type="radio" name="Origen" value="Fuera" required checked="@(Origen == OrigenPago.Fuera)" class="mt-1 shrink-0" />
+                                    <span class="min-w-0">
+                                        <span class="block font-label-lg text-label-lg">Fuera de la caja</span>
+                                        <span class="block font-body-sm text-body-sm text-on-surface-variant">Transferencia u otro dinero. No cambia la caja ni su cierre.</span>
+                                    </span>
+                                </label>
+                            </div>
+                            @if (sinCaja is not null) { <p class="mt-space-xs font-body-md text-body-md text-tertiary" role="status" data-sin-caja>@sinCaja</p> }
+                        </fieldset>
+                    }
+                    <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
                     <p class="font-body-md text-body-md">Al confirmar, @(c.Lavadas.Count == 1 ? "la lavada queda pagada y no se podrá pagar de nuevo." : $"las {c.Lavadas.Count} lavadas quedan pagadas y no se podrán pagar de nuevo.")@(c.MontoNeto == 0 ? " El neto es RD$0.00: los descuentos cubren todo el bruto." : "")</p>
                     <button type="submit" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">check</span> Confirmar pago de @Dinero.Formato(c.MontoNeto)</button>
+                    </div>
                 </form>
             }
         </div>

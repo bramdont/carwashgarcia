@@ -99,9 +99,16 @@ public partial class IntegracionPagosTests : IClassFixture<AppFactory>
         var desde = hoy.AddDays(-6).ToString("yyyy-MM-dd");
         Assert.Contains($"name=\"Desde\" type=\"date\" value=\"{desde}\"", calculo);
 
+        // Hay que elegir de dónde sale el dinero (HU-102): ninguna opción viene marcada, y sin elegir no se registra.
+        Assert.Contains("Efectivo de la caja abierta (hay RD$", calculo);
+        Assert.DoesNotContain("checked=\"checked\"", calculo[calculo.IndexOf("data-origen", StringComparison.Ordinal)..calculo.IndexOf("Confirmar pago", StringComparison.Ordinal)]);
+        var sinOrigen = await Http.PostAsync(c, $"/Pagos?LavadorId={lavador.Id}&Atajo=7d", "/Pagos?handler=Registrar",
+            ("LavadorId", lavador.Id.ToString()), ("Desde", desde), ("Hasta", hoy.ToString("yyyy-MM-dd")), ("Firma", firma));
+        Assert.Contains(PagoService.FaltaOrigen, await sinOrigen.Content.TextoAsync());
+
         // Confirmar.
         var r = await Http.PostAsync(c, $"/Pagos?LavadorId={lavador.Id}&Atajo=7d", "/Pagos?handler=Registrar",
-            ("LavadorId", lavador.Id.ToString()), ("Desde", desde), ("Hasta", hoy.ToString("yyyy-MM-dd")), ("Firma", firma));
+            ("LavadorId", lavador.Id.ToString()), ("Desde", desde), ("Hasta", hoy.ToString("yyyy-MM-dd")), ("Firma", firma), ("Origen", "Caja"));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         var detalle = r.Ruta();
         Assert.StartsWith("/Pagos/Detalle/", detalle);
@@ -119,14 +126,23 @@ public partial class IntegracionPagosTests : IClassFixture<AppFactory>
         Assert.Equal(1, Leer(db => db.PagosLavador.Count(p => p.LavadorId == lavador.Id)));
 
         // Historial.
-        Assert.Contains($"n.º {pagoId}", await c.TextoAsync($"/Pagos/Historial?LavadorId={lavador.Id}"));
+        var historial = await c.TextoAsync($"/Pagos/Historial?LavadorId={lavador.Id}");
+        Assert.Contains($"n.º {pagoId}", historial);
+        Assert.Contains(">Caja</td>", historial);
+        var cierre = await c.TextoAsync("/Cierre");
+        Assert.Contains("data-movimientos-caja", cierre);
+        Assert.Contains($"Pago n.º {pagoId}", cierre);
 
         // Revertir.
-        var rev = await Http.PostAsync(c, detalle, $"{detalle}?handler=Revertir");
+        Assert.Contains("data-pregunta-volvio", html);
+        Assert.Contains(PagoService.FaltaDestino, await (await Http.PostAsync(c, detalle, $"{detalle}?handler=Revertir")).Content.TextoAsync());
+        var rev = await Http.PostAsync(c, detalle, $"{detalle}?handler=Revertir", ("Volvio", "true"));
         Assert.Equal(HttpStatusCode.Redirect, rev.StatusCode);
         var tras = await c.TextoAsync(detalle);
         Assert.Contains("Pago revertido", tras);
         Assert.DoesNotContain("Revertir pago", tras);
+        Assert.Contains("El dinero volvió a la caja", tras);
+        Assert.Contains($"Volvió a la caja: pago n.º {pagoId} revertido", await c.TextoAsync("/Cierre"));
         Assert.DoesNotContain($"n.º {pagoId}", await c.TextoAsync($"/Pagos/Historial?LavadorId={lavador.Id}"));
         Assert.Contains($"n.º {pagoId}", await c.TextoAsync($"/Pagos/Revertidos?LavadorId={lavador.Id}"));
         Assert.Equal(EstadoPago.Revertido, Leer(db => db.PagosLavador.AsNoTracking().Single(p => p.Id == pagoId).Estado));

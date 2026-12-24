@@ -3,16 +3,27 @@
 @{ ViewData["Title"] = "Pago a lavador"; }
 @functions {
     public DetallePago? Detalle { get; private set; }
+    /// <summary>Si el dinero volvió a la caja; solo se pregunta cuando el pago salió de ella (HU-102).</summary>
+    [BindProperty] public bool? Volvio { get; set; }
+    public CajaParaPagar? CajaAbierta { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync(int id) => (Detalle = await Pagos.DetalleAsync(id)) is null ? NotFound() : Page();
+    private async Task<IActionResult> Cargar(int id)
+    {
+        Detalle = await Pagos.DetalleAsync(id);
+        if (Detalle is null) return NotFound();
+        if (Detalle.Pago is { Origen: OrigenPago.Caja, Estado: EstadoPago.Vigente }) CajaAbierta = await Pagos.CajaAsync();
+        return Page();
+    }
+
+    public Task<IActionResult> OnGetAsync(int id) => Cargar(id);
 
     public async Task<IActionResult> OnPostRevertirAsync(int id)
     {
-        var r = await Pagos.RevertirAsync(id, User.GetUsuario(), User.GetRol());
+        var r = await Pagos.RevertirAsync(id, User.GetUsuario(), User.GetRol(), Volvio);
         if (!r.Ok)
         {
             ModelState.AddErrores(r);
-            return (Detalle = await Pagos.DetalleAsync(id)) is null ? NotFound() : Page();
+            return await Cargar(id);
         }
         TempData["Mensaje"] = "Pago revertido: sus lavadas de facturas no canceladas volvieron a pendientes y sus descuentos y reintegros se corrigieron.";
         return RedirectToPage(new { id });
@@ -50,10 +61,13 @@
         <div><dt class="cg-label">Monto neto</dt><dd class="font-headline-sm text-headline-sm font-data-tabular">@Dinero.Formato(p.MontoNeto)</dd></div>
     </dl>
 
+    <p class="mt-space-md font-body-md text-body-md" data-origen-pago>Origen del dinero: <strong>@PagoService.TextoOrigen(p.Origen, p.MontoNeto)</strong>@(d.TurnoSalida is { } ts ? $" · {ts.Etiqueta}" : "")</p>
+
     @if (d.Reversion is { } rev)
     {
         <p class="mt-space-md rounded-lg border border-error/30 bg-error-container/30 px-space-md py-space-sm font-body-md text-body-md text-error">
             Revertido por <span class="font-data-tabular">@rev.RevertidoPor</span> el @rev.FechaReversionUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm"). Sus lavadas de facturas no canceladas volvieron a quedar pendientes de pago.
+            @if (rev.VolvioALaCaja is { } volvio) { <span data-volvio>@(volvio ? $"El dinero volvió a la caja ({d.TurnoEntrada?.Etiqueta})." : "El dinero no volvió a la caja.")</span> }
         </p>
     }
 
@@ -103,10 +117,27 @@
 
     @if (!revertido)
     {
-        <form method="post" asp-page-handler="Revertir" asp-route-id="@p.Id" class="mt-space-lg flex flex-col gap-space-sm rounded-lg border border-error/30 bg-error-container/20 px-space-md py-space-md sm:flex-row sm:items-center sm:justify-between"
+        <form method="post" asp-page-handler="Revertir" asp-route-id="@p.Id" class="mt-space-lg flex flex-col gap-space-md rounded-lg border border-error/30 bg-error-container/20 px-space-md py-space-md"
               onsubmit="return confirm('¿Revertir este pago? Sus lavadas volverán a quedar pendientes y se corregirán sus descuentos y reintegros.');">
             <p class="font-body-md text-body-md">Si el pago se hizo por error, reviértalo: pasa a los pagos revertidos, sus lavadas de facturas no canceladas vuelven a pendientes y sus descuentos y reintegros se corrigen.</p>
-            <button type="submit" class="cg-btn-danger shrink-0"><span class="material-symbols-outlined text-[18px]">undo</span> Revertir pago</button>
+            @if (p.Origen == OrigenPago.Caja)
+            {
+                <fieldset data-pregunta-volvio>
+                    <legend class="cg-label">Este pago salió de la caja. ¿El dinero volvió a la caja? *</legend>
+                    <div class="mt-space-xs flex flex-col gap-space-xs">
+                        <label class="flex items-start gap-space-sm font-body-md text-body-md @(CajaAbierta is null ? "opacity-60" : "")">
+                            <input type="radio" name="Volvio" value="true" required checked="@(CajaAbierta is not null && Volvio == true)" disabled="@(CajaAbierta is null)" class="mt-1 shrink-0" />
+                            <span>Sí, volvió@(CajaAbierta is { } abierta ? $": se suma a la caja abierta ahora ({abierta.Turno.Etiqueta})" : "")</span>
+                        </label>
+                        <label class="flex items-start gap-space-sm font-body-md text-body-md">
+                            <input type="radio" name="Volvio" value="false" required checked="@(Volvio == false)" class="mt-1 shrink-0" />
+                            <span>No volvió: la caja no cambia</span>
+                        </label>
+                    </div>
+                    @if (CajaAbierta is null) { <p class="mt-space-xs font-body-md text-body-md text-tertiary" role="status">@PagoService.SinCajaParaDevolver</p> }
+                </fieldset>
+            }
+            <button type="submit" class="cg-btn-danger shrink-0 self-start sm:self-end"><span class="material-symbols-outlined text-[18px]">undo</span> Revertir pago</button>
         </form>
     }
 </section>

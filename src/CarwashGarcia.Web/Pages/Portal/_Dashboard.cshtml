@@ -142,6 +142,7 @@
         @{ Encabezado("account_balance_wallet", "Por pagar a lavadores", "AHORA"); }
         <p data-valor class="cg-kpi-valor">@M(d.PorPagar.Bruto)</p>
         <p class="cg-kpi-meta"><b>@d.PorPagar.Lavadas</b> @Plural(d.PorPagar.Lavadas, "lavada pend.", "lavadas pend.") · Desc. <b>@M(d.PorPagar.Descuentos)</b> · Reint. <b>@M(d.PorPagar.Reintegros)</b></p>
+        <p class="cg-kpi-meta" data-pagado>Pagado en el periodo <b>@M(d.Pagado.Total)</b> · de la caja <b>@M(d.Pagado.DeCaja)</b></p>
     </a>
 
     @* ---------- DSH-05 Pendientes de aprobación (HU-81): abre la Bandeja de solicitudes ---------- *@
