@@ -17,6 +17,15 @@ public record LavadaHistorial(int FacturaLavadaId, int FacturaId, int FacturaNum
     public string FacturaFormato => FacturaNumero.ToString("D8");
 }
 
+/// <summary>
+/// Lavadas de un lavador en un periodo (HU-95). <see cref="Lavadas"/> no cuenta las canceladas, igual que DSH-02 y DSH-09, y
+/// <see cref="ValorPago"/> es la suma de su valor de pago.
+/// </summary>
+public record ResumenLavador(int LavadorId, string Nombre, bool Activo, int Pagadas, int Pendientes, int Canceladas, decimal ValorPago)
+{
+    public int Lavadas => Pagadas + Pendientes;
+}
+
 /// <summary>Un pago recibido (HU-65). Los montos son null si los lavadores no pueden verlos.</summary>
 public record PagoRecibido(int Id, DateTime FechaUtc, DateOnly Desde, DateOnly Hasta, int Lavadas,
     decimal? MontoBruto, decimal? Descuentos, decimal? Reintegros, decimal? MontoNeto)
@@ -104,6 +113,30 @@ public class LavadorService(AppDbContext db, ConfiguracionService config, TimePr
         if (!periodo.Valido) return (r.Error("Periodo", Periodo.RangoInvalido), []);
         if (!await db.Usuarios.AnyAsync(u => u.Id == lavadorId && u.Rol == Rol.Lavador)) return (r.Error("LavadorId", LavadorNoExiste), []);
         return (r, await LavadasAsync(lavadorId, periodo, incluirCanceladas: true, conMontos: true));
+    }
+
+    // ---------- HU-95 ----------
+    /// <summary>Cuántas lavadas hizo cada lavador en el periodo, de más a menos: lo que se ve antes de elegir uno. Solo el administrador.</summary>
+    public async Task<(Resultado Resultado, List<ResumenLavador> Lavadores)> ResumenPorLavadorAsync(Periodo periodo, Rol rol)
+    {
+        var r = new Resultado();
+        if (rol != Rol.Administrador) return (r.Error("General", SoloAdministrador), []);
+        if (!periodo.Valido) return (r.Error("Periodo", Periodo.RangoInvalido), []);
+        var (desde, hasta) = (periodo.DesdeUtc, periodo.HastaExclusivoUtc);
+        var filas = await (from l in db.FacturaLavadas.AsNoTracking()
+                           join f in db.Facturas.AsNoTracking() on l.FacturaId equals f.Id
+                           join u in db.Usuarios.AsNoTracking() on l.LavadorId equals u.Id
+                           where f.FechaUtc >= desde && f.FechaUtc < hasta
+                           select new
+                           {
+                               u.Id, u.Nombre, u.Activo, l.ValorPago, Cancelada = f.Estado == EstadoFactura.Cancelada,
+                               Pagada = db.PagoLavadorLavadas.Any(d => d.FacturaLavadaId == l.Id && d.Vigente),
+                           }).ToListAsync();
+        return (r, filas.GroupBy(x => new { x.Id, x.Nombre, x.Activo })
+            .Select(g => new ResumenLavador(g.Key.Id, g.Key.Nombre, g.Key.Activo,
+                g.Count(x => !x.Cancelada && x.Pagada), g.Count(x => !x.Cancelada && !x.Pagada), g.Count(x => x.Cancelada),
+                g.Where(x => !x.Cancelada).Sum(x => x.ValorPago)))
+            .OrderByDescending(x => x.Lavadas).ThenBy(x => x.Nombre).ToList());
     }
 
     // ---------- Soporte ----------

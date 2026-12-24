@@ -311,6 +311,25 @@ public class LavadorServiceTests : IDisposable
         Assert.All(filas, f => Assert.NotNull(f.ValorPago)); // el administrador siempre ve montos
     }
 
+    [Fact] // HU-95: el resumen de todos, con las mismas lavadas que cuenta el dashboard
+    public async Task HU95_El_resumen_cuenta_las_lavadas_de_cada_lavador_sin_sumar_las_canceladas()
+    {
+        await Facturar(_ana);
+        await Pagar(_ana);
+        await Facturar(_ana, Profundo, Carro);
+        await Cancelar(await Facturar(_ana, Profundo, Motor), "Cliente se fue sin lavar");
+        await Facturar(_ana, cuando: Local(Hoy.AddDays(-40), 10)); // fuera del periodo
+        await Facturar(_beto);
+
+        var (r, filas) = await _lav.ResumenPorLavadorAsync(Ultimos(30), Rol.Administrador);
+        Assert.True(r.Ok);
+        Assert.Equal([_ana.Id, _beto.Id], filas.Select(f => f.LavadorId));
+        Assert.Equal((2, 1, 1, 1), (filas[0].Lavadas, filas[0].Pagadas, filas[0].Pendientes, filas[0].Canceladas));
+        var detalle = (await _lav.LavadasDeLavadorAsync(_ana.Id, Ultimos(30), Rol.Administrador)).Lavadas;
+        Assert.Equal(detalle.Where(l => l.Estado != EstadoLavada.Cancelada).Sum(l => l.ValorPago), filas[0].ValorPago);
+        Assert.Equal(LavadorService.SoloAdministrador, (await _lav.ResumenPorLavadorAsync(Ultimos(30), Rol.Cajero)).Resultado.Errores["General"]);
+    }
+
     [Fact] // CP-HU67-03
     public async Task CP_HU67_03_Se_puede_filtrar_por_periodo()
     {

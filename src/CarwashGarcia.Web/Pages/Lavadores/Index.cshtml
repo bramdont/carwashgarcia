@@ -15,6 +15,8 @@
     public Periodo Periodo { get; private set; } = null!;
     public string? ErrorPeriodo { get; private set; }
     public List<LavadaHistorial>? Filas { get; private set; }
+    /// <summary>Sin un lavador elegido se ve cuántas lavadas hizo cada uno en el periodo (HU-95).</summary>
+    public List<ResumenLavador>? Resumen { get; private set; }
     DateOnly Hoy => Periodo.Hoy(Reloj);
 
     private async Task Cargar()
@@ -23,7 +25,11 @@
         MontosVisibles = await Lavadores.LavadoresVenMontosAsync();
         Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosHistorial, Periodo.Dias30, Hoy);
         if (!Periodo.Valido) { ErrorPeriodo = Periodo.RangoInvalido; return; }
-        if (LavadorId is not { } id) return;
+        if (LavadorId is not { } id)
+        {
+            (_, Resumen) = await Lavadores.ResumenPorLavadorAsync(Periodo, User.GetRol());
+            return;
+        }
         var (r, filas) = await Lavadores.LavadasDeLavadorAsync(id, Periodo, User.GetRol());
         ModelState.AddErrores(r);
         if (r.Ok) Filas = filas;
@@ -66,7 +72,7 @@
         <div>
             <label for="LavadorId" class="cg-label">Lavador</label>
             <select id="LavadorId" name="LavadorId" class="cg-input">
-                <option value="">Elija un lavador…</option>
+                <option value="">Todos</option>
                 @foreach (var l in Lista) { <option value="@l.Id" selected="@(l.Id == LavadorId)">@l.Nombre (@l.Usuario)@(l.Activo ? "" : " — inactivo")</option> }
             </select>
         </div>
@@ -76,6 +82,39 @@
         <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Consultar</button>
     </div>
 </form>
+
+@if (Resumen is { } resumen)
+{
+    <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant" data-total-lavadas>@resumen.Sum(x => x.Lavadas) lavada(s) sin contar las canceladas. Pulse «Ver lavadas» para el detalle de un lavador.</p>
+    <div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+        <table class="w-full min-w-[760px] text-left" data-resumen>
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Lavador</th><th class="px-space-md text-right">Lavadas</th><th class="px-space-md text-right">Pagadas</th><th class="px-space-md text-right">Pendientes</th>
+                    <th class="px-space-md text-right">Canceladas</th><th class="px-space-md text-right">Valor de pago</th><th class="px-space-md"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in resumen)
+                {
+                    <tr class="h-14 border-b border-outline-variant/30 last:border-0">
+                        <td class="px-space-md font-medium">@x.Nombre@(x.Activo ? "" : " (inactivo)")</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular font-medium">@x.Lavadas</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@x.Pagadas</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@x.Pendientes</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@x.Canceladas</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(x.ValorPago)</td>
+                        <td class="px-space-md text-right"><a href="@Url.Page("Index", new { x.LavadorId, Desde = Periodo.Desde.ToString("yyyy-MM-dd"), Hasta = Periodo.Hasta.ToString("yyyy-MM-dd") })" class="cg-btn-secondary !px-3 !py-1.5">Ver lavadas</a></td>
+                    </tr>
+                }
+                @if (resumen.Count == 0)
+                {
+                    <tr><td colspan="7" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay lavadas en este periodo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
 @if (Filas is { } filas)
 {

@@ -329,6 +329,8 @@ public class DatosNegocio
     public int Id { get; set; } = IdUnico;
     public string? Direccion { get; set; }
     public string? Rnc { get; set; }
+    /// <summary>Teléfono de la factura, ya con formato: 809-555-0100 (HU-96).</summary>
+    public string? Telefono { get; set; }
     public byte[]? Logo { get; set; }
     public string? LogoContentType { get; set; }
 }

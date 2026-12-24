@@ -145,6 +145,32 @@ public class PagoServiceTests : IDisposable
         Assert.Equal(f.Id, Assert.Single((await Pago(pago)).Lavadas).FacturaId);
     }
 
+    [Fact] // HU-95: lo pendiente de cada lavador; la suma es la tarjeta DSH-04
+    public async Task HU95_Lo_pendiente_por_lavador_suma_lo_mismo_que_el_dashboard()
+    {
+        await CancelarDescontando(await PagadaDe(_luis));
+        await FacturarEl(_bd.Reloj.Ahora.AddDays(-40), _luis);
+        await Facturar(_luis);
+        await Facturar(_pedro);
+        await Cancelar(await Facturar(_pedro));
+
+        var filas = await _pag.PendientesPorLavadorAsync();
+        Assert.Equal([_luis.Id, _pedro.Id], filas.Select(f => f.LavadorId));
+        Assert.Equal((2, 1), (filas[0].Lavadas, filas[1].Lavadas));
+        Assert.True(filas[0].Descuentos > 0);
+        Assert.Equal(_bd.Reloj.Ahora.AddDays(-40).UtcDateTime, filas[0].PrimeraUtc);
+        var (_, d) = await new DashboardService(_bd.Db, _bd.Reloj).CalcularAsync("hoy", Rol.Administrador);
+        Assert.Equal((d!.PorPagar.Lavadas, d.PorPagar.Bruto, d.PorPagar.Descuentos, d.PorPagar.Reintegros),
+            (filas.Sum(f => f.Lavadas), filas.Sum(f => f.Bruto), filas.Sum(f => f.Descuentos), filas.Sum(f => f.Reintegros)));
+
+        async Task<Factura> PagadaDe(Usuario lavador)
+        {
+            var f = await Facturar(lavador);
+            await Pagar(lavador);
+            return f;
+        }
+    }
+
     [Fact] // CP-HU54-02, CL-27
     public async Task CP_HU54_02_Solo_aparecen_lavadores_activos_y_el_pago_es_de_uno_en_uno()
     {

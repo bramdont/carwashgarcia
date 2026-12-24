@@ -12,6 +12,8 @@
     public List<LavadorOpcion> Lavadores { get; private set; } = [];
     public Periodo Periodo { get; private set; } = null!;
     public CalculoPago? Calculo { get; private set; }
+    /// <summary>Sin un lavador elegido se ve lo pendiente de cada uno (HU-95).</summary>
+    public List<PendienteLavador>? Pendientes { get; private set; }
     public string? ErrorPeriodo { get; private set; }
     DateOnly Hoy => Periodo.Hoy(Reloj);
 
@@ -21,7 +23,11 @@
         // Sin fechas, el periodo propuesto es el de los últimos 7 días (RF-78).
         Periodo = Periodo.Resolver(Desde, Hasta, Atajo, Periodo.AtajosPago, Periodo.Dias7, Hoy);
         if (!Periodo.Valido) { ErrorPeriodo = Periodo.RangoInvalido; return; }
-        if (LavadorId is not { } id) return;
+        if (LavadorId is not { } id)
+        {
+            Pendientes = await Pagos.PendientesPorLavadorAsync();
+            return;
+        }
         var (r, calculo) = await Pagos.CalcularAsync(id, Periodo, User.GetRol());
         ModelState.AddErrores(r);
         Calculo = calculo;
@@ -73,6 +79,44 @@
     </div>
     @if (Lavadores.Count == 0) { <p class="font-body-md text-body-md text-on-surface-variant">No hay lavadores activos.</p> }
 </form>
+
+@if (Pendientes is { } pendientes)
+{
+    <h2 class="mt-space-lg font-headline-sm text-headline-sm">Pendiente de pago por lavador</h2>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">Todo lo pendiente hasta hoy, sin importar el periodo. «Calcular» propone el periodo que lo cubre completo.</p>
+    <div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+        <table class="w-full min-w-[760px] text-left" data-pendientes>
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Lavador</th><th class="px-space-md text-right">Lavadas</th><th class="px-space-md text-right">Monto bruto</th>
+                    <th class="px-space-md text-right">Descuentos</th><th class="px-space-md text-right">Reintegros</th><th class="px-space-md"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in pendientes)
+                {
+                    <tr class="h-14 border-b border-outline-variant/30 last:border-0">
+                        <td class="px-space-md font-medium">@x.Nombre@(x.Activo ? "" : " (inactivo)")</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@x.Lavadas</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular font-medium">@Dinero.Formato(x.Bruto)</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(x.Descuentos)</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(x.Reintegros)</td>
+                        <td class="px-space-md text-right">
+                            @if (x.Activo && x.PrimeraUtc is { } primera)
+                            {
+                                <a href="@Url.Page("Index", new { x.LavadorId, Desde = DateOnly.FromDateTime(primera.ToLocalTime()).ToString("yyyy-MM-dd"), Hasta = Hoy.ToString("yyyy-MM-dd") })" class="cg-btn-secondary !px-3 !py-1.5">Calcular</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (pendientes.Count == 0)
+                {
+                    <tr><td colspan="6" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">No hay nada pendiente de pago.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
 @if (Calculo is { } c)
 {
