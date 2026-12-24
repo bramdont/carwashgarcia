@@ -66,6 +66,7 @@ public static partial class Dinero
 public class CatalogoService(AppDbContext db, TimeProvider clock)
 {
     public const string SoloAdministrador = "Solo el administrador puede realizar esta operación.";
+    public const string NombrePersonalizadoFijo = "El tipo «Personalizado» no puede cambiar de nombre: al facturarlo se escriben sus montos.";
     public const int MaxLogoBytes = 2 * 1024 * 1024;
     public const string MensajeLogo = "El logo debe ser una imagen PNG o JPG de hasta 2 MB.";
 
@@ -97,6 +98,8 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         var tipo = await db.TiposLavado.FirstOrDefaultAsync(t => t.Id == id);
         if (tipo is null) return r.Error("General", "El tipo de lavado no existe.");
         var n = ValidarNombre(r, nombre, "tipo de lavado");
+        if (n is not null && LavadoPersonalizado.Es(tipo) && !string.Equals(n, LavadoPersonalizado.Nombre, StringComparison.OrdinalIgnoreCase))
+            r.Error("Nombre", NombrePersonalizadoFijo);
         if (n is not null && await db.TiposLavado.AnyAsync(t => t.Id != id && t.Nombre.ToLower() == n.ToLower()))
             r.Error("Nombre", "Ya existe un tipo de lavado con ese nombre.");
         if (!r.Ok) return r;
@@ -142,10 +145,13 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     }
 
     // ---------- Combinaciones, tarifas y valores de pago (HU-11 a HU-15) ----------
-    /// <summary>Todas las combinaciones lavado × vehículo (RN-03), con lo que tengan registrado.</summary>
+    /// <summary>
+    /// Todas las combinaciones lavado × vehículo (RN-03), con lo que tengan registrado. Sin el lavado Personalizado,
+    /// que no lleva tarifa ni valor de pago fijos: se escriben al facturar.
+    /// </summary>
     public async Task<List<CombinacionVista>> ListarCombinacionesAsync(bool soloIncompletas = false)
     {
-        var lavados = await db.TiposLavado.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+        var lavados = (await db.TiposLavado.AsNoTracking().OrderBy(t => t.Id).ToListAsync()).Where(t => !LavadoPersonalizado.Es(t));
         var vehiculos = await db.TiposVehiculo.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
         var registradas = (await db.Combinaciones.AsNoTracking().ToListAsync()).ToDictionary(c => (c.TipoLavadoId, c.TipoVehiculoId));
 

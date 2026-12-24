@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 23** (2026-12-24).
+> **Versión 24** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -14,6 +14,7 @@
 > 10. Ampliación de la versión 21: impresión directa de la factura en la impresora Bluetooth (se cita como **V21**), pedida el 2026-12-24.
 > 11. Ampliación de la versión 22: ir del dashboard a la página de cada cifra y teléfono del negocio en la factura (se cita como **V22**), pedida por el cliente el 2026-12-24.
 > 12. Ampliación de la versión 23: cambiar los nombres del catálogo y buscador del almacén (se cita como **V23**), pedida por el cliente el 2026-12-24.
+> 13. Ampliación de la versión 24: montos del lavado Personalizado al facturar (se cita como **V24**), pedida el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -49,6 +50,7 @@
 | 21 | 2026-12-24 | **Impresión directa por Bluetooth** (HU-94): la factura en formato térmico se puede imprimir desde el portal en una impresora Bluetooth de 58 mm, sin otra aplicación, desde Chrome en Android (138 o posterior) y en computadora. La impresión normal del navegador se conserva. Nuevos: RF-192, RF-193, CL-61 y CL-62. |
 | 22 | 2026-12-24 | **Del dashboard al detalle** (HU-95): las tarjetas y gráficas abren la página del portal que explica su cifra, con el mismo periodo; las barras y los segmentos abren su propio día, lavador o método de pago. Para eso, Lavadas por lavador resume a todos los lavadores, Pago a lavadores muestra lo pendiente de cada uno y la Lista de facturas se filtra por método de pago. **Teléfono del negocio en la factura** (HU-96). Nuevos: RF-194 a RF-198, CL-63 y CL-64; se ajustan RF-51, RF-103 y RF-157. |
 | 23 | 2026-12-24 | **Cambiar nombres** (HU-97): el administrador puede cambiar el nombre de un producto; en los tipos de lavado y de vehículo ya podía, y ahora la pantalla lo explica. Las facturas emitidas conservan el nombre que tenían. **Buscador del almacén** (HU-98): la lista se filtra por nombre mientras se escribe, sin recargar la página. Nuevos: RF-199 a RF-201, CL-65 y CL-66; se ajustan RF-24 y RN-05. |
+| 24 | 2026-12-24 | **Lavado Personalizado** (HU-99): al facturarlo se escriben el total que paga el cliente y el pago al lavador, solo para esa factura. Nuevos: RF-202, RF-203, RN-57 y CL-67. |
 
 ---
 
@@ -324,6 +326,8 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-199 | El administrador debe poder cambiar el nombre de un producto, activo o dado de baja. El nombre es obligatorio, de hasta 100 caracteres y único sin distinguir mayúsculas; el cambio queda en la bitácora. | Administrador | Alta | V23 |
 | RF-200 | Al cambiar el nombre de un producto, de un tipo de lavado o de un tipo de vehículo, las facturas ya emitidas deben conservar el nombre que tenían. | Sistema | Alta | V23 |
 | RF-201 | El almacén debe tener un buscador por nombre que filtre la lista con cada letra, sin recargar la página, sin distinguir mayúsculas ni acentos y con las palabras en cualquier orden, y que diga cuántos productos quedan. Debe poder combinarse con el filtro de existencias negativas. | Cajero, Administrador | Media | V23 |
+| RF-202 | Al elegir el tipo de lavado Personalizado, Facturar debe pedir el total que paga el cliente y el pago al lavador. Ambos quedan congelados en la factura y no se guardan en el catálogo. | Cajero, Administrador, Lavador | Alta | V24 |
+| RF-203 | El tipo Personalizado no debe aparecer en Tarifas y pagos ni en los avisos de combinaciones incompletas, y su nombre no se puede cambiar. | Sistema | Media | V24 |
 | RF-25 | Solo el administrador debe poder dar de baja un producto, conservando su historial. | Administrador | Media | §2-Almacén, P-12 |
 | RF-26 | El sistema debe permitir que un producto activo tenga cero existencias. | Sistema | Alta | §2-Almacén |
 | RF-27 | Solo el administrador debe poder modificar la marca de exento de ITBIS de un producto. | Administrador | Alta | P-14 |
@@ -622,6 +626,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-54 | El costo de compra es un dato interno, sin ITBIS: se congela en cada línea de factura al generarla (igual que el precio y el ITBIS), nunca se muestra en la factura, y si no se conoce al facturar queda vacío, no en cero. | V18 |
 | RN-55 | Modificar el costo de compra es de cajero y administrador (a diferencia del precio de venta, exclusivo del administrador, RN-05). Si lo hace un cajero sobre un costo ya registrado, genera un aviso; completar un costo que faltaba o el cambio hecho por el administrador no avisa. | V18 |
 | RN-56 | La **ganancia bruta** es, sin ITBIS y solo con facturas no canceladas (RN-50), el precio base de las lavadas menos el valor de pago congelado del lavador, más el precio de los productos menos su costo de compra congelado (RN-54). Los productos sin costo conocido no entran ni en la ganancia ni en el ingreso del margen. No resta gastos (luz, agua, alquiler, insumos, sueldos) ni considera descuentos o reintegros a lavadores. | V19 |
+| RN-57 | El lavado Personalizado es la excepción a RN-01 y RN-33: no tiene tarifa ni valor de pago fijos. El total escrito incluye el ITBIS si se aplica, y el pago al lavador no puede superarlo. | V24 |
 
 ---
 
@@ -804,6 +809,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-64 | Se escribe un teléfono del negocio que no tiene 10 dígitos. | El sistema no lo guarda y muestra un ejemplo del formato. Si se deja vacío, la factura no muestra ese renglón. | RF-198 |
 | CL-65 | Se cambia el nombre de un producto por uno que ya tiene otro producto, aunque esté dado de baja. | El sistema no lo guarda y avisa que ya existe. | RF-199 |
 | CL-66 | Ningún producto coincide con lo escrito en el buscador del almacén. | Se dice que no hay coincidencias; al borrar el texto vuelve la lista completa. | RF-201 |
+| CL-67 | En un lavado Personalizado falta un monto, no es válido o el pago al lavador supera el total. | El sistema no agrega la lavada e indica qué corregir. | RF-202, RN-57 |
 
 ---
 

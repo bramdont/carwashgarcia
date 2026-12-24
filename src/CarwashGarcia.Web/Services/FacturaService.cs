@@ -6,13 +6,20 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CarwashGarcia.Web.Services;
 
-/// <summary>Línea de lavada del borrador. Los precios no viajan con el borrador: siempre se leen del catálogo.</summary>
+/// <summary>
+/// Línea de lavada del borrador. Los precios no viajan con el borrador: siempre se leen del catálogo.
+/// La única excepción es el lavado Personalizado, que no tiene tarifa y trae sus dos montos (<see cref="LavadoPersonalizado"/>).
+/// </summary>
 public class LavadaFila
 {
     public int LavadoId { get; set; }
     public int VehiculoId { get; set; }
     public string? Placa { get; set; }
     public int? LavadorId { get; set; }
+    /// <summary>Solo en el lavado Personalizado: lo que paga el cliente en total por la lavada, ITBIS incluido si se aplica.</summary>
+    public string? Monto { get; set; }
+    /// <summary>Solo en el lavado Personalizado: lo que gana el lavador por la lavada.</summary>
+    public string? PagoLavador { get; set; }
 }
 
 public class ProductoFila
@@ -25,7 +32,7 @@ public record BorradorFactura(string? Cliente, bool AplicaItbis, MetodoPago Meto
     IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null);
 
 public record LineaLavadaVista(int Indice, string Lavado, string Vehiculo, string? Placa, int? LavadorId, string? Lavador,
-    decimal Precio, bool Exento, decimal Itbis, string? Problema);
+    decimal Precio, bool Exento, decimal Itbis, string? Problema, decimal? PagoPersonalizado = null);
 
 public record LineaProductoVista(int Indice, string Producto, int Cantidad, decimal Precio, bool Exento, decimal Itbis,
     decimal Importe, int Existencias, string? Advertencia, string? Problema);
@@ -47,6 +54,39 @@ public static class ItbisCalculo
     /// <summary>ITBIS de una línea: 18 % del precio base × cantidad si no es exenta, redondeado a 2 decimales por línea (RN-13, S-19).</summary>
     public static decimal Linea(decimal precioBase, int cantidad, bool exento, bool aplica) =>
         aplica && !exento ? decimal.Round(precioBase * cantidad * Tasa, 2, MidpointRounding.AwayFromZero) : 0m;
+}
+
+/// <summary>
+/// El lavado Personalizado no tiene tarifa: quien factura escribe el total que paga el cliente y el pago al lavador.
+/// Los montos valen solo para esa factura, que los congela como en cualquier lavada; nunca se guardan en el catálogo.
+/// </summary>
+public static class LavadoPersonalizado
+{
+    /// <summary>El tipo se reconoce por su nombre; por eso el catálogo no deja cambiárselo.</summary>
+    public const string Nombre = "Personalizado";
+
+    public static bool Es(TipoLavado? tipo) => string.Equals(tipo?.Nombre, Nombre, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Lee los dos montos. Devuelve qué está mal, o null si son válidos.</summary>
+    public static string? Leer(string? monto, string? pagoLavador, out decimal total, out decimal pago)
+    {
+        var totalValido = Dinero.TryParse(monto, out total);
+        var pagoValido = Dinero.TryParse(pagoLavador, out pago);
+        if (!totalValido) return "escriba el total que paga el cliente, mayor que cero y con máximo 2 decimales";
+        if (!pagoValido) return "escriba el pago al lavador, mayor que cero y con máximo 2 decimales";
+        return pago > total ? "el pago al lavador no puede ser mayor que el total que paga el cliente" : null;
+    }
+
+    /// <summary>
+    /// Separa el total en precio base e ITBIS, para que el cliente pague exactamente lo que se escribió.
+    /// Sin ITBIS, o si el tipo es exento, todo es precio base.
+    /// </summary>
+    public static (decimal Base, decimal Itbis) Desglosar(decimal total, bool exento, bool aplicaItbis)
+    {
+        if (!aplicaItbis || exento) return (total, 0m);
+        var precioBase = decimal.Round(total / (1 + ItbisCalculo.Tasa), 2, MidpointRounding.AwayFromZero);
+        return (precioBase, total - precioBase);
+    }
 }
 
 /// <summary>
@@ -98,6 +138,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var lavado = await db.TiposLavado.AsNoTracking().FirstOrDefaultAsync(t => t.Id == lavadoId);
         var vehiculo = await db.TiposVehiculo.AsNoTracking().FirstOrDefaultAsync(t => t.Id == vehiculoId);
         if (lavado is null || vehiculo is null) return "La combinación no existe.";
+        if (LavadoPersonalizado.Es(lavado)) return null; // no lleva tarifa: los montos se escriben al facturar
         var c = await db.Combinaciones.AsNoTracking().FirstOrDefaultAsync(x => x.TipoLavadoId == lavadoId && x.TipoVehiculoId == vehiculoId);
         return FaltaDe(c, lavado.Nombre, vehiculo.Nombre);
     }
@@ -264,19 +305,26 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             combinaciones.TryGetValue((f.LavadoId, f.VehiculoId), out var combo);
             Usuario? lavador = f.LavadorId is { } id && lavadores.TryGetValue(id, out var u) ? u : null;
 
+            var personalizado = LavadoPersonalizado.Es(lavado);
+            decimal totalEscrito = 0m, pagoEscrito = 0m;
+            var problemaMontos = personalizado ? LavadoPersonalizado.Leer(f.Monto, f.PagoLavador, out totalEscrito, out pagoEscrito) : null;
+
             string? problema = null;
             if (lavado is null || vehiculo is null) problema = "el tipo de lavado o de vehículo ya no existe";
-            else if (FaltaDe(combo, lavado.Nombre, vehiculo.Nombre) is { } falta) problema = falta; // CL-05
+            else if (problemaMontos is not null) problema = problemaMontos;
+            else if (!personalizado && FaltaDe(combo, lavado.Nombre, vehiculo.Nombre) is { } falta) problema = falta; // CL-05
             else if (f.LavadorId is null) problema = "no tiene lavador asignado"; // CL-04
             else if (lavador is null || lavador.Rol != Rol.Lavador || !lavador.Activo) problema = "el lavador seleccionado no está activo";
 
-            var tarifa = combo?.Tarifa ?? 0m;
             var exento = lavado?.ExentoItbis ?? false;
+            var tarifa = combo?.Tarifa ?? 0m;
             var itbis = ItbisCalculo.Linea(tarifa, 1, exento, b.AplicaItbis);
+            if (personalizado) (tarifa, itbis) = LavadoPersonalizado.Desglosar(totalEscrito, exento, b.AplicaItbis);
+            var valorPago = personalizado ? pagoEscrito : combo?.ValorPago ?? 0m;
             lineasLavada.Add(new LineaLavadaVista(n, lavado?.Nombre ?? "(desconocido)", vehiculo?.Nombre ?? "(desconocido)", f.Placa,
-                f.LavadorId, lavador?.Nombre, tarifa, exento, itbis, problema));
+                f.LavadorId, lavador?.Nombre, tarifa, exento, itbis, problema, personalizado ? pagoEscrito : null));
             if (problema is not null) errores[$"Lavada_{n}"] = $"Lavada {n} ({lavado?.Nombre} × {vehiculo?.Nombre}): {problema}.";
-            else evalLavadas.Add(new LavadaEval(f, lavado!, vehiculo!, lavador!, tarifa, combo!.ValorPago!.Value, exento, itbis));
+            else evalLavadas.Add(new LavadaEval(f, lavado!, vehiculo!, lavador!, tarifa, valorPago, exento, itbis));
         }
 
         // Existencias pedidas por producto en toda la factura, para advertir si no alcanzan (CL-01, CL-02).

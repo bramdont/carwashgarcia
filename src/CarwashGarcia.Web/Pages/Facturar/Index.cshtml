@@ -22,6 +22,9 @@
     [BindProperty] public int NuevoVehiculoId { get; set; }
     [BindProperty] public string? NuevaPlaca { get; set; }
     [BindProperty] public int? NuevoLavadorId { get; set; }
+    /// <summary>Solo para el lavado Personalizado: el total que paga el cliente y el pago al lavador. No se guardan en el catálogo.</summary>
+    [BindProperty] public string? NuevoMonto { get; set; }
+    [BindProperty] public string? NuevoPagoLavador { get; set; }
     [BindProperty] public int NuevoProductoId { get; set; }
     [BindProperty] public string? NuevaCantidad { get; set; } = "1";
 
@@ -64,13 +67,21 @@
     public async Task<IActionResult> OnPostAgregarLavadaAsync()
     {
         var placa = string.IsNullOrWhiteSpace(NuevaPlaca) ? null : NuevaPlaca.Trim();
+        var personalizado = LavadoPersonalizado.Es((await Catalogo.ListarLavadosAsync()).FirstOrDefault(t => t.Id == NuevoLavadoId));
         if (NuevoVehiculoId == 0) ModelState.AddModelError("", "Elija el tipo de vehículo de la lavada.");
         else if (await Facturas.ProblemaDeCombinacionAsync(NuevoLavadoId, NuevoVehiculoId) is { } problema)
             ModelState.AddModelError("", $"No se puede agregar la lavada: {problema}."); // CL-05
+        else if (personalizado && LavadoPersonalizado.Leer(NuevoMonto, NuevoPagoLavador, out _, out _) is { } problemaMontos)
+            ModelState.AddModelError("", $"No se puede agregar la lavada: {problemaMontos}.");
         else if (placa?.Length > 15) ModelState.AddModelError("", "La placa no puede pasar de 15 caracteres.");
         else
         {
-            Lavadas.Add(new LavadaFila { LavadoId = NuevoLavadoId, VehiculoId = NuevoVehiculoId, Placa = placa, LavadorId = NuevoLavadorId });
+            Lavadas.Add(new LavadaFila
+            {
+                LavadoId = NuevoLavadoId, VehiculoId = NuevoVehiculoId, Placa = placa, LavadorId = NuevoLavadorId,
+                Monto = personalizado ? NuevoMonto : null, PagoLavador = personalizado ? NuevoPagoLavador : null,
+            });
+            NuevoMonto = NuevoPagoLavador = null;
             NuevaPlaca = null;
             NuevoLavadorId = null;
         }
@@ -178,7 +189,7 @@ else
                 <div>
                     <label for="NuevoLavadoId" class="cg-label">Tipo de lavado</label>
                     <select id="NuevoLavadoId" name="NuevoLavadoId" class="cg-input">
-                        @foreach (var t in TiposLavado) { <option value="@t.Id" selected="@(t.Id == NuevoLavadoId)">@t.Nombre</option> }
+                        @foreach (var t in TiposLavado) { <option value="@t.Id" selected="@(t.Id == NuevoLavadoId)" data-personalizado="@(LavadoPersonalizado.Es(t) ? "si" : "no")">@t.Nombre</option> }
                     </select>
                 </div>
                 <div>
@@ -201,6 +212,20 @@ else
                 </div>
                 <button type="submit" asp-page-handler="AgregarLavada" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add</span> Agregar lavada</button>
             </div>
+            @* Solo con el lavado Personalizado: sin tarifa en el catálogo, los montos se escriben aquí y valen para esta factura. *@
+            <div id="montos-personalizado" hidden="@(!LavadoPersonalizado.Es(TiposLavado.FirstOrDefault(t => t.Id == NuevoLavadoId)))" class="mt-space-md">
+                <div class="grid grid-cols-1 gap-space-md sm:grid-cols-3">
+                    <div>
+                        <label for="NuevoMonto" class="cg-label">Total que paga el cliente (RD$)</label>
+                        <input id="NuevoMonto" name="NuevoMonto" value="@NuevoMonto" inputmode="decimal" maxlength="15" placeholder="0.00" aria-describedby="ayuda-personalizado" class="cg-input font-data-tabular" autocomplete="off" />
+                    </div>
+                    <div>
+                        <label for="NuevoPagoLavador" class="cg-label">Pago al lavador (RD$)</label>
+                        <input id="NuevoPagoLavador" name="NuevoPagoLavador" value="@NuevoPagoLavador" inputmode="decimal" maxlength="15" placeholder="0.00" aria-describedby="ayuda-personalizado" class="cg-input font-data-tabular" autocomplete="off" />
+                    </div>
+                </div>
+                <p id="ayuda-personalizado" class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Solo para esta factura; no cambia las tarifas. Si aplica ITBIS, el total ya lo incluye.</p>
+            </div>
 
             @if (Vista.Lavadas.Count > 0)
             {
@@ -221,8 +246,11 @@ else
                                         <input type="hidden" name="Lavadas[@i].LavadoId" value="@Lavadas[i].LavadoId" />
                                         <input type="hidden" name="Lavadas[@i].VehiculoId" value="@Lavadas[i].VehiculoId" />
                                         <input type="hidden" name="Lavadas[@i].Placa" value="@Lavadas[i].Placa" />
+                                        <input type="hidden" name="Lavadas[@i].Monto" value="@Lavadas[i].Monto" />
+                                        <input type="hidden" name="Lavadas[@i].PagoLavador" value="@Lavadas[i].PagoLavador" />
                                         <span class="font-medium">@l.Lavado × @l.Vehiculo</span>
                                         @if (l.Exento) { <span class="cg-badge ml-1 border border-secondary/30 bg-secondary/10 text-secondary">Exento</span> }
+                                        @if (l.PagoPersonalizado is { } pagoPersonalizado) { <p class="font-body-sm text-body-sm text-on-surface-variant">Pago al lavador: @Moneda(pagoPersonalizado)</p> }
                                         @if (l.Problema is not null) { <p class="cg-error">@l.Problema</p> }
                                     </td>
                                     <td class="px-space-md font-data-tabular text-data-tabular">@(string.IsNullOrEmpty(l.Placa) ? "—" : l.Placa)</td>
@@ -361,6 +389,18 @@ else
 
 @section Scripts {
 <script>
+    // Los montos del lavado Personalizado aparecen solo cuando se elige ese tipo. El servidor los valida al agregar y al generar.
+    (function () {
+        var tipo = document.getElementById('NuevoLavadoId'), montos = document.getElementById('montos-personalizado');
+        if (!tipo || !montos) return;
+        function mostrar() {
+            var o = tipo.options[tipo.selectedIndex];
+            montos.hidden = !o || o.dataset.personalizado !== 'si';
+        }
+        tipo.addEventListener('change', mostrar);
+        window.addEventListener('pageshow', mostrar); // también al volver atrás, cuando el navegador repone lo elegido
+    })();
+
     // Calcula la devuelta mientras se escribe, sin recargar. Al generar, el servidor la repite con el total real de la factura.
     (function () {
         var caja = document.getElementById('devuelta'), campo = document.getElementById('PagaCon');

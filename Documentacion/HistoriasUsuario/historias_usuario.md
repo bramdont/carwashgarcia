@@ -497,6 +497,20 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 6. Si la combinación no tiene tarifa o valor de pago, no se puede agregar e indica qué falta (CL-05).
 
 
+### HU-99 Facturar un lavado Personalizado
+
+**Como** usuario que factura, **quiero** escribir el total que paga el cliente y el pago al lavador cuando elijo el lavado Personalizado, **para** cobrar trabajos que no tienen una tarifa fija.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-202, RF-203, RN-57, CL-67 (versión 24 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Al elegir Personalizado aparecen los campos «Total que paga el cliente» y «Pago al lavador»; con los demás tipos no se ven.
+2. Los dos montos son obligatorios y mayores que cero, y el pago al lavador no puede superar el total.
+3. El cliente paga exactamente el total escrito: si se aplica ITBIS, ya está incluido.
+4. Los montos quedan en la factura emitida, pero no se guardan como tarifa ni se proponen en la siguiente.
+
+
 ### HU-28 Agregar productos a la factura
 
 **Como** cajero, **quiero** agregar productos activos del almacén con su cantidad, **para** vender artículos junto con o sin lavadas.

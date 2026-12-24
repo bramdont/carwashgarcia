@@ -115,6 +115,60 @@ public class FacturaServiceTests : IDisposable
         Assert.Equal(250m + 500m + 250m, varias.Subtotal);
     }
 
+    // ---------- HU-99 lavado Personalizado ----------
+    private static decimal M(string v) => decimal.Parse(v, System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task<LavadaFila> Personalizada(string? monto, string? pago)
+    {
+        if (!await _bd.Db.TiposLavado.AnyAsync(t => t.Nombre == LavadoPersonalizado.Nombre))
+            Assert.True((await _bd.Catalogo.CrearTipoLavadoAsync(LavadoPersonalizado.Nombre, false, "admin1", Rol.Administrador)).Ok);
+        var id = await _bd.Db.TiposLavado.Where(t => t.Nombre == LavadoPersonalizado.Nombre).Select(t => t.Id).SingleAsync();
+        return new LavadaFila { LavadoId = id, VehiculoId = Carro, LavadorId = _lavador.Id, Monto = monto, PagoLavador = pago };
+    }
+
+    [Theory] // el cliente paga exactamente lo escrito, con o sin ITBIS, y el catálogo no cambia
+    [InlineData(false, "1000", "0")]
+    [InlineData(true, "847.46", "152.54")]
+    public async Task El_personalizado_cobra_el_total_escrito_y_no_guarda_tarifa(bool conItbis, string precioBase, string itbis)
+    {
+        var antes = await _bd.Db.Combinaciones.CountAsync();
+        var f = await Facturar(B(itbis: conItbis, lavadas: [await Personalizada("1,000", "450")]));
+        var l = Assert.Single(f.Lavadas);
+        Assert.Equal((1000m, M(precioBase), M(itbis), 450m), (f.Total, l.PrecioBase, l.Itbis, l.ValorPago));
+        Assert.Equal(antes, await _bd.Db.Combinaciones.CountAsync());
+        Assert.DoesNotContain(await _bd.Catalogo.ListarCombinacionesAsync(), c => c.Lavado == LavadoPersonalizado.Nombre);
+    }
+
+    [Theory]
+    [InlineData(null, "100")]
+    [InlineData("0", "100")]
+    [InlineData("100", null)]
+    [InlineData("100", "0")]
+    [InlineData("100", "100.01")] // el pago no puede superar el total
+    public async Task El_personalizado_exige_los_dos_montos_validos(string? monto, string? pago)
+    {
+        var r = await Rechazada(B(lavadas: [await Personalizada(monto, pago)]));
+        Assert.True(r.Errores.ContainsKey("Lavada_1"));
+        Assert.Equal(0, await CuentaFacturas());
+    }
+
+    [Fact] // los montos enviados a mano no cambian el precio de los demás tipos
+    public async Task Los_montos_se_ignoran_si_el_lavado_no_es_personalizado()
+    {
+        var fila = L();
+        (fila.Monto, fila.PagoLavador) = ("1", "1");
+        var l = Assert.Single((await Facturar(B(lavadas: [fila]))).Lavadas);
+        Assert.Equal((250m, 100m), (l.PrecioBase, l.ValorPago));
+    }
+
+    [Fact]
+    public async Task El_tipo_personalizado_no_cambia_de_nombre()
+    {
+        var id = (await Personalizada("1", "1")).LavadoId;
+        var r = await _bd.Catalogo.EditarTipoLavadoAsync(id, "Otro", false, "admin1", Rol.Administrador);
+        Assert.Equal(CatalogoService.NombrePersonalizadoFijo, r.Errores["Nombre"]);
+    }
+
     [Fact] // criterio 4 (CL-04)
     public async Task Una_lavada_sin_lavador_impide_generar_e_indica_cual_esta_incompleta()
     {
