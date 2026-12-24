@@ -35,6 +35,7 @@
         if (!cabe(marco, tabla)) marco.classList.add('cg-partir');
         marco.classList.toggle('cg-tarjetas', !cabe(marco, tabla));
     }
+    window.CgTablas = { preparar: preparar }; // para las filas que se agregan sin recargar (facturar.js)
     document.querySelectorAll('.cg-tabla').forEach(function (marco) {
         var tabla = marco.querySelector('table');
         if (!tabla) return;
