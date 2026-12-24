@@ -3,9 +3,7 @@ Feature: HU-47 Aprobar un cierre de caja
   Como administrador, quiero aprobar los cierres enviados, uno por uno y en orden,
   para dejar definitivo el cuadre de cada apertura.
   Historia SCRUM-232 · Épica SCRUM-227 (EP-07) · Estado en Jira: Por hacer
-  Nota: épica sin implementar. Los localizadores se definen cuando exista la interfaz (@pendiente-ui).
-  Ambigüedad: CA-3 ("solo un cierre aprobado por día, salvo cierres atrasados") no aclara si
-  "día" es el de la aprobación o el de la apertura. Se prueba la lectura literal y se marca @ambigua.
+  Requerimientos v17: ya no hay límite de un cierre aprobado por día (RF-71, CL-15). Cambia CP-HU47-03.
 
   Background:
     Given inicié sesión como administrador
@@ -28,12 +26,12 @@ Feature: HU-47 Aprobar un cierre de caja
       | Pendiente de aprobación |
       | Rechazado               |
 
-  @CP-HU47-03 @CA-3 @negativo @ambigua
-  Scenario: CP-HU47-03 Solo un cierre aprobado por día, salvo cierres atrasados
+  @CP-HU47-03 @CA-3 @positivo
+  Scenario: CP-HU47-03 Los cierres de varios turnos se aprueban el mismo día
     Given hoy ya aprobé el cierre "C1", que no estaba atrasado
     And existe el cierre "C2" "Pendiente de aprobación", enviado hoy y no atrasado
     When intento aprobar "C2"
-    Then el sistema no permite un segundo cierre aprobado en el día
+    Then los dos cierres quedan "Aprobado" con fecha de hoy
 
   @CP-HU47-04 @CA-4 @positivo
   Scenario: CP-HU47-04 Varios cierres atrasados se aprueban el mismo día, uno por uno y en orden

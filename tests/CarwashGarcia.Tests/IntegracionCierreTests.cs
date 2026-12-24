@@ -302,22 +302,29 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         Assert.Equal(EstadoCierre.Pendiente, Ultimo(segunda).Estado);
     }
 
-    [Fact] // CL-15
-    public async Task Un_segundo_cierre_el_mismo_dia_se_rechaza_pero_al_dia_siguiente_se_aprueba()
+    [Fact] // CL-15, HU-90: dos turnos del mismo día
+    public async Task Los_cierres_de_dos_turnos_se_aprueban_el_mismo_dia_y_se_ven_juntos()
     {
         var cajero = await Sesion(Rol.Cajero);
         var c1 = await Enviado(cajero, _apertura, "1000");
+        var detalle = await cajero.TextoAsync($"/Cierre/Detalle/{_apertura}");
+        Assert.Contains("Abrir el siguiente turno", detalle); // no hay caja abierta
+        var caja = await cajero.TextoAsync("/Caja");
+        Assert.Contains("RD$1,000.00", caja); // lo contado en el turno anterior, como referencia
+        Assert.Contains("Se abrirá el <strong>Turno ", caja);
+
         var segunda = NuevaApertura(500m);
+        Assert.DoesNotContain("Abrir el siguiente turno", await cajero.TextoAsync($"/Cierre/Detalle/{_apertura}")); // ya está abierto
         var c2 = await Enviado(cajero, segunda, "500");
         var admin = await Sesion(Rol.Administrador);
 
-        await Post(admin, _apertura, "Aprobar", ("cierreId", c1.Id.ToString()));
-        var r = await Post(admin, segunda, "Aprobar", ("cierreId", c2.Id.ToString()));
-        Assert.Contains("Hoy ya se aprobó un cierre", await r.Content.TextoAsync());
-
-        _app.Reloj.Avanzar(TimeSpan.FromHours(20));
-        admin = await Sesion(Rol.Administrador); // la sesión anterior ya expiró
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, _apertura, "Aprobar", ("cierreId", c1.Id.ToString()))).StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, segunda, "Aprobar", ("cierreId", c2.Id.ToString()))).StatusCode);
+        Assert.Equal(EstadoCierre.Aprobado, Ultimo(segunda).Estado);
+
+        var html = await admin.TextoAsync("/Cierre");
+        Assert.Contains("Total del día", html);
+        Assert.Contains("Turno ", html);
     }
 
     [Fact] // HU-47 criterio 5 y HU-49: la bandeja no tiene aprobación masiva
@@ -360,7 +367,7 @@ public class IntegracionCierreTests : IClassFixture<AppFactory>
         Assert.Contains("Cierre rechazado por", html);
         Assert.Contains("Falta revisar el conteo", html);
         Assert.Contains("Enviar cierre", html); // el cajero puede rehacerlo
-        Assert.Contains("Cierres pendientes de días anteriores", await cajero.TextoAsync("/Cierre")); // y el módulo lo advierte
+        Assert.Contains("Cierres de hoy por rehacer", await cajero.TextoAsync("/Cierre"));             // y el módulo lo advierte
         Assert.Contains("Rechazado", await cajero.TextoAsync("/Cierre"));                              // se conserva consultable
 
         // la factura quedó libre para cancelarse (QA CP-HU48-01)

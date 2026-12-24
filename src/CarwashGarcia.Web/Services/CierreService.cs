@@ -16,16 +16,28 @@ public record ResumenCierre(int AperturaId, DateTime AperturaFechaUtc, string Ap
 }
 
 /// <summary>Cierre pendiente para la bandeja del administrador, en el orden en que debe aprobarse.</summary>
-public record CierrePendiente(int CierreId, int AperturaId, string Cajero, DateTime FechaEnvioUtc, decimal TotalGeneral, decimal Diferencia, bool Atrasado);
+public record CierrePendiente(int CierreId, int AperturaId, Turno Turno, string Cajero, DateTime FechaEnvioUtc, decimal TotalGeneral, decimal Diferencia, bool Atrasado);
 
-public record CierreFila(int CierreId, int AperturaId, EstadoCierre Estado, string Cajero, DateTime FechaEnvioUtc,
+public record CierreFila(int CierreId, int AperturaId, Turno Turno, EstadoCierre Estado, string Cajero, DateTime FechaEnvioUtc,
     decimal TotalGeneral, decimal Diferencia, bool Atrasado, string? ResueltoPor, DateTime? FechaResolucionUtc);
+
+/// <summary>
+/// Los cierres de los turnos de un día, del más reciente al más antiguo (RF-179). Los rechazados se ven, pero no suman; por eso
+/// <see cref="SinCierre"/> cuenta los turnos del día que aún no tienen un cierre pendiente o aprobado.
+/// </summary>
+public record DiaCierres(DateOnly Dia, List<CierreFila> Cierres, int Turnos, int SinCierre)
+{
+    private IEnumerable<CierreFila> Vigentes => Cierres.Where(c => c.Estado != EstadoCierre.Rechazado);
+    public decimal Total => Vigentes.Sum(c => c.TotalGeneral);
+    public decimal Faltantes => -Vigentes.Where(c => c.Diferencia < 0).Sum(c => c.Diferencia);
+    public decimal Sobrantes => Vigentes.Where(c => c.Diferencia > 0).Sum(c => c.Diferencia);
+}
 
 /// <summary>
 /// Lo que muestra el panel de cierre de una apertura: los totales (los del cierre activo si lo hay, si no los calculados ahora),
 /// el cierre pendiente o aprobado, el historial con los rechazados, lo cobrado por cada persona y los valores que el usuario escribió en los formularios.
 /// </summary>
-public record PanelCierre(ResumenCierre Resumen, CierreCaja? Activo, List<CierreCaja> Historial, bool EsAdmin, List<VentasPersona> PorPersona,
+public record PanelCierre(ResumenCierre Resumen, Turno Turno, CierreCaja? Activo, List<CierreCaja> Historial, bool EsAdmin, List<VentasPersona> PorPersona,
     string? FormConteo = null, string? FormComentario = null, string? FormFondo = null)
 {
     public decimal Fondo => Activo?.FondoInicial ?? Resumen.FondoInicial;
@@ -41,7 +53,8 @@ public record PanelCierre(ResumenCierre Resumen, CierreCaja? Activo, List<Cierre
 
 /// <summary>
 /// Cierre de caja (EP-07). El cajero cierra una apertura: el sistema calcula los totales, el cajero cuenta el efectivo y envía el
-/// cierre; el administrador lo aprueba o lo rechaza, uno por uno y en orden. El cierre pertenece a su apertura, así que las
+/// cierre; el administrador lo aprueba o lo rechaza, uno por uno y en orden. Cada apertura es un turno, y un día puede tener
+/// varios (HU-90). El cierre pertenece a su apertura, así que las
 /// facturas nuevas (de la apertura siguiente) nunca se mezclan con él (RF-72, CL-16, CL-36).
 /// </summary>
 public class CierreService(AppDbContext db, TimeProvider clock)
@@ -76,7 +89,7 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         var resumen = await ResumenAsync(aperturaId);
         if (resumen is null) return null;
         var historial = await CierresDeAperturaAsync(aperturaId);
-        return new PanelCierre(resumen, historial.FirstOrDefault(c => c.Estado is EstadoCierre.Pendiente or EstadoCierre.Aprobado), historial, esAdmin,
+        return new PanelCierre(resumen, await TurnoAsync(aperturaId), historial.FirstOrDefault(c => c.Estado is EstadoCierre.Pendiente or EstadoCierre.Aprobado), historial, esAdmin,
             await new VentasService(db).PorPersonaDeAperturaAsync(aperturaId));
     }
 
@@ -90,26 +103,68 @@ public class CierreService(AppDbContext db, TimeProvider clock)
     public async Task<List<CierrePendiente>> PendientesAsync()
     {
         var ahora = clock.GetUtcNow().UtcDateTime;
-        return (await db.Cierres.AsNoTracking().Where(c => c.Estado == EstadoCierre.Pendiente).OrderBy(c => c.AperturaId).ToListAsync())
-            .Select(c => new CierrePendiente(c.Id, c.AperturaId, c.Cajero, c.FechaEnvioUtc, c.TotalGeneral, c.Diferencia, EsAtrasado(c.PrimerEnvioUtc, ahora)))
+        var pendientes = await db.Cierres.AsNoTracking().Where(c => c.Estado == EstadoCierre.Pendiente).OrderBy(c => c.AperturaId).ToListAsync();
+        var turnos = await Turnos.DeAsync(db, pendientes.Select(c => c.AperturaId).ToHashSet());
+        return pendientes
+            .Select(c => new CierrePendiente(c.Id, c.AperturaId, turnos[c.AperturaId], c.Cajero, c.FechaEnvioUtc, c.TotalGeneral, c.Diferencia, EsAtrasado(c.PrimerEnvioUtc, ahora)))
             .ToList();
     }
 
     public Task<int> ContarPendientesAsync() => db.Cierres.CountAsync(c => c.Estado == EstadoCierre.Pendiente);
 
-    /// <summary>Los cierres más recientes de todas las aperturas, para el módulo de cierre.</summary>
+    /// <summary>Los cierres más recientes de todas las aperturas (DSH-10).</summary>
     public async Task<List<CierreFila>> RecientesAsync(int cantidad = 20)
     {
+        var cierres = await db.Cierres.AsNoTracking().OrderByDescending(c => c.Id).Take(cantidad).ToListAsync();
+        return Filas(cierres, await Turnos.DeAsync(db, cierres.Select(c => c.AperturaId).ToHashSet()));
+    }
+
+    /// <summary>
+    /// Los cierres de los últimos <paramref name="dias"/> días con cierres, agrupados por el día de su turno (RF-179). Cada día
+    /// sale completo, aunque alguno de sus cierres se haya enviado mucho después.
+    /// </summary>
+    public async Task<List<DiaCierres>> PorDiaAsync(int dias = 7)
+    {
+        // Las aperturas con cierre más recientes: basta con las necesarias para reunir los días pedidos.
+        var ids = new HashSet<int>();
+        var turnos = new Dictionary<int, Turno>();
+        var conCierre = db.Aperturas.AsNoTracking().Where(a => db.Cierres.Any(c => c.AperturaId == a.Id)).OrderByDescending(a => a.Id).Select(a => a.Id);
+        const int lote = 30;
+        for (var saltar = 0; ; saltar += lote)
+        {
+            var pagina = await conCierre.Skip(saltar).Take(lote).ToListAsync();
+            ids.UnionWith(pagina);
+            foreach (var (id, turno) in await Turnos.DeAsync(db, pagina)) turnos[id] = turno;
+            if (pagina.Count < lote || ids.Select(i => turnos[i].Dia).Distinct().Count() > dias) break;
+        }
+
+        var elegidos = ids.Select(i => turnos[i].Dia).Distinct().OrderDescending().Take(dias).ToHashSet();
+        var aperturas = turnos.Where(t => elegidos.Contains(t.Value.Dia)).Select(t => t.Key).ToList();
+        var cierres = await db.Cierres.AsNoTracking().Where(c => aperturas.Contains(c.AperturaId))
+            .OrderByDescending(c => c.AperturaId).ThenByDescending(c => c.Id).ToListAsync();
+        return Filas(cierres, turnos).GroupBy(f => f.Turno.Dia).OrderByDescending(g => g.Key)
+            .Select(g =>
+            {
+                var delDia = turnos.Values.Count(t => t.Dia == g.Key);
+                var cerrados = g.Where(f => f.Estado != EstadoCierre.Rechazado).Select(f => f.AperturaId).Distinct().Count();
+                return new DiaCierres(g.Key, g.ToList(), delDia, delDia - cerrados);
+            })
+            .ToList();
+    }
+
+    private List<CierreFila> Filas(List<CierreCaja> cierres, Dictionary<int, Turno> turnos)
+    {
         var ahora = clock.GetUtcNow().UtcDateTime;
-        return (await db.Cierres.AsNoTracking().OrderByDescending(c => c.Id).Take(cantidad).ToListAsync())
-            .Select(c => new CierreFila(c.Id, c.AperturaId, c.Estado, c.Cajero, c.FechaEnvioUtc, c.TotalGeneral, c.Diferencia,
+        return cierres.Select(c => new CierreFila(c.Id, c.AperturaId, turnos[c.AperturaId], c.Estado, c.Cajero, c.FechaEnvioUtc, c.TotalGeneral, c.Diferencia,
                 c.Estado == EstadoCierre.Pendiente && EsAtrasado(c.PrimerEnvioUtc, ahora), c.ResueltoPor, c.FechaResolucionUtc))
             .ToList();
     }
 
+    private async Task<Turno> TurnoAsync(int aperturaId) => (await Turnos.DeAsync(db, [aperturaId]))[aperturaId];
+
     /// <summary>
-    /// Advertencias al abrir el módulo (HU-50, CL-17): una apertura que lleva días sin cierre aprobado, o cierres de aperturas
-    /// anteriores que siguen pendientes o rechazados. Vacío si no hay nada atrasado.
+    /// Advertencias al abrir el módulo (HU-50, CL-17): una apertura que lleva días sin cierre aprobado, o cierres de turnos de
+    /// días anteriores que siguen pendientes o rechazados. Vacío si no hay nada atrasado. Los turnos de hoy no cuentan (RF-182).
     /// </summary>
     public async Task<List<string>> AdvertenciasAsync()
     {
@@ -119,9 +174,10 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         {
             var abierta = DateOnly.FromDateTime(a.FechaUtc.ToLocalTime());
             var dias = hoy.DayNumber - abierta.DayNumber;
+            if (dias < 1) continue;
             switch (a.Estado)
             {
-                case EstadoApertura.Abierta when dias >= 1:
+                case EstadoApertura.Abierta:
                     lista.Add($"La apertura n.º {a.Id} se abrió el {abierta:dd/MM/yyyy} ({dias} {(dias == 1 ? "día" : "días")}) y no tiene cierre aprobado: su cierre incluye las facturas de todos esos días.");
                     break;
                 case EstadoApertura.CierreEnviado:
@@ -135,6 +191,16 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         return lista;
     }
 
+    /// <summary>Los turnos de hoy cuyo cierre se rechazó: el cajero debe rehacerlos aunque ya haya otro turno abierto (RF-182).</summary>
+    public async Task<List<string>> PorRehacerHoyAsync()
+    {
+        var hoy = VentasService.DiaLocal(clock.GetUtcNow().UtcDateTime);
+        var rechazadas = await db.Aperturas.AsNoTracking().Where(a => a.Estado == EstadoApertura.CierreRechazado).OrderBy(a => a.Id).Select(a => a.Id).ToListAsync();
+        var turnos = await Turnos.DeAsync(db, rechazadas);
+        return rechazadas.Where(id => turnos[id].Dia == hoy)
+            .Select(id => $"El cierre del turno {turnos[id].Numero} (apertura n.º {id}) fue rechazado: rehágalo y envíelo de nuevo.").ToList();
+    }
+
     // ---------- Enviar (HU-44, HU-45) ----------
     /// <summary>Envía el cierre de una apertura abierta o con el cierre rechazado, para que el administrador lo apruebe.</summary>
     public Task<Resultado> EnviarAsync(int aperturaId, string? conteoFisico, string? comentario, string actor, Rol rol) => ConReintentosAsync(async tx =>
@@ -145,6 +211,8 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         if (!Dinero.TryParse(conteoFisico, out var conteo, permitirCero: true)) r.Error("ConteoFisico", MensajeConteo);
         if (!r.Ok) return r;
 
+        // Primero el bloqueo y después las lecturas: ninguna factura ni cancelación se cuela entre los totales y el cambio de estado.
+        await FacturaService.EsperarFacturasEnCursoAsync(db);
         var a = await db.Aperturas.FirstOrDefaultAsync(x => x.Id == aperturaId);
         if (a is null) return r.Error("General", "La apertura no existe.");
         if (a.Estado == EstadoApertura.CierreEnviado) return r.Error("General", "El cierre de esta apertura ya fue enviado y espera la aprobación del administrador.");
@@ -218,8 +286,8 @@ public class CierreService(AppDbContext db, TimeProvider clock)
 
     // ---------- Aprobar o rechazar (HU-47, HU-48) ----------
     /// <summary>
-    /// Aprueba un cierre. Se aprueban en orden (ninguno con uno anterior pendiente o rechazado, CL-39) y uno por día,
-    /// salvo los atrasados, que se aprueban el mismo día uno por uno para ponerse al día (CL-15, CL-40).
+    /// Aprueba un cierre. Se aprueban uno por uno y en orden: ninguno con uno anterior pendiente o rechazado (CL-39). El mismo día
+    /// se pueden aprobar los de varios turnos y los atrasados (RF-71, CL-15, CL-40).
     /// </summary>
     public Task<Resultado> AprobarAsync(int cierreId, string actor, Rol rol) => ConReintentosAsync(async tx =>
     {
@@ -232,17 +300,10 @@ public class CierreService(AppDbContext db, TimeProvider clock)
 
         var anterior = await db.Aperturas.AsNoTracking().Where(x => x.Id < c.AperturaId && x.Estado != EstadoApertura.Cerrada).OrderBy(x => x.Id).FirstOrDefaultAsync();
         if (anterior is not null)
-            return r.Error("General", $"Antes de aprobar este cierre debe resolver el de la apertura n.º {anterior.Id}, que está {EstadoTexto(anterior.Estado)}: los cierres se aprueban en orden.");
+            return r.Error("General", $"Antes de aprobar este cierre debe resolver el de la apertura n.º {anterior.Id} ({(await TurnoAsync(anterior.Id)).Etiqueta}), que está {EstadoTexto(anterior.Estado)}: los cierres se aprueban en orden.");
 
         var ahora = clock.GetUtcNow().UtcDateTime;
         var atrasado = EsAtrasado(c.PrimerEnvioUtc, ahora);
-        if (!atrasado)
-        {
-            var (desde, hasta) = DiaLocal(ahora);
-            if (await db.Cierres.AnyAsync(x => x.Estado == EstadoCierre.Aprobado && !x.FueAtrasadoAlAprobar && x.FechaResolucionUtc >= desde && x.FechaResolucionUtc < hasta))
-                return r.Error("General", "Hoy ya se aprobó un cierre. Solo se aprueba uno por día, salvo los cierres atrasados.");
-        }
-
         c.Estado = EstadoCierre.Aprobado;
         c.ResueltoPor = actor;
         c.FechaResolucionUtc = ahora;
@@ -312,13 +373,6 @@ public class CierreService(AppDbContext db, TimeProvider clock)
     {
         fondoInicial = c.FondoInicial, conteoFisico = c.ConteoFisico, comentario = c.Comentario, efectivoEsperado = c.EfectivoEsperado, diferencia = c.Diferencia,
     });
-
-    /// <summary>Límites del día local de <paramref name="utc"/>, expresados en UTC.</summary>
-    private static (DateTime Desde, DateTime Hasta) DiaLocal(DateTime utc)
-    {
-        var dia = DateTime.SpecifyKind(utc.ToLocalTime().Date, DateTimeKind.Local);
-        return (dia.ToUniversalTime(), dia.AddDays(1).ToUniversalTime());
-    }
 
     private Task<bool> HayCancelacionesPendientesAsync(int aperturaId) =>
         db.SolicitudesCancelacion.AnyAsync(s => s.Estado == EstadoSolicitud.Pendiente && db.Facturas.Any(f => f.Id == s.FacturaId && f.AperturaId == aperturaId));

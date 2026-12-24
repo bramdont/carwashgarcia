@@ -198,6 +198,52 @@ public abstract class EscenariosConcurrencia : IDisposable
         Assert.Equal(c.Estado == EstadoCierre.Aprobado ? EstadoApertura.Cerrada : EstadoApertura.CierreEnviado, apertura.Estado);
     }
 
+    /// <summary>
+    /// Varios usuarios facturan mientras el cajero envía el cierre del turno (HU-90). Toda factura que quedó en la apertura está
+    /// sumada en su cierre, y las que llegan después se rechazan porque no hay caja abierta.
+    /// </summary>
+    protected async Task FacturarMientrasSeCierraAsync()
+    {
+        const int usuarios = 6;
+        for (var turno = 1; turno <= 8; turno++)
+        {
+            int aperturaId;
+            await using (var db = Contexto()) aperturaId = (await new CajaService(db, _reloj).VigenteAsync())!.Id;
+            var arranque = new TaskCompletionSource();
+            var enviado = false;
+            var facturan = Enumerable.Range(0, usuarios).Select(u => Task.Run(async () =>
+            {
+                await arranque.Task;
+                for (var i = 0; i < 40; i++)
+                {
+                    await using var db = Contexto();
+                    var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 1 }]);
+                    var (r, _) = await new FacturaService(db, _reloj).GenerarAsync(b, $"usuario{u}", $"Usuario {u}", Rol.Cajero);
+                    if (r.Ok) continue;
+                    if (r.Errores.Values.Contains(CajaService.CajaCerrada)) { Assert.True(Volatile.Read(ref enviado)); return; }
+                }
+            })).ToList();
+            var cierra = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await Task.Delay(30 + turno * 7);
+                Volatile.Write(ref enviado, true);
+                await using var db = Contexto();
+                return await new CierreService(db, _reloj).EnviarAsync(aperturaId, "0", "Prueba", "cajero1", Rol.Cajero);
+            });
+            arranque.SetResult();
+            await Task.WhenAll(facturan);
+            var r = await cierra;
+            Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+
+            await using var verif = Contexto();
+            var cierre = await verif.Cierres.AsNoTracking().SingleAsync(c => c.AperturaId == aperturaId);
+            var facturado = (await verif.Facturas.AsNoTracking().Where(f => f.AperturaId == aperturaId).Select(f => f.Total).ToListAsync()).Sum();
+            Assert.Equal(facturado, cierre.TotalEfectivo);
+            Assert.True((await new CajaService(verif, _reloj).AbrirAsync("0", "cajero1", Rol.Cajero)).Ok);
+        }
+    }
+
     // ---------- EP-09 Pago a lavadores ----------
     private async Task<int> FacturaConLavadaAsync(DateTimeOffset cuando)
     {
@@ -388,6 +434,9 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
     public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
 
     [Fact]
+    public Task Facturar_mientras_se_envia_el_cierre_no_deja_facturas_fuera_del_total() => FacturarMientrasSeCierraAsync();
+
+    [Fact]
     public Task Dos_administradores_pagando_lo_mismo_a_la_vez_lo_pagan_una_sola_vez() => DosAdministradoresPaganLoMismoAsync();
 
     [Fact]
@@ -436,6 +485,9 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Una_correccion_a_la_vez_que_se_aprueba_el_cierre_no_lo_deja_a_medias() => CorreccionMientrasSeApruebaAsync();
+
+    [SqlServerFact]
+    public Task Facturar_mientras_se_envia_el_cierre_no_deja_facturas_fuera_del_total() => FacturarMientrasSeCierraAsync();
 
     [SqlServerFact]
     public Task Dos_administradores_pagando_lo_mismo_a_la_vez_lo_pagan_una_sola_vez() => DosAdministradoresPaganLoMismoAsync();

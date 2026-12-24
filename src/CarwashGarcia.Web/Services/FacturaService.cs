@@ -53,17 +53,10 @@ public static class ItbisCalculo
 /// Lo que se devuelve al cliente que paga en efectivo. No cambia el cierre: a la caja entra el total de la factura.
 /// La pantalla de Facturar hace la misma cuenta mientras se escribe.
 /// </summary>
-public static partial class Devuelta
+public static class Devuelta
 {
-    [System.Text.RegularExpressions.GeneratedRegex(@"^\d{1,3}(,\d{3})+$")]
-    private static partial System.Text.RegularExpressions.Regex ConMiles();
-
-    /// <summary>Lee el monto recibido. A diferencia de Dinero.TryParse, "1,000" es mil y no uno.</summary>
-    public static bool TryLeer(string? texto, out decimal recibido)
-    {
-        var t = (texto ?? "").Replace(" ", "");
-        return Dinero.TryParse(ConMiles().IsMatch(t) ? t.Replace(",", "") : t, out recibido);
-    }
+    /// <summary>Lee el monto recibido, con las mismas reglas que los demás montos.</summary>
+    public static bool TryLeer(string? texto, out decimal recibido) => Dinero.TryParse(texto, out recibido);
 
     /// <summary>El monto que se guarda e imprime en la factura: solo en efectivo y si cubre el total. Si no, null; nunca impide facturar.</summary>
     public static decimal? MontoAGuardar(string? pagaCon, MetodoPago metodo, decimal total) =>
@@ -231,6 +224,14 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         }
         return await db.Secuencias.AsNoTracking().Where(s => s.Nombre == Secuencia.NombreFactura).Select(s => s.Ultimo).SingleAsync();
     }
+
+    /// <summary>
+    /// Toma el bloqueo de la numeración sin gastar un número: espera a que terminen las facturas en curso y las siguientes esperan
+    /// a esta transacción. Lo usan el cierre de caja y la cancelación para que ninguna factura quede en una apertura sin sumarse a
+    /// su cierre (HU-90). Debe llamarse dentro de la transacción, antes de leer. Sin ninguna factura aún no hay nada que bloquear.
+    /// </summary>
+    public static Task EsperarFacturasEnCursoAsync(AppDbContext db) =>
+        db.Secuencias.Where(s => s.Nombre == Secuencia.NombreFactura).ExecuteUpdateAsync(s => s.SetProperty(x => x.Ultimo, x => x.Ultimo));
 
     // ---------- Evaluación del borrador contra el catálogo ----------
     private sealed record LavadaEval(LavadaFila Fila, TipoLavado Lavado, TipoVehiculo Vehiculo, Usuario Lavador, decimal Tarifa, decimal ValorPago, bool Exento, decimal Itbis);

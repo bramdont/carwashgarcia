@@ -18,7 +18,8 @@
 
 <section class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
     <div class="flex flex-wrap items-center gap-space-sm">
-        <h2 class="font-headline-sm text-headline-sm">Apertura n.º @r.AperturaId</h2>
+        <h2 class="font-headline-sm text-headline-sm" data-turno="@Model.Turno.Numero">@Model.Turno.Etiqueta</h2>
+        <span class="font-body-md text-body-md text-on-surface-variant">Apertura n.º @r.AperturaId</span>
         <span class="cg-badge border @estadoClase">@estadoTexto</span>
         <span class="font-body-md text-body-md text-on-surface-variant sm:ml-auto">Abierta el @r.AperturaFechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") por @r.AperturaUsuario · @r.Facturas @(r.Facturas == 1 ? "factura" : "facturas")</span>
     </div>
@@ -147,7 +148,7 @@
         if (!i || !o || !i.dataset.esperado) return;
         i.addEventListener('input', function () {
             var t = i.value.trim().replace(/\s/g, '');
-            if (t.indexOf(',') >= 0 && t.indexOf('.') < 0) t = t.replace(',', '.'); else t = t.replace(/,/g, '');
+            if (/^\d{1,3}(,\d{3})+$/.test(t) || t.indexOf('.') >= 0) t = t.replace(/,/g, ''); else t = t.replace(',', '.');
             var v = parseFloat(t);
             if (t === '' || isNaN(v)) { o.textContent = 'Escriba el conteo para ver la diferencia.'; return; }
             var d = Math.round((v - parseFloat(i.dataset.esperado)) * 100) / 100;

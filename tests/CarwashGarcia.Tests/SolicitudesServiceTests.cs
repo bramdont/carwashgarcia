@@ -215,7 +215,7 @@ public class SolicitudesServiceTests : IDisposable
         Assert.Single(cierres, c => c.Estado == EstadoMiSolicitud.Aprobada && c.Id == apertura && c.FechaResolucionUtc == resuelto);
         Assert.Single(cierres, c => c.Estado == EstadoMiSolicitud.Pendiente && c.Id == segunda && c.FechaResolucionUtc is null);
         Assert.Equal($"Factura {(await _fac.ObtenerAsync(pendiente))!.NumeroFormato}", Cancelacion(pendiente).Referencia);
-        Assert.Equal($"Apertura n.º {segunda}", cierres.Single(c => c.Estado == EstadoMiSolicitud.Pendiente).Referencia);
+        Assert.Equal($"{(await Turnos.DeAsync(_bd.Db, [segunda]))[segunda].Etiqueta} (apertura n.º {segunda})", cierres.Single(c => c.Estado == EstadoMiSolicitud.Pendiente).Referencia);
     }
 
     [Fact] // CP-HU53-01: las más recientes primero

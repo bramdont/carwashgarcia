@@ -1,8 +1,11 @@
 @page "{aperturaId:int}"
 @inject CierreService Cierres
+@inject CajaService Caja
 @{ ViewData["Title"] = "Cierre de caja"; }
 @functions {
     public PanelCierre? Panel { get; private set; }
+    /// <summary>El cierre ya se envió y no hay caja abierta: se ofrece abrir el turno siguiente.</summary>
+    public bool OfrecerSiguiente { get; private set; }
     [BindProperty] public string? Conteo { get; set; }
     [BindProperty] public string? Comentario { get; set; }
     [BindProperty] public string? Fondo { get; set; }
@@ -14,6 +17,7 @@
     {
         var panel = await Cierres.PanelAsync(aperturaId, EsAdmin);
         Panel = panel is null ? null : panel with { FormConteo = Conteo, FormComentario = Comentario, FormFondo = Fondo };
+        OfrecerSiguiente = Panel?.Activo is not null && await Caja.VigenteAsync() is null;
         return Panel is not null;
     }
 
@@ -24,7 +28,7 @@
 
     public async Task<IActionResult> OnPostEnviarAsync(int aperturaId) =>
         await Terminar(aperturaId, await Cierres.EnviarAsync(aperturaId, Conteo, Comentario, User.GetUsuario(), User.GetRol()),
-            "Cierre enviado. Queda pendiente de aprobación y ya se puede abrir la caja siguiente.");
+            "Cierre enviado. Queda pendiente de aprobación y ya se puede abrir el siguiente turno.");
 
     public async Task<IActionResult> OnPostCorregirAsync(int aperturaId, int cierreId) =>
         await Terminar(aperturaId, await Cierres.CorregirAsync(cierreId, Fondo, Conteo, Comentario, User.GetUsuario(), User.GetRol()),
@@ -50,8 +54,16 @@
 }
 
 <a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Cierre de caja</a>
-<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Cierre de la apertura n.º @Panel!.Resumen.AperturaId</h1>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Cierre de caja · turno @Panel!.Turno.Numero</h1>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+@if (OfrecerSiguiente)
+{
+    <div class="mt-space-md flex flex-wrap items-center gap-space-sm rounded-lg border border-outline-variant/60 bg-surface-container-low px-space-md py-space-sm">
+        <p class="font-body-md text-body-md text-on-surface-variant">No hay una caja abierta: nadie puede facturar hasta que se abra el siguiente turno.</p>
+        <a asp-page="/Caja/Index" class="cg-btn-primary ml-auto shrink-0"><span class="material-symbols-outlined text-[18px]">lock_open</span> Abrir el siguiente turno</a>
+    </div>
+}
 
 <partial name="_PanelCierre" model="Panel" />

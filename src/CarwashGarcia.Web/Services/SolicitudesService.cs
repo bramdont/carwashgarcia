@@ -49,8 +49,10 @@ public class SolicitudesService(AppDbContext db)
                 },
                 x.FechaResolucionUtc, x.ResueltaPor, Limpio(x.Motivo)));
 
-        var cierres = (await db.Cierres.AsNoTracking().Where(c => c.Cajero == usuario).ToListAsync())
-            .Select(c => new MiSolicitud(TipoSolicitud.Cierre, c.AperturaId, "Apertura n.º " + c.AperturaId, c.FechaEnvioUtc,
+        var enviados = await db.Cierres.AsNoTracking().Where(c => c.Cajero == usuario).ToListAsync();
+        var turnos = await Turnos.DeAsync(db, enviados.Select(c => c.AperturaId).ToHashSet());
+        var cierres = enviados
+            .Select(c => new MiSolicitud(TipoSolicitud.Cierre, c.AperturaId, $"{turnos[c.AperturaId].Etiqueta} (apertura n.º {c.AperturaId})", c.FechaEnvioUtc,
                 c.Estado switch
                 {
                     EstadoCierre.Aprobado => EstadoMiSolicitud.Aprobada,

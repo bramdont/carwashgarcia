@@ -3,9 +3,18 @@
 @{ ViewData["Title"] = "Caja"; }
 @functions {
     public AperturaCaja? Vigente { get; private set; }
+    public Turno? TurnoVigente { get; private set; }
+    public TurnoSiguiente? Siguiente { get; private set; }
     [BindProperty] public string? Fondo { get; set; }
 
-    public async Task OnGetAsync() => Vigente = await Caja.VigenteAsync();
+    public Task OnGetAsync() => CargarAsync();
+
+    private async Task CargarAsync()
+    {
+        Vigente = await Caja.VigenteAsync();
+        if (Vigente is null) Siguiente = await Caja.SiguienteAsync();
+        else TurnoVigente = await Caja.TurnoAsync(Vigente.Id);
+    }
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -13,7 +22,7 @@
         if (!r.Ok)
         {
             ModelState.AddErrores(r);
-            Vigente = await Caja.VigenteAsync();
+            await CargarAsync();
             return Page();
         }
         TempData["Mensaje"] = "Caja abierta. Ya se puede facturar.";
@@ -23,7 +32,7 @@
 
 <h1 class="font-headline-lg text-headline-lg tracking-tight">Caja</h1>
 <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
-    Toda factura pertenece a una apertura de caja. Solo puede haber una abierta a la vez, y la siguiente se abre cuando se envía el cierre de la actual.
+    Cada apertura de caja es un turno, y puede haber varios el mismo día. Solo hay uno abierto a la vez: el siguiente se abre cuando se envía el cierre del actual.
 </p>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
@@ -36,7 +45,11 @@
             <h2 class="font-headline-sm text-headline-sm">Caja abierta</h2>
             <span class="cg-badge ml-auto border border-success/30 bg-success/10 text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>Abierta</span>
         </div>
-        <dl class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-3">
+        <dl class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-4">
+            <div>
+                <dt class="cg-label">Turno</dt>
+                <dd class="font-data-tabular text-data-tabular" data-turno="@TurnoVigente!.Numero">@TurnoVigente.Etiqueta</dd>
+            </div>
             <div>
                 <dt class="cg-label">Abierta el</dt>
                 <dd class="font-data-tabular text-data-tabular">@a.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
@@ -50,7 +63,7 @@
                 <dd class="font-data-tabular text-data-tabular">@Dinero.Formato(a.FondoInicial)</dd>
             </div>
         </dl>
-        <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">El cajero y el administrador facturan sobre esta misma apertura.</p>
+        <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">El cajero, el administrador y los lavadores facturan sobre esta misma apertura.</p>
     </div>
 }
 else
@@ -62,6 +75,13 @@ else
             <h2 class="font-headline-sm text-headline-sm">La caja está cerrada</h2>
         </div>
         <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@CajaService.CajaCerrada Ingrese el efectivo con el que empieza la caja.</p>
+        <p class="mt-space-sm font-body-md text-body-md" data-turno-siguiente="@Siguiente!.Turno.Numero">Se abrirá el <strong>@Siguiente.Turno.Etiqueta</strong>.</p>
+        @if (Siguiente.Anterior is { } ant)
+        {
+            <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant" data-turno-anterior>
+                En el turno anterior (@ant.Turno.Etiqueta) @ant.Cajero contó <strong class="font-data-tabular text-on-surface">@Dinero.Formato(ant.ConteoFisico)</strong> en efectivo@(ant.Estado == EstadoCierre.Rechazado ? "; ese cierre fue rechazado y debe rehacerse" : ""). Es solo una referencia: escriba lo que hay ahora en la caja.
+            </p>
+        }
         <div class="mt-space-md flex flex-col gap-space-md sm:flex-row sm:items-end">
             <div class="sm:w-64">
                 <label for="Fondo" class="cg-label">Fondo inicial (RD$) *</label>

@@ -14,7 +14,7 @@ public record PeriodoDashboard(string Clave, string Texto, string Etiqueta, int 
 public record LavadasDeTipo(string Tipo, int Cantidad);
 
 /// <summary>DSH-03: la apertura abierta, su fondo inicial y el efectivo esperado (RF-149, RF-122).</summary>
-public record CajaActual(int AperturaId, DateTime AperturaUtc, decimal FondoInicial, decimal EfectivoEsperado);
+public record CajaActual(int AperturaId, Turno Turno, DateTime AperturaUtc, decimal FondoInicial, decimal EfectivoEsperado);
 
 /// <summary>DSH-04: lo pendiente de pagar a los lavadores; los descuentos y reintegros van aparte, sin restar (RF-150, CL-50).</summary>
 public record PorPagarLavadores(decimal Bruto, int Lavadas, decimal Descuentos, decimal Reintegros);
@@ -103,7 +103,7 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
         var apertura = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
         if (apertura is null) return null;
         var resumen = (await new CierreService(db, clock).ResumenAsync(apertura.Id))!;
-        return new CajaActual(apertura.Id, apertura.FechaUtc, apertura.FondoInicial, resumen.EfectivoEsperado);
+        return new CajaActual(apertura.Id, (await Turnos.DeAsync(db, [apertura.Id]))[apertura.Id], apertura.FechaUtc, apertura.FondoInicial, resumen.EfectivoEsperado);
     }
 
     // ---------- DSH-04 ----------
