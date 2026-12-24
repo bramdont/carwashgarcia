@@ -162,6 +162,7 @@ html.menu-abierto .cg-menu { display: block; }
    .cg-tarjetas y cada fila se ve como una tarjeta: el nombre de la columna encima de cada valor, sin desplazarse hacia los lados.
    Una celda con .cg-ancha ocupa todo el ancho de la tarjeta (textos largos). */
 .cg-tabla { overflow-x: auto; }
+.cg-partir:not(.cg-tarjetas) td.cg-larga { min-width: 10rem; white-space: normal; overflow-wrap: anywhere; } /* solo palabras larguísimas */
 .cg-tabla.cg-tarjetas { overflow-x: visible; }
 .cg-tarjetas > table { display: block; min-width: 0; }
 .cg-tarjetas > table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
