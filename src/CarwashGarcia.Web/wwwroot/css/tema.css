@@ -167,7 +167,8 @@ html.menu-abierto .cg-menu { display: block; }
 .cg-tarjetas > table { display: block; min-width: 0; }
 .cg-tarjetas > table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cg-tarjetas > table > tbody { display: block; }
-.cg-tarjetas > table > tbody > tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(7.5rem, 22%), 1fr)); gap: 10px 12px; height: auto; padding: 14px 16px; }
+.cg-tarjetas > table > tbody > tr[hidden] { display: none; } /* filas que oculta el buscador */
+.cg-tarjetas > table > tbody > tr:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(7.5rem, 22%), 1fr)); gap: 10px 12px; height: auto; padding: 14px 16px; }
 .cg-tarjetas > table > tbody > tr > td { display: block; min-width: 0; max-width: none; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .cg-tarjetas > table > tbody > tr > td:not(.text-xs) { font-size: 14px; line-height: 20px; }
 .cg-tarjetas > table > tbody > tr > td[data-columna]::before { content: attr(data-columna); display: block; margin-bottom: 2px; font-family: Inter, sans-serif; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.03em; color: rgb(var(--c-on-surface-variant)); overflow-wrap: normal; }
