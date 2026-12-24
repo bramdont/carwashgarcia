@@ -53,7 +53,8 @@ export const { Given, When, Then } = createBdd(test);
 export async function login(p: Page, usuario: string, clave: string) {
   // Si ya estamos en el login (p. ej. tras una redirección con ReturnUrl) no se navega, para conservar la página pedida.
   if (!/\/Login/.test(p.url())) await p.goto('/Login');
-  if (!/\/Login/.test(p.url())) { await p.context().clearCookies(); await p.goto('/Login'); }
+  // Se sale de la página antes de borrar las cookies: una petición suya aún en curso podía renovar la sesión anterior.
+  if (!/\/Login/.test(p.url())) { await p.goto('about:blank'); await p.context().clearCookies(); await p.goto('/Login'); }
   await p.getByLabel('Usuario', { exact: true }).fill(usuario);
   await p.getByLabel('Contraseña', { exact: true }).fill(clave);
   await p.getByRole('button', { name: 'Iniciar sesión' }).click();

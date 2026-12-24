@@ -1009,10 +1009,10 @@ const compacta = async (page: Page) => {
   return { cajero, fecha, difs };
 };
 Then(/^DSH-10 no muestra la columna "Cajero", la fecha se ve como dd\/mm y las diferencias como "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
-  expect(await compacta(page)).toEqual({ cajero: false, fecha: D.ddmmaaaa(1).slice(0, 5), difs: [a, b] });
+  expect(await compacta(page)).toEqual({ cajero: false, fecha: `${D.ddmmaaaa(1).slice(0, 5)} T1`, difs: [a, b] });
 });
 Then(/^DSH-10 muestra la columna "Cajero", la fecha como dd\/mm\/aaaa y las diferencias como "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
-  expect(await compacta(page)).toEqual({ cajero: true, fecha: D.ddmmaaaa(1), difs: [a, b] });
+  expect(await compacta(page)).toEqual({ cajero: true, fecha: `${D.ddmmaaaa(1)} T1`, difs: [a, b] });
 });
 Then(/^ningún texto de DSH-10 está cortado$/, async ({ page }) => {
   const cortados = await D.tarjeta(page, 'DSH-10').evaluate(card => [...card.querySelectorAll<HTMLElement>('*')]
