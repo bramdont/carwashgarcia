@@ -51,22 +51,34 @@ public record CalculoPago(LavadorOpcion Lavador, Periodo Periodo, List<LavadaDeP
 }
 
 public record PagoResumen(int Id, int LavadorId, string LavadorNombre, DateTime FechaUtc, DateOnly Desde, DateOnly Hasta, int Lavadas,
-    decimal MontoBruto, decimal DescuentosAplicados, decimal ReintegrosAplicados, decimal MontoNeto, string RegistradoPor)
+    decimal MontoBruto, decimal DescuentosAplicados, decimal ReintegrosAplicados, decimal MontoNeto, string RegistradoPor, OrigenPago? Origen)
 {
+    public string OrigenTexto => PagoService.TextoOrigen(Origen, MontoNeto);
     public string PeriodoTexto => new Periodo(Desde, Hasta).Texto;
 }
 
+/// <summary>Una salida o entrada de caja de un pago, con el turno en que ocurrió.</summary>
+public record TurnoMovimiento(TipoMovimientoCaja Tipo, Turno Turno);
+
 /// <summary>Un pago con todo su detalle (HU-58 criterio 2) y, si se revirtió, la reversión y los ajustes que produjo.</summary>
 public record DetallePago(PagoLavador Pago, List<LavadaDePago> Lavadas, List<AjusteVista> DescuentosAplicados, List<AjusteVista> ReintegrosAplicados,
-    PagoRevertido? Reversion, List<AjusteVista> AjustesCreadosAlRevertir, List<AjusteVista> AjustesAnuladosAlRevertir)
+    PagoRevertido? Reversion, List<AjusteVista> AjustesCreadosAlRevertir, List<AjusteVista> AjustesAnuladosAlRevertir, List<TurnoMovimiento> Caja)
 {
+    /// <summary>El turno del que salió el dinero, o null si no salió de la caja.</summary>
+    public Turno? TurnoSalida => Caja.FirstOrDefault(m => m.Tipo == TipoMovimientoCaja.Salida)?.Turno;
+    /// <summary>El turno al que volvió el dinero al revertir, o null si no volvió.</summary>
+    public Turno? TurnoEntrada => Caja.FirstOrDefault(m => m.Tipo == TipoMovimientoCaja.Entrada)?.Turno;
     public string PeriodoTexto => new Periodo(Pago.Desde, Pago.Hasta).Texto;
 }
+
+/// <summary>La caja abierta y el efectivo que debe haber en ella, para pagar con ese dinero (HU-102).</summary>
+public record CajaParaPagar(int AperturaId, Turno Turno, decimal Efectivo);
 
 /// <summary>
 /// Pago a lavadores (EP-09), exclusivo del administrador (RF-75, RN-36). Calcula el pago de un lavador por periodo, lo registra
 /// sin pagar dos veces ninguna lavada, lo lista en el historial y lo revierte corrigiendo descuentos y reintegros (RN-37, RN-49).
-/// Los pagos no tocan el cierre de caja (RN-32): no escriben en facturas, aperturas ni cierres.
+/// Un pago con dinero de la caja abierta se resta de su efectivo esperado con un <see cref="MovimientoCaja"/>; uno con dinero de
+/// fuera no toca el cierre (RN-32, RN-60). En ningún caso cambian las facturas ni los cierres ya enviados.
 /// </summary>
 public class PagoService(AppDbContext db, TimeProvider clock)
 {
@@ -76,7 +88,22 @@ public class PagoService(AppDbContext db, TimeProvider clock)
     public const string SinLavadas = "No hay lavadas pendientes de pago en el periodo: no se registra un pago con monto bruto RD$0.00. Los descuentos y reintegros siguen pendientes.";
     public const string CalculoCambio = "El cálculo cambió mientras se registraba el pago (otra persona pagó o revirtió algo de este lavador). Revise el cálculo actualizado y confírmelo de nuevo.";
     public const string YaRevertido = "Este pago ya fue revertido.";
+    public const string FaltaOrigen = "Elija de dónde sale el dinero del pago: de la caja abierta o de fuera de la caja.";
+    public const string SinCajaParaPagar = "No hay una caja abierta: el pago solo se puede registrar con dinero de fuera de la caja.";
+    public const string FaltaDestino = "Indique si el dinero de este pago volvió a la caja.";
+    public const string SinCajaParaDevolver = "No hay una caja abierta para recibir el dinero. Si el dinero volvió, abra la caja y después revierta el pago.";
     private const int MaxIntentos = 5;
+
+    public static string CajaInsuficiente(decimal hay, decimal neto) =>
+        $"En la caja debe haber {Dinero.FormatoDiferencia(hay)} en efectivo y el pago es de {Dinero.Formato(neto)}: solo se puede registrar con dinero de fuera de la caja.";
+
+    /// <summary>Cómo se muestra el origen de un pago. Los anteriores a la HU-102 no lo guardaron.</summary>
+    public static string TextoOrigen(OrigenPago? origen, decimal neto) => origen switch
+    {
+        OrigenPago.Caja => "Caja",
+        OrigenPago.Fuera => "Fuera de la caja",
+        _ => neto == 0 ? "Sin dinero" : "Sin registrar",
+    };
 
     public static string NetoNegativo(decimal falta) =>
         $"El monto neto es negativo: faltan {Dinero.Formato(falta)} en lavadas para cubrir los descuentos. No se registra el pago; las lavadas, los descuentos y los reintegros siguen pendientes hasta que el lavador acumule lavadas suficientes.";
@@ -128,12 +155,27 @@ public class PagoService(AppDbContext db, TimeProvider clock)
         return (r, await CalcularParaAsync(lavador, periodo));
     }
 
+    // ---------- Origen del dinero (HU-102) ----------
+    /// <summary>La caja abierta con su efectivo esperado, el mismo del cierre (RF-122), o null si no hay ninguna.</summary>
+    public async Task<CajaParaPagar?> CajaAsync()
+    {
+        var a = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(x => x.Estado == EstadoApertura.Abierta);
+        if (a is null) return null;
+        var resumen = (await new CierreService(db, clock).ResumenAsync(a.Id))!;
+        return new CajaParaPagar(a.Id, (await Turnos.DeAsync(db, [a.Id]))[a.Id], resumen.EfectivoEsperado);
+    }
+
+    /// <summary>Por qué no se puede pagar ese neto con la caja, o null si se puede (RF-207).</summary>
+    public static string? ImpedimentoCaja(CajaParaPagar? caja, decimal neto) =>
+        caja is null ? SinCajaParaPagar : caja.Efectivo < neto ? CajaInsuficiente(caja.Efectivo, neto) : null;
+
     // ---------- Registrar (HU-57) ----------
     /// <summary>
     /// Registra el pago que el administrador confirmó. Se vuelve a calcular dentro de la transacción y, si no coincide con
-    /// <paramref name="firma"/> (lo que el administrador vio), no se registra nada.
+    /// <paramref name="firma"/> (lo que el administrador vio), no se registra nada. El <paramref name="origen"/> del dinero es
+    /// obligatorio, salvo con neto RD$0.00; si es la caja, su efectivo esperado debe alcanzar (RF-207).
     /// </summary>
-    public async Task<(Resultado Resultado, int? PagoId)> RegistrarAsync(int lavadorId, Periodo periodo, string? firma, string actor, Rol rol)
+    public async Task<(Resultado Resultado, int? PagoId)> RegistrarAsync(int lavadorId, Periodo periodo, string? firma, string actor, Rol rol, OrigenPago? origen)
     {
         int? pagoId = null;
         var resultado = await ConReintentosAsync(async tx =>
@@ -144,9 +186,15 @@ public class PagoService(AppDbContext db, TimeProvider clock)
             var lavador = await LavadorActivoAsync(lavadorId);
             if (lavador is null) return r.Error("LavadorId", LavadorNoDisponible);
 
+            // Con dinero de la caja, primero el bloqueo y después las lecturas: ni un cierre ni otro pago se cuelan entre el efectivo que se lee y la salida.
+            if (origen == OrigenPago.Caja) await FacturaService.EsperarFacturasEnCursoAsync(db);
             var c = await CalcularParaAsync(lavador, periodo);
             if (c.Firma != firma) return r.Error("General", CalculoCambio);
             if (c.Impedimento is { } impedimento) return r.Error("General", impedimento); // CL-12, CL-23, S-16
+            var sinDinero = c.MontoNeto == 0;
+            if (!sinDinero && origen is not (OrigenPago.Caja or OrigenPago.Fuera)) return r.Error("Origen", FaltaOrigen);
+            var caja = !sinDinero && origen == OrigenPago.Caja ? await CajaAsync() : null;
+            if (!sinDinero && origen == OrigenPago.Caja && ImpedimentoCaja(caja, c.MontoNeto) is { } sinCaja) return r.Error("Origen", sinCaja);
 
             // Los ajustes se aplican solo si siguen pendientes; si otro pago los tomó entretanto, no se registra nada.
             var idsDescuentos = c.Descuentos.Select(d => d.Id).ToList();
@@ -162,12 +210,18 @@ public class PagoService(AppDbContext db, TimeProvider clock)
             {
                 LavadorId = lavador.Id, LavadorNombre = lavador.Nombre, FechaUtc = ahora, Desde = periodo.Desde, Hasta = periodo.Hasta,
                 MontoBruto = c.MontoBruto, DescuentosAplicados = c.TotalDescuentos, ReintegrosAplicados = c.TotalReintegros, MontoNeto = c.MontoNeto,
-                RegistradoPor = actor,
+                RegistradoPor = actor, Origen = sinDinero ? null : origen,
                 Lavadas = c.Lavadas.Select(l => new PagoLavadorLavada { FacturaLavadaId = l.FacturaLavadaId, FacturaId = l.FacturaId, ValorPago = l.ValorPago }).ToList(),
             };
             db.PagosLavador.Add(pago);
             await db.SaveChangesAsync(); // el índice único de lavadas vigentes impide pagar una lavada dos veces
 
+            if (caja is not null)
+                db.MovimientosCaja.Add(new MovimientoCaja
+                {
+                    AperturaId = caja.AperturaId, Tipo = TipoMovimientoCaja.Salida, Concepto = ConceptoMovimientoCaja.PagoLavador, Monto = pago.MontoNeto,
+                    PagoId = pago.Id, Detalle = lavador.Nombre, Usuario = actor, FechaUtc = ahora,
+                });
             foreach (var d in descuentos) { d.Estado = EstadoAjuste.Aplicado; d.PagoAplicadoId = pago.Id; }
             foreach (var x in reintegros) { x.Estado = EstadoAjuste.Aplicado; x.PagoAplicadoId = pago.Id; }
 
@@ -175,6 +229,7 @@ public class PagoService(AppDbContext db, TimeProvider clock)
             {
                 lavador = lavador.Id, nombre = lavador.Nombre, desde = periodo.Desde.ToString("yyyy-MM-dd"), hasta = periodo.Hasta.ToString("yyyy-MM-dd"),
                 bruto = pago.MontoBruto, descuentos = pago.DescuentosAplicados, reintegros = pago.ReintegrosAplicados, neto = pago.MontoNeto,
+                origen = pago.Origen?.ToString(), apertura = caja?.AperturaId,
                 lavadas = c.Lavadas.Select(l => new { lavada = l.FacturaLavadaId, factura = l.FacturaFormato, valor = l.ValorPago }),
                 descuentosAplicados = descuentos.Select(d => d.Id), reintegrosAplicados = reintegros.Select(x => x.Id),
             })));
@@ -196,7 +251,7 @@ public class PagoService(AppDbContext db, TimeProvider clock)
         if (hasta is { } h) { var u = new Periodo(h, h).HastaExclusivoUtc; q = q.Where(p => p.FechaUtc < u); }
         return await q.OrderByDescending(p => p.FechaUtc).ThenByDescending(p => p.Id)
             .Select(p => new PagoResumen(p.Id, p.LavadorId, p.LavadorNombre, p.FechaUtc, p.Desde, p.Hasta, p.Lavadas.Count,
-                p.MontoBruto, p.DescuentosAplicados, p.ReintegrosAplicados, p.MontoNeto, p.RegistradoPor))
+                p.MontoBruto, p.DescuentosAplicados, p.ReintegrosAplicados, p.MontoNeto, p.RegistradoPor, p.Origen))
             .ToListAsync();
     }
 
@@ -227,7 +282,10 @@ public class PagoService(AppDbContext db, TimeProvider clock)
             .Concat(await ReintegrosAsync(db.ReintegrosPendientes.Where(x => x.PagoRevertidoOrigenId == pagoId))).OrderBy(a => a.FechaUtc).ToList();
         var anulados = (await DescuentosAsync(db.DescuentosPendientes.Where(d => d.PagoRevertidoAnuloId == pagoId)))
             .Concat(await ReintegrosAsync(db.ReintegrosPendientes.Where(x => x.PagoRevertidoAnuloId == pagoId))).OrderBy(a => a.FechaUtc).ToList();
-        return new DetallePago(pago, lavadas, descuentos, reintegros, reversion, creados, anulados);
+        var movimientos = await db.MovimientosCaja.AsNoTracking().Where(m => m.PagoId == pagoId).Select(m => new { m.Tipo, m.AperturaId }).ToListAsync();
+        var turnos = await Turnos.DeAsync(db, movimientos.Select(m => m.AperturaId).ToHashSet());
+        return new DetallePago(pago, lavadas, descuentos, reintegros, reversion, creados, anulados,
+            movimientos.Select(m => new TurnoMovimiento(m.Tipo, turnos[m.AperturaId])).ToList());
     }
 
     // ---------- Revertir (HU-59, HU-60) ----------
@@ -235,15 +293,26 @@ public class PagoService(AppDbContext db, TimeProvider clock)
     /// Revierte un pago (RN-37). El pago pasa a la tabla de revertidos; sus lavadas de facturas no canceladas vuelven a pendientes;
     /// los descuentos y reintegros que aplicó vuelven a pendientes si siguen teniendo razón. Los ajustes que la reversión deja sin
     /// razón se anulan si siguen pendientes o, si ya se aplicaron en otro pago, se compensan con un ajuste contrario por el mismo
-    /// monto (RF-142, RF-143, RN-49, CL-25, CL-42, CL-43). Las anulaciones son lógicas.
+    /// monto (RF-142, RF-143, RN-49, CL-25, CL-42, CL-43). Las anulaciones son lógicas. Si el pago salió de la caja hay que decir si
+    /// el dinero volvió (<paramref name="volvio"/>): si volvió entra a la caja abierta ahora, y el cierre del pago no cambia (RF-211).
     /// </summary>
-    public Task<Resultado> RevertirAsync(int pagoId, string actor, Rol rol) => ConReintentosAsync(async tx =>
+    public Task<Resultado> RevertirAsync(int pagoId, string actor, Rol rol, bool? volvio = null) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
+        if (volvio == true) await FacturaService.EsperarFacturasEnCursoAsync(db); // antes de leer, para que la caja no se cierre entretanto
         var pago = await db.PagosLavador.Include(p => p.Lavadas).FirstOrDefaultAsync(p => p.Id == pagoId);
         if (pago is null) return r.Error("General", "El pago no existe.");
         if (pago.Estado == EstadoPago.Revertido) return r.Error("General", YaRevertido);
+
+        AperturaCaja? caja = null;
+        if (pago.Origen != OrigenPago.Caja) volvio = null;
+        else if (volvio is null) return r.Error("Volvio", FaltaDestino);
+        else if (volvio == true)
+        {
+            caja = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
+            if (caja is null) return r.Error("Volvio", SinCajaParaDevolver);
+        }
 
         var ahora = clock.GetUtcNow().UtcDateTime;
         var efectos = new Efectos(pago.Id, ahora);
@@ -253,8 +322,14 @@ public class PagoService(AppDbContext db, TimeProvider clock)
         {
             PagoId = pago.Id, LavadorId = pago.LavadorId, LavadorNombre = pago.LavadorNombre, FechaPagoUtc = pago.FechaUtc, Desde = pago.Desde, Hasta = pago.Hasta,
             MontoBruto = pago.MontoBruto, DescuentosAplicados = pago.DescuentosAplicados, ReintegrosAplicados = pago.ReintegrosAplicados, MontoNeto = pago.MontoNeto,
-            RegistradoPor = pago.RegistradoPor, FechaReversionUtc = ahora, RevertidoPor = actor,
+            RegistradoPor = pago.RegistradoPor, FechaReversionUtc = ahora, RevertidoPor = actor, VolvioALaCaja = volvio,
         });
+        if (caja is not null)
+            db.MovimientosCaja.Add(new MovimientoCaja
+            {
+                AperturaId = caja.Id, Tipo = TipoMovimientoCaja.Entrada, Concepto = ConceptoMovimientoCaja.ReversionPago, Monto = pago.MontoNeto,
+                PagoId = pago.Id, Detalle = pago.LavadorNombre, Usuario = actor, FechaUtc = ahora,
+            });
         await db.SaveChangesAsync(); // a partir de aquí las consultas ven el pago como revertido
 
         // 1. Lavadas del pago cuya factura se canceló después (HU-60): el descuento que originaron ya no tiene razón.
@@ -278,6 +353,7 @@ public class PagoService(AppDbContext db, TimeProvider clock)
             {
                 estado = nameof(EstadoPago.Revertido), lavador = pago.LavadorId, nombre = pago.LavadorNombre, bruto = pago.MontoBruto,
                 descuentos = pago.DescuentosAplicados, reintegros = pago.ReintegrosAplicados, neto = pago.MontoNeto,
+                origen = pago.Origen?.ToString(), volvioALaCaja = volvio, apertura = caja?.Id,
                 lavadasAPendientes = lavadaIds.Except(canceladas), lavadasCanceladas = canceladas,
                 vueltosAPendiente = efectos.VueltosAPendiente, anulados = efectos.Anulados,
                 creados = efectos.Creados.Select(a => new { tipo = a is DescuentoPendiente ? "Descuento" : "Reintegro", id = Id(a), monto = Monto(a) }),

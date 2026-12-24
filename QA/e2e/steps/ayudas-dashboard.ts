@@ -29,7 +29,7 @@ export const ddmmaaaa = (dias = 0) => { const [a, m, d] = haceDias(dias).slice(0
 export function limpiarNegocio() {
   sql(`PRAGMA foreign_keys = OFF;
     DELETE FROM PagosRevertidos; DELETE FROM PagoLavadorLavadas; DELETE FROM ReintegrosPendientes; DELETE FROM DescuentosPendientes;
-    DELETE FROM PagosLavador; DELETE FROM Cancelaciones; DELETE FROM SolicitudesCancelacion; DELETE FROM Cierres; DELETE FROM Movimientos;
+    DELETE FROM MovimientosCaja; DELETE FROM PagosLavador; DELETE FROM Cancelaciones; DELETE FROM SolicitudesCancelacion; DELETE FROM Cierres; DELETE FROM Movimientos;
     DELETE FROM FacturaProductos; DELETE FROM FacturaLavadas; DELETE FROM Facturas; DELETE FROM Aperturas; DELETE FROM Productos;`);
 }
 

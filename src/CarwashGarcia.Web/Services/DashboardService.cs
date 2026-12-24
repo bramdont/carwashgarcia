@@ -19,6 +19,9 @@ public record CajaActual(int AperturaId, Turno Turno, DateTime AperturaUtc, deci
 /// <summary>DSH-04: lo pendiente de pagar a los lavadores; los descuentos y reintegros van aparte, sin restar (RF-150, CL-50).</summary>
 public record PorPagarLavadores(decimal Bruto, int Lavadas, decimal Descuentos, decimal Reintegros);
 
+/// <summary>DSH-04: lo pagado a los lavadores en el periodo, sin los pagos revertidos, y cuánto salió de la caja (RF-213).</summary>
+public record PagadoLavadores(decimal Total, decimal DeCaja);
+
 /// <summary>DSH-05: solicitudes de cancelación y cierres pendientes; los atrasados son parte de los cierres (RF-151, RF-141).</summary>
 public record PendientesAprobacion(int Cancelaciones, int Cierres, int Atrasados)
 {
@@ -35,6 +38,8 @@ public record DatosDashboard(PeriodoDashboard Opcion, Periodo Periodo, DateOnly 
     ResumenVentas Ventas, int Lavadas, List<LavadasDeTipo> LavadasPorTipo,
     CajaActual? Caja, PorPagarLavadores PorPagar, PendientesAprobacion Pendientes, ExistenciasNegativas Negativos)
 {
+    /// <summary>Lo pagado a los lavadores en el periodo, que acompaña a DSH-04 (HU-103).</summary>
+    public PagadoLavadores Pagado { get; init; } = new(0, 0);
     /// <summary>Datos de DSH-07 a DSH-11 (HU-82 a HU-85 y HU-92).</summary>
     public GraficosDashboard? Graficos { get; init; }
 }
@@ -72,6 +77,7 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
         return (r, new DatosDashboard(opcion, rango, hoy, resumen, lavadas, porTipo,
             await CajaAsync(), await PorPagarAsync(), await PendientesAsync(), await NegativosAsync())
         {
+            Pagado = await PagadoAsync(rango),
             Graficos = await DashboardGraficos.CalcularAsync(db, clock, opcion, rango, hoy, resumen),
         });
     }
@@ -121,6 +127,16 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
         var reintegros = await db.ReintegrosPendientes.AsNoTracking().Where(x => x.Estado == EstadoAjuste.Pendiente).Select(x => x.Monto).ToListAsync();
         return new PorPagarLavadores(Dinero.DosDecimales(pendientes.Sum()), pendientes.Count,
             Dinero.DosDecimales(descuentos.Sum()), Dinero.DosDecimales(reintegros.Sum()));
+    }
+
+    /// <summary>Neto de los pagos vigentes registrados en el periodo, y la parte que salió de la caja (RF-213).</summary>
+    private async Task<PagadoLavadores> PagadoAsync(Periodo rango)
+    {
+        var (desde, hasta) = (rango.DesdeUtc, rango.HastaExclusivoUtc);
+        var pagos = await db.PagosLavador.AsNoTracking().Where(p => p.Estado == EstadoPago.Vigente && p.FechaUtc >= desde && p.FechaUtc < hasta)
+            .Select(p => new { p.MontoNeto, p.Origen }).ToListAsync();
+        return new PagadoLavadores(Dinero.DosDecimales(pagos.Sum(p => p.MontoNeto)),
+            Dinero.DosDecimales(pagos.Where(p => p.Origen == OrigenPago.Caja).Sum(p => p.MontoNeto)));
     }
 
     // ---------- DSH-05 ----------

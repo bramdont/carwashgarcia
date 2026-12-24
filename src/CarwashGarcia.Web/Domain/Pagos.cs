@@ -4,6 +4,9 @@ namespace CarwashGarcia.Web.Domain;
 
 public enum EstadoPago { Vigente, Revertido }
 
+/// <summary>De dónde salió el dinero de un pago (HU-102, RF-207): el efectivo de la caja abierta, o una transferencia u otro dinero.</summary>
+public enum OrigenPago { Caja, Fuera }
+
 /// <summary>Estado de un descuento o un reintegro pendiente del lavador (modelo de datos §8).</summary>
 public enum EstadoAjuste { Pendiente, Aplicado, Anulado }
 
@@ -27,6 +30,8 @@ public class PagoLavador
     public decimal ReintegrosAplicados { get; set; }
     public decimal MontoNeto { get; set; }
     public string RegistradoPor { get; set; } = "";
+    /// <summary>Vacío en los pagos anteriores a la HU-102 («Sin registrar») y en los de neto RD$0.00, que no mueven dinero.</summary>
+    public OrigenPago? Origen { get; set; }
     public EstadoPago Estado { get; set; } = EstadoPago.Vigente;
     public List<PagoLavadorLavada> Lavadas { get; set; } = [];
 }
@@ -63,6 +68,8 @@ public class PagoRevertido
     public string RegistradoPor { get; set; } = "";
     public DateTime FechaReversionUtc { get; set; }
     public string RevertidoPor { get; set; } = "";
+    /// <summary>Si el dinero volvió a la caja (RF-211). Vacío cuando el pago no salió de la caja.</summary>
+    public bool? VolvioALaCaja { get; set; }
 }
 
 /// <summary>

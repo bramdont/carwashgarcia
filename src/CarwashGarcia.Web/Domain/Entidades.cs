@@ -178,6 +178,9 @@ public class CierreCaja
     public decimal TotalEfectivo { get; set; }
     public decimal TotalTarjeta { get; set; }
     public decimal TotalTransferencia { get; set; }
+    /// <summary>Lo pagado a lavadores con dinero de la caja, menos lo que volvió por pagos revertidos (RN-60). 0 en los cierres anteriores a la HU-102.</summary>
+    public decimal PagadoLavadores { get; set; }
+    /// <summary>Fondo inicial + ventas en efectivo − pagado a lavadores (RF-122, RF-209).</summary>
     public decimal EfectivoEsperado { get; set; }
     /// <summary>Conteo físico − efectivo esperado: positiva = sobrante, negativa = faltante.</summary>
     public decimal Diferencia { get; set; }
@@ -188,6 +191,36 @@ public class CierreCaja
     public bool FueAtrasadoAlAprobar { get; set; }
     /// <summary>Observación opcional del administrador al rechazar.</summary>
     public string? MotivoRechazo { get; set; }
+}
+
+public enum TipoMovimientoCaja { Salida, Entrada }
+
+public enum ConceptoMovimientoCaja
+{
+    PagoLavador,
+    /// <summary>El dinero de un pago revertido que volvió a la caja.</summary>
+    ReversionPago
+}
+
+/// <summary>
+/// Efectivo que sale o entra de una caja abierta sin ser una venta (HU-102, RF-208): hoy, los pagos a lavadores y el dinero que
+/// vuelve al revertirlos. Es de solo inserción: no se edita ni se borra, y se guarda en la misma transacción que lo origina.
+/// </summary>
+public class MovimientoCaja
+{
+    public int Id { get; set; }
+    public int AperturaId { get; set; }
+    public TipoMovimientoCaja Tipo { get; set; }
+    public ConceptoMovimientoCaja Concepto { get; set; }
+    /// <summary>Siempre positivo; el signo lo da <see cref="Tipo"/>.</summary>
+    public decimal Monto { get; set; }
+    public int? PagoId { get; set; }
+    /// <summary>A quién se le pagó, con el nombre de ese momento.</summary>
+    public string Detalle { get; set; } = "";
+    public string Usuario { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    /// <summary>Lo que suma (entrada) o resta (salida) al efectivo de la caja.</summary>
+    public decimal Efecto => Tipo == TipoMovimientoCaja.Entrada ? Monto : -Monto;
 }
 
 /// <summary>

@@ -39,7 +39,7 @@ Then(/^el sistema acepta el rango$/, async ({ admin }) => {
 // =====================================================================================================================
 type DataTable = { hashes(): Record<string, string>[]; raw(): string[][] };
 import { sql, env } from './fixtures';
-import { esperado } from './ayudas-caja-cierre';
+import { esperado, total as totalCierre, reiniciarCierres, enviarCierre, cajero_, sesion } from './ayudas-caja-cierre';
 import { abrirCaja } from './comunes.steps';
 import * as A from './ayudas-pagos';
 
@@ -395,4 +395,70 @@ Then(/^el selector permite elegir un solo lavador$/, async ({ admin }) => {
   await expect(selector).not.toHaveAttribute('multiple', /.*/);
   await selector.selectOption({ index: 1 });
   expect(await selector.evaluate((e: HTMLSelectElement) => e.selectedOptions.length)).toBe(1);
+});
+
+// ---------- HU-102 · de dónde sale el dinero ----------
+When(/^confirmo el pago de "([^"]+)" del periodo con dinero de fuera de la caja$/, confirmo);
+Given(/^hay un turno abierto con fondo inicial "([\d.]+)" y sin ventas$/, async ({ admin }, fondo: string) => {
+  A.soloLocalBD(); reiniciarCierres(); await abrirCaja(admin, fondo);
+});
+Given(/^no hay una caja abierta$/, async () => { A.soloLocalBD(); reiniciarCierres(); });
+Given(/^el lavador "([^"]+)" tiene (\d+) lavadas pendientes de RD\$([\d.]+) cada una$/, async ({ admin, ctx }, nombre: string, n: string, valor: string) => {
+  await A.lavador(admin, ctx, nombre);
+  for (let i = 0; i < +n; i++) A.lavada(nombre, A.haceDias(1), valor);
+});
+When(/^calculo el pago de "([^"]+)"$/, async ({ page, ctx }, n: string) => A.calcular(page, ctx, n));
+const pagar = async ({ page, ctx }: { page: import('@playwright/test').Page; ctx: any }, n: string, origen: string) => {
+  await A.calcular(page, ctx, n);
+  ctx.datos.pagoId = String(await A.confirmarPago(page, origen === 'de la caja' ? 'caja' : 'fuera'));
+};
+When(/^pago a "([^"]+)" con dinero (de la caja|de fuera)$/, pagar);
+Given(/^pagué a "([^"]+)" con dinero (de la caja|de fuera)$/, pagar);
+Then(/^el efectivo esperado del turno es "([^"]+)"$/, async ({ admin }, m: string) => { await admin.goto('/Cierre'); await expect(totalCierre(admin, 'esperado')).toHaveText(m); });
+Then(/^el cajero ve en el cierre "([^"]+)" pagado a lavadores, con "([^"]+)" y el usuario que lo registró, sin cambiar las ventas$/,
+  async ({ browser, baseURL }, m: string, lav: string) => {
+    const c = cajero_(); const p = await sesion(browser, baseURL, c.u, c.c);
+    await p.goto('/Cierre');
+    await expect(totalCierre(p, 'pagado')).toHaveText(m);
+    await expect(totalCierre(p, 'general')).toHaveText('RD$0.00');
+    const fila = p.locator('[data-movimientos-caja] tbody tr').filter({ hasText: lav });
+    await expect(fila).toHaveCount(1);
+    await expect(fila).toContainText(m); await expect(fila).toContainText(env('QA_ADMIN_USUARIO'));
+    await p.context().close();
+  });
+Then(/^en el historial el pago dice "([^"]+)"$/, async ({ page, ctx }, t: string) => {
+  await page.goto(`/Pagos/Historial?LavadorId=${ctx.datos.lavadorId}`);
+  const fila = page.getByRole('row').filter({ has: page.getByRole('cell', { name: `n.º ${ctx.datos.pagoId}`, exact: true }) });
+  await expect(fila.locator('td[data-columna="Origen"]')).toHaveText(t);
+});
+Then(/^ninguna opción del origen del dinero viene marcada$/, async ({ page }) => {
+  await expect(A.origenCaja(page)).not.toBeChecked(); await expect(A.origenFuera(page)).not.toBeChecked();
+});
+Then(/^al confirmar sin elegir el origen no se registra el pago$/, async ({ page, ctx }) => {
+  await page.getByRole('button', { name: /Confirmar pago de/ }).click();
+  expect(await A.origenFuera(page).evaluate((e: HTMLInputElement) => e.validity.valueMissing)).toBe(true);
+  await expect(page).toHaveURL(/\/Pagos\?/);
+  expect(sql(`SELECT COUNT(*) FROM PagosLavador WHERE LavadorId = ${ctx.datos.lavadorId};`)).toBe('0');
+});
+Then(/^no se puede elegir la caja y el sistema explica "([^"]+)"$/, async ({ page }, t: string) => {
+  await expect(A.origenCaja(page)).toBeDisabled(); await expect(A.origenFuera(page)).toBeEnabled();
+  await expect(page.locator('[data-sin-caja]')).toContainText(t);
+});
+When(/^revierto ese pago e indico que el dinero (volvió|no volvió) a la caja$/, async ({ page, ctx }, v: string) => A.revertir(page, +ctx.datos.pagoId, v === 'volvió'));
+Then(/^el detalle del pago dice "([^"]+)"$/, async ({ page }, t: string) => expect(page.locator('[data-volvio]')).toContainText(t));
+When(/^el cajero envía el cierre contando "([\d.]+)" y se abre otro turno con fondo "([\d.]+)"$/, async ({ admin, browser, baseURL, ctx }, conteo: string, fondo: string) => {
+  ctx.datos.apertura = sql(`SELECT Id FROM Aperturas WHERE Estado = 'Abierta';`);
+  const c = cajero_(); const p = await sesion(browser, baseURL, c.u, c.c);
+  await enviarCierre(p, conteo, ''); await p.context().close();
+  await abrirCaja(admin, fondo);
+});
+Then(/^el cierre enviado sigue con esperado "([^"]+)", pagado a lavadores "([^"]+)" y sin diferencia$/, async ({ admin, ctx }, e: string, pag: string) => {
+  await admin.goto(`/Cierre/Detalle/${ctx.datos.apertura}`);
+  await expect(totalCierre(admin, 'esperado')).toHaveText(e); await expect(totalCierre(admin, 'pagado')).toHaveText(pag);
+  await expect(admin.getByText('(sin diferencia)')).toBeVisible();
+});
+Given(/^existe un pago de "([^"]+)" registrado antes de guardar el origen$/, async ({ admin, ctx }, n: string) => {
+  await A.lavador(admin, ctx, n);
+  ctx.datos.pagoId = String(A.pago_(n, A.haceDias(2), A.haceDias(8).slice(0, 10), A.haceDias(2).slice(0, 10), 'Vigente'));
+  A.lavada(n, A.haceDias(3), '100.00', 'pagada', { pagoId: +ctx.datos.pagoId });
 });
