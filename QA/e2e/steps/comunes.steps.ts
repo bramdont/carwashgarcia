@@ -83,7 +83,7 @@ export async function crearProducto(admin: Page, producto: string, precio: strin
     const fila = admin.getByRole('row').filter({ has: admin.getByRole('cell', { name: new RegExp(`^${producto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }) });
     if (await fila.count()) {
       // Se deja con las existencias pedidas mediante un movimiento manual (sin tocar la base).
-      const actual = parseInt((await fila.getByRole('cell').nth(2).innerText()).replace(/[^\d-]/g, ''), 10);
+      const actual = parseInt((await fila.locator('[data-campo="existencias"]').innerText()).replace(/[^\d-]/g, ''), 10);
       if (n >= 0 && actual !== n) {
         const dif = n - actual;
         await fila.getByRole('link', { name: 'Movimiento' }).click();
@@ -98,7 +98,7 @@ export async function crearProducto(admin: Page, producto: string, precio: strin
   }
   await admin.goto('/Almacen/Crear');
   await admin.getByLabel('Nombre').fill(producto);
-  await admin.getByLabel('Precio base').fill(precio);
+  await admin.getByLabel('Precio de venta (RD$, sin impuestos)').fill(precio);
   await admin.getByLabel('Existencias iniciales').fill(String(Math.max(n, 0)));  // n viene como texto del paso
   if (exento === 'sí') await admin.getByLabel('Exento de ITBIS').check();
   await admin.getByRole('button', { name: 'Registrar' }).click();
@@ -305,7 +305,7 @@ When(/^registro una (salida|entrada) de "([^"]+)" del producto "([^"]+)" con mot
 });
 When(/^registro el producto "([^"]+)" con precio "([^"]+)" y existencias iniciales "([^"]+)"$/, async ({ page }, p: string, pr: string, e: string) => {
   await page.goto('/Almacen/Crear');
-  await page.getByLabel('Nombre').fill(p); await page.getByLabel('Precio base').fill(pr); await page.getByLabel('Existencias iniciales').fill(e);
+  await page.getByLabel('Nombre').fill(p); await page.getByLabel('Precio de venta (RD$, sin impuestos)').fill(pr); await page.getByLabel('Existencias iniciales').fill(e);
   await page.getByRole('button', { name: 'Registrar' }).click();
 });
 When(/^agrego (\d+) unidad(?:es)? del producto "([^"]+)"$/, async ({ page }, n: string, p: string) => agregarProducto(page, p, n));
@@ -406,7 +406,7 @@ Then(/^la bitácora tiene un registro "([^"]+)"(.*)$/, async ({ ctx, admin }, ac
 });
 const existencias = async (page: Page, p: string, valor: string) => {
   await page.goto('/Almacen');
-  await expect(page.getByRole('row').filter({ has: page.getByRole('cell', { name: p, exact: true }) }).getByRole('cell').nth(2)).toHaveText(new RegExp(`(^|\\s)${String(valor).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`));
+  await expect(page.getByRole('row').filter({ has: page.getByRole('cell', { name: p, exact: true }) }).locator('[data-campo="existencias"]')).toHaveText(new RegExp(`(^|\\s)${String(valor).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`));
 };
 Then(/^la fila "([^"]+)" muestra existencias "([^"]+)"$/, async ({ page }, p: string, v: string) => existencias(page, p, v));
 Then(/^el producto "([^"]+)" (?:queda|sigue|vuelve a tener) (?:con )?existencias "([^"]+)"$/, async ({ page }, p: string, v: string) => existencias(page, p, v));

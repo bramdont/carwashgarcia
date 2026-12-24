@@ -264,4 +264,63 @@ public class IntegracionAlmacenTests : IClassFixture<AppFactory>
         Assert.Contains("Ningún producto en negativo.", panel); // DSH-06 en cero
         Assert.Contains("Ningún producto tiene existencias negativas.", await admin.TextoAsync("/Almacen?Negativos=true"));
     }
+
+    // ---------- HU-91 costo de compra ----------
+    [Fact]
+    public async Task El_cajero_cambia_el_costo_y_el_administrador_lo_ve_en_la_campana_y_en_la_bandeja()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var admin = await Sesion(Rol.Administrador);
+        var nombre = Unico("Cera");
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(cajero, "/Almacen/Crear", "/Almacen/Crear",
+            ("Nombre", nombre), ("Costo", "90"), ("Precio", "150"), ("Existencias", "5"))).StatusCode);
+        var id = _app.Servicio(sp => sp.GetRequiredService<AppDbContext>().Productos.Single(p => p.Nombre == nombre).Id);
+        Assert.DoesNotContain("contador-avisos", await admin.TextoAsync("/Almacen")); // registrar no avisa
+
+        var lista = await cajero.TextoAsync("/Almacen");
+        Assert.Contains("RD$90.00", lista);
+        Assert.Contains($"/Almacen/Costo/{id}", lista);
+        Assert.DoesNotContain("Ganancia por unidad", lista); // solo el administrador
+        Assert.Contains("RD$60.00 (40.0%)", await admin.TextoAsync("/Almacen"));
+
+        var url = $"/Almacen/Costo/{id}";
+        Assert.Contains("el administrador recibe un aviso", await cajero.TextoAsync(url));
+        Assert.Contains("Escriba un costo mayor que cero", await (await Http.PostAsync(cajero, url, url, ("Costo", ""))).Content.TextoAsync());
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(cajero, url, url, ("Costo", "160"))).StatusCode);
+        Assert.Contains("se vende con pérdida", await cajero.TextoAsync("/Almacen"));
+
+        Assert.Contains("Avisos: 1 cambio de costo sin ver", await admin.TextoAsync("/Portal/Administrador"));
+        Assert.DoesNotContain("campana-avisos", await cajero.TextoAsync("/Almacen"));
+        var bandeja = await admin.TextoAsync("/Solicitudes");
+        foreach (var texto in new[] { nombre, "RD$90.00", "RD$160.00", "Sin ver" }) Assert.Contains(texto, bandeja);
+
+        var aviso = _app.Servicio(sp => sp.GetRequiredService<AppDbContext>().AvisosCosto.Max(a => a.Id));
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, "/Solicitudes", $"/Solicitudes?handler=Vistos&hastaId={aviso}")).StatusCode);
+        bandeja = await admin.TextoAsync("/Solicitudes");
+        Assert.DoesNotContain("contador-avisos", bandeja);
+        Assert.Contains(nombre, bandeja); // el aviso visto se conserva
+    }
+
+    [Fact]
+    public async Task El_costo_no_se_abre_para_el_lavador_ni_para_un_producto_inexistente()
+    {
+        var id = NuevoProducto(Unico("P"));
+        Assert.StartsWith("/AccesoDenegado", (await (await Sesion(Rol.Lavador)).GetAsync($"/Almacen/Costo/{id}")).Ruta());
+        Assert.Equal(HttpStatusCode.NotFound, (await (await Sesion(Rol.Cajero)).GetAsync("/Almacen/Costo/999999")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Editar_del_administrador_cambia_el_costo_sin_generar_aviso_y_admite_un_producto_sin_costo()
+    {
+        var admin = await Sesion(Rol.Administrador);
+        var id = NuevoProducto(Unico("P"), precio: "100");
+        var url = $"/Almacen/Editar/{id}";
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Precio", "110"), ("Costo", ""))).StatusCode);
+        Assert.Null(Leer(id).Costo);
+        Assert.Contains("Sin costo", await admin.TextoAsync("/Almacen"));
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.PostAsync(admin, url, url, ("Precio", "110"), ("Costo", "70"))).StatusCode);
+        Assert.Equal(70m, Leer(id).Costo);
+        Assert.Contains("no se puede dejar vacío", await (await Http.PostAsync(admin, url, url, ("Precio", "110"), ("Costo", ""))).Content.TextoAsync());
+        Assert.False(_app.Servicio(sp => sp.GetRequiredService<AppDbContext>().AvisosCosto.Any(a => a.ProductoId == id)));
+    }
 }

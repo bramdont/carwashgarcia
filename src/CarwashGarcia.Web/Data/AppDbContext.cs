@@ -19,6 +19,7 @@ public class AppDbContext : DbContext
     public DbSet<DatosNegocio> DatosNegocio => Set<DatosNegocio>();
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<MovimientoInventario> Movimientos => Set<MovimientoInventario>();
+    public DbSet<AvisoCosto> AvisosCosto => Set<AvisoCosto>();
     public DbSet<AperturaCaja> Aperturas => Set<AperturaCaja>();
     public DbSet<Factura> Facturas => Set<Factura>();
     public DbSet<FacturaLavada> FacturaLavadas => Set<FacturaLavada>();
@@ -56,6 +57,11 @@ public class AppDbContext : DbContext
                     throw new InvalidOperationException("Las cancelaciones son un registro histórico: no se modifican ni se borran.");
                 case AuditLog:
                     throw new InvalidOperationException("La bitácora es de solo inserción: sus registros no se modifican ni se borran (RNF-16).");
+                case AvisoCosto when e.State == EntityState.Deleted:
+                    throw new InvalidOperationException("Los avisos de cambio de costo no se borran: se marcan como vistos.");
+                case AvisoCosto:
+                    SoloCambian(e, nameof(AvisoCosto.VistoPor), nameof(AvisoCosto.VistoUtc));
+                    break;
                 case PagoRevertido:
                     throw new InvalidOperationException("Los pagos revertidos son un registro histórico: no se modifican ni se borran.");
                 case PagoLavador when e.State == EntityState.Deleted:
@@ -163,9 +169,23 @@ public class AppDbContext : DbContext
         {
             e.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
             e.Property(x => x.Precio).HasPrecision(18, 2);
+            e.Property(x => x.Costo).HasPrecision(18, 2);
             // Si dos usuarios mueven el mismo producto a la vez, el segundo guardado falla en vez de pisar las existencias.
             e.Property(x => x.Existencias).IsConcurrencyToken();
             e.HasIndex(x => x.Nombre).IsUnique();
+        });
+
+        b.Entity<AvisoCosto>(e =>
+        {
+            e.ToTable("AvisosCosto");
+            e.Property(x => x.Producto).HasMaxLength(100).IsRequired();
+            e.Property(x => x.CostoAnterior).HasPrecision(18, 2);
+            e.Property(x => x.CostoNuevo).HasPrecision(18, 2);
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            e.Property(x => x.UsuarioNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.VistoPor).HasMaxLength(50);
+            e.HasIndex(x => x.VistoUtc); // el contador de avisos sin ver se consulta en cada pantalla del administrador
+            e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<MovimientoInventario>(e =>
@@ -252,6 +272,7 @@ public class AppDbContext : DbContext
         {
             e.Property(x => x.Producto).HasMaxLength(100).IsRequired();
             e.Property(x => x.PrecioBase).HasPrecision(18, 2);
+            e.Property(x => x.Costo).HasPrecision(18, 2);
             e.Property(x => x.Itbis).HasPrecision(18, 2);
             e.HasOne<Producto>().WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
         });

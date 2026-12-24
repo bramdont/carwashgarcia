@@ -125,14 +125,14 @@ When(/^cambio el precio de "([^"]+)" a "([^"]+)" y lo marco exento$/, async ({ a
     await admin.getByRole('row').filter({ has: admin.getByRole('cell', { name: prod, exact: true }) }).getByRole('link', { name: 'Editar' }).click();
   };
   const guardar = async (p: string, exento: boolean) => {
-    await admin.getByLabel(/^Precio base/).fill(p);
+    await admin.getByLabel(/^Precio de venta/).fill(p);
     if (exento) await admin.getByLabel('Exento de ITBIS').check(); else await admin.getByLabel('Exento de ITBIS').uncheck();
     await admin.getByRole('button', { name: 'Guardar' }).click();
     await admin.waitForLoadState();
   };
   // Repetible en un ambiente persistente: si una corrida anterior ya dejó el estado final, se repone el inicial para que el cambio sea real.
   await abrir();
-  const precioActual = Number((await admin.getByLabel(/^Precio base/).inputValue()).replace(/[^0-9.]/g, ''));
+  const precioActual = Number((await admin.getByLabel(/^Precio de venta/).inputValue()).replace(/[^0-9.]/g, ''));
   if (precioActual === Number(precio) && await admin.getByLabel('Exento de ITBIS').isChecked()) { await guardar('50.00', false); await abrir(); }
   await guardar(precio, true);
 });

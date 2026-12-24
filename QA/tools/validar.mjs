@@ -9,8 +9,9 @@ const raiz = fileURLToPath(new URL('..', import.meta.url));
 const dirFeatures = join(raiz, 'features');
 const casos = [];
 const errores = [];
+// Se ignoran las copias que crea Finder («archivo 2.feature»), igual que en playwright.config.ts.
 for (const epica of readdirSync(dirFeatures).sort()) {
-  for (const archivo of readdirSync(join(dirFeatures, epica)).filter(f => f.endsWith('.feature')).sort()) {
+  for (const archivo of readdirSync(join(dirFeatures, epica)).filter(f => f.endsWith('.feature') && !/ \d+\.feature$/.test(f)).sort()) {
     const ruta = join(dirFeatures, epica, archivo);
     const texto = readFileSync(ruta, 'utf8');
     const lineas = texto.split('\n');

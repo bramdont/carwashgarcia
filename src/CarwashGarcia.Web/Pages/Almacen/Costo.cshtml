@@ -1,0 +1,53 @@
+@page "{id:int}"
+@inject InventarioService Inventario
+@{ ViewData["Title"] = "Costo de compra"; }
+@functions {
+    public Producto? Producto { get; private set; }
+    [BindProperty] public string? Costo { get; set; }
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        if (Producto is null) return NotFound();
+        Costo = Producto.Costo?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        Producto = await Inventario.ObtenerAsync(id);
+        if (Producto is null) return NotFound();
+        var r = await Inventario.CambiarCostoAsync(id, Costo, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return Page();
+        }
+        TempData["Mensaje"] = $"Costo de compra guardado en «{Producto.Nombre}».";
+        TempData["Atencion"] = string.Join(' ', r.Avisos);
+        return RedirectToPage("Index");
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Almacén</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Costo de compra de «@Producto!.Nombre»</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+    Precio de venta: <span class="font-data-tabular text-data-tabular text-on-surface">@Dinero.Formato(Producto.Precio)</span>. El costo no aparece en la factura.
+    @if (Producto.Costo is not null && !EsAdmin) { <text>Si cambia el costo, el administrador recibe un aviso con su nombre, el valor anterior y el nuevo.</text> }
+</p>
+
+<div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
+
+<form method="post" class="cg-card relative mt-space-lg max-w-xl overflow-hidden !p-space-lg" novalidate>
+    <div class="flex flex-col gap-space-md">
+        <div>
+            <label for="Costo" class="cg-label">Costo de compra (RD$, sin impuestos) *</label>
+            <input id="Costo" name="Costo" value="@Costo" inputmode="decimal" placeholder="0.00" class="cg-input font-data-tabular sm:w-60" autocomplete="off" />
+        </div>
+        <div class="flex justify-end gap-space-sm pt-space-sm">
+            <a asp-page="Index" class="cg-btn-secondary">Cancelar</a>
+            <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+        </div>
+    </div>
+</form>
