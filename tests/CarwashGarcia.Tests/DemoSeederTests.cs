@@ -38,7 +38,7 @@ public class DemoSeederTests
 
         var combinaciones = await b.Db.Combinaciones.ToListAsync();
         Assert.Equal(3 * 4, combinaciones.Count); // todas las combinaciones de los tipos iniciales
-        Assert.All(combinaciones, c => { Assert.True(c.Tarifa > 0); Assert.True(c.ValorPago > 0); }); // todas completas
+        Assert.All(combinaciones, c => { Assert.True(c.Tarifa > 0); Assert.True(c.ValorPago > 0); }); // todas completas; el personalizado no lleva
 
         var productos = await b.Db.Productos.ToListAsync();
         Assert.Equal(5, productos.Count);

@@ -61,8 +61,11 @@ async function avisoPorCadaTipo(page: Page, admin: Page, plantilla: string, otro
   await admin.goto(`/Catalogos/Tipos/${otro}`);
   const nombres = await filas(admin).locator('input[name="nombreEdit"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
   expect(nombres.length).toBeGreaterThan(0);
-  for (const n of nombres) expect(lineas).toContain(plantilla.replace(marca, n));
-  expect(lineas).toHaveLength(nombres.length);
+  // Al lavado con monto al facturar no le falta nada (HU-100): lo que se cobra y se paga se escribe en la factura.
+  const libres = await filas(admin).filter({ has: admin.locator('input[name="montoEdit"]:checked') }).locator('input[name="nombreEdit"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
+  const conTarifa = nombres.filter(n => !libres.includes(n));
+  for (const n of conTarifa) expect(lineas).toContain(plantilla.replace(marca, n));
+  expect(lineas).toHaveLength(conTarifa.length);
 }
 Then(/^el aviso incluye una línea "([^"<]+) × <vehículo>: falta tarifa y valor de pago" por cada tipo de vehículo existente$/, async ({ page, admin }, lavado: string) =>
   avisoPorCadaTipo(page, admin, `${lavado} × <vehículo>: falta tarifa y valor de pago`, 'vehiculo', '<vehículo>'));
@@ -268,4 +271,28 @@ Then(/^la impresión muestra el logo, la dirección "([^"]+)" y "([^"]+)"$/, asy
 Then(/^el encabezado de la factura (no )?dice "([^"]+)"$/, async ({ page }, no: string | undefined, t: string) => {
   const encabezado = page.locator('.hoja .centro').first();
   if (no) await expect(encabezado).not.toContainText(t); else await expect(encabezado).toContainText(t);
+});
+
+// ---------- HU-99: eliminar y restaurar tipos de lavado ----------
+const eliminados = (p: Page) => p.locator('#eliminados');
+When(/^elimino el tipo de lavado "([^"]+)"$/, async ({ page }, n: string) => {
+  await page.goto('/Catalogos/Tipos/lavado');
+  await page.getByRole('button', { name: `Eliminar ${n}`, exact: true }).click();
+  await expect(eliminados(page).getByText(n, { exact: true })).toBeVisible();
+});
+When(/^restauro el tipo de lavado "([^"]+)"$/, async ({ page }, n: string) => page.getByRole('button', { name: `Restaurar ${n}`, exact: true }).click());
+Then(/^el tipo de lavado "([^"]+)" aparece entre los eliminados$/, async ({ page }, n: string) => {
+  await expect(eliminados(page).getByText(n, { exact: true })).toBeVisible();
+  await expect(fila(page, n)).toHaveCount(0);
+});
+Then(/^"([^"]+)" no aparece en Facturar ni en Tarifas y pagos$/, async ({ admin }, n: string) => {
+  await admin.goto('/Facturar');
+  await expect(admin.getByLabel('Tipo de lavado').getByRole('option', { name: 'Sencillo' })).toHaveCount(1);
+  await expect(admin.getByLabel('Tipo de lavado').getByRole('option', { name: n })).toHaveCount(0);
+  await admin.goto('/Catalogos/Tarifas');
+  await expect(admin.getByRole('cell', { name: n, exact: true })).toHaveCount(0);
+});
+Then(/^el tipo de lavado "([^"]+)" no se puede eliminar$/, async ({ page }, n: string) => {
+  await expect(fila(page, n)).toHaveCount(1);
+  await expect(page.getByRole('button', { name: `Eliminar ${n}`, exact: true })).toHaveCount(0);
 });
