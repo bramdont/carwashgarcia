@@ -12,7 +12,7 @@ Feature: HU-87 Rendimiento del dashboard
     And la aplicación corre en el servidor local
     And inicié sesión como administrador
     When abro "Panel de administración" desde el menú y elijo el periodo "<periodo>"
-    Then DSH-01 a DSH-10 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado
+    Then DSH-01 a DSH-11 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado
     And se registra el tiempo medido para el periodo "<periodo>"
 
     Examples:

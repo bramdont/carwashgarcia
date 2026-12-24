@@ -1,6 +1,6 @@
-# Gráfica de margen de ganancia en el Dashboard — borrador para aprobar
+# Gráfica de margen de ganancia en el Dashboard
 
-> Estado: **propuesta, sin aprobar y sin construir**. Se apoya en el costo de compra (HU-91, versión 18). Próximos identificadores: DSH-11, HU-92, RF-188.
+> Estado: **aprobada el 2026-12-24 (opción A) y construida** como HU-92 (requerimientos versión 19: DSH-11, RF-188 a RF-190, RN-56, CL-58, CL-59). Se apoya en el costo de compra (HU-91, versión 18).
 
 ## Qué pidió el cliente
 
@@ -45,7 +45,7 @@ Es **ganancia bruta**, sin ITBIS, de las facturas no canceladas (las mismas de D
 
 No necesita migración: los datos ya se guardan desde HU-91.
 
-## Por decidir
+## Decidido
 
-- Opción A, B o C.
-- Confirmar con el cliente que el costo se registra sin ITBIS.
+- Opción A: tarjeta propia en la fila de Ventas diarias.
+- El costo de compra se registra sin ITBIS.

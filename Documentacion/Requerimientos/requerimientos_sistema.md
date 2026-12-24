@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 18** (2026-12-24).
+> **Versión 19** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -9,6 +9,7 @@
 > 5. Ampliación de la versión 16: los lavadores facturan lavadas (se cita como **V16**), confirmada por el cliente el 2026-12-23.
 > 6. Ampliación de la versión 17: cierres de caja por turno (se cita como **V17**), pedida por el cliente el 2026-12-23.
 > 7. Ampliación de la versión 18: costo de compra separado del precio de venta en el almacén (se cita como **V18**), pedida por el cliente el 2026-12-24.
+> 8. Ampliación de la versión 19: gráfica de margen de ganancia en el dashboard (se cita como **V19**), pedida por el cliente el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -37,8 +38,9 @@
 | 14 | 2026-11-28 | El cliente confirma los supuestos S-53 a S-59: gráficos interactivos dentro del propio módulo con Chart.js servido desde el servidor, sin herramienta externa de inteligencia de negocios (S-53); QuestPDF y ClosedXML para exportar (S-54); nuevo atributo fecha y hora de cancelación en Factura (S-55, sección 8.1); ventas asignadas a la fecha de la factura en hora de República Dominicana (S-56); reportes calculados al momento (S-57); resolución de referencia 1920×1080 (S-58) y volumen de referencia de 150 facturas por día durante 2 años (S-59). Solo queda vigente S-52. |
 | 15 | 2026-11-28 | Decisiones del cliente sobre el dashboard: la referencia 1920×1080 es el área visible del navegador y el dashboard es responsive en áreas menores (RF-145, S-58); los montos se escriben sin espacio entre RD$ y la cifra en todo el sistema, por ejemplo RD$1,250.00 (RNF-30); los porcentajes de DSH-08 se calculan por el método del resto mayor (RF-154); DSH-06 muestra los 3 productos más negativos, con empate por nombre (RF-152); una apertura con cierre enviado no cuenta como abierta en DSH-03 (RF-149, CL-49); desde un cierre de DSH-10, REP-05 se abre con la fecha de su apertura (RF-157); en el panel del administrador, el dashboard reemplaza los indicadores de RF-129 y RF-134 (DSH-05 y DSH-06). |
 | 16 | 2026-12-23 | Los **lavadores facturan lavadas** (HU-89, confirmado por el cliente): solo lavadas, no productos; el dinero va a la caja común, sobre la apertura que hizo el cajero o el administrador; la referencia es obligatoria para el lavador con Tarjeta o Transferencia; solo ve e imprime sus facturas; la factura impresa dice quién atendió en lugar de «Cajero», y el cierre muestra lo cobrado por persona. Nuevos RF-173 a RF-177, RN-52 y CL-54; se ajustan RF-30, RF-51, RF-93, RF-114, RF-138, RN-21 y RN-41. |
-| 18 | 2026-12-24 | **Costo de compra separado del precio de venta** (HU-91, pedido por el cliente): cada producto del almacén tiene ahora un costo de compra, además del precio de venta que aparece en la factura. El costo es opcional: si falta, el producto se muestra «Sin costo», no en cero. Lo registran y modifican el cajero y el administrador; si un cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo (el mismo cambio hecho por el administrador, o completar un costo que faltaba, no avisa). Vender por debajo del costo avisa, pero no se impide. Cada línea de factura guarda el costo del momento, sin mostrarlo ahí. Es la base para la futura gráfica de margen de ganancia. Nuevos RF-183 a RF-187, RN-54, RN-55 y CL-57; se ajustan RF-21, RF-24 y el glosario de Producto. |
 | 17 | 2026-12-23 | **Cierres de caja por turno** (HU-90, pedido por el cliente): cada apertura de caja es un turno y se pueden cerrar y aprobar varios el mismo día, uno por uno y en orden. Los cierres se agrupan por día, con el total, los faltantes y los sobrantes. Abren y cierran el cajero o el administrador, no el lavador. Además, la coma de miles se lee completa en todos los montos, y facturar o cancelar mientras se envía el cierre ya no puede descuadrarlo. Nuevos RF-178 a RF-182, RN-53, CL-55 y CL-56; se ajustan RF-71, RF-149, RF-156, RN-26, RN-27, CL-15, CL-40 y S-33. |
+| 18 | 2026-12-24 | **Costo de compra separado del precio de venta** (HU-91, pedido por el cliente): cada producto del almacén tiene ahora un costo de compra, además del precio de venta que aparece en la factura. El costo es opcional: si falta, el producto se muestra «Sin costo», no en cero. Lo registran y modifican el cajero y el administrador; si un cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo (el mismo cambio hecho por el administrador, o completar un costo que faltaba, no avisa). Vender por debajo del costo avisa, pero no se impide. Cada línea de factura guarda el costo del momento, sin mostrarlo ahí. Es la base para la futura gráfica de margen de ganancia. Nuevos RF-183 a RF-187, RN-54, RN-55 y CL-57; se ajustan RF-21, RF-24 y el glosario de Producto. |
+| 19 | 2026-12-24 | **Gráfica de margen de ganancia en el dashboard** (HU-92, pedida por el cliente): el nuevo elemento DSH-11 muestra la ganancia bruta del periodo en RD$, el margen en % y barras por día. Resta al precio de las lavadas el pago al lavador, y al de los productos su costo de compra, todo sin ITBIS. Lo vendido sin costo conocido va aparte. No descuenta gastos como luz, agua o alquiler, que el sistema no registra. Queda confirmado que el costo de compra se escribe **sin ITBIS** (RN-54). Nuevos DSH-11, RF-188 a RF-190, RN-56, CL-58 y CL-59; se ajustan RF-145 y RF-157. |
 
 ---
 
@@ -76,7 +78,7 @@ Portal web para administrar el carwash García. Permite:
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
 - Varias cajas a la vez o cierres por cajero: cada turno tiene un solo cierre para todo el negocio (P-08, V17).
 - **Datos fiscales** (NCF / e-CF): quedan **fuera de alcance por el momento** (§6, P-01). La factura del sistema no es un comprobante fiscal.
-- **Indicadores y reportes sin datos en el sistema** (V13): gastos, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen. El costo de compra por producto se registra desde la versión 18, y la ganancia por unidad la ve el administrador en Almacén; la gráfica de margen de ganancia del periodo en el dashboard queda para la siguiente mejora.
+- **Indicadores y reportes sin datos en el sistema** (V13): gastos, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen. El costo de compra por producto se registra desde la versión 18, y la ganancia por unidad la ve el administrador en Almacén; la ganancia bruta del periodo, en el dashboard desde la versión 19 (DSH-11). Como los gastos no se registran, no hay ganancia neta.
 
 ---
 
@@ -458,7 +460,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 El dashboard es el contenido del **Panel de administración**, la página de inicio del administrador. Responde en una sola pantalla a cinco preguntas: cuánto se vendió y cómo se cobró, cómo está la caja, cuánto se les debe a los lavadores y quién trabajó más, qué hay que aprobar y qué productos están en negativo. Los detalles se obtienen en el módulo de reportes (5.12): cada elemento indica el reporte que lo amplía.
 
 Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas canceladas (RN-50). Hay dos clases de elementos:
-- **De periodo** (DSH-01, DSH-02, DSH-07, DSH-08 y DSH-09): se recalculan con el selector de periodo **Hoy** (por defecto), **Últimos 7 días** o **Últimos 30 días**, contando el día de hoy (RN-40).
+- **De periodo** (DSH-01, DSH-02, DSH-07, DSH-08, DSH-09 y DSH-11): se recalculan con el selector de periodo **Hoy** (por defecto), **Últimos 7 días** o **Últimos 30 días**, contando el día de hoy (RN-40).
 - **De estado actual** (DSH-03 a DSH-06 y DSH-10): muestran la situación al momento de consultar y llevan la marca **Ahora**; el selector de periodo no los cambia.
 
 **Elementos del dashboard**
@@ -475,12 +477,13 @@ Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas cancel
 | DSH-08 | Ventas por método de pago | ¿Cómo se cobró: efectivo, tarjeta o transferencia? | Factura: método de pago, total, fecha, estado | Periodo | Gráfico de dona con monto y porcentaje por método; la suma es igual a DSH-01 | Ambos (REP-01) | Alta |
 | DSH-09 | Lavadas por lavador | ¿Cuántas lavadas hizo cada lavador? | Lavada: lavador, valor de pago congelado; Factura: fecha, estado; Usuario: nombre, estado | Periodo | Barras horizontales ordenadas de mayor a menor | Ambos (REP-06) | Alta |
 | DSH-10 | Últimos cierres de caja | ¿Cuadraron los últimos cierres y en qué estado están? | CierreCaja: fecha, cajero, total general, diferencia, estado; AperturaCaja: fecha | Ninguno (Ahora) | Tabla compacta con los 5 cierres más recientes | Ambos (REP-05) | Alta |
+| DSH-11 | Margen de ganancia | ¿Cuánto se ganó con lo vendido y qué parte de lo vendido es ganancia? | Factura: fecha, estado; Lavada: precio base, valor de pago congelado; LineaProducto: cantidad, precio base unitario, costo congelado | Periodo (con **Hoy**, las barras muestran los últimos 7 días) | Cifra en RD$ y margen en %, con barras apiladas por día: lavadas y productos | Dashboard | Alta |
 
 **Requerimientos del dashboard**
 
 | ID | Descripción | Actor | Prioridad | Fuente |
 |---|---|---|---|---|
-| RF-145 | El panel de administración debe mostrar el dashboard con los elementos DSH-01 a DSH-10 en una sola pantalla, sin desplazamiento vertical ni horizontal, con el área visible de referencia (S-58). Con un área visible menor debe ser responsive: sin desplazamiento horizontal, sin elementos encimados ni textos cortados, y con todos los elementos alcanzables por desplazamiento vertical. | Administrador | Alta | V13 (S-58), V15 |
+| RF-145 | El panel de administración debe mostrar el dashboard con los elementos DSH-01 a DSH-11 en una sola pantalla, sin desplazamiento vertical ni horizontal, con el área visible de referencia (S-58). Con un área visible menor debe ser responsive: sin desplazamiento horizontal, sin elementos encimados ni textos cortados, y con todos los elementos alcanzables por desplazamiento vertical. | Administrador | Alta | V13 (S-58), V15, V19 |
 | RF-146 | El dashboard debe tener un selector de periodo con las opciones **Hoy** (por defecto), **Últimos 7 días** y **Últimos 30 días**, contando el día de hoy. El cambio de periodo debe recalcular solo los elementos de periodo; los de estado actual deben llevar la marca **Ahora**. | Administrador | Alta | V13, P-17 (S-56) |
 | RF-147 | DSH-01 debe mostrar la suma del total de las facturas no canceladas con fecha dentro del periodo, en RD$, y la cantidad de esas facturas. | Sistema | Alta | V13, RN-47, RN-50 |
 | RF-148 | DSH-02 debe mostrar la cantidad de lavadas de facturas no canceladas con fecha dentro del periodo y su desglose por tipo de lavado. | Sistema | Alta | V13, RN-50 |
@@ -492,9 +495,12 @@ Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas cancel
 | RF-154 | DSH-08 debe mostrar un gráfico de dona con el monto y el porcentaje de Efectivo, Tarjeta y Transferencia en el periodo. La suma de los tres montos debe ser igual a DSH-01 y los porcentajes, con 1 decimal, deben sumar 100.0%: se calculan por el método del resto mayor (cada porcentaje se trunca a 1 decimal y las décimas que faltan se asignan, de una en una, a los métodos con mayor resto; si empatan, al de mayor monto y luego en el orden Efectivo, Tarjeta, Transferencia). Sin ventas en el periodo, los tres métodos muestran RD$0.00 y 0.0% (RF-159). | Sistema | Alta | V13, RN-11, RF-69, V15 |
 | RF-155 | DSH-09 debe mostrar un gráfico de barras horizontales con la cantidad de lavadas de cada lavador en el periodo (solo facturas no canceladas), de mayor a menor. Un lavador inactivo con lavadas en el periodo debe aparecer marcado como inactivo. | Sistema | Alta | V13, RF-97 |
 | RF-156 | DSH-10 debe mostrar los 5 cierres de caja más recientes con fecha y turno de la apertura, cajero, total general, diferencia (sobrante o faltante) y estado, con la marca **Atrasado** cuando corresponda. Los cierres rechazados se muestran como filas propias. | Sistema | Alta | V13, RF-141, RF-122 |
-| RF-157 | Los gráficos del dashboard deben ser interactivos: al pasar el puntero deben mostrar el valor exacto (en RD$ o cantidad; en DSH-09, también el valor de pago generado), y al hacer clic en un elemento deben abrir el reporte relacionado con el mismo periodo (DSH-07 y DSH-08 → REP-01, DSH-09 → REP-06). Al hacer clic en un cierre de DSH-10 debe abrir REP-05 con la fecha de la apertura de ese cierre, y el enlace del dashboard a REP-05 lo abre con su periodo por defecto (PR-12). | Administrador | Media | V13 (S-53), V15 |
+| RF-157 | Los gráficos del dashboard deben ser interactivos: al pasar el puntero deben mostrar el valor exacto (en RD$ o cantidad; en DSH-09, también el valor de pago generado), y al hacer clic en un elemento deben abrir el reporte relacionado con el mismo periodo (DSH-07 y DSH-08 → REP-01, DSH-09 → REP-06; DSH-11 no tiene reporte relacionado). Al hacer clic en un cierre de DSH-10 debe abrir REP-05 con la fecha de la apertura de ese cierre, y el enlace del dashboard a REP-05 lo abre con su periodo por defecto (PR-12). | Administrador | Media | V13 (S-53), V15 |
 | RF-158 | El dashboard debe ser visible solo para el administrador. Ni el cajero ni el lavador deben verlo en el menú ni poder abrirlo por su dirección (URL). | Sistema | Alta | V13, RF-07 |
 | RF-159 | Si un elemento no tiene datos en el periodo, debe mostrar RD$0.00 o 0 y el mensaje **Sin datos en el periodo**, nunca un espacio vacío ni un error. | Sistema | Media | V13 |
+| RF-188 | DSH-11 debe mostrar la ganancia bruta del periodo en RD$ (RN-56) y el margen, que es la ganancia dividida entre el ingreso sin ITBIS, en porcentaje con 1 decimal. Una pérdida se muestra en negativo. Si no hay ingreso con el que comparar, no se muestra porcentaje. | Sistema | Alta | V19 |
+| RF-189 | DSH-11 debe mostrar barras apiladas por día con la ganancia de lavadas y la de productos; una pérdida se dibuja por debajo de cero. Con el periodo **Hoy**, la cifra es la de hoy y las barras son los últimos 7 días. Al pasar el puntero debe mostrar la ganancia, el margen, el ingreso y lo que se resta de ese día. | Sistema | Alta | V19 |
+| RF-190 | DSH-11 debe decir que es ganancia bruta, sin ITBIS y sin descontar gastos, y mostrar aparte cuánto se vendió en productos sin costo conocido. | Sistema | Alta | V19 |
 
 ### 5.12 Módulo de reportes y exportación
 
@@ -596,6 +602,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-53 | Cada apertura de caja es un turno. Los turnos van uno detrás de otro: entre el envío de un cierre y la apertura siguiente nadie puede facturar. Los abren y los cierran el cajero o el administrador. | V17 |
 | RN-54 | El costo de compra es un dato interno, sin ITBIS: se congela en cada línea de factura al generarla (igual que el precio y el ITBIS), nunca se muestra en la factura, y si no se conoce al facturar queda vacío, no en cero. | V18 |
 | RN-55 | Modificar el costo de compra es de cajero y administrador (a diferencia del precio de venta, exclusivo del administrador, RN-05). Si lo hace un cajero sobre un costo ya registrado, genera un aviso; completar un costo que faltaba o el cambio hecho por el administrador no avisa. | V18 |
+| RN-56 | La **ganancia bruta** es, sin ITBIS y solo con facturas no canceladas (RN-50), el precio base de las lavadas menos el valor de pago congelado del lavador, más el precio de los productos menos su costo de compra congelado (RN-54). Los productos sin costo conocido no entran ni en la ganancia ni en el ingreso del margen. No resta gastos (luz, agua, alquiler, insumos, sueldos) ni considera descuentos o reintegros a lavadores. | V19 |
 
 ---
 
@@ -768,6 +775,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-55 | Un turno abierto en la noche se cierra después de medianoche. | Pertenece al día en que abrió; el siguiente es el turno 1 del día nuevo. | RF-178, RF-179 |
 | CL-56 | Alguien genera o cancela una factura en el mismo instante en que se envía el cierre. | Una operación espera a la otra: la factura queda sumada en el cierre, o se rechaza porque ya no hay caja abierta. | RF-72, RF-120 |
 | CL-57 | El precio de venta de un producto queda por debajo de su costo de compra. | El sistema avisa que cada unidad se vende con pérdida, pero permite guardar el cambio. | RF-187, RN-54 |
+| CL-58 | En el periodo se vendieron productos cuyo costo no se conocía al facturar (por ejemplo, todo lo facturado antes de la versión 18). | DSH-11 no los suma en la ganancia ni en el margen y muestra aparte su monto sin ITBIS. Si solo hubo productos sin costo, la ganancia es RD$0.00 y no hay margen. | RF-190, RN-56 |
+| CL-59 | Se cambia el costo de compra de un producto ya vendido. | La ganancia de las facturas anteriores no cambia: usa el costo guardado en cada línea. | RN-54, RN-56 |
 
 ---
 

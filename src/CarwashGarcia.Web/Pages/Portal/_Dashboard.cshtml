@@ -1,8 +1,8 @@
 @model DatosDashboard
 @*
     Dashboard del administrador (EP-13). Distribución de la maqueta oficial Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html:
-    fila de 6 tarjetas (DSH-01 a DSH-06), fila con Ventas diarias y Ventas por método de pago, y fila con Últimos cierres y Lavadas
-    por lavador. Es la misma en modo claro y oscuro; solo cambian los colores (tokens de wwwroot/css/tema.css).
+    fila de 6 tarjetas (DSH-01 a DSH-06), fila con Ventas diarias, Margen de ganancia (HU-92, no está en la maqueta) y Ventas por método
+    de pago, y fila con Últimos cierres y Lavadas por lavador. Es la misma en modo claro y oscuro; solo cambian los colores (tokens de wwwroot/css/tema.css).
     Este contenido se vuelve a pedir al cambiar el periodo o pulsar Actualizar (handler «Panel»), sin recargar la página.
 *@
 @{
@@ -193,6 +193,62 @@
                     @foreach (var x in dias)
                     {
                         <tr data-dia="@x.Dia.ToString("yyyy-MM-dd")"><td>@DiaLargo(x.Dia)</td><td>@M(x.Lavadas)</td><td>@M(x.Productos)</td><td>@M(x.Total)</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </section>
+
+    @* ---------- DSH-11 Margen de ganancia (HU-92): cifra del periodo arriba y barras por día; una pérdida se dibuja bajo cero ---------- *@
+    <section data-dsh="DSH-11" aria-label="DSH-11 Margen de ganancia" class="cg-card cg-dash-grafico cg-c-margen">
+        @{ EncabezadoGrafico("DSH-11", "Margen de ganancia", "Ganancia bruta, sin ITBIS · no descuenta gastos como luz o alquiler", etiquetaPeriodo); }
+        @if (g is null) { Pendiente(); }
+        else
+        {
+            var total = g.Margen.Periodo;
+            var dias = g.Margen.Dias;
+            string Margen(decimal? m) => m is { } v ? Pct(v) : "—";
+            var datosMargen = new
+            {
+                dias = dias.Select((x, i) => new
+                {
+                    eje = dias.Count <= 10 ? DiaCorto(x.Dia) : ((i + 1) % 5 == 0 || i == dias.Count - 1 ? x.Dia.ToString("dd/MM") : ""),
+                    fecha = DiaLargo(x.Dia),
+                    lavadas = x.Ganancia.Lavadas,
+                    productos = x.Ganancia.Productos,
+                    ingreso = x.Ganancia.Ingreso,
+                    resta = x.Ganancia.Resta,
+                    ganancia = x.Ganancia.Monto,
+                    margen = Margen(x.Ganancia.Margen),
+                    hoy = x.Dia == d.Hoy,
+                }),
+            };
+            <p class="cg-margen-cifra">
+                <b data-valor class="@(total.Monto < 0 ? "cg-neg" : "")">@M(total.Monto)</b>
+                @if (total.Margen is { } margen)
+                {
+                    <span>margen <b data-margen class="@(margen < 0 ? "cg-neg" : "")">@Pct(margen)</b></span>
+                }
+                else if (total.SinCosto == 0)
+                {
+                    <span>@sinDatos</span>
+                }
+            </p>
+            <div class="cg-dash-cuerpo">
+                <canvas data-grafico="margen-ganancia" data-datos="@Json(datosMargen)" role="img"
+                        aria-label="Margen de ganancia: @dias.Count días, ganancia del periodo @M(total.Monto), margen @Margen(total.Margen)"></canvas>
+            </div>
+            @if (total.SinCosto > 0)
+            {
+                <p class="cg-dash-nota" data-sin-costo><b>@M(total.SinCosto)</b> en productos sin costo, no incluidos.</p>
+            }
+            <div class="sr-only"><table data-tabla="DSH-11">
+                <caption>Margen de ganancia por día</caption>
+                <thead><tr><th>Día</th><th>Lavadas</th><th>Productos</th><th>Ganancia</th><th>Margen</th></tr></thead>
+                <tbody>
+                    @foreach (var x in dias)
+                    {
+                        <tr data-dia="@x.Dia.ToString("yyyy-MM-dd")"><td>@DiaLargo(x.Dia)</td><td>@M(x.Ganancia.Lavadas)</td><td>@M(x.Ganancia.Productos)</td><td>@M(x.Ganancia.Monto)</td><td>@Margen(x.Ganancia.Margen)</td></tr>
                     }
                 </tbody>
             </table></div>

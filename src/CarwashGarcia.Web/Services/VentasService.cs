@@ -29,6 +29,28 @@ public record ResumenVentas(Periodo Periodo, TotalesVentas Totales, List<VentasD
 }
 
 /// <summary>
+/// Ganancia bruta de un conjunto de facturas no canceladas, sin ITBIS (RN-56): el precio de las lavadas menos el pago al lavador, y el
+/// precio de los productos menos su costo de compra, los dos congelados en la factura. <paramref name="SinCosto"/> es lo vendido en
+/// productos cuyo costo no se conocía al facturar: no entra en el ingreso, en la ganancia ni en el margen.
+/// </summary>
+public record Ganancia(decimal IngresoLavadas, decimal PagoLavadores, decimal IngresoProductos, decimal CostoProductos, decimal SinCosto)
+{
+    public decimal Lavadas => IngresoLavadas - PagoLavadores;
+    public decimal Productos => IngresoProductos - CostoProductos;
+    public decimal Monto => Lavadas + Productos;
+    public decimal Ingreso => IngresoLavadas + IngresoProductos;
+    public decimal Resta => PagoLavadores + CostoProductos;
+    /// <summary>Qué parte del ingreso es ganancia, en % con 1 decimal. Null si no hay ingreso con el que comparar.</summary>
+    public decimal? Margen => Ingreso <= 0 ? null : Math.Round(Monto / Ingreso * 100, 1, MidpointRounding.AwayFromZero);
+
+    public static Ganancia Sumar(IReadOnlyCollection<Ganancia> partes) => new(partes.Sum(p => p.IngresoLavadas), partes.Sum(p => p.PagoLavadores),
+        partes.Sum(p => p.IngresoProductos), partes.Sum(p => p.CostoProductos), partes.Sum(p => p.SinCosto));
+}
+
+/// <summary>Ganancia bruta de un día local (DSH-11).</summary>
+public record GananciaDia(DateOnly Dia, Ganancia Ganancia);
+
+/// <summary>
 /// Servicio único de cálculo de ventas (HU-77, RNF-33). Lo usan el cierre de caja (por apertura) y el dashboard (por periodo),
 /// así que para el mismo conjunto de facturas los dos dan el mismo resultado.
 /// Reglas: solo cuentan las facturas no canceladas, es decir, Generada y Cancelación solicitada (RN-50, CL-48); cada venta es del
@@ -90,6 +112,32 @@ public class VentasService(AppDbContext db)
             dias.Add(new VentasDia(dia,
                 Dinero.DosDecimales(lavadas.Where(x => DiaLocal(x.FechaUtc) == dia).Sum(x => x.Monto)),
                 Dinero.DosDecimales(productos.Where(x => DiaLocal(x.FechaUtc) == dia).Sum(x => x.PrecioBase * x.Cantidad + x.Itbis))));
+        }
+        return dias;
+    }
+
+    /// <summary>Ganancia bruta de cada día del periodo (DSH-11, RN-56); los días sin ventas van en cero.</summary>
+    public async Task<List<GananciaDia>> GananciaPorDiaAsync(Periodo periodo)
+    {
+        var facturas = DelPeriodo(periodo);
+        // Se suma en memoria: SQLite no suma decimales en la base.
+        var lavadas = (await (from l in db.FacturaLavadas.AsNoTracking()
+                              join f in facturas on l.FacturaId equals f.Id
+                              select new { f.FechaUtc, l.PrecioBase, l.ValorPago }).ToListAsync()).ToLookup(x => DiaLocal(x.FechaUtc));
+        var productos = (await (from p in db.FacturaProductos.AsNoTracking()
+                                join f in facturas on p.FacturaId equals f.Id
+                                select new { f.FechaUtc, p.PrecioBase, p.Cantidad, p.Costo }).ToListAsync()).ToLookup(x => DiaLocal(x.FechaUtc));
+
+        var dias = new List<GananciaDia>();
+        for (var d = periodo.Desde; d <= periodo.Hasta; d = d.AddDays(1))
+        {
+            var conCosto = productos[d].Where(x => x.Costo != null).ToList();
+            dias.Add(new GananciaDia(d, new Ganancia(
+                Dinero.DosDecimales(lavadas[d].Sum(x => x.PrecioBase)),
+                Dinero.DosDecimales(lavadas[d].Sum(x => x.ValorPago)),
+                Dinero.DosDecimales(conCosto.Sum(x => x.PrecioBase * x.Cantidad)),
+                Dinero.DosDecimales(conCosto.Sum(x => x.Costo!.Value * x.Cantidad)),
+                Dinero.DosDecimales(productos[d].Where(x => x.Costo == null).Sum(x => x.PrecioBase * x.Cantidad)))));
         }
         return dias;
     }
