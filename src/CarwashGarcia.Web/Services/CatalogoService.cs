@@ -10,11 +10,11 @@ public enum CampoDinero { Tarifa, ValorPago }
 
 public record CombinacionVista(int LavadoId, string Lavado, int VehiculoId, string Vehiculo, decimal? Tarifa, decimal? ValorPago, bool MontoAlFacturar = false)
 {
-    /// <summary>El lavado personalizado no lleva tarifa: su monto se escribe al facturar (RN-57).</summary>
-    public bool Completa => (Tarifa is not null || MontoAlFacturar) && ValorPago is not null;
+    /// <summary>El lavado personalizado está siempre completo: su monto y su pago se escriben al facturar (RN-57).</summary>
+    public bool Completa => MontoAlFacturar || (Tarifa is not null && ValorPago is not null);
 
     /// <summary>Qué le falta a la combinación (HU-15 criterio 1); vacío si está completa.</summary>
-    public string Falta => (Tarifa is null && !MontoAlFacturar, ValorPago is null) switch
+    public string Falta => (Tarifa is null && !MontoAlFacturar, ValorPago is null && !MontoAlFacturar) switch
     {
         (true, true) => "Tarifa y valor de pago",
         (true, _) => "Tarifa",
@@ -184,7 +184,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         var lista = from l in lavados
                     from v in vehiculos
                     let c = registradas.GetValueOrDefault((l.Id, v.Id))
-                    select new CombinacionVista(l.Id, l.Nombre, v.Id, v.Nombre, l.MontoAlFacturar ? null : c?.Tarifa, c?.ValorPago, l.MontoAlFacturar);
+                    select new CombinacionVista(l.Id, l.Nombre, v.Id, v.Nombre, l.MontoAlFacturar ? null : c?.Tarifa, l.MontoAlFacturar ? null : c?.ValorPago, l.MontoAlFacturar);
         return lista.Where(c => !soloIncompletas || !c.Completa).ToList();
     }
 
@@ -197,7 +197,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     {
         var r = new Resultado();
         if (!PuedeRegistrar(rol)) return r.Error("General", "Su rol no puede registrar tarifas ni valores de pago.");
-        var (monto, lavado, vehiculo) = await ValidarCombinacionAsync(r, campo, lavadoId, vehiculoId, texto);
+        var (monto, lavado, vehiculo) = await ValidarCombinacionAsync(r, lavadoId, vehiculoId, texto);
         if (!r.Ok) return r;
 
         var fila = await db.Combinaciones.FirstOrDefaultAsync(c => c.TipoLavadoId == lavadoId && c.TipoVehiculoId == vehiculoId);
@@ -215,7 +215,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
     {
         var r = new Resultado();
         if (!EsAdmin(rol)) return r.Error("General", SoloAdministrador);
-        var (monto, lavado, vehiculo) = await ValidarCombinacionAsync(r, campo, lavadoId, vehiculoId, texto);
+        var (monto, lavado, vehiculo) = await ValidarCombinacionAsync(r, lavadoId, vehiculoId, texto);
         if (!r.Ok) return r;
 
         var fila = await db.Combinaciones.FirstOrDefaultAsync(c => c.TipoLavadoId == lavadoId && c.TipoVehiculoId == vehiculoId);
@@ -296,13 +296,13 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         return n;
     }
 
-    private async Task<(decimal Monto, string Lavado, string Vehiculo)> ValidarCombinacionAsync(Resultado r, CampoDinero campo, int lavadoId, int vehiculoId, string? texto)
+    private async Task<(decimal Monto, string Lavado, string Vehiculo)> ValidarCombinacionAsync(Resultado r, int lavadoId, int vehiculoId, string? texto)
     {
         var tipo = await db.TiposLavado.AsNoTracking().FirstOrDefaultAsync(t => t.Id == lavadoId && !t.Eliminado);
         var lavado = tipo?.Nombre;
         var vehiculo = await db.TiposVehiculo.Where(t => t.Id == vehiculoId).Select(t => t.Nombre).FirstOrDefaultAsync();
         if (lavado is null || vehiculo is null) r.Error("General", "La combinación no existe.");
-        else if (tipo!.MontoAlFacturar && campo == CampoDinero.Tarifa) r.Error("Valor", $"El lavado {lavado} no lleva tarifa: su monto se escribe al facturar.");
+        else if (tipo!.MontoAlFacturar) r.Error("Valor", $"El lavado {lavado} no lleva tarifa ni valor de pago: se escriben al facturar.");
         if (!Dinero.TryParse(texto, out var monto))
             r.Error("Valor", $"Escriba un monto mayor que cero, de hasta {Dinero.Formato(Dinero.Maximo)} y con máximo 2 decimales.");
         return (monto, lavado ?? "", vehiculo ?? "");

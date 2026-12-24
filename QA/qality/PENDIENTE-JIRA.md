@@ -104,9 +104,9 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU99-01 | HU-99 | Un tipo eliminado deja de ofrecerse y las facturas emitidas no cambian |
 | CP-HU99-02 | HU-99 | Al restaurar un tipo eliminado recupera sus tarifas |
 | CP-HU99-03 | HU-99 | El tipo por defecto no se elimina y el nombre de uno eliminado no se repite |
-| CP-HU100-01 | HU-100 | El campo del monto aparece solo al elegir Personalizado, sin recargar la página |
-| CP-HU100-02 | HU-100 | Se cobra el monto escrito y no queda como tarifa |
-| CP-HU100-03 | HU-100 | Sin un monto válido no se agrega la lavada |
+| CP-HU100-01 | HU-100 | Los campos del monto y del pago al lavador aparecen solo con Personalizado, sin recargar |
+| CP-HU100-02 | HU-100 | Se cobra el monto escrito, el lavador gana el pago escrito y nada queda en Tarifas y pagos |
+| CP-HU100-03 | HU-100 | Sin un monto y un pago al lavador válidos no se agrega la lavada |
 
 ## 4. Casos que cambiaron (32)
 

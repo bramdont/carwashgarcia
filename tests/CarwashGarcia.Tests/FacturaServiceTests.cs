@@ -75,37 +75,45 @@ public class FacturaServiceTests : IDisposable
     // ---------- HU-99 y HU-100 ----------
     private const int Personalizado = 4;
 
-    private LavadaFila Libre(string? monto) { var l = L(Personalizado); l.Monto = monto; return l; }
+    private LavadaFila Libre(string? monto, string? pago = "150") { var l = L(Personalizado); l.Monto = monto; l.Pago = pago; return l; }
 
     [Fact] // RF-203, RF-204, RN-57
-    public async Task El_lavado_personalizado_cobra_el_monto_escrito_y_no_lo_guarda_como_tarifa()
+    public async Task El_lavado_personalizado_usa_el_monto_y_el_pago_escritos_y_no_los_guarda_en_el_catalogo()
     {
-        Assert.True((await _bd.Catalogo.RegistrarAsync(CampoDinero.ValorPago, Personalizado, Carro, "150", "admin1", Rol.Administrador)).Ok);
-
-        var f = await Facturar(B(itbis: true, lavadas: [Libre("1,234.50"), Libre("700")]));
+        var f = await Facturar(B(itbis: true, lavadas: [Libre("1,234.50", "400"), Libre("700", "700")]));
 
         Assert.Equal([1234.50m, 700m], f.Lavadas.OrderBy(l => l.Id).Select(l => l.PrecioBase));
-        Assert.All(f.Lavadas, l => Assert.Equal((150m, "Personalizado"), (l.ValorPago, l.Lavado)));
+        Assert.Equal([400m, 700m], f.Lavadas.OrderBy(l => l.Id).Select(l => l.ValorPago)); // lo que gana el lavador
+        Assert.All(f.Lavadas, l => Assert.Equal("Personalizado", l.Lavado));
         Assert.Equal(1934.50m, f.Subtotal);
         Assert.Equal(348.21m, f.Itbis); // 222.21 + 126.00
-        Assert.Null((await _bd.Db.Combinaciones.AsNoTracking().SingleAsync(c => c.TipoLavadoId == Personalizado && c.TipoVehiculoId == Carro)).Tarifa);
+        Assert.False(await _bd.Db.Combinaciones.AnyAsync(c => c.TipoLavadoId == Personalizado));
     }
 
     [Theory] // CL-68
     [InlineData(null)] [InlineData("")] [InlineData("0")] [InlineData("-50")] [InlineData("abc")] [InlineData("10.555")] [InlineData("10000000")]
     public async Task Sin_un_monto_valido_el_lavado_personalizado_no_se_factura(string? monto)
     {
-        Assert.True((await _bd.Catalogo.RegistrarAsync(CampoDinero.ValorPago, Personalizado, Carro, "150", "admin1", Rol.Administrador)).Ok);
         Assert.Contains("escriba el monto", (await Rechazada(B(lavadas: [Libre(monto)]))).Errores["Lavada_1"]);
-        Assert.Equal(FacturaService.MontoInvalido, await _fac.ProblemaDeCombinacionAsync(Personalizado, Carro, monto));
+        Assert.Equal(FacturaService.MontoInvalido, await _fac.ProblemaDeCombinacionAsync(Personalizado, Carro, monto, "150"));
         Assert.Equal(0, await CuentaFacturas());
     }
 
-    [Fact] // el monto enviado no puede cambiar el precio de un lavado con tarifa
+    [Theory] // CL-68
+    [InlineData(null, "escriba el pago al lavador")] [InlineData("0", "escriba el pago al lavador")] [InlineData("abc", "escriba el pago al lavador")]
+    [InlineData("500.01", FacturaService.PagoMayorQueMonto)]
+    public async Task Sin_un_pago_al_lavador_valido_el_lavado_personalizado_no_se_factura(string? pago, string error)
+    {
+        Assert.Contains(error, (await Rechazada(B(lavadas: [Libre("500", pago)]))).Errores["Lavada_1"]);
+        Assert.Contains(error, await _fac.ProblemaDeCombinacionAsync(Personalizado, Carro, "500", pago));
+    }
+
+    [Fact] // lo enviado no puede cambiar el precio ni el pago de un lavado con tarifa
     public async Task En_un_lavado_con_tarifa_se_ignora_el_monto_enviado()
     {
-        var l = L(); l.Monto = "1";
-        Assert.Equal(250m, (await Facturar(B(lavadas: [l]))).Total);
+        var l = L(); l.Monto = "1"; l.Pago = "240";
+        var f = await Facturar(B(lavadas: [l]));
+        Assert.Equal((250m, 100m), (f.Total, f.Lavadas.Single().ValorPago));
     }
 
     [Fact] // CL-67, RN-58

@@ -50,7 +50,7 @@
 | 21 | 2026-12-24 | **Impresión directa por Bluetooth** (HU-94): la factura en formato térmico se puede imprimir desde el portal en una impresora Bluetooth de 58 mm, sin otra aplicación, desde Chrome en Android (138 o posterior) y en computadora. La impresión normal del navegador se conserva. Nuevos: RF-192, RF-193, CL-61 y CL-62. |
 | 22 | 2026-12-24 | **Del dashboard al detalle** (HU-95): las tarjetas y gráficas abren la página del portal que explica su cifra, con el mismo periodo; las barras y los segmentos abren su propio día, lavador o método de pago. Para eso, Lavadas por lavador resume a todos los lavadores, Pago a lavadores muestra lo pendiente de cada uno y la Lista de facturas se filtra por método de pago. **Teléfono del negocio en la factura** (HU-96). Nuevos: RF-194 a RF-198, CL-63 y CL-64; se ajustan RF-51, RF-103 y RF-157. |
 | 23 | 2026-12-24 | **Cambiar nombres** (HU-97): el administrador puede cambiar el nombre de un producto; en los tipos de lavado y de vehículo ya podía, y ahora la pantalla lo explica. Las facturas emitidas conservan el nombre que tenían. **Buscador del almacén** (HU-98): la lista se filtra por nombre mientras se escribe, sin recargar la página. Nuevos: RF-199 a RF-201, CL-65 y CL-66; se ajustan RF-24 y RN-05. |
-| 24 | 2026-12-24 | **Eliminar tipos de lavado** (HU-99): el administrador puede quitar del catálogo un tipo que ya no ofrece, y restaurarlo; las facturas emitidas no cambian. **Lavado personalizado** (HU-100): es un tipo de lavado más del catálogo, sin tarifa; quien factura escribe el monto, que vale solo para esa factura. Nuevos: RF-202 a RF-204, RN-57, RN-58, CL-67 y CL-68; se ajustan RF-12, RF-38, RN-03 y RN-04. |
+| 24 | 2026-12-24 | **Eliminar tipos de lavado** (HU-99): el administrador puede quitar del catálogo un tipo que ya no ofrece, y restaurarlo; las facturas emitidas no cambian. **Lavado personalizado** (HU-100): es un tipo de lavado más del catálogo, sin tarifa ni valor de pago; quien factura escribe cuánto se cobra y cuánto gana el lavador, y vale solo para esa factura. Nuevos: RF-202 a RF-204, RN-57, RN-58, CL-67 y CL-68; se ajustan RF-12, RF-38, RN-03, RN-04 y RN-33. |
 
 ---
 
@@ -308,7 +308,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-18 | Al crear un tipo de lavado, el administrador debe poder marcarlo como exento de ITBIS. | Administrador | Alta | §2-Facturación, P-15 |
 | RF-19 | Solo el administrador debe poder modificar la marca de exento de ITBIS de un tipo de lavado. | Administrador | Alta | P-14 |
 | RF-202 | El administrador debe poder eliminar un tipo de lavado, salvo el que se propone por defecto, y restaurarlo después con las tarifas y los valores de pago que tenía. Un tipo eliminado no aparece en Facturar ni en Tarifas y pagos. | Administrador | Alta | V24 |
-| RF-203 | El administrador debe poder marcar un tipo de lavado con «Monto al facturar» (así viene Personalizado): no lleva tarifa, pero sí valor de pago al lavador por tipo de vehículo. | Administrador | Alta | V24 |
+| RF-203 | El administrador debe poder marcar un tipo de lavado con «Monto al facturar» (así viene Personalizado): no lleva tarifa ni valor de pago en el catálogo. | Administrador | Alta | V24 |
 | RF-102 | El sistema debe avisar qué combinaciones no tienen tarifa o valor de pago, en particular al crear un tipo de lavado o de vehículo. | Sistema | Media | M-12 |
 | RF-103 | El administrador debe poder registrar y modificar los datos del negocio que van en la factura: logo, dirección, teléfono (V22) y RNC. | Administrador | Alta | P-22 (S-24), V22 |
 
@@ -354,7 +354,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-36 | Cada lavada debe permitir registrar la placa del vehículo de forma opcional. | Cajero | Alta | §2-Facturación |
 | RF-37 | Cada lavada debe tener un lavador activo asignado; el sistema no debe permitir generar la factura si alguna lavada no lo tiene. | Cajero | Alta | §2-Facturación (S-27) |
 | RF-38 | El sistema debe asignar a cada lavada el precio de la tarifa vigente de su combinación, salvo en el lavado personalizado (RF-204). | Sistema | Alta | §2-Facturación |
-| RF-204 | Al elegir un lavado con «Monto al facturar», el formulario debe mostrar, sin recargar la página, un campo obligatorio para el monto que se cobra, sin ITBIS. Con los demás tipos el campo no aparece. | Cajero, Administrador, Lavador | Alta | V24 |
+| RF-204 | Al elegir un lavado con «Monto al facturar», el formulario debe mostrar, sin recargar la página, dos campos obligatorios: el monto que se cobra, sin ITBIS, y el pago al lavador. Con los demás tipos no aparecen. | Cajero, Administrador, Lavador | Alta | V24 |
 | RF-39 | El cajero debe poder agregar productos activos del almacén con su cantidad. | Cajero | Alta | §2-Facturación (S-04) |
 | RF-40 | Si la cantidad de un producto supera sus existencias, el sistema debe mostrar una advertencia que pida actualizar la existencia del producto en el almacén, y permitir generar la factura. | Sistema | Alta | §2-Facturación, P-02, S-22 |
 | RF-41 | El sistema debe permitir facturas solo de productos; en ellas no se asigna lavador. | Cajero | Alta | §2-Facturación |
@@ -607,7 +607,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-48 | Un cierre es atrasado cuando lleva más de 1 día sin aprobarse después de haberse enviado. | S-49 |
 | RN-46 | Los cierres se aprueban en orden y de uno en uno: ninguno se aprueba mientras haya un cierre anterior sin aprobar. Enviar cierres no tiene esa restricción. | P-38, P-39 |
 | RN-32 | Los pagos a lavadores no afectan el cierre de caja. | §2-Cierre |
-| RN-33 | El pago de cada lavada es el valor de pago de su combinación vigente al facturar, igual para todos los lavadores. | §2-Pago lavadores, P-03, P-19 |
+| RN-33 | El pago de cada lavada es el valor de pago de su combinación vigente al facturar, igual para todos los lavadores. En el lavado personalizado es el pago escrito en la factura (RN-57). | §2-Pago lavadores, P-03, P-19 |
 | RN-34 | Un pago incluye solo lavadas no pagadas cuya factura tiene fecha dentro del periodo; una lavada no puede pagarse dos veces. | §2-Pago lavadores, P-18 |
 | RN-35 | El monto neto de un pago es el monto bruto menos los descuentos pendientes más los reintegros pendientes del lavador. No se registra un pago con monto neto negativo. | P-04, P-29, P-41 |
 | RN-36 | Solo el administrador realiza y revierte pagos a lavadores. | §2-Pago lavadores |
@@ -627,7 +627,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-54 | El costo de compra es un dato interno, sin ITBIS: se congela en cada línea de factura al generarla (igual que el precio y el ITBIS), nunca se muestra en la factura, y si no se conoce al facturar queda vacío, no en cero. | V18 |
 | RN-55 | Modificar el costo de compra es de cajero y administrador (a diferencia del precio de venta, exclusivo del administrador, RN-05). Si lo hace un cajero sobre un costo ya registrado, genera un aviso; completar un costo que faltaba o el cambio hecho por el administrador no avisa. | V18 |
 | RN-56 | La **ganancia bruta** es, sin ITBIS y solo con facturas no canceladas (RN-50), el precio base de las lavadas menos el valor de pago congelado del lavador, más el precio de los productos menos su costo de compra congelado (RN-54). Los productos sin costo conocido no entran ni en la ganancia ni en el ingreso del margen. No resta gastos (luz, agua, alquiler, insumos, sueldos) ni considera descuentos o reintegros a lavadores. | V19 |
-| RN-57 | El monto de un lavado personalizado vale solo para la factura en la que se escribe: no se guarda como tarifa ni se propone después. La factura sí conserva su precio, como toda línea facturada (RN-17), porque de él dependen el total, la reimpresión y el cierre de caja. El pago al lavador no depende de ese monto: es el valor de pago de la combinación (RN-33). | V24 |
+| RN-57 | El monto y el pago al lavador de un lavado personalizado valen solo para la factura en la que se escriben: no se guardan en Tarifas y pagos ni se proponen después. El pago no puede ser mayor que el monto. La factura sí conserva los dos, como toda línea facturada (RN-17), porque de ellos dependen el total, la reimpresión, el cierre de caja y el pago al lavador. | V24 |
 | RN-58 | Eliminar un tipo de lavado lo quita del catálogo sin borrar su registro: las facturas, los pagos y los reportes que lo usaron no cambian. | V24 |
 
 ---
@@ -812,7 +812,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-65 | Se cambia el nombre de un producto por uno que ya tiene otro producto, aunque esté dado de baja. | El sistema no lo guarda y avisa que ya existe. | RF-199 |
 | CL-66 | Ningún producto coincide con lo escrito en el buscador del almacén. | Se dice que no hay coincidencias; al borrar el texto vuelve la lista completa. | RF-201 |
 | CL-67 | Se elimina un tipo de lavado mientras alguien arma una factura con él, o se crea otro con el nombre de uno eliminado. | La factura no se genera e indica que el tipo fue eliminado. El nombre no se repite: el sistema pide restaurar el eliminado. | RF-202 |
-| CL-68 | Se agrega un lavado personalizado sin monto, con cero, con texto o con más de 2 decimales. | El sistema no lo agrega y explica qué monto se espera. | RF-204 |
+| CL-68 | Se agrega un lavado personalizado sin monto o sin pago al lavador, con cero, con texto, con más de 2 decimales o con un pago mayor que el monto. | El sistema no lo agrega y explica qué falta o qué corregir. | RF-204 |
 
 ---
 

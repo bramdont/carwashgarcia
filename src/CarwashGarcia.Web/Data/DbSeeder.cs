@@ -75,16 +75,16 @@ public static class DbSeeder
         {
             var lavados = await db.TiposLavado.ToListAsync();
             var vehiculos = await db.TiposVehiculo.ToListAsync();
-            foreach (var l in lavados)
+            foreach (var l in lavados.Where(l => !l.MontoAlFacturar)) // el personalizado no lleva tarifa ni valor de pago
                 foreach (var v in vehiculos)
                 {
                     var tarifa = TarifaBase(v.Nombre) * Factor(l.Nombre);
                     db.Combinaciones.Add(new Combinacion
                     {
-                        TipoLavadoId = l.Id, TipoVehiculoId = v.Id, Tarifa = l.MontoAlFacturar ? null : tarifa, ValorPago = Math.Round(tarifa * 0.3m, 0),
+                        TipoLavadoId = l.Id, TipoVehiculoId = v.Id, Tarifa = tarifa, ValorPago = Math.Round(tarifa * 0.3m, 0),
                     });
                 }
-            cargado.Add($"{lavados.Count * vehiculos.Count} combinaciones");
+            cargado.Add($"{lavados.Count(l => !l.MontoAlFacturar) * vehiculos.Count} combinaciones");
         }
 
         if (!await db.Productos.AnyAsync())

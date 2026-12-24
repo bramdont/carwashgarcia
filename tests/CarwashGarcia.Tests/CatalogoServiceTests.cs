@@ -103,9 +103,8 @@ public class CatalogoServiceTests : IDisposable
         Assert.False((await C.CrearTipoVehiculoAsync("Tractor", "caja", Rol.Cajero)).Ok);
         var r = await C.CrearTipoVehiculoAsync("Tractor", "admin", Rol.Administrador);
         Assert.True(r.Ok);
-        Assert.Equal(4, r.Avisos.Count); // una por cada tipo de lavado
+        Assert.Equal(3, r.Avisos.Count); // una por cada tipo de lavado con tarifa
         Assert.Contains("Especial × Tractor: falta tarifa y valor de pago", r.Avisos);
-        Assert.Contains("Personalizado × Tractor: falta valor de pago", r.Avisos); // no lleva tarifa
         Assert.Single(await Bitacora("TipoVehiculo.Crear"));
     }
 
@@ -242,7 +241,7 @@ public class CatalogoServiceTests : IDisposable
     {
         var todas = await C.ListarCombinacionesAsync();
         Assert.Equal(16, todas.Count); // 4 lavados × 4 vehículos
-        Assert.All(todas, c => Assert.Equal(c.Lavado == "Personalizado" ? "Valor de pago" : "Tarifa y valor de pago", c.Falta));
+        Assert.All(todas, c => Assert.Equal(c.Lavado == "Personalizado" ? "" : "Tarifa y valor de pago", c.Falta));
 
         int l = await IdLavado("Sencillo"), v = await IdVehiculo("Carro");
         await C.RegistrarAsync(CampoDinero.Tarifa, l, v, "100", "caja", Rol.Cajero);
@@ -252,7 +251,7 @@ public class CatalogoServiceTests : IDisposable
 
         await C.RegistrarAsync(CampoDinero.ValorPago, l, v, "40", "caja", Rol.Cajero);
         Assert.True(await C.CombinacionCompletaAsync(l, v));
-        Assert.Equal(15, (await C.ListarCombinacionesAsync(soloIncompletas: true)).Count);
+        Assert.Equal(11, (await C.ListarCombinacionesAsync(soloIncompletas: true)).Count);
 
         var soloValor = await IdVehiculo("Motor");
         await C.RegistrarAsync(CampoDinero.ValorPago, l, soloValor, "30", "caja", Rol.Cajero);
@@ -290,14 +289,15 @@ public class CatalogoServiceTests : IDisposable
     }
 
     // ---------- HU-100 Lavado personalizado ----------
-    [Fact] // RF-203: sin tarifa, solo valor de pago
-    public async Task El_lavado_personalizado_no_admite_tarifa_y_se_completa_con_el_valor_de_pago()
+    [Theory] // RF-203: los dos valores se escriben al facturar
+    [InlineData(CampoDinero.Tarifa)]
+    [InlineData(CampoDinero.ValorPago)]
+    public async Task El_lavado_personalizado_esta_completo_y_no_admite_valores_en_el_catalogo(CampoDinero campo)
     {
         int l = await IdLavado("Personalizado"), v = await IdVehiculo("Carro");
-        Assert.Contains("se escribe al facturar", (await C.RegistrarAsync(CampoDinero.Tarifa, l, v, "500", "caja", Rol.Cajero)).Errores["Valor"]);
-        Assert.False(await C.CombinacionCompletaAsync(l, v));
-        Assert.True((await C.RegistrarAsync(CampoDinero.ValorPago, l, v, "150", "caja", Rol.Cajero)).Ok);
         Assert.True(await C.CombinacionCompletaAsync(l, v));
+        Assert.Contains("se escriben al facturar", (await C.RegistrarAsync(campo, l, v, "500", "caja", Rol.Cajero)).Errores["Valor"]);
+        Assert.Empty(await _t.Db.Combinaciones.ToListAsync());
     }
 
     [Theory] // la migración sobre una base que ya funciona, como producción

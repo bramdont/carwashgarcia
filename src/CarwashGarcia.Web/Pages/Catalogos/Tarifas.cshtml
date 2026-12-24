@@ -70,7 +70,10 @@
                         @if (f.MontoAlFacturar) { <span class="font-body-md text-body-md text-on-surface-variant">Se escribe al facturar</span> }
                         else { <partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.Tarifa), f, f.Tarifa, EsAdmin, Incompletas)" /> }
                     </td>
-                    <td class="px-space-md"><partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.ValorPago), f, f.ValorPago, EsAdmin, Incompletas)" /></td>
+                    <td class="px-space-md">
+                        @if (f.MontoAlFacturar) { <span class="font-body-md text-body-md text-on-surface-variant">Se escribe al facturar</span> }
+                        else { <partial name="_CeldaDinero" model="new CeldaDinero(nameof(CampoDinero.ValorPago), f, f.ValorPago, EsAdmin, Incompletas)" /> }
+                    </td>
                     <td class="px-space-md">
                         @if (f.Completa)
                         {

@@ -567,23 +567,23 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
     public async Task El_lavado_personalizado_pide_el_monto_y_lo_cobra()
     {
         var personalizado = Leer(db => db.TiposLavado.Single(t => t.MontoAlFacturar).Id);
-        Servicio(db => { Combinacion(db, personalizado, Carro, null, 150m); db.SaveChanges(); });
         var c = await Sesion(Rol.Lavador); // también lo factura el lavador
         var lavador = NuevoLavador();
 
-        Assert.Contains("id=\"monto-lavada\" hidden", await c.GetStringAsync("/Facturar")); // con Sencillo no se pide
+        Assert.Contains("data-personalizado hidden", await c.GetStringAsync("/Facturar")); // con Sencillo no se pide
         var sinMonto = System.Net.WebUtility.HtmlDecode(await (await Post(c, "AgregarLavada", ("NuevoLavadoId", personalizado.ToString()), ("NuevoVehiculoId", Carro.ToString()))).Content.ReadAsStringAsync());
         Assert.Contains("escriba el monto de la lavada", sinMonto);
-        Assert.DoesNotContain("id=\"monto-lavada\" hidden", sinMonto);
+        Assert.DoesNotContain("data-personalizado hidden", sinMonto);
 
-        var con = await (await Post(c, "AgregarLavada", ("NuevoLavadoId", personalizado.ToString()), ("NuevoVehiculoId", Carro.ToString()), ("NuevoMonto", "875.50"), ("NuevoLavadorId", lavador.ToString()))).Content.ReadAsStringAsync();
+        var con = await (await Post(c, "AgregarLavada", ("NuevoLavadoId", personalizado.ToString()), ("NuevoVehiculoId", Carro.ToString()), ("NuevoMonto", "875.50"), ("NuevoPago", "300"), ("NuevoLavadorId", lavador.ToString()))).Content.ReadAsStringAsync();
         Assert.Contains("name=\"Lavadas[0].Monto\" value=\"875.50\"", con);
         Assert.Contains("RD$875.50", con);
+        Assert.Contains("Pago al lavador: RD$300.00", con);
 
-        var r = await Post(c, "Generar", ("Metodo", "Efectivo"), ("Lavadas[0].LavadoId", personalizado.ToString()), ("Lavadas[0].VehiculoId", Carro.ToString()), ("Lavadas[0].LavadorId", lavador.ToString()), ("Lavadas[0].Monto", "875.50"));
+        var r = await Post(c, "Generar", ("Metodo", "Efectivo"), ("Lavadas[0].LavadoId", personalizado.ToString()), ("Lavadas[0].VehiculoId", Carro.ToString()), ("Lavadas[0].LavadorId", lavador.ToString()), ("Lavadas[0].Monto", "875.50"), ("Lavadas[0].Pago", "300"));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
-        Assert.Equal(875.50m, Leer(db => db.FacturaLavadas.Single(l => l.LavadorId == lavador).PrecioBase));
-        Assert.Null(Leer(db => db.Combinaciones.Single(x => x.TipoLavadoId == personalizado && x.TipoVehiculoId == Carro).Tarifa));
+        Assert.Equal((875.50m, 300m), Leer(db => { var l = db.FacturaLavadas.Single(l => l.LavadorId == lavador); return (l.PrecioBase, l.ValorPago); }));
+        Assert.False(Leer(db => db.Combinaciones.Any(x => x.TipoLavadoId == personalizado)));
     }
 
     [Fact]

@@ -394,30 +394,37 @@ Then(/^se ofrece la impresión normal$/, async ({ page }) => expect(page.getByRo
 
 // ---------- HU-99 y HU-100: tipos eliminados y lavado personalizado ----------
 const montoLavada = (p: Page) => p.getByLabel('Monto (RD$, sin ITBIS) *', { exact: true });
+const pagoLavada = (p: Page) => p.getByLabel('Pago al lavador (RD$) *', { exact: true });
 Then(/^el detalle de esa factura sigue mostrando "([^"]+)"$/, async ({ admin, ctx }, t: string) => {
   await admin.goto(`/Facturas/Detalle/${ctx.alias.get('F-generada')!.id}`);
   await expect(admin.getByRole('cell', { name: t })).toBeVisible();
 });
-Then(/^no se pide el monto de la lavada$/, async ({ page }) => {
-  await expect(montoLavada(page)).toBeHidden();
+Then(/^no se piden el monto ni el pago al lavador$/, async ({ page }) => {
+  await expect(montoLavada(page)).toBeHidden(); await expect(pagoLavada(page)).toBeHidden();
   await page.evaluate(() => { (window as any).sinRecargar = true; });
 });
-Then(/^se pide el monto de la lavada sin recargar la página$/, async ({ page }) => {
-  await expect(montoLavada(page)).toBeVisible();
+Then(/^se piden el monto y el pago al lavador sin recargar la página$/, async ({ page }) => {
+  await expect(montoLavada(page)).toBeVisible(); await expect(pagoLavada(page)).toBeVisible();
   expect(await page.evaluate(() => (window as any).sinRecargar)).toBe(true);
 });
-Then(/^el campo del monto está vacío$/, async ({ page }) => { await expect(montoLavada(page)).toBeVisible(); await expect(montoLavada(page)).toHaveValue(''); });
-When(/^agrego un lavado personalizado de "([^"]*)" para "([^"]+)" con el lavador "([^"]+)"$/, async ({ page, ctx }, monto: string, v: string, lav: string) => {
+Then(/^los campos del monto y del pago al lavador están vacíos$/, async ({ page }) => {
+  for (const c of [montoLavada(page), pagoLavada(page)]) { await expect(c).toBeVisible(); await expect(c).toHaveValue(''); }
+});
+When(/^agrego un lavado personalizado de "([^"]*)" con pago de "([^"]*)" para "([^"]+)" con el lavador "([^"]+)"$/, async ({ page, ctx }, monto: string, pago: string, v: string, lav: string) => {
   await page.getByLabel('Tipo de lavado').selectOption({ label: 'Personalizado' });
-  await montoLavada(page).fill(monto);
+  await montoLavada(page).fill(monto); await pagoLavada(page).fill(pago);
   await agregarLavada(page, 'Personalizado', v, nombreLavador(ctx, lav));
 });
 Then(/^el total de la factura generada es "([^"]+)"$/, async ({ page }, t: string) => {
   await expect(page).toHaveURL(/\/Facturas\/Detalle\/\d+/);
   await expect(dd(page, 'Total')).toHaveText(t);
 });
-Then(/^en Tarifas y pagos la fila "([^"]+)" × "([^"]+)" dice "([^"]+)"$/, async ({ admin }, l: string, v: string, t: string) => {
+Then(/^en Tarifas y pagos la fila "([^"]+)" × "([^"]+)" dice "([^"]+)" en la tarifa y en el pago$/, async ({ admin }, l: string, v: string, t: string) => {
   await admin.goto('/Catalogos/Tarifas');
   const f = admin.getByRole('row').filter({ has: admin.getByRole('cell', { name: l, exact: true }) }).filter({ has: admin.getByRole('cell', { name: v, exact: true }) });
-  await expect(f).toContainText(t);
+  for (const i of [2, 3]) await expect(f.getByRole('cell').nth(i)).toHaveText(t);
+});
+Then(/^el lavador "([^"]+)" tiene pendientes de pago "([^"]+)" y "([^"]+)" por esas lavadas$/, async ({ ctx }, u: string, a: string, b: string) => {
+  const r = sql(`SELECT l.ValorPago FROM FacturaLavadas l JOIN Usuarios u ON u.Id = l.LavadorId WHERE u.NombreUsuario = '${ctx.cuentas.get(u)?.usuario ?? u}' ORDER BY l.Id DESC LIMIT 2;`);
+  expect(r.split(/\s+/).filter(Boolean).map(Number).reverse()).toEqual([Number(a), Number(b)]);
 });

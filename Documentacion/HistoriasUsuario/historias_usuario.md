@@ -667,17 +667,17 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 ### HU-100 Facturar un lavado personalizado con su propio monto
 
-**Como** cajero, administrador o lavador, **quiero** escribir cuánto se cobra por un lavado personalizado al facturarlo, **para** cobrar trabajos especiales sin crear una tarifa para cada uno.
+**Como** cajero, administrador o lavador, **quiero** escribir cuánto se cobra por un lavado personalizado y cuánto gana el lavador al facturarlo, **para** cobrar trabajos especiales sin crear una tarifa para cada uno.
 
 **Prioridad:** Alta · **Trazabilidad:** RF-203, RF-204, RN-33, RN-57, CL-68 (versión 24 de los requerimientos)
 
 **Criterios de aceptación:**
 
-1. Al elegir Personalizado aparece el campo del monto sin recargar la página; con los demás tipos no aparece.
+1. Al elegir Personalizado aparecen los campos del monto y del pago al lavador sin recargar la página; con los demás tipos no aparecen.
 2. La factura cobra el monto escrito y, si se aplica, le suma el ITBIS.
-3. El monto no se guarda como tarifa ni se propone en la factura siguiente; Tarifas y pagos dice «Se escribe al facturar».
-4. Sin un monto mayor que cero y con máximo 2 decimales la lavada no se agrega.
-5. El lavador cobra el valor de pago registrado para Personalizado y el tipo de vehículo.
+3. El monto y el pago no se guardan en Tarifas y pagos, que dice «Se escribe al facturar», ni se proponen en la factura siguiente.
+4. La lavada no se agrega si el monto o el pago no son mayores que cero y con máximo 2 decimales, o si el pago es mayor que el monto.
+5. El pago escrito queda pendiente de pago al lavador, como en las demás lavadas.
 
 
 ## EP-06 Cancelación de facturas

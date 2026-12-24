@@ -61,10 +61,11 @@ async function avisoPorCadaTipo(page: Page, admin: Page, plantilla: string, otro
   await admin.goto(`/Catalogos/Tipos/${otro}`);
   const nombres = await filas(admin).locator('input[name="nombreEdit"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
   expect(nombres.length).toBeGreaterThan(0);
-  // El lavado con monto al facturar no lleva tarifa (HU-100): solo le falta el valor de pago.
-  const sinTarifa = await filas(admin).filter({ has: admin.locator('input[name="montoEdit"]:checked') }).locator('input[name="nombreEdit"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
-  for (const n of nombres) expect(lineas).toContain(plantilla.replace(marca, n).replace('tarifa y ', sinTarifa.includes(n) ? '' : 'tarifa y '));
-  expect(lineas).toHaveLength(nombres.length);
+  // Al lavado con monto al facturar no le falta nada (HU-100): lo que se cobra y se paga se escribe en la factura.
+  const libres = await filas(admin).filter({ has: admin.locator('input[name="montoEdit"]:checked') }).locator('input[name="nombreEdit"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
+  const conTarifa = nombres.filter(n => !libres.includes(n));
+  for (const n of conTarifa) expect(lineas).toContain(plantilla.replace(marca, n));
+  expect(lineas).toHaveLength(conTarifa.length);
 }
 Then(/^el aviso incluye una línea "([^"<]+) × <vehículo>: falta tarifa y valor de pago" por cada tipo de vehículo existente$/, async ({ page, admin }, lavado: string) =>
   avisoPorCadaTipo(page, admin, `${lavado} × <vehículo>: falta tarifa y valor de pago`, 'vehiculo', '<vehículo>'));
