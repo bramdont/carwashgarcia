@@ -218,6 +218,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.CajeroNombre).HasMaxLength(100).IsRequired();
             e.Property(x => x.MetodoPago).HasConversion<string>().HasMaxLength(15);
             e.Property(x => x.ReferenciaPago).HasMaxLength(50);
+            e.Property(x => x.MontoRecibido).HasPrecision(18, 2);
             e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(25);
             e.Property(x => x.Subtotal).HasPrecision(18, 2);
             e.Property(x => x.Itbis).HasPrecision(18, 2);

@@ -204,6 +204,10 @@ public class Factura
     public MetodoPago MetodoPago { get; set; }
     /// <summary>Número de aprobación o últimos dígitos, solo con tarjeta o transferencia.</summary>
     public string? ReferenciaPago { get; set; }
+    /// <summary>Con cuánto pagó el cliente en efectivo, si se anotó y cubre el total. No interviene en el cierre: a la caja entra el total.</summary>
+    public decimal? MontoRecibido { get; set; }
+    /// <summary>Lo que se le devolvió, o null si no se anotó el monto recibido.</summary>
+    public decimal? Devuelta => MontoRecibido - Total;
     public decimal Subtotal { get; set; }
     public decimal Itbis { get; set; }
     public decimal Total { get; set; }

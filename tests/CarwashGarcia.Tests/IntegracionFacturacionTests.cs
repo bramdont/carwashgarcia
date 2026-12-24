@@ -170,6 +170,54 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task La_factura_impresa_y_su_detalle_muestran_lo_recibido_y_la_devuelta()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        await Post(cajero, "Generar", [.. Borrador(NuevoLavador(), itbis: true), ("PagaCon", "1,000")]); // total 295
+        var f = UltimaFactura();
+        Assert.Equal((1000m, 705m), (f.MontoRecibido, f.Devuelta));
+        foreach (var url in new[] { $"/Facturas/Imprimir/{f.Id}?formato=termico", $"/Facturas/Imprimir/{f.Id}?formato=carta" })
+        {
+            var html = await cajero.TextoAsync(url);
+            Assert.Contains("<td>Recibido</td><td class=\"mon\">RD$1,000.00</td>", html);
+            Assert.Contains("<td>Devuelta</td><td class=\"mon\">RD$705.00</td>", html);
+        }
+        var detalle = await cajero.TextoAsync($"/Facturas/Detalle/{f.Id}");
+        Assert.Contains("<dt>Recibido</dt><dd>RD$1,000.00</dd>", detalle);
+        Assert.Contains("<dt>Devuelta</dt><dd>RD$705.00</dd>", detalle);
+    }
+
+    [Fact]
+    public async Task Pago_exacto_imprime_devuelta_en_cero()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        await Post(cajero, "Generar", [.. Borrador(NuevoLavador()), ("PagaCon", "250")]);
+        Assert.Contains("<td>Devuelta</td><td class=\"mon\">RD$0.00</td>", await cajero.TextoAsync($"/Facturas/Imprimir/{UltimaFactura().Id}"));
+    }
+
+    [Theory] // sin monto, con uno que no alcanza o no se entiende, o sin efectivo, la factura sale como siempre
+    [InlineData("", "Efectivo")]
+    [InlineData("100", "Efectivo")]
+    [InlineData("abc", "Efectivo")]
+    [InlineData("1000", "Tarjeta")]
+    [InlineData("1000", "Transferencia")]
+    public async Task Sin_un_monto_que_cubra_el_total_en_efectivo_no_se_guarda_ni_se_imprime(string pagaCon, string metodo)
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var r = await Post(cajero, "Generar", [.. Borrador(NuevoLavador(), metodo: metodo), ("PagaCon", pagaCon)]);
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        var f = UltimaFactura();
+        Assert.Null(f.MontoRecibido);
+        Assert.Null(f.Devuelta);
+        foreach (var url in new[] { $"/Facturas/Imprimir/{f.Id}", $"/Facturas/Imprimir/{f.Id}?formato=carta" })
+        {
+            var html = await cajero.TextoAsync(url);
+            Assert.DoesNotContain("Recibido", html);
+            Assert.DoesNotContain("Devuelta", html);
+        }
+    }
+
+    [Fact]
     public async Task Lo_que_se_escribio_en_Paga_con_se_conserva_al_actualizar_y_se_oculta_si_no_es_efectivo()
     {
         var cajero = await Sesion(Rol.Cajero);

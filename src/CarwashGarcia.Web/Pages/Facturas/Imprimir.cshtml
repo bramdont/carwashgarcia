@@ -131,6 +131,11 @@
         <table>
             <tr><td>Método de pago</td><td class="der">@Factura.MetodoPago</td></tr>
             @if (!string.IsNullOrWhiteSpace(Factura.ReferenciaPago)) { <tr><td>Referencia</td><td class="der">@Factura.ReferenciaPago</td></tr> }
+            @if (Factura.MontoRecibido is { } recibido)
+            {
+                <tr><td>Recibido</td><td class="mon">@Dinero.Formato(recibido)</td></tr>
+                <tr><td>Devuelta</td><td class="mon">@Dinero.Formato(Factura.Devuelta!.Value)</td></tr>
+            }
         </table>
         <div class="linea"></div>
         <div class="pie">
