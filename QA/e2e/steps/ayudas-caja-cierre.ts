@@ -5,7 +5,7 @@
 //  · Base local (./iniciar-app.sh --bd-limpia): se ejecuta todo. Para dejar cada escenario en un estado conocido se reinician los cierres,
 //    las solicitudes pendientes y las aperturas por SQL, y se mueven las fechas (facturas «de hace 2 días», cierres «enviados hace 30 horas»).
 //  · Release (QA_PERFIL=release): sin base local ni forma de viajar en el tiempo. Solo corren los pasos que se resuelven por la interfaz sin
-//    alterar de forma irreversible la caja del ambiente (un cierre aprobado es definitivo y solo se aprueba uno por día).
+//    alterar de forma irreversible la caja del ambiente (un cierre aprobado es definitivo).
 //    El resto se omite con el motivo indicado.
 import { expect, type Page, type Browser } from '@playwright/test';
 import { login, sql, hayBD, env, nuevoContexto, test, type Ctx } from './fixtures';
@@ -145,7 +145,6 @@ export async function aprobarCierresHasta(admin: Page, apertura: string) {
     const n = /n\.º (\d+)/.exec(await fila.innerText())?.[1];
     expect(n, 'No quedan cierres pendientes por aprobar').toBeTruthy();
     await decidirCierre(admin, n!, 'Aprobar');
-    if (await admin.getByText(/Hoy ya se aprobó un cierre/).count()) test.skip(true, 'Solo se aprueba un cierre por día (salvo los atrasados) y en release los cierres anteriores siguen pendientes: no repetible hoy.');
     await expect(admin.getByText(/Cierre aprobado/)).toBeVisible();
     if (n === apertura) return;
   }

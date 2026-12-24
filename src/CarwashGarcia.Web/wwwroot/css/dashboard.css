@@ -119,6 +119,7 @@ html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
 .cg-cierres-tabla .cg-vacio { text-align: center; padding: 18px 8px; color: rgb(var(--c-on-surface-variant)); white-space: normal; }
 .cg-neg { color: rgb(var(--c-error)); font-weight: 650; }
 .cg-pos { color: rgb(var(--c-success)); font-weight: 650; }
+.cg-turno { color: rgb(var(--c-on-surface-variant)); font-weight: 650; }
 .cg-corto { display: none; }
 @container (max-width: 517px) { /* tarjeta de menos de 520 px */
   .cg-cierres-tabla .cg-col-cajero { display: none; }

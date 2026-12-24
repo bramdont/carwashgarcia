@@ -965,7 +965,7 @@ Then(/^DSH-10 tiene las columnas "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" y "(
 Then(/^la fila de DSH-10 muestra la fecha de ayer en formato dd\/mm\/aaaa, "([^"]+)", "([^"]+)", "([^"]+)" y "([^"]+)"$/, async ({ page }, cajero: string, total: string, dif: string, estado: string) => {
   await D.requiereGraficos(page, ['DSH-10']);
   const celdas = await filas10(page).first().locator('td').evaluateAll(f => f.map(e => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('.material-symbols-outlined, .cg-corto').forEach(x => x.remove()); return c.textContent!.replace(/\s+/g, ' ').trim(); }));
-  expect(celdas).toEqual([D.ddmmaaaa(1), cajero, total, dif, estado]);
+  expect(celdas).toEqual([`${D.ddmmaaaa(1)} T1`, cajero, total, dif, estado]); // T1: el turno del día (RF-178)
 });
 Then(/^la columna "Diferencia" de DSH-10 muestra "([^"]+)"$/, async ({ page }, t: string) => {
   await D.requiereGraficos(page, ['DSH-10']); expect(await visibles(filas10(page).first().locator('[data-diferencia]'))).toBe(t);

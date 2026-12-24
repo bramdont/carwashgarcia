@@ -159,7 +159,7 @@ public class CierreCaja
     public EstadoCierre Estado { get; set; } = EstadoCierre.Pendiente;
     public string? ResueltoPor { get; set; }
     public DateTime? FechaResolucionUtc { get; set; }
-    /// <summary>Si el cierre ya estaba atrasado al aprobarlo; los atrasados no cuentan para el límite de uno por día (CL-40).</summary>
+    /// <summary>Si el cierre ya estaba atrasado al aprobarlo (CL-40). Es informativo: se muestra en el detalle del cierre.</summary>
     public bool FueAtrasadoAlAprobar { get; set; }
     /// <summary>Observación opcional del administrador al rechazar.</summary>
     public string? MotivoRechazo { get; set; }

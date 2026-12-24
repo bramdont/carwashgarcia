@@ -1,12 +1,13 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 16** (2026-12-23).
+> **Versión 17** (2026-12-23).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
 > 3. Mejoras aprobadas por el cliente M-02 a M-22 (se citan como **M-xx**).
 > 4. Ampliación de la versión 13: dashboard y módulo de reportes del administrador (se cita como **V13**). Se construye solo con los datos que el sistema ya registra; lo que necesitaba validación del cliente está en los supuestos S-53 a S-59, confirmados en la versión 14.
 > 5. Ampliación de la versión 16: los lavadores facturan lavadas (se cita como **V16**), confirmada por el cliente el 2026-12-23.
+> 6. Ampliación de la versión 17: cierres de caja por turno (se cita como **V17**), pedida por el cliente el 2026-12-23.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -35,6 +36,7 @@
 | 14 | 2026-11-28 | El cliente confirma los supuestos S-53 a S-59: gráficos interactivos dentro del propio módulo con Chart.js servido desde el servidor, sin herramienta externa de inteligencia de negocios (S-53); QuestPDF y ClosedXML para exportar (S-54); nuevo atributo fecha y hora de cancelación en Factura (S-55, sección 8.1); ventas asignadas a la fecha de la factura en hora de República Dominicana (S-56); reportes calculados al momento (S-57); resolución de referencia 1920×1080 (S-58) y volumen de referencia de 150 facturas por día durante 2 años (S-59). Solo queda vigente S-52. |
 | 15 | 2026-11-28 | Decisiones del cliente sobre el dashboard: la referencia 1920×1080 es el área visible del navegador y el dashboard es responsive en áreas menores (RF-145, S-58); los montos se escriben sin espacio entre RD$ y la cifra en todo el sistema, por ejemplo RD$1,250.00 (RNF-30); los porcentajes de DSH-08 se calculan por el método del resto mayor (RF-154); DSH-06 muestra los 3 productos más negativos, con empate por nombre (RF-152); una apertura con cierre enviado no cuenta como abierta en DSH-03 (RF-149, CL-49); desde un cierre de DSH-10, REP-05 se abre con la fecha de su apertura (RF-157); en el panel del administrador, el dashboard reemplaza los indicadores de RF-129 y RF-134 (DSH-05 y DSH-06). |
 | 16 | 2026-12-23 | Los **lavadores facturan lavadas** (HU-89, confirmado por el cliente): solo lavadas, no productos; el dinero va a la caja común, sobre la apertura que hizo el cajero o el administrador; la referencia es obligatoria para el lavador con Tarjeta o Transferencia; solo ve e imprime sus facturas; la factura impresa dice quién atendió en lugar de «Cajero», y el cierre muestra lo cobrado por persona. Nuevos RF-173 a RF-177, RN-52 y CL-54; se ajustan RF-30, RF-51, RF-93, RF-114, RF-138, RN-21 y RN-41. |
+| 17 | 2026-12-23 | **Cierres de caja por turno** (HU-90, pedido por el cliente): cada apertura de caja es un turno y se pueden cerrar y aprobar varios el mismo día, uno por uno y en orden. Los cierres se agrupan por día, con el total, los faltantes y los sobrantes. Abren y cierran el cajero o el administrador, no el lavador. Además, la coma de miles se lee completa en todos los montos, y facturar o cancelar mientras se envía el cierre ya no puede descuadrarlo. Nuevos RF-178 a RF-182, RN-53, CL-55 y CL-56; se ajustan RF-71, RF-149, RF-156, RN-26, RN-27, CL-15, CL-40 y S-33. |
 
 ---
 
@@ -70,7 +72,7 @@ Portal web para administrar el carwash García. Permite:
 ### 1.3 Fuera del alcance
 - Los pagos a lavadores **no** forman parte del cierre de caja (§2-Cierre).
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
-- Varias cajas o cierres por cajero: hay un solo cierre para todo el negocio (P-08).
+- Varias cajas a la vez o cierres por cajero: cada turno tiene un solo cierre para todo el negocio (P-08, V17).
 - **Datos fiscales** (NCF / e-CF): quedan **fuera de alcance por el momento** (§6, P-01). La factura del sistema no es un comprobante fiscal.
 - **Indicadores y reportes sin datos en el sistema** (V13): gastos, costos de productos, ganancias o rentabilidad, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen.
 
@@ -111,7 +113,8 @@ Cada usuario tiene **un único rol** (P-25).
 | **Factura** | Documento de venta con número consecutivo, cliente, lavadas y/o productos, ITBIS, total y un método de pago. Inmutable una vez generada. |
 | **Método de pago** | Forma de pago de una factura: **Efectivo** (por defecto), **Tarjeta** o **Transferencia**. Uno solo por factura. |
 | **Referencia de transacción** | Número de aprobación o últimos dígitos de la tarjeta o de la transferencia (M-17). |
-| **Apertura de caja** | Registro del fondo inicial de efectivo con el que empieza a operar la caja (P-09). |
+| **Apertura de caja** | Registro del fondo inicial de efectivo con el que empieza a operar la caja (P-09). Cada apertura es un turno (V17). |
+| **Turno** | Una apertura de caja, desde que se abre hasta que se envía su cierre. Se nombra con su orden dentro del día en que abrió y la fecha, por ejemplo «Turno 2 · 23/12/2026». No tiene horario fijo ni cantidad máxima por día (V17). |
 | **Fondo inicial** | Efectivo que hay en la caja al abrirla. |
 | **Cierre de caja** | Corte de todas las facturas no canceladas de una apertura de caja (que puede abarcar varios días), con totales por método de pago, conteo físico de efectivo y diferencia. Lo hace el cajero y lo aprueba el administrador. |
 | **Cierre atrasado** | Cierre que lleva más de 1 día sin aprobarse después de haberse enviado. Varios cierres atrasados se pueden aprobar el mismo día, uno por uno y en orden. |
@@ -154,7 +157,8 @@ Cada usuario tiene **un único rol** (P-25).
 ### PR-02 Apertura de caja — P-09
 1. El cajero abre la caja e ingresa el fondo inicial de efectivo.
 2. El sistema registra la apertura con fecha, hora y usuario. A partir de aquí se puede facturar (P-33).
-3. Solo puede haber una apertura sin cierre enviado. La apertura siguiente se puede hacer en cuanto se envía el cierre de la actual (P-33).
+3. Solo puede haber una apertura sin cierre enviado. La apertura siguiente se puede hacer en cuanto se envía el cierre de la actual (P-33), también el mismo día: cada apertura es un turno (V17).
+4. Antes de abrir, el sistema dice qué turno se abrirá y cuánto efectivo se contó en el anterior, como referencia (V17).
 
 ### PR-03 Facturación — §2-Facturación, §4, P-02, P-16, P-23, P-31, P-33
 1. El cajero selecciona **Facturar** en el menú de hamburguesa. El sistema solo lo permite si la caja está abierta. Que factura un solo cajero a la vez es una práctica del negocio, no un bloqueo del sistema; el administrador puede facturar en paralelo con el cajero, y los lavadores también (V16). Desde la versión 16, donde este proceso dice «el cajero» aplica también al lavador, que solo factura lavadas (paso 4) y no productos (paso 5).
@@ -203,7 +207,7 @@ Cada usuario tiene **un único rol** (P-25).
 6. El cajero envía el cierre. Queda en estado **Pendiente de aprobación** y llega una notificación a la sesión del administrador. Desde ese momento se puede hacer la apertura siguiente (P-33); las facturas nuevas pertenecen a esa nueva apertura.
 7. Mientras está pendiente, el cajero puede modificar y corregir todos los datos que ingresó (fondo inicial, conteo físico y comentario); el sistema recalcula la diferencia (P-32). Las facturas incluidas no se pueden cancelar.
 8. El administrador aprueba o rechaza el cierre:
-   - **Aprobado:** queda definitivo; sus facturas ya no se pueden cancelar. Solo puede haber un cierre aprobado por día (P-34), salvo para ponerse al día con cierres atrasados: en ese caso se aprueban varios el mismo día, uno por uno y en orden (P-39).
+   - **Aprobado:** queda definitivo; sus facturas ya no se pueden cancelar. El mismo día se pueden aprobar los cierres de varios turnos y los atrasados, siempre uno por uno y en orden (P-39, V17).
    - **Rechazado:** sus facturas vuelven a quedar libres (se pueden cancelar) y el cajero debe hacer un cierre nuevo de esa misma apertura; puede rehacerlo el mismo día (P-34).
 9. Mientras un cierre anterior está pendiente o rechazado, se puede seguir facturando en la apertura nueva y enviar su cierre, pero el administrador no puede aprobarlo hasta que todos los cierres anteriores estén aprobados (P-38).
 
@@ -373,12 +377,17 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-68 | El cierre debe mostrar el total general de las facturas incluidas. | Sistema | Alta | §2-Cierre |
 | RF-69 | El cierre debe mostrar por separado el total de Efectivo, Tarjeta y Transferencia. | Sistema | Alta | §2-Cierre |
 | RF-70 | El cierre no debe incluir facturas canceladas. | Sistema | Alta | §2-Cierre |
-| RF-71 | El sistema debe permitir un solo cierre **aprobado** por día; los cierres rechazados no cuentan para ese límite. La excepción son los cierres atrasados (S-49): se pueden aprobar varios el mismo día para ponerse al día. | Sistema | Alta | §2-Cierre, P-34, P-39 |
+| RF-71 | El sistema debe permitir aprobar el mismo día los cierres de varios turnos, además de los atrasados (S-49), siempre uno por uno y en orden (RF-139, RF-140). Hasta la versión 16 solo se aprobaba uno por día. | Sistema | Alta | §2-Cierre, P-34, P-39, V17 |
 | RF-140 | Los cierres deben aprobarse uno por uno; el sistema no debe ofrecer aprobación de varios cierres en una sola acción. | Administrador | Alta | P-39 |
 | RF-141 | El sistema debe marcar como **atrasado** un cierre que lleva más de 1 día sin aprobarse desde que se envió a aprobación, y mostrar esa marca en la bandeja del administrador. | Sistema | Alta | S-49 (S-50) |
 | RF-72 | Las facturas generadas después de enviar el cierre deben pertenecer a la apertura siguiente y a su cierre. | Sistema | Alta | §2-Cierre, P-33 |
 | RF-73 | El cierre no debe incluir ni descontar pagos a lavadores. | Sistema | Alta | §2-Cierre |
 | RF-177 | El cierre debe mostrar lo cobrado por cada persona que facturó en la apertura: cantidad de facturas y totales de Efectivo, Tarjeta y Transferencia, sin las canceladas. Es informativo: hay un solo conteo de efectivo y una sola diferencia. | Cajero, Administrador | Media | V16 |
+| RF-178 | El sistema debe nombrar cada apertura como un turno, con su orden entre las aperturas del mismo día y la fecha en que abrió («Turno 2 · 23/12/2026»), en Caja, Cierre de caja, la bandeja, Mis solicitudes y el dashboard. El número de apertura se sigue mostrando. | Sistema | Alta | V17 |
+| RF-179 | El módulo de cierre debe agrupar los cierres por el día de su turno, con el total, los faltantes y los sobrantes del día. Los cierres rechazados se muestran, pero no suman; si falta el cierre de algún turno del día, debe decir que el total es parcial. | Cajero, Administrador | Alta | V17 |
+| RF-180 | Después de enviar un cierre, el sistema debe ofrecer abrir el siguiente turno, y al abrirlo debe mostrar como referencia el efectivo contado en el anterior. El fondo inicial lo escribe quien abre. | Cajero, Administrador | Media | V17 |
+| RF-181 | Los montos deben aceptar la coma como separador de miles: «1,000» es mil. «150,50» sigue siendo 150.50. | Sistema | Alta | V17 |
+| RF-182 | Los turnos de hoy no deben mostrarse como cierres de días anteriores. Si el cierre de un turno de hoy se rechazó, el módulo debe avisar que hay que rehacerlo. | Sistema | Media | V17, RF-125 |
 | RF-120 | El cierre debe incluir todas las facturas no canceladas de su apertura de caja, aunque abarquen varios días. | Sistema | Alta | P-07, P-33, M-06 |
 | RF-121 | Debe existir un único cierre para todo el negocio, no uno por cajero. | Sistema | Alta | P-08 |
 | RF-122 | El cajero debe ingresar el conteo físico de efectivo; el sistema debe calcular la diferencia = conteo físico − (fondo inicial + total en Efectivo). | Cajero | Alta | P-09, M-05 (S-34) |
@@ -468,14 +477,14 @@ Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas cancel
 | RF-146 | El dashboard debe tener un selector de periodo con las opciones **Hoy** (por defecto), **Últimos 7 días** y **Últimos 30 días**, contando el día de hoy. El cambio de periodo debe recalcular solo los elementos de periodo; los de estado actual deben llevar la marca **Ahora**. | Administrador | Alta | V13, P-17 (S-56) |
 | RF-147 | DSH-01 debe mostrar la suma del total de las facturas no canceladas con fecha dentro del periodo, en RD$, y la cantidad de esas facturas. | Sistema | Alta | V13, RN-47, RN-50 |
 | RF-148 | DSH-02 debe mostrar la cantidad de lavadas de facturas no canceladas con fecha dentro del periodo y su desglose por tipo de lavado. | Sistema | Alta | V13, RN-50 |
-| RF-149 | DSH-03 debe mostrar, si hay una apertura abierta, su fecha y hora, su fondo inicial y el efectivo esperado (fondo inicial + total en Efectivo de sus facturas no canceladas). Si no hay apertura abierta, debe indicar **Caja sin abrir**. Está abierta la apertura que no tiene un cierre enviado; una apertura cuyo cierre ya se envió (pendiente, aprobado o rechazado) cuenta como cerrada (V15). | Sistema | Alta | V13, RF-122 |
+| RF-149 | DSH-03 debe mostrar, si hay una apertura abierta, su fecha y hora, su fondo inicial y el efectivo esperado (fondo inicial + total en Efectivo de sus facturas no canceladas). Si no hay apertura abierta, debe indicar **Caja sin abrir**. Está abierta la apertura que no tiene un cierre enviado; una apertura cuyo cierre ya se envió (pendiente, aprobado o rechazado) cuenta como cerrada (V15). También debe decir el número del turno (V17). | Sistema | Alta | V13, RF-122, RF-178 |
 | RF-150 | DSH-04 debe mostrar la suma de los valores de pago congelados de todas las lavadas pendientes de pago de facturas no canceladas, la cantidad de esas lavadas y, por separado, el total de descuentos pendientes y de reintegros pendientes. | Sistema | Alta | V13, RF-80, RF-126 |
 | RF-151 | DSH-05 debe mostrar la cantidad de solicitudes de cancelación pendientes y de cierres pendientes de aprobación, y resaltar cuántos cierres están atrasados (RF-141). Al hacer clic, debe abrir la bandeja de solicitudes. | Sistema | Alta | V13, RF-128, RF-141 |
 | RF-152 | DSH-06 debe mostrar la cantidad de productos activos con existencias negativas y los nombres de hasta 3 de ellos con sus existencias: los 3 con existencias más negativas, de la más negativa a la menos negativa y, si empatan, por nombre de la A a la Z. Al hacer clic, debe abrir la lista de RF-134. | Sistema | Media | V13, RF-134, V15 |
 | RF-153 | DSH-07 debe mostrar un gráfico de barras apiladas por día, con el monto de lavadas (precio base + ITBIS) y el de productos (precio base unitario × cantidad + ITBIS) de las facturas no canceladas. Con el periodo **Hoy**, debe mostrar los últimos 7 días. | Sistema | Alta | V13, RN-13, RN-50 |
 | RF-154 | DSH-08 debe mostrar un gráfico de dona con el monto y el porcentaje de Efectivo, Tarjeta y Transferencia en el periodo. La suma de los tres montos debe ser igual a DSH-01 y los porcentajes, con 1 decimal, deben sumar 100.0%: se calculan por el método del resto mayor (cada porcentaje se trunca a 1 decimal y las décimas que faltan se asignan, de una en una, a los métodos con mayor resto; si empatan, al de mayor monto y luego en el orden Efectivo, Tarjeta, Transferencia). Sin ventas en el periodo, los tres métodos muestran RD$0.00 y 0.0% (RF-159). | Sistema | Alta | V13, RN-11, RF-69, V15 |
 | RF-155 | DSH-09 debe mostrar un gráfico de barras horizontales con la cantidad de lavadas de cada lavador en el periodo (solo facturas no canceladas), de mayor a menor. Un lavador inactivo con lavadas en el periodo debe aparecer marcado como inactivo. | Sistema | Alta | V13, RF-97 |
-| RF-156 | DSH-10 debe mostrar los 5 cierres de caja más recientes con fecha de la apertura, cajero, total general, diferencia (sobrante o faltante) y estado, con la marca **Atrasado** cuando corresponda. Los cierres rechazados se muestran como filas propias. | Sistema | Alta | V13, RF-141, RF-122 |
+| RF-156 | DSH-10 debe mostrar los 5 cierres de caja más recientes con fecha y turno de la apertura, cajero, total general, diferencia (sobrante o faltante) y estado, con la marca **Atrasado** cuando corresponda. Los cierres rechazados se muestran como filas propias. | Sistema | Alta | V13, RF-141, RF-122 |
 | RF-157 | Los gráficos del dashboard deben ser interactivos: al pasar el puntero deben mostrar el valor exacto (en RD$ o cantidad; en DSH-09, también el valor de pago generado), y al hacer clic en un elemento deben abrir el reporte relacionado con el mismo periodo (DSH-07 y DSH-08 → REP-01, DSH-09 → REP-06). Al hacer clic en un cierre de DSH-10 debe abrir REP-05 con la fecha de la apertura de ese cierre, y el enlace del dashboard a REP-05 lo abre con su periodo por defecto (PR-12). | Administrador | Media | V13 (S-53), V15 |
 | RF-158 | El dashboard debe ser visible solo para el administrador. Ni el cajero ni el lavador deben verlo en el menú ni poder abrirlo por su dirección (URL). | Sistema | Alta | V13, RF-07 |
 | RF-159 | Si un elemento no tiene datos en el periodo, debe mostrar RD$0.00 o 0 y el mensaje **Sin datos en el periodo**, nunca un espacio vacío ni un error. | Sistema | Media | V13 |
@@ -550,8 +559,8 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-23 | Una factura con lavadas ya pagadas solo se cancela si se marca **Cancelar y descontar del pago siguiente**; cada lavada pagada genera un descuento pendiente al lavador. | P-04 |
 | RN-24 | Cancelar una factura regresa los productos al almacén, excluye sus lavadas no pagadas del pago a lavadores y excluye la factura del cierre. | §2-Facturación |
 | RN-25 | Toda cancelación registra un motivo en texto libre. | §2-Facturación |
-| RN-26 | La caja se abre con un fondo inicial de efectivo antes de facturar. Solo hay una apertura sin cierre enviado; la siguiente se hace al enviar el cierre. | P-09, P-33 |
-| RN-27 | Hay un solo cierre para todo el negocio, como máximo uno aprobado por día, salvo cierres atrasados que se aprueban para ponerse al día. Lo hace el cajero y lo aprueba el administrador, uno por uno. | §2-Cierre, P-08, P-34, P-39 |
+| RN-26 | La caja se abre con un fondo inicial de efectivo antes de facturar. Solo hay una apertura sin cierre enviado; la siguiente se hace al enviar el cierre, aunque sea el mismo día. | P-09, P-33, V17 |
+| RN-27 | Cada turno tiene un solo cierre para todo el negocio, y un día puede tener varios turnos. Lo hace el cajero y lo aprueba el administrador, uno por uno y en orden. | §2-Cierre, P-08, P-39, V17 |
 | RN-28 | El cierre abarca todas las facturas no canceladas de su apertura de caja, aunque sean de varios días. | P-07, P-33 |
 | RN-29 | El cierre muestra total general, total por método de pago, conteo físico de efectivo y diferencia contra el efectivo esperado (fondo inicial + ventas en efectivo). Una diferencia distinta de cero requiere un comentario en texto libre. | §2-Cierre, P-09, P-35 |
 | RN-30 | Un cierre pendiente se puede corregir en todos los datos que ingresa el cajero; sus facturas no se pueden cancelar. Un cierre rechazado libera sus facturas y se puede rehacer el mismo día. Un cierre aprobado es definitivo. | P-06, P-32, P-34 |
@@ -577,6 +586,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-50 | En el dashboard y en los reportes, las ventas son la suma del total de las facturas no canceladas (en estado Generada o Cancelación solicitada), asignadas a la fecha de la factura, en RD$ y con totales por método de pago. Las facturas canceladas solo aparecen en los reportes de detalle y de cancelaciones, sin sumar a las ventas. | RN-47, RF-70, V13 (S-56, S-57) |
 | RN-51 | El dashboard y el módulo de reportes son exclusivos del administrador. Los demás roles conservan solo las consultas que ya tienen (RF-07, RF-130, RN-39). | RN-41, V13 |
 | RN-52 | El lavador factura solo lavadas, sobre la apertura de caja que hizo el cajero o el administrador, y el dinero va a esa caja común. No abre ni cierra la caja, no cancela ni solicita cancelar facturas, y no ve las facturas de otros. | V16 |
+| RN-53 | Cada apertura de caja es un turno. Los turnos van uno detrás de otro: entre el envío de un cierre y la apertura siguiente nadie puede facturar. Los abren y los cierran el cajero o el administrador. | V17 |
 
 ---
 
@@ -668,7 +678,7 @@ erDiagram
 | **Lavada** | factura, tipo de lavado, tipo de vehículo, placa (opcional), lavador, precio base, ITBIS, valor de pago congelado, estado de pago (pendiente/pagada), pago | Lavador obligatorio. |
 | **LineaProducto** | factura, producto, cantidad, precio base unitario, ITBIS | Valores congelados al facturar. |
 | **Solicitud** | id, tipo (cancelación/cierre), factura o cierre, solicitante, fecha, estado (pendiente/aprobada/rechazada), administrador que resolvió, fecha de resolución, motivo, casilla "descontar del pago siguiente" | Bandeja del administrador. |
-| **CierreCaja** | id, fecha y hora, cajero, apertura, fondo inicial, total general, total efectivo, total tarjeta, total transferencia, efectivo esperado, conteo físico, diferencia, comentario de la diferencia, estado (pendiente/aprobado/rechazado), administrador que resolvió | Una apertura puede tener varios cierres rechazados y como máximo uno aprobado. Solo un cierre aprobado por día, salvo cierres atrasados. |
+| **CierreCaja** | id, fecha y hora, cajero, apertura, fondo inicial, total general, total efectivo, total tarjeta, total transferencia, efectivo esperado, conteo físico, diferencia, comentario de la diferencia, estado (pendiente/aprobado/rechazado), administrador que resolvió | Una apertura puede tener varios cierres rechazados y como máximo uno aprobado. Un día puede tener varios cierres aprobados, uno por turno (V17). |
 | **PagoLavador** | id, lavador, fecha, fecha inicio, fecha fin, monto bruto, descuentos aplicados, reintegros aplicados, monto neto | Incluye 1..n lavadas (M-02); las facturas se obtienen de las lavadas. |
 | **DescuentoPendiente** | id, lavador, lavada cancelada de origen, monto, estado (pendiente/aplicado/anulado), pago en que se aplicó, pago revertido que lo anuló | Se crea al cancelar con la casilla marcada. Se anula si se revierte el pago que incluía su lavada (P-26). |
 | **ReintegroPendiente** | id, lavador, descuento de origen, pago revertido que lo originó, monto, estado (pendiente/aplicado/anulado), pago en que se aplicó | Se crea cuando se revierte un pago y el descuento de su lavada cancelada ya se había restado (P-41). |
@@ -706,7 +716,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-44 | El monto neto resulta exactamente 0 (los descuentos igualan el monto bruto). | Se permite registrar el pago en RD$0; las lavadas quedan pagadas y los descuentos aplicados. | RF-144 (S-52) |
 | CL-13 | Hay una solicitud de cancelación pendiente cuando el cajero envía el cierre. | El sistema no permite enviar el cierre hasta resolver la solicitud. | RF-136 |
 | CL-14 | El administrador rechaza una solicitud de cancelación. | La factura vuelve a **Generada** y sigue en el cierre. | RF-119 |
-| CL-15 | Se intenta aprobar un segundo cierre el mismo día. | El sistema lo rechaza, salvo que sea un cierre atrasado. | RF-71 |
+| CL-15 | Se aprueba un segundo cierre el mismo día. | El sistema lo permite si los turnos anteriores ya están aprobados (V17). | RF-71, RF-139 |
 | CL-16 | Se generan facturas después de enviar el cierre. | Pertenecen a la apertura siguiente y a su cierre. | RF-72, RF-137 |
 | CL-17 | Uno o más días quedaron sin cierre. | El sistema advierte; el cierre de la apertura incluye las facturas de todos esos días. | RF-120, RF-125 |
 | CL-18 | El administrador rechaza el cierre. | Las facturas quedan libres y el cajero hace un cierre nuevo de la misma apertura, aunque sea el mismo día. | RF-124 |
@@ -716,7 +726,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-35 | Se intenta abrir la caja mientras hay una apertura cuyo cierre no se ha enviado. | El sistema lo rechaza. | RF-137 |
 | CL-36 | Se rechaza el cierre de una apertura cuando ya existe la apertura siguiente. | El cajero rehace el cierre de la apertura anterior; las facturas de la apertura nueva no se mezclan con ese cierre. Se puede seguir facturando y enviar el cierre de la apertura nueva. | RF-124, RF-120, RF-139 |
 | CL-39 | El administrador intenta aprobar un cierre mientras un cierre anterior está pendiente o rechazado. | El sistema lo impide e indica qué cierre anterior falta aprobar. | RF-139 |
-| CL-40 | Hay varios cierres atrasados por aprobar. | El administrador los aprueba el mismo día, uno por uno y en orden; el límite de uno por día no aplica a los atrasados. | RF-71, RF-139, RF-140 |
+| CL-40 | Hay varios cierres atrasados por aprobar. | El administrador los aprueba el mismo día, uno por uno y en orden. | RF-71, RF-139, RF-140 |
 | CL-41 | El lavador deja su sesión inactiva 15 minutos. | La sesión expira y debe volver a iniciar sesión. | RNF-13 |
 | CL-37 | El cajero deja su sesión inactiva por horas. | La sesión no expira. | RNF-13 |
 | CL-38 | El administrador deja su sesión inactiva por 30 minutos. | La sesión expira y debe volver a iniciar sesión. | RNF-13 |
@@ -745,6 +755,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-52 | Un lavador inactivo tiene lavadas en el periodo o saldo pendiente. | Aparece en DSH-09 y REP-06 marcado como inactivo; en REP-08 aparece solo si se marca **incluir inactivos**. | RF-155, RF-163, CL-27 |
 | CL-53 | Un cierre fue rechazado y rehecho. | REP-05 y DSH-10 muestran ambos registros con su estado; las ventas no se duplican, porque se calculan desde las facturas y no desde los cierres. | RF-156, RNF-33 |
 | CL-54 | Un lavador intenta abrir o imprimir la factura de otra persona escribiendo su dirección o buscando su número. | El sistema responde que no existe. | RF-176, RN-52 |
+| CL-55 | Un turno abierto en la noche se cierra después de medianoche. | Pertenece al día en que abrió; el siguiente es el turno 1 del día nuevo. | RF-178, RF-179 |
+| CL-56 | Alguien genera o cancela una factura en el mismo instante en que se envía el cierre. | Una operación espera a la otra: la factura queda sumada en el cierre, o se rechaza porque ya no hay caja abierta. | RF-72, RF-120 |
 
 ---
 
@@ -786,7 +798,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | S-30 | El nombre de usuario es único. | Confirmado (v9) | RF-101 |
 | S-31 | El cajero y el administrador consultan el historial de movimientos. | Confirmado (v9) | RF-107 |
 | S-32 | No se puede enviar un cierre con solicitudes de cancelación pendientes. | Confirmado (P-30) | CL-13, RF-136 |
-| S-33 | El límite de un cierre por día cuenta los cierres aprobados; un cierre rechazado se puede rehacer el mismo día. | Confirmado (P-34) | RF-71 |
+| S-33 | El límite de un cierre por día cuenta los cierres aprobados; un cierre rechazado se puede rehacer el mismo día. | Reemplazado (v17): ya no hay límite diario. Un cierre rechazado se sigue rehaciendo el mismo día. | RF-71 |
 | S-34 | La diferencia de caja se calcula solo sobre efectivo; tarjeta y transferencia no se cuentan físicamente. | Confirmado (v8) | RF-122 |
 | S-35 | Los filtros de 3 y 6 meses van desde el mismo día de hace 3 o 6 meses hasta hoy. | Confirmado (v9) | RF-91 |
 | S-36 | El acumulado que ve el lavador muestra el monto bruto pendiente y, aparte, sus descuentos pendientes. | Confirmado (v9) | RF-96 |

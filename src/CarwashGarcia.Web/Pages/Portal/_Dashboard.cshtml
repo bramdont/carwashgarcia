@@ -116,7 +116,7 @@
         @if (d.Caja is { } caja)
         {
             <p data-valor class="cg-kpi-valor">@M(caja.EfectivoEsperado)</p>
-            <p class="cg-kpi-meta">Efectivo esperado · abierta <span data-apertura>@caja.AperturaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span> · fondo <b>@M(caja.FondoInicial)</b></p>
+            <p class="cg-kpi-meta">Efectivo esperado · turno <b data-turno>@caja.Turno.Numero</b>, abierto <span data-apertura>@caja.AperturaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span> · fondo <b>@M(caja.FondoInicial)</b></p>
         }
         else
         {
@@ -255,7 +255,7 @@
                             var fecha = c.AperturaUtc.ToLocalTime();
                             var (clase, icono, texto) = EstadoCierreDash(c.Estado);
                             <tr data-cierre="@c.CierreId" data-estado="@c.Estado">
-                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span></td>
+                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span> <span class="cg-turno" title="Turno @c.Turno.Numero del día" data-turno="@c.Turno.Numero">T@(c.Turno.Numero)</span></td>
                                 <td class="cg-col-cajero">@c.Cajero</td>
                                 <td class="r num">@M(c.TotalGeneral)</td>
                                 <td class="r num" data-diferencia>
