@@ -10,6 +10,8 @@ public static class Policies
     public const string Administrador = nameof(Administrador);
     public const string Cajero = nameof(Cajero);
     public const string Lavador = nameof(Lavador);
+    /// <summary>RN-52: facturar y consultar facturas. El lavador solo factura lavadas y solo ve las suyas; eso lo aplica FacturaService.</summary>
+    public const string Facturar = nameof(Facturar);
     /// <summary>RN-05: tarifas, valores de pago y productos los registra el cajero o el administrador.</summary>
     public const string RegistrarCatalogo = nameof(RegistrarCatalogo);
     /// <summary>RN-05: modificar precios, tarifas, exenciones, tipos y dar de baja/reactivar es exclusivo del administrador.</summary>
@@ -20,6 +22,7 @@ public static class Policies
         o.AddPolicy(Administrador, p => p.RequireRole(nameof(Rol.Administrador)));
         o.AddPolicy(Cajero, p => p.RequireRole(nameof(Rol.Administrador), nameof(Rol.Cajero)));
         o.AddPolicy(Lavador, p => p.RequireRole(nameof(Rol.Lavador)));
+        o.AddPolicy(Facturar, p => p.RequireRole(nameof(Rol.Administrador), nameof(Rol.Cajero), nameof(Rol.Lavador)));
         o.AddPolicy(RegistrarCatalogo, p => p.RequireRole(nameof(Rol.Administrador), nameof(Rol.Cajero)));
         o.AddPolicy(ModificarCatalogo, p => p.RequireRole(nameof(Rol.Administrador)));
         // Toda página exige sesión salvo que se marque explícitamente como anónima.
@@ -40,8 +43,9 @@ public static class Menu
         new("Usuarios y roles", "/Usuarios/Index", "manage_accounts", [Rol.Administrador]),
         new("Tarifas y pagos", "/Catalogos/Tarifas", "payments", [Rol.Administrador, Rol.Cajero]),
         new("Caja", "/Caja/Index", "lock_open", [Rol.Administrador, Rol.Cajero]),
-        new("Facturar", "/Facturar/Index", "receipt_long", [Rol.Administrador, Rol.Cajero]),
+        new("Facturar", "/Facturar/Index", "receipt_long", [Rol.Administrador, Rol.Cajero, Rol.Lavador]),
         new("Facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero]),
+        new("Mis facturas", "/Facturas/Index", "description", [Rol.Lavador]),
         new("Cierre de caja", "/Cierre/Index", "account_balance", [Rol.Administrador, Rol.Cajero]),
         new("Mis solicitudes y cierres", "/MisSolicitudes/Index", "fact_check", [Rol.Administrador, Rol.Cajero]),
         new("Bandeja de solicitudes", "/Solicitudes/Index", "inbox", [Rol.Administrador]),

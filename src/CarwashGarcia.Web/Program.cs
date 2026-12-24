@@ -73,9 +73,9 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizePage("/Almacen/Editar", Policies.ModificarCatalogo);
     // Caja (EP-04): la abren el cajero y el administrador.
     o.Conventions.AuthorizeFolder("/Caja", Policies.Cajero);
-    // Facturación (EP-05): el cajero y el administrador facturan, consultan e imprimen.
-    o.Conventions.AuthorizeFolder("/Facturar", Policies.Cajero);
-    o.Conventions.AuthorizeFolder("/Facturas", Policies.Cajero);
+    // Facturación (EP-05): facturan, consultan e imprimen el cajero, el administrador y el lavador (HU-89: solo lavadas y solo sus facturas).
+    o.Conventions.AuthorizeFolder("/Facturar", Policies.Facturar);
+    o.Conventions.AuthorizeFolder("/Facturas", Policies.Facturar);
     // Cierre de caja (EP-07): lo envía el cajero (o el administrador, que tiene sus permisos); aprobar y rechazar lo valida el servicio.
     o.Conventions.AuthorizeFolder("/Cierre", Policies.Cajero);
     // Bandeja de solicitudes (cancelaciones y cierres pendientes): solo el administrador las resuelve.

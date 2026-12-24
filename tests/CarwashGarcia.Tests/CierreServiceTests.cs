@@ -63,6 +63,33 @@ public class CierreServiceTests : IDisposable
     private async Task<AperturaCaja> Apertura(int id) { _bd.Db.ChangeTracker.Clear(); return await _bd.Db.Aperturas.AsNoTracking().SingleAsync(a => a.Id == id); }
     private async Task<CierreCaja> Cierre(int id) { _bd.Db.ChangeTracker.Clear(); return await _bd.Db.Cierres.AsNoTracking().SingleAsync(c => c.Id == id); }
 
+    // ---------- HU-89 cobrado por persona ----------
+    [Fact] // RF-177
+    public async Task El_panel_desglosa_lo_cobrado_por_persona_y_suma_igual_que_los_totales()
+    {
+        await Facturar(300m); await Facturar(100m, MetodoPago.Tarjeta);
+        await Facturar(250m, actor: "admin1", rol: Rol.Administrador);
+        await Facturar(80m, MetodoPago.Transferencia, "admin1", Rol.Administrador);
+        var cancelada = await Facturar(999m);
+        Assert.True((await _can.CancelarDirectamenteAsync(cancelada.Id, "error", "admin1", Rol.Administrador)).Ok);
+
+        var p = (await _cie.PanelAsync(_apertura1, esAdmin: false))!;
+        Assert.Equal([("admin1", "Nombre admin1", 2, 250m, 0m, 80m), ("cajero1", "Nombre cajero1", 2, 300m, 100m, 0m)],
+            p.PorPersona.Select(x => (x.Usuario, x.Nombre, x.Totales.Facturas, x.Totales.Efectivo, x.Totales.Tarjeta, x.Totales.Transferencia)));
+        Assert.Equal((p.Efectivo, p.Tarjeta, p.Transferencia, p.TotalGeneral),
+            (p.PorPersona.Sum(x => x.Totales.Efectivo), p.PorPersona.Sum(x => x.Totales.Tarjeta), p.PorPersona.Sum(x => x.Totales.Transferencia), p.PorPersona.Sum(x => x.Totales.Total)));
+
+        // Enviado el cierre, y con facturas en la apertura siguiente, el desglose del cierre sigue siendo el mismo.
+        await EnviarBien(_apertura1, "1550");
+        await Abrir("0"); await Facturar(500m);
+        var enviado = (await _cie.PanelAsync(_apertura1, esAdmin: true))!;
+        Assert.Equal(p.PorPersona, enviado.PorPersona);
+        Assert.Equal(enviado.TotalGeneral, enviado.PorPersona.Sum(x => x.Totales.Total));
+    }
+
+    [Fact]
+    public async Task Sin_facturas_no_hay_desglose() => Assert.Empty((await _cie.PanelAsync(_apertura1, esAdmin: false))!.PorPersona);
+
     // ---------- HU-43 resumen del cierre ----------
     [Fact] // criterios 2 y 3
     public async Task El_resumen_incluye_el_total_general_y_los_totales_por_metodo_de_pago()

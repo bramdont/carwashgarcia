@@ -36,3 +36,12 @@ Feature: HU-25 Impedir facturar sin caja abierta
     When el administrador genera una factura con 1 unidad del producto "Misma HU25"
     And el cajero "cajero_hu25_03" genera una factura con 1 unidad del producto "Misma HU25"
     Then las dos facturas dicen "apertura de caja n.º <número de la apertura vigente>"
+
+  @CP-HU25-04 @CA-1 @negativo @permisos @bd-limpia @automatizable
+  Scenario: CP-HU25-04 Al lavador se le dice a quién pedir que abra la caja
+    Given la base de datos está recién creada
+    And existe el usuario "lavador_hu25_04" de nombre "SinCaja Lav HU25" con rol "Lavador" y contraseña "Clave-QA-2026"
+    And inicié sesión como "lavador_hu25_04" con contraseña "Clave-QA-2026"
+    When abro "Facturar" desde el menú
+    Then veo el título "La caja está cerrada" con el texto "No hay una caja abierta. Pida al cajero o al administrador que la abra para poder facturar."
+    And no se muestra el botón "Generar factura"
