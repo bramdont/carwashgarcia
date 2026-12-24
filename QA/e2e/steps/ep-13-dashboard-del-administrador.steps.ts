@@ -448,7 +448,7 @@ Then(/^DSH-03 muestra la apertura de hoy a las "(\d\d:\d\d)" y el fondo "([^"]+)
 });
 Then(/^DSH-04 muestra los descuentos pendientes "([^"]+)"(?: y los reintegros pendientes "([^"]+)")?$/, async ({ page }, desc: string, rei?: string) => {
   await D.alDashboard(page);
-  const meta = D.tarjeta(page, 'DSH-04').locator('.cg-kpi-meta');
+  const meta = D.tarjeta(page, 'DSH-04').locator('.cg-kpi-meta:not([data-pagado])');
   await expect(meta).toContainText(`Desc. ${desc}`);
   if (rei) await expect(meta).toContainText(`Reint. ${rei}`);
 });
@@ -1287,3 +1287,17 @@ Then(/^la fila de "([^"]+)" del resumen de lavadas muestra "(\d+)" lavadas? y "(
 });
 Then(/^la fila de "([^"]+)" de lo pendiente de pago muestra "([^"]+)"$/, async ({ page }, n: string, monto: string) => expect(page.locator('[data-pendientes] tbody tr').filter({ hasText: n })).toContainText(monto));
 Then(/^el cálculo del pago muestra un monto bruto de "([^"]+)"$/, async ({ page }, monto: string) => expect(page.locator('[data-total="bruto"]')).toHaveText(monto));
+
+// ---------- HU-103 · pagado a lavadores en el periodo ----------
+Given(/^no hay pagos a lavadores registrados$/, async () => {
+  Pagos.soloLocalBD();
+  sql(`PRAGMA foreign_keys = OFF; DELETE FROM MovimientosCaja; DELETE FROM PagosRevertidos; DELETE FROM PagoLavadorLavadas; DELETE FROM ReintegrosPendientes; DELETE FROM DescuentosPendientes; DELETE FROM PagosLavador;`);
+});
+Then(/^la tarjeta DSH-04 dice "([^"]+)"$/, async ({ page }, t: string) => {
+  await D.alDashboard(page);
+  expect(D.limpio(await D.tarjeta(page, 'DSH-04').locator('[data-pagado]').innerText())).toBe(t);
+});
+Then(/^con el periodo "([^"]+)" la tarjeta DSH-04 dice "([^"]+)"$/, async ({ page }, periodo: string, t: string) => {
+  await page.getByRole('link', { name: periodo, exact: true }).click();
+  await expect.poll(async () => D.limpio(await D.tarjeta(page, 'DSH-04').locator('[data-pagado]').innerText())).toBe(t);
+});

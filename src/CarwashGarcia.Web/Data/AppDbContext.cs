@@ -27,6 +27,7 @@ public class AppDbContext : DbContext
     public DbSet<Secuencia> Secuencias => Set<Secuencia>();
     public DbSet<SolicitudCancelacion> SolicitudesCancelacion => Set<SolicitudCancelacion>();
     public DbSet<Cancelacion> Cancelaciones => Set<Cancelacion>();
+    public DbSet<MovimientoCaja> MovimientosCaja => Set<MovimientoCaja>();
     public DbSet<CierreCaja> Cierres => Set<CierreCaja>();
     public DbSet<PagoLavador> PagosLavador => Set<PagoLavador>();
     public DbSet<PagoLavadorLavada> PagoLavadorLavadas => Set<PagoLavadorLavada>();
@@ -57,6 +58,8 @@ public class AppDbContext : DbContext
                     throw new InvalidOperationException("Las cancelaciones son un registro histórico: no se modifican ni se borran.");
                 case AuditLog:
                     throw new InvalidOperationException("La bitácora es de solo inserción: sus registros no se modifican ni se borran (RNF-16).");
+                case MovimientoCaja:
+                    throw new InvalidOperationException("Los movimientos de caja son de solo inserción: no se modifican ni se borran.");
                 case AvisoCosto when e.State == EntityState.Deleted:
                     throw new InvalidOperationException("Los avisos de cambio de costo no se borran: se marcan como vistos.");
                 case AvisoCosto:
@@ -210,7 +213,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
             foreach (var p in new[] { nameof(CierreCaja.FondoInicial), nameof(CierreCaja.ConteoFisico), nameof(CierreCaja.TotalGeneral),
                          nameof(CierreCaja.TotalEfectivo), nameof(CierreCaja.TotalTarjeta), nameof(CierreCaja.TotalTransferencia),
-                         nameof(CierreCaja.EfectivoEsperado), nameof(CierreCaja.Diferencia) })
+                         nameof(CierreCaja.PagadoLavadores), nameof(CierreCaja.EfectivoEsperado), nameof(CierreCaja.Diferencia) })
                 e.Property(p).HasPrecision(18, 2);
             // Si el cajero corrige a la vez que el administrador resuelve, uno solo gana.
             e.Property(x => x.Estado).IsConcurrencyToken();
@@ -220,6 +223,22 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.AperturaId, "IX_Cierres_AperturaId_Aprobado").IsUnique().HasFilter("\"Estado\" = 'Aprobado'");
             e.HasIndex(x => x.FechaEnvioUtc);
             e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<MovimientoCaja>(e =>
+        {
+            e.ToTable("MovimientosCaja");
+            e.Ignore(x => x.Efecto);
+            e.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Concepto).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Detalle).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            e.HasIndex(x => x.AperturaId);
+            // Un pago sale de la caja una sola vez y vuelve como máximo una.
+            e.HasIndex(x => new { x.PagoId, x.Concepto }).IsUnique();
+            e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<AperturaCaja>(e =>
@@ -307,6 +326,7 @@ public class AppDbContext : DbContext
             e.ToTable("PagosLavador");
             e.Property(x => x.LavadorNombre).HasMaxLength(100).IsRequired();
             e.Property(x => x.RegistradoPor).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Origen).HasConversion<string>().HasMaxLength(10);
             e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
             // Si dos administradores revierten el mismo pago a la vez, uno solo gana.
             e.Property(x => x.Estado).IsConcurrencyToken();

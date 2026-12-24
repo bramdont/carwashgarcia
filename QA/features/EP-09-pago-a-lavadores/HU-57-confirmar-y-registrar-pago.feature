@@ -28,9 +28,9 @@ Feature: HU-57 Confirmar y registrar el pago
     Then el cálculo no incluye ninguna de las 2 lavadas ya pagadas
 
   @CP-HU57-04 @CA-4 @negativo @EP-07
-  Scenario: CP-HU57-04 El pago no afecta el cierre de caja
+  Scenario: CP-HU57-04 El pago con dinero de fuera de la caja no afecta el cierre
     Given el resumen del cierre de la apertura muestra un efectivo esperado de RD$1,500.00
-    When confirmo el pago de "Lavador HU57" del periodo
+    When confirmo el pago de "Lavador HU57" del periodo con dinero de fuera de la caja
     Then el resumen del cierre sigue mostrando un efectivo esperado de RD$1,500.00
 
   @CP-HU57-05 @CA-5 @positivo @verificacion-bd

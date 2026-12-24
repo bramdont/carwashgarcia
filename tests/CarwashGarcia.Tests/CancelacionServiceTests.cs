@@ -69,7 +69,7 @@ public class CancelacionServiceTests : IDisposable
     private async Task<int> Pagar(Usuario lavador)
     {
         var (_, c) = await Calcular(lavador);
-        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c!.Periodo, c.Firma, "admin1", Rol.Administrador);
+        var (r, id) = await _pag.RegistrarAsync(lavador.Id, c!.Periodo, c.Firma, "admin1", Rol.Administrador, OrigenPago.Fuera);
         Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
         _bd.Db.ChangeTracker.Clear();
         return id!.Value;

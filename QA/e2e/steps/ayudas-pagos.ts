@@ -50,6 +50,7 @@ export function reiniciar(id: number) {
     DELETE FROM PagoLavadorLavadas WHERE PagoId IN (SELECT Id FROM PagosLavador WHERE LavadorId = ${id});
     DELETE FROM ReintegrosPendientes WHERE LavadorId = ${id};
     DELETE FROM DescuentosPendientes WHERE LavadorId = ${id};
+    DELETE FROM MovimientosCaja WHERE PagoId IN (SELECT Id FROM PagosLavador WHERE LavadorId = ${id});
     DELETE FROM PagosLavador WHERE LavadorId = ${id};
     DELETE FROM FacturaLavadas WHERE LavadorId = ${id};
     DELETE FROM Cancelaciones WHERE FacturaId IN (SELECT Id FROM f);
@@ -162,13 +163,19 @@ export async function facturasListadas(p: Page): Promise<number[]> {
   return t.map(numeroDe);
 }
 export const textoMonto = (s: string) => s.replace(/[\s ]+/g, ' ').trim();
-export async function confirmarPago(p: Page): Promise<number> {
+export const origenCaja = (p: Page) => p.getByRole('radio', { name: /^Efectivo de la caja abierta/ });
+export const origenFuera = (p: Page) => p.getByRole('radio', { name: /^Fuera de la caja/ });
+/** Confirma el pago calculado. El origen del dinero es obligatorio (HU-102), salvo con neto RD$0.00, que no lo pregunta. */
+export async function confirmarPago(p: Page, origen: 'caja' | 'fuera' = 'fuera'): Promise<number> {
+  const radio = origen === 'caja' ? origenCaja(p) : origenFuera(p);
+  if (await radio.count()) await radio.check();
   await p.getByRole('button', { name: /Confirmar pago de/ }).click();
   await p.waitForURL(/\/Pagos\/Detalle\/\d+/);
   return +p.url().match(/Detalle\/(\d+)/)![1];
 }
-export async function revertir(p: Page, pagoId: number) {
+export async function revertir(p: Page, pagoId: number, volvio?: boolean) {
   await p.goto(`/Pagos/Detalle/${pagoId}`);
+  if (volvio !== undefined) await p.getByRole('radio', { name: volvio ? /^Sí, volvió/ : /^No volvió/ }).check();
   p.once('dialog', d => d.accept());
   await p.getByRole('button', { name: 'Revertir pago' }).click();
   await expect(p.getByRole('status').filter({ hasText: 'Pago revertido' })).toBeVisible();

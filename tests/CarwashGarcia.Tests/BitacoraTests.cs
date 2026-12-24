@@ -333,7 +333,7 @@ public class BitacoraTests : IDisposable
         var (rc, calculo) = await _pag.CalcularAsync(luis.Id, periodo, Rol.Administrador);
         Ok(rc);
 
-        var (rp, pagoId) = await _pag.RegistrarAsync(luis.Id, calculo!.Periodo, calculo.Firma, Admin, Rol.Administrador);
+        var (rp, pagoId) = await _pag.RegistrarAsync(luis.Id, calculo!.Periodo, calculo.Firma, Admin, Rol.Administrador, OrigenPago.Fuera);
         Ok(rp);
         var pago = await Ultimo("Pago.Registrar", "PagoLavador", pagoId!.Value.ToString());
         Assert.Contains("100", pago.ValorNuevo);

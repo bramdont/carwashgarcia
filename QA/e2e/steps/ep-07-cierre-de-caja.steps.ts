@@ -48,7 +48,7 @@ Given(/^la apertura vigente tiene facturas en efectivo de RD\$([\d.,]+) de hace 
   await facturaMonto(admin, admin, num(m));
 });
 // El pago se registra por la pantalla de Pago a lavadores sobre una lavada pendiente sembrada en otra apertura (no suma al efectivo de esta).
-Given(/^durante la apertura se registró un pago de RD\$([\d.,]+) a un lavador$/, async ({ admin, ctx }, monto: string) => {
+Given(/^durante la apertura se registró un pago de RD\$([\d.,]+) a un lavador con dinero de fuera de la caja$/, async ({ admin, ctx }, monto: string) => {
   Pagos.soloLocalBD();
   const nombre = 'Lavador HU43';
   await Pagos.lavador(admin, ctx, nombre);
