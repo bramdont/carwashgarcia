@@ -778,3 +778,14 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RNF-34, CL-60 (versión 20 de los requerimientos)","High","usuarios","1"
+"107","Story","HU-94 Imprimir la factura directo en la impresora Bluetooth","*Como* cajero, *quiero* imprimir la factura desde el portal directo en la impresora térmica Bluetooth, *para* no depender de otra aplicación ni entregar facturas con su publicidad.
+
+h3. Criterios de aceptación
+# La factura en formato térmico tiene el botón Imprimir por Bluetooth, que la imprime sin abrir otra aplicación ni la ventana de impresión.
+# La primera vez se elige la impresora; después se imprime directo en ella. Se puede elegir otra.
+# Sale completa en el rollo de 58 mm: logo, datos, renglones, totales, método de pago y leyendas, con acentos y montos legibles y sin publicidad.
+# Si la impresora no responde o no se elige ninguna, se dice qué revisar y se puede intentar de nuevo.
+# En formato carta o en un navegador que no lo permite no aparece el botón y queda la impresión normal.
+
+h3. Trazabilidad
+RF-192, RF-193, CL-61, CL-62 (versión 21 de los requerimientos)","High","facturacion","30"

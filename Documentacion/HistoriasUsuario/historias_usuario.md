@@ -11,7 +11,7 @@
 | EP-02 Configuración y catálogos | 8 |
 | EP-03 Almacén e inventario | 7 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 12 |
+| EP-05 Facturación | 13 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **78** |
+| **Total** | **79** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -591,6 +591,21 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 5. Solo ve e imprime sus facturas; la de otra persona no existe para él (CL-54). No cancela ni solicita cancelaciones.
 6. La factura impresa dice «Atendido por» con el nombre de quien la hizo.
 7. El cierre muestra lo cobrado por persona, y la suma coincide con los totales.
+
+
+### HU-94 Imprimir la factura directo en la impresora Bluetooth
+
+**Como** cajero, **quiero** imprimir la factura desde el portal directo en la impresora térmica Bluetooth, **para** no depender de otra aplicación ni entregar facturas con su publicidad.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-192, RF-193, CL-61, CL-62 (versión 21 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. La factura en formato térmico tiene el botón Imprimir por Bluetooth, que la imprime sin abrir otra aplicación ni la ventana de impresión.
+2. La primera vez se elige la impresora; después se imprime directo en ella. Se puede elegir otra.
+3. Sale completa en el rollo de 58 mm: logo, datos, renglones, totales, método de pago y leyendas, con acentos y montos legibles y sin publicidad.
+4. Si la impresora no responde o no se elige ninguna, se dice qué revisar y se puede intentar de nuevo.
+5. En formato carta o en un navegador que no lo permite no aparece el botón y queda la impresión normal.
 
 
 ## EP-06 Cancelación de facturas

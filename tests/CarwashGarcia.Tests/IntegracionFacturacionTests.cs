@@ -525,6 +525,10 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         var carta = await cajero.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato=carta");
         Assert.Contains("<th class=\"der\">Cant.</th>", carta);   // la carta conserva la tabla
         Assert.DoesNotContain("58mm", carta);
+        // HU-94: la impresión directa por Bluetooth es solo del formato térmico, y el botón nace oculto hasta saber si el navegador puede
+        Assert.Contains("<button type=\"button\" id=\"imprimir-bt\" hidden>Imprimir por Bluetooth</button>", termico);
+        Assert.Contains("/js/impresora.js", termico);
+        Assert.DoesNotContain("impresora.js", carta);
     }
 
     [Fact] // HU-35 criterio 1 y 3
