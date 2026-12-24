@@ -356,6 +356,21 @@ public class FacturaServiceTests : IDisposable
         Assert.Equal((150m, true, 0m), (nueva.Productos[0].PrecioBase, nueva.Productos[0].ExentoItbis, nueva.Productos[0].Itbis));
     }
 
+    [Fact] // RN-54: el costo de compra se congela en cada venta, para que el margen de un periodo pasado no cambie
+    public async Task El_costo_de_compra_queda_congelado_en_la_factura_y_vacio_si_no_se_conocia()
+    {
+        var id = await NuevoProducto("Cera", precio: "100");
+        var sinCosto = await Facturar(B(productos: [P(id)]));
+        Assert.True((await _inv.CambiarCostoAsync(id, "60", "cajero1", Rol.Cajero)).Ok);
+        var conCosto = await Facturar(B(productos: [P(id, 3)]));
+        Assert.True((await _inv.CambiarCostoAsync(id, "75", "cajero1", Rol.Cajero)).Ok);
+
+        Assert.Null((await _fac.ObtenerAsync(sinCosto.Id))!.Productos[0].Costo);
+        var linea = (await _fac.ObtenerAsync(conCosto.Id))!.Productos[0];
+        Assert.Equal((60m, 100m), (linea.Costo, linea.PrecioBase));
+        Assert.Equal(300m, conCosto.Total); // el costo no altera lo que paga el cliente
+    }
+
     [Fact] // la factura conserva los nombres aunque se renombre un tipo
     public async Task La_factura_conserva_los_nombres_de_tipos_y_productos_de_cuando_se_genero()
     {

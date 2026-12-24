@@ -277,13 +277,13 @@ Productos, precios, existencias, movimientos de inventario y control de existenc
 
 ### HU-18 Registrar producto nuevo
 
-**Como** cajero, **quiero** registrar un producto con nombre, precio inicial, existencias iniciales y marca de exento de ITBIS, **para** poder venderlo en las facturas.
+**Como** cajero, **quiero** registrar un producto con nombre, precio de venta inicial, existencias iniciales y marca de exento de ITBIS, **para** poder venderlo en las facturas.
 
-**Prioridad:** Alta · **Trazabilidad:** RF-21, RF-22, RN-15
+**Prioridad:** Alta · **Trazabilidad:** RF-21, RF-22, RN-15. Desde la versión 18 también puede indicarse un costo de compra opcional (HU-91).
 
 **Criterios de aceptación:**
 
-1. El precio es en RD$ y sin impuestos.
+1. El precio de venta es en RD$ y sin impuestos.
 2. La marca de exento de ITBIS se define al registrar.
 3. Disponible para cajero y administrador.
 4. Las existencias iniciales generan un movimiento de entrada.
@@ -355,6 +355,24 @@ Productos, precios, existencias, movimientos de inventario y control de existenc
 2. Al abrirlo se ve la lista de esos productos con su existencia actual.
 3. Disponible para cajero y administrador.
 4. Al registrar la entrada que corrige la existencia, el producto sale de la lista.
+
+
+### HU-91 Separar el costo de compra del precio de venta
+
+**Como** administrador, **quiero** registrar el costo de compra de un producto aparte de su precio de venta, **para** saber cuánto gano con cada uno sin que el costo aparezca en la factura.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-21, RF-183 a RF-187, RN-15, RN-54, RN-55, CL-57 (versión 18 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Un producto puede registrarse sin costo; se muestra «Sin costo», nunca como cero.
+2. El costo debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales; en la factura solo aparece el precio de venta.
+3. El cajero o el administrador pueden cambiar el costo después del registro. Si el cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo; completar un costo que faltaba no avisa.
+4. El administrador ve el aviso en la campana del encabezado y en la bandeja de solicitudes, y lo marca como visto.
+5. El lavador no ve ni modifica el costo.
+6. El administrador ve la ganancia por unidad (RD$ y porcentaje del precio de venta); el cajero no.
+7. Si el precio de venta queda por debajo del costo, el sistema avisa que se vende con pérdida, sin impedirlo.
+8. El costo se congela en cada línea de factura al generarla, igual que el precio y el ITBIS.
 
 
 ## EP-04 Apertura de caja
@@ -797,6 +815,7 @@ Bandeja del administrador para cancelaciones y cierres, indicadores y estado de 
 1. La bandeja lista cancelaciones y cierres pendientes con fecha, solicitante y detalle.
 2. Desde la bandeja se aprueba o rechaza cada elemento.
 3. Los cierres atrasados se muestran marcados.
+4. Al final muestra los cambios de costo de compra hechos por un cajero, que no se aprueban ni se rechazan: solo se marcan como vistos (HU-91, RF-186).
 
 
 ### HU-52 Indicador de solicitudes pendientes
@@ -1131,3 +1150,27 @@ Requerimientos no funcionales: base técnica, HTTPS, portabilidad, respaldos y o
 
 1. El equipo de caja bloquea la pantalla tras un tiempo de inactividad.
 2. Es un requisito de operación del equipo, no una función del sistema.
+
+
+## EP-13 Dashboard del administrador
+
+Pantalla única de indicadores y gráficos en el Panel de administración. Las historias HU-76 a HU-88 de esta épica están en Jira (SCRUM-699 a SCRUM-712).
+
+
+### HU-92 Ver el margen de ganancia en el dashboard
+
+**Como** administrador, **quiero** ver cuánto gana el negocio en el periodo elegido y qué parte de lo vendido es ganancia, **para** saber si los precios, los pagos a lavadores y los costos de compra dejan beneficio.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-188 a RF-190, RF-145, RF-146, RF-159, RN-50, RN-54, RN-56, CL-58, CL-59 (versión 19 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. El Panel de administración muestra «Margen de ganancia» (DSH-11) junto a «Ventas diarias», con la ganancia bruta del periodo en RD$ y el margen en % con 1 decimal.
+2. La ganancia no incluye ITBIS ni facturas canceladas: en las lavadas resta el pago al lavador y en los productos el costo de compra.
+3. Lo vendido en productos sin costo conocido no entra en la ganancia ni en el margen; su monto se muestra aparte.
+4. Una pérdida se muestra en negativo y su barra se dibuja por debajo de cero.
+5. La cifra corresponde al periodo elegido (Hoy, Últimos 7 días o Últimos 30 días). Hay una barra por día; con Hoy, son los últimos 7 días.
+6. Al pasar el puntero sobre una barra se ven la fecha, la ganancia de lavadas y de productos, el margen, el ingreso y lo que se resta.
+7. Sin ventas en el periodo muestra RD$0.00 y «Sin datos en el periodo».
+8. Cambiar después el costo de un producto no cambia la ganancia de lo ya facturado.
+9. La gráfica dice que es ganancia bruta y que no descuenta gastos como luz o alquiler.

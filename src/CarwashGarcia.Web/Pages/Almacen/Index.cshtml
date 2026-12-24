@@ -35,7 +35,7 @@
 <div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
     <div>
         <h1 class="font-headline-lg text-headline-lg tracking-tight">Almacén</h1>
-        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Productos que se venden en las facturas, con su precio base (RD$, sin impuestos) y sus existencias.</p>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Productos que se venden en las facturas, con su costo de compra, su precio de venta (RD$, sin impuestos) y sus existencias. En la factura solo aparece el precio de venta.</p>
     </div>
     <a asp-page="Crear" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">add</span> Nuevo producto</a>
 </div>
@@ -52,15 +52,17 @@
 </form>
 
 <div class="mt-space-md overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
-    <table class="w-full min-w-[860px] text-left">
+    <table class="w-full min-w-[900px] text-left">
         <thead class="bg-surface-container text-on-surface-variant">
             <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
-                <th class="px-space-md">Producto</th>
-                <th class="px-space-md text-right">Precio base</th>
-                <th class="px-space-md text-right">Existencias</th>
-                <th class="px-space-md">ITBIS</th>
-                <th class="px-space-md">Estado</th>
-                <th class="px-space-md text-right">Acciones</th>
+                <th class="px-space-sm">Producto</th>
+                <th class="px-space-sm text-right">Costo de compra</th>
+                <th class="px-space-sm text-right">Precio de venta</th>
+                @if (EsAdmin) { <th class="px-space-sm text-right" title="Precio de venta menos costo de compra, y qué parte del precio representa">Ganancia por unidad</th> }
+                <th class="px-space-sm text-right">Existencias</th>
+                <th class="px-space-sm">ITBIS</th>
+                <th class="px-space-sm">Estado</th>
+                <th class="px-space-sm text-right">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -68,14 +70,23 @@
             {
                 var negativo = p.Existencias < 0;
                 <tr class="h-14 border-b border-outline-variant/30 last:border-0 @(negativo ? "bg-error-container/20" : "hover:bg-surface-container") @(p.Activo ? "" : "opacity-70")">
-                    <td class="px-space-md font-body-md text-body-md font-medium">@p.Nombre</td>
-                    <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.Precio)</td>
-                    <td class="px-space-md text-right font-data-tabular text-data-tabular @(negativo ? "font-semibold text-error" : "")">
+                    <td data-campo="producto" class="px-space-sm font-body-md text-body-md font-medium">@p.Nombre</td>
+                    <td data-campo="costo" class="px-space-sm text-right font-data-tabular text-data-tabular">
+                        @if (p.Costo is { } costo) { @Dinero.Formato(costo) }
+                        else { <span class="text-on-surface-variant">Sin costo</span> }
+                    </td>
+                    <td data-campo="precio" class="px-space-sm text-right font-data-tabular text-data-tabular">@Dinero.Formato(p.Precio)</td>
+                    @if (EsAdmin)
+                    {
+                        var ganancia = GananciaUnidad.De(p);
+                        <td data-campo="ganancia" class="whitespace-nowrap px-space-sm text-right font-data-tabular text-data-tabular @(ganancia?.Monto < 0 ? "font-semibold text-error" : "")">@(ganancia?.Texto ?? "—")</td>
+                    }
+                    <td data-campo="existencias" class="px-space-sm text-right font-data-tabular text-data-tabular @(negativo ? "font-semibold text-error" : "")">
                         @if (negativo) { <span class="material-symbols-outlined align-middle text-[16px]" title="Existencias negativas">warning</span> }
                         @p.Existencias.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
                     </td>
-                    <td class="px-space-md font-body-md text-body-md">@(p.ExentoItbis ? "Exento" : "Gravado")</td>
-                    <td class="px-space-md">
+                    <td data-campo="itbis" class="px-space-sm font-body-md text-body-md">@(p.ExentoItbis ? "Exento" : "Gravado")</td>
+                    <td data-campo="estado" class="px-space-sm">
                         @if (p.Activo)
                         {
                             <span class="cg-badge border border-success/30 bg-success/10 text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>Activo</span>
@@ -85,11 +96,15 @@
                             <span class="cg-badge border border-outline-variant bg-surface-container-high text-on-surface-variant">Dado de baja</span>
                         }
                     </td>
-                    <td class="px-space-md">
+                    <td class="px-space-sm">
                         <div class="flex flex-wrap items-center justify-end gap-space-xs">
                             <a asp-page="Movimiento" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Movimiento</a>
                             <a asp-page="Historial" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Historial</a>
-                            @if (EsAdmin)
+                            @if (!EsAdmin)
+                            {
+                                <a asp-page="Costo" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Costo</a>
+                            }
+                            else
                             {
                                 <a asp-page="Editar" asp-route-id="@p.Id" class="cg-btn-secondary !px-3 !py-1.5">Editar</a>
                                 <form method="post" asp-page-handler="Estado" asp-route-id="@p.Id" asp-route-activo="@(!p.Activo)" asp-route-negativos="@Negativos">
@@ -103,7 +118,7 @@
             @if (Productos.Count == 0)
             {
                 <tr>
-                    <td colspan="6" class="px-space-md py-space-xl text-center">
+                    <td colspan="@(EsAdmin ? 8 : 7)" class="px-space-sm py-space-xl text-center">
                         <span class="material-symbols-outlined text-[36px] text-outline">@(Negativos ? "task_alt" : "inventory_2")</span>
                         <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@(Negativos ? "Ningún producto tiene existencias negativas." : "Aún no hay productos registrados.")</p>
                     </td>

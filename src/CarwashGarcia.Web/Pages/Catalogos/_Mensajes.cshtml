@@ -1,7 +1,11 @@
-@* Aviso de éxito (TempData["Mensaje"]), avisos de configuración incompleta (TempData["Avisos"]) y errores de validación. *@
+@* Aviso de éxito (TempData["Mensaje"]), advertencias (TempData["Atencion"]), avisos de configuración incompleta (TempData["Avisos"]) y errores de validación. *@
 @if (TempData["Mensaje"] is string mensaje)
 {
     <div class="cg-alert-ok mt-space-md" role="status">@mensaje</div>
+}
+@if (TempData["Atencion"] is string atencion && atencion.Length > 0)
+{
+    <div class="mt-space-md flex items-center gap-space-xs rounded-lg border border-tertiary/30 bg-tertiary/10 px-space-md py-space-sm font-body-md text-body-md text-tertiary" role="status"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span> @atencion</div>
 }
 @if (TempData["Avisos"] is string avisos && avisos.Length > 0)
 {

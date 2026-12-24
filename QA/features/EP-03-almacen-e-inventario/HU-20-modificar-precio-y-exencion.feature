@@ -9,7 +9,7 @@ Feature: HU-20 Modificar precio y exención de ITBIS de un producto
     Given existe el producto "Pulidor HU20" con precio "300.00", existencias "5" y exento "no"
     And inicié sesión como administrador
     When abro la edición del producto "Pulidor HU20"
-    And escribo "320.00" en "Precio base"
+    And escribo "320.00" en "Precio de venta (RD$, sin impuestos)"
     And marco la casilla "Exento de ITBIS"
     And pulso "Guardar"
     Then veo el mensaje "Cambios guardados en «Pulidor HU20». Solo afectan a las facturas nuevas."

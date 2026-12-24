@@ -46,7 +46,7 @@ public class DashboardGraficosTests : IDisposable
     /// <summary>Factura con lavadas (tipo, base, ITBIS, lavador, valor de pago) y productos (base unitario, cantidad, ITBIS).</summary>
     private Factura Factura(DateTime fechaUtc, MetodoPago metodo = MetodoPago.Efectivo, EstadoFactura estado = EstadoFactura.Generada,
         (int Tipo, decimal Base, decimal Itbis, int Lavador, decimal Pago)[]? lavadas = null,
-        (decimal Base, int Cantidad, decimal Itbis)[]? productos = null)
+        (decimal Base, int Cantidad, decimal Itbis)[]? productos = null, decimal?[]? costos = null)
     {
         var aperturaId = (_bd.Db.Aperturas.OrderByDescending(a => a.Id).FirstOrDefault() ?? Apertura(fechaUtc)).Id;
         var f = new Factura
@@ -60,12 +60,12 @@ public class DashboardGraficosTests : IDisposable
                 TipoLavadoId = l.Tipo, TipoVehiculoId = _carro, Lavado = "L", Vehiculo = "Carro", LavadorId = l.Lavador, LavadorNombre = "Lavador",
                 PrecioBase = l.Base, Itbis = l.Itbis, ExentoItbis = l.Itbis == 0, ValorPago = l.Pago,
             });
-        foreach (var p in productos ?? [])
+        foreach (var (p, i) in (productos ?? []).Select((p, i) => (p, i)))
         {
             var prod = new Producto { Nombre = "Prod " + Guid.NewGuid().ToString("N")[..8], Precio = 100m, Existencias = 50, Activo = true };
             _bd.Db.Productos.Add(prod);
             _bd.Db.SaveChanges();
-            f.Productos.Add(new FacturaProducto { ProductoId = prod.Id, Producto = prod.Nombre, Cantidad = p.Cantidad, PrecioBase = p.Base, Itbis = p.Itbis, ExentoItbis = p.Itbis == 0 });
+            f.Productos.Add(new FacturaProducto { ProductoId = prod.Id, Producto = prod.Nombre, Cantidad = p.Cantidad, PrecioBase = p.Base, Itbis = p.Itbis, ExentoItbis = p.Itbis == 0, Costo = costos?[i] });
         }
         f.Subtotal = f.Lavadas.Sum(l => l.PrecioBase) + f.Productos.Sum(p => p.PrecioBase * p.Cantidad);
         f.Itbis = f.Lavadas.Sum(l => l.Itbis) + f.Productos.Sum(p => p.Itbis);
@@ -299,6 +299,97 @@ public class DashboardGraficosTests : IDisposable
         Factura(Local(Hoy, 9), lavadas: [(_sencillo, 300m, 0m, zoe.Id, 90m), (_sencillo, 300m, 0m, abel.Id, 90m)]);
 
         Assert.Equal(["Abel Lav", "Zoe Lav"], (await Dashboard()).Graficos!.PorLavador.Select(x => x.Nombre));
+    }
+
+    // ---------- HU-92 DSH-11 Margen de ganancia ----------
+
+    private async Task<MargenDeGanancia> Margen(string periodo) => (await Dashboard(periodo)).Graficos!.Margen;
+
+    [Fact] // CP-HU92-01: sin ITBIS, precio menos pago al lavador y precio menos costo
+    public async Task CP_HU92_01_la_ganancia_resta_el_pago_al_lavador_y_el_costo_sin_itbis()
+    {
+        var ana = Lavador("Ana Lav");
+        Factura(Local(Hoy, 9), lavadas: [(_sencillo, 500m, 90m, ana.Id, 200m)], productos: [(150m, 2, 54m)], costos: [100m]);
+        Factura(Local(Hoy, 10), estado: EstadoFactura.CancelacionSolicitada, lavadas: [(_sencillo, 300m, 0m, ana.Id, 100m)]);
+
+        var g = (await Margen("hoy")).Periodo;
+
+        Assert.Equal(500m, g.Lavadas);    // (500 − 200) + (300 − 100): la de Cancelación solicitada cuenta
+        Assert.Equal(100m, g.Productos);  // (150 − 100) × 2
+        Assert.Equal(600m, g.Monto);
+        Assert.Equal(1100m, g.Ingreso);   // 500 + 300 + 300, sin ITBIS
+        Assert.Equal(54.5m, g.Margen);    // 600 ÷ 1100 = 54.545…%
+    }
+
+    [Fact] // CP-HU92-01: una factura cancelada no suma ganancia ni ventas sin costo
+    public async Task CP_HU92_01_las_canceladas_no_cuentan()
+    {
+        var ana = Lavador("Ana Lav");
+        Factura(Local(Hoy, 11), estado: EstadoFactura.Cancelada, lavadas: [(_sencillo, 9000m, 0m, ana.Id, 100m)],
+            productos: [(9000m, 1, 0m), (70m, 1, 0m)], costos: [1m, null]);
+
+        Assert.Equal(new Ganancia(0, 0, 0, 0, 0), (await Margen("7d")).Periodo);
+    }
+
+    [Fact] // CP-HU92-02: lo vendido sin costo conocido va aparte
+    public async Task CP_HU92_02_los_productos_sin_costo_se_muestran_aparte()
+    {
+        Factura(Local(Hoy, 9), productos: [(100m, 1, 18m), (250m, 3, 135m)], costos: [60m, null]);
+
+        var g = (await Margen("hoy")).Periodo;
+
+        Assert.Equal(40m, g.Monto);
+        Assert.Equal(40.0m, g.Margen);
+        Assert.Equal(750m, g.SinCosto); // 250 × 3, sin ITBIS
+    }
+
+    [Fact] // CP-HU92-02: si nada tiene costo no hay margen que calcular (ni división entre cero)
+    public async Task CP_HU92_02_solo_productos_sin_costo_no_tiene_margen()
+    {
+        Factura(Local(Hoy, 9), productos: [(250m, 1, 0m)]);
+
+        var g = (await Margen("hoy")).Periodo;
+
+        Assert.Equal((0m, null, 250m), (g.Monto, g.Margen, g.SinCosto));
+    }
+
+    [Fact] // CP-HU92-03: vender por debajo del costo es una pérdida, con margen negativo
+    public async Task CP_HU92_03_una_perdida_es_negativa()
+    {
+        Factura(Local(Hoy, 9), productos: [(80m, 2, 0m)], costos: [100m]);
+
+        var g = (await Margen("hoy")).Periodo;
+
+        Assert.Equal((-40m, -25.0m), (g.Monto, g.Margen!.Value));
+    }
+
+    [Theory] // CP-HU92-04: la cifra es la del periodo; con Hoy las barras son 7 días
+    [InlineData("hoy", 7, 10)]
+    [InlineData("7d", 7, 30)]
+    [InlineData("30d", 30, 70)]
+    public async Task CP_HU92_04_la_cifra_es_del_periodo_y_las_barras_de_sus_dias(string periodo, int barras, int ganancia)
+    {
+        Factura(Local(Hoy, 9), productos: [(100m, 1, 0m)], costos: [90m]);
+        Factura(Local(Hoy.AddDays(-6), 23), productos: [(100m, 1, 0m)], costos: [80m]);
+        Factura(Local(Hoy.AddDays(-29), 0), productos: [(100m, 1, 0m)], costos: [60m]);
+        Factura(Local(Hoy.AddDays(-30), 23), productos: [(100m, 1, 0m)], costos: [1m]); // fuera de los 30 días
+
+        var m = await Margen(periodo);
+
+        Assert.Equal(barras, m.Dias.Count);
+        Assert.Equal(Hoy, m.Dias[^1].Dia);
+        Assert.Equal(ganancia, m.Periodo.Monto);
+        Assert.Equal(periodo == "hoy" ? 30 : ganancia, m.Dias.Sum(x => x.Ganancia.Monto));
+    }
+
+    [Fact] // CP-HU92-05: cambiar después el costo del producto no cambia la ganancia ya registrada
+    public async Task CP_HU92_05_usa_el_costo_congelado_en_la_factura()
+    {
+        Factura(Local(Hoy, 9), productos: [(100m, 1, 0m)], costos: [60m]);
+        foreach (var p in _bd.Db.Productos) p.Costo = 95m;
+        _bd.Db.SaveChanges();
+
+        Assert.Equal(40m, (await Margen("hoy")).Periodo.Monto);
     }
 
     // ---------- HU-85 DSH-10 Últimos cierres de caja ----------
