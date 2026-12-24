@@ -23,9 +23,9 @@ public record CierreFila(int CierreId, int AperturaId, EstadoCierre Estado, stri
 
 /// <summary>
 /// Lo que muestra el panel de cierre de una apertura: los totales (los del cierre activo si lo hay, si no los calculados ahora),
-/// el cierre pendiente o aprobado, el historial con los rechazados y los valores que el usuario escribió en los formularios.
+/// el cierre pendiente o aprobado, el historial con los rechazados, lo cobrado por cada persona y los valores que el usuario escribió en los formularios.
 /// </summary>
-public record PanelCierre(ResumenCierre Resumen, CierreCaja? Activo, List<CierreCaja> Historial, bool EsAdmin,
+public record PanelCierre(ResumenCierre Resumen, CierreCaja? Activo, List<CierreCaja> Historial, bool EsAdmin, List<VentasPersona> PorPersona,
     string? FormConteo = null, string? FormComentario = null, string? FormFondo = null)
 {
     public decimal Fondo => Activo?.FondoInicial ?? Resumen.FondoInicial;
@@ -76,7 +76,8 @@ public class CierreService(AppDbContext db, TimeProvider clock)
         var resumen = await ResumenAsync(aperturaId);
         if (resumen is null) return null;
         var historial = await CierresDeAperturaAsync(aperturaId);
-        return new PanelCierre(resumen, historial.FirstOrDefault(c => c.Estado is EstadoCierre.Pendiente or EstadoCierre.Aprobado), historial, esAdmin);
+        return new PanelCierre(resumen, historial.FirstOrDefault(c => c.Estado is EstadoCierre.Pendiente or EstadoCierre.Aprobado), historial, esAdmin,
+            await new VentasService(db).PorPersonaDeAperturaAsync(aperturaId));
     }
 
     /// <summary>Todos los cierres de la apertura, del más reciente al más antiguo; los rechazados se conservan (HU-48 criterio 4).</summary>

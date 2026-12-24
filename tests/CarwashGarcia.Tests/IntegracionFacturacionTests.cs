@@ -91,15 +91,100 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
     }
 
     [Fact]
-    public async Task El_lavador_no_entra_a_la_facturacion_y_sin_sesion_va_al_login()
+    public async Task Sin_sesion_la_facturacion_lleva_al_login() =>
+        Assert.StartsWith("/Login", (await _app.NuevoCliente().GetAsync("/Facturar")).Ruta());
+
+    // ---------- HU-89: el lavador factura lavadas ----------
+    [Fact] // RN-52: facturar no le abre lo demás del cajero
+    public async Task El_lavador_entra_a_facturar_pero_no_a_la_caja_el_almacen_ni_el_cierre()
     {
         var lavador = await Sesion(Rol.Lavador);
-        foreach (var url in new[] { "/Facturar", "/Facturas", "/Facturas/Detalle/1", "/Facturas/Imprimir/1" })
+        foreach (var url in new[] { "/Facturar", "/Facturas" })
+            Assert.Equal(HttpStatusCode.OK, (await lavador.GetAsync(url)).StatusCode);
+        foreach (var url in new[] { "/Caja", "/Almacen", "/Cierre", "/MisSolicitudes", "/Catalogos/Tarifas", "/Portal/Cajero", "/Solicitudes", "/Pagos" })
             Assert.StartsWith("/AccesoDenegado", (await lavador.GetAsync(url)).Ruta());
-        // Un POST directo también se rechaza (el token se toma de una página que el lavador sí puede ver).
-        var post = await Http.PostAsync(lavador, "/Portal/Lavador", "/Facturar?handler=Generar", ("Cliente", "x"));
-        Assert.StartsWith("/AccesoDenegado", post.Ruta());
-        Assert.StartsWith("/Login", (await _app.NuevoCliente().GetAsync("/Facturar")).Ruta());
+        Assert.StartsWith("/AccesoDenegado", (await Http.PostAsync(lavador, "/Portal/Lavador", "/Caja", ("Fondo", "0"))).Ruta());
+    }
+
+    [Fact]
+    public async Task Al_lavador_no_se_le_ofrecen_productos_y_sale_preseleccionado()
+    {
+        var producto = Unico("Oculto");
+        var id = NuevoProducto(producto);
+        var (cliente, yo) = await SesionLavador();
+        var html = await cliente.TextoAsync("/Facturar");
+        Assert.DoesNotContain(producto, html);
+        Assert.DoesNotContain("Agregar producto", html);
+        Assert.Contains(FacturaService.SoloLavadas, html);
+        Assert.Matches($"<option value=\"{yo.Id}\" selected(=\"selected\")?>", html);
+        Assert.Contains("obligatoria con tarjeta o transferencia", html);
+
+        // Aunque lo envíe a mano, ni se agrega ni se factura.
+        var antes = Leer(db => db.Facturas.Count());
+        var agregar = await (await Post(cliente, "AgregarProducto", ("NuevoProductoId", id.ToString()), ("NuevaCantidad", "1"))).Content.TextoAsync();
+        Assert.DoesNotContain(producto, agregar);
+        var generar = await Post(cliente, "Generar", [.. Borrador(yo.Id, id)]);
+        Assert.Equal(HttpStatusCode.OK, generar.StatusCode);
+        var rechazo = await generar.Content.TextoAsync();
+        Assert.Contains(FacturaService.SoloLavadas, rechazo);
+        Assert.DoesNotContain(producto, rechazo);
+        Assert.Equal(antes, Leer(db => db.Facturas.Count()));
+    }
+
+    [Fact]
+    public async Task El_lavador_factura_ve_e_imprime_lo_suyo_y_lo_ajeno_no_existe_para_el()
+    {
+        var (cliente, yo) = await SesionLavador();
+        var cajero = await Sesion(Rol.Cajero);
+        await Post(cajero, "Generar", [.. Borrador(yo.Id, cliente: "Ajena")]);
+        var ajena = UltimaFactura();
+
+        var r = await Post(cliente, "Generar", [.. Borrador(yo.Id, cliente: "Propia"), ("PagaCon", "1000")]);
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        var propia = UltimaFactura();
+        Assert.Equal((yo.NombreUsuario, 750m), (propia.CajeroUsuario, propia.Devuelta));
+
+        var lista = await cliente.TextoAsync("/Facturas");
+        Assert.Contains("Mis facturas", lista);
+        Assert.Contains(propia.NumeroFormato, lista);
+        Assert.DoesNotContain(ajena.NumeroFormato, lista);
+        Assert.DoesNotContain(ajena.NumeroFormato + "</td>", await cliente.TextoAsync($"/Facturas?Numero={ajena.Numero}"));
+
+        var detalle = await cliente.TextoAsync($"/Facturas/Detalle/{propia.Id}");
+        Assert.DoesNotContain("handler=Solicitar", detalle);
+        Assert.DoesNotContain("handler=Cancelar", detalle);
+        foreach (var url in new[] { $"/Facturas/Detalle/{ajena.Id}", $"/Facturas/Imprimir/{ajena.Id}", $"/Facturas/Imprimir/{ajena.Id}?formato=carta" })
+            Assert.Equal(HttpStatusCode.NotFound, (await cliente.GetAsync(url)).StatusCode);
+
+        // Tampoco puede pedir ni hacer cancelaciones con un envío directo, ni de la suya ni de la ajena.
+        foreach (var f in new[] { propia, ajena })
+            foreach (var handler in new[] { "Solicitar", "Cancelar" })
+                await Http.PostAsync(cliente, "/Facturar", $"/Facturas/Detalle/{f.Id}?handler={handler}", ("Motivo", "x"));
+        Assert.All(new[] { propia.Id, ajena.Id }, id => Assert.Equal(EstadoFactura.Generada, Leer(db => db.Facturas.Single(f => f.Id == id).Estado)));
+        Assert.Contains(propia.NumeroFormato, await cajero.TextoAsync("/Facturas")); // el cajero sí ve todas
+    }
+
+    [Fact] // la factura dice quién atendió, sea cajero o lavador
+    public async Task La_factura_impresa_dice_Atendido_por()
+    {
+        var (cliente, yo) = await SesionLavador();
+        await Post(cliente, "Generar", [.. Borrador(yo.Id)]);
+        var f = UltimaFactura();
+        foreach (var formato in new[] { "termico", "carta" })
+        {
+            var html = await cliente.TextoAsync($"/Facturas/Imprimir/{f.Id}?formato={formato}");
+            Assert.Contains($"<td>Atendido por</td><td class=\"der\">{f.CajeroNombre}</td>", html);
+            Assert.DoesNotContain("<td>Cajero</td>", html);
+        }
+    }
+
+    private async Task<(HttpClient Cliente, Usuario Lavador)> SesionLavador()
+    {
+        var usuario = "v" + Guid.NewGuid().ToString("N")[..8];
+        var yo = _app.AgregarUsuario(usuario, "Secreta123", Rol.Lavador);
+        var c = _app.NuevoCliente();
+        Assert.Equal(HttpStatusCode.Redirect, (await Http.LoginAsync(c, usuario, "Secreta123")).StatusCode);
+        return (c, yo);
     }
 
     // ---------- HU-25: caja cerrada ----------
@@ -114,6 +199,11 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
             Assert.Contains(CajaService.CajaCerrada, html);
             Assert.Contains("Abrir caja", html);
             Assert.DoesNotContain("Generar factura", html);
+
+            // HU-89: el lavador no puede abrirla, así que se le dice a quién pedírselo.
+            var delLavador = await (await Sesion(Rol.Lavador)).TextoAsync("/Facturar");
+            Assert.Contains(CajaService.CajaCerradaLavador, delLavador);
+            Assert.DoesNotContain("Abrir caja", delLavador);
 
             var antes = Leer(db => db.Facturas.Count());
             var r = await Post(cajero, "Generar", Borrador(NuevoLavador()).ToArray());

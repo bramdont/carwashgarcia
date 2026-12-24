@@ -58,12 +58,14 @@ Feature: HU-07 Menú y permisos según el rol
     And el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora
 
   @CP-HU07-04 @CA-4 @positivo @automatizable @regression
-  Scenario: CP-HU07-04 El lavador solo ve su propia información
+  Scenario: CP-HU07-04 El lavador ve su información y la facturación de lavadas
     Given existe el usuario "lavador_hu07_04" de nombre "Lavi HU07" con rol "Lavador" y contraseña "Clave-QA-2026"
     And inicié sesión como "lavador_hu07_04" con contraseña "Clave-QA-2026"
     When pulso el botón "Abrir menú"
     Then el menú muestra exactamente estas opciones:
       | Mi información |
+      | Facturar       |
+      | Mis facturas   |
     And la página "Mi información" muestra el nombre "Lavi HU07", el usuario "@lavador_hu07_04" y el rol "Lavador"
 
   @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable @regression
@@ -81,7 +83,7 @@ Feature: HU-07 Menú y permisos según el rol
       | Cajero        | cajero_hu07_5d   | /Solicitudes           |
       | Cajero        | cajero_hu07_5e   | /Portal/Administrador  |
       | Cajero        | cajero_hu07_5f   | /Portal/Lavador        |
-      | Lavador       | lavador_hu07_5g  | /Facturar              |
+      | Lavador       | lavador_hu07_5g  | /Cierre                |
       | Lavador       | lavador_hu07_5h  | /Almacen               |
       | Lavador       | lavador_hu07_5i  | /Caja                  |
       | Lavador       | lavador_hu07_5j  | /Catalogos/Tarifas     |

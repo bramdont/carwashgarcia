@@ -60,6 +60,9 @@ public class SesionTests : IDisposable
         Assert.DoesNotContain("/Auditoria/Index", cajero);
         Assert.DoesNotContain("/Portal/Lavador", cajero);
 
-        Assert.Equal(["/Portal/Lavador"], lavador);        // el lavador solo ve su información
+        Assert.Equal(["/Portal/Lavador", "/Facturar/Index", "/Facturas/Index"], lavador); // HU-89: su información, facturar y sus facturas
+        Assert.Equal("Mis facturas", Menu.Para(Rol.Lavador).Last().Texto);
+        Assert.Single(cajero, "/Facturas/Index");
+        Assert.DoesNotContain(Menu.Para(Rol.Administrador), i => i.Texto == "Mis facturas");
     }
 }

@@ -1,12 +1,14 @@
 @page
 @inject FacturaService Facturas
-@{ ViewData["Title"] = "Facturas"; }
+@{ ViewData["Title"] = EsLavador ? "Mis facturas" : "Facturas"; }
 @functions {
     [BindProperty(SupportsGet = true)] public string? Numero { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
     public List<FacturaResumen> Filas { get; private set; } = [];
     public bool Truncado { get; private set; }
+    /// <summary>El lavador ve aquí solo las facturas que hizo él (RF-176).</summary>
+    bool EsLavador => User.GetRol() == Rol.Lavador;
 
     public async Task OnGetAsync()
     {
@@ -25,7 +27,7 @@
             ModelState.AddModelError("", "La fecha inicial no puede ser posterior a la final.");
             return;
         }
-        Filas = await Facturas.ListarAsync(numero, Desde, Hasta);
+        Filas = await Facturas.ListarVisiblesAsync(User.GetUsuario(), User.GetRol(), numero, Desde, Hasta);
         Truncado = Filas.Count > FacturaService.MaxFacturasListadas;
         if (Truncado) Filas.RemoveAt(Filas.Count - 1);
     }
@@ -40,8 +42,8 @@
 
 <div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
     <div>
-        <h1 class="font-headline-lg text-headline-lg tracking-tight">Facturas</h1>
-        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Consulte las facturas generadas, imprímalas o reimprímalas. Una factura generada no se puede editar.</p>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">@ViewData["Title"]</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@(EsLavador ? "Consulte, imprima o reimprima las facturas que hizo usted. Si hay un error en una, avise al cajero o al administrador." : "Consulte las facturas generadas, imprímalas o reimprímalas. Una factura generada no se puede editar.")</p>
     </div>
     <a asp-page="/Facturar/Index" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Nueva factura</a>
 </div>
