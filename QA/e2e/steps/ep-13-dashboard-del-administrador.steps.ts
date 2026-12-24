@@ -1060,7 +1060,10 @@ const compacta = async (page: Page) => {
   return { cajero, fecha, difs };
 };
 Then(/^DSH-10 no muestra la columna "Cajero", la fecha se ve como dd\/mm y las diferencias como "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
-  expect(await compacta(page)).toEqual({ cajero: false, fecha: `${D.ddmmaaaa(1).slice(0, 5)} T1`, difs: [a, b] });
+  // Sin la columna, el nombre del cajero se lee debajo de la fecha (HU-93).
+  const { fecha, ...resto } = await compacta(page);
+  expect(resto).toEqual({ cajero: false, difs: [a, b] });
+  expect(fecha).toMatch(new RegExp(`^${D.ddmmaaaa(1).slice(0, 5)} T1 \\S+`));
 });
 Then(/^DSH-10 muestra la columna "Cajero", la fecha como dd\/mm\/aaaa y las diferencias como "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
   expect(await compacta(page)).toEqual({ cajero: true, fecha: `${D.ddmmaaaa(1)} T1`, difs: [a, b] });
@@ -1120,7 +1123,7 @@ Then(/^el fondo de las tarjetas DSH-01 a DSH-11 y el color de sus textos son los
   for (const [id, v] of Object.entries(r)) expect(v, id).toEqual({ fondo, texto });
   ctx.datos.fondoTarjetas = fondo;
 });
-Then(/^el fondo de las tarjetas es igual al de las tarjetas de la página "Facturas" en el mismo modo$/, async ({ page, ctx }) => {
+Then(/^el fondo de las tarjetas es igual al de las tarjetas de la página "Lista de facturas" en el mismo modo$/, async ({ page, ctx }) => {
   await page.goto('/Facturas');
   const fondo = await page.locator('main .bg-surface-container-low, main .cg-card').first().evaluate(e => getComputedStyle(e).backgroundColor);
   expect(fondo).toBe(ctx.datos.fondoTarjetas);
@@ -1135,8 +1138,8 @@ Then(/^DSH-10 muestra los textos (".+)$/, async ({ page }, lista: string) => {
   await D.requiereGraficos(page, ['DSH-10']);
   for (const m of lista.matchAll(/"([^"]+)"/g)) await expect(D.tarjeta(page, 'DSH-10')).toContainText(m[1]);
 });
-When(/^abro "Facturas" desde el menú y luego "Panel de administración"$/, async ({ page }) => {
-  for (const o of ['Facturas', 'Panel de administración']) {
+When(/^abro "Lista de facturas" desde el menú y luego "Panel de administración"$/, async ({ page }) => {
+  for (const o of ['Lista de facturas', 'Panel de administración']) {
     await mostrarMenu(page);
     await page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: new RegExp(`(^|\\s)${o}$`) }).click();
     await page.waitForLoadState();
@@ -1144,13 +1147,13 @@ When(/^abro "Facturas" desde el menú y luego "Panel de administración"$/, asyn
 });
 Then(/^el navegador guarda "([^"]+)" en localStorage con la clave "([^"]+)"$/, async ({ page }, v: string, k: string) => expect(await page.evaluate(c => localStorage.getItem(c), k)).toBe(v));
 Given(/^el navegador no tiene la clave "tema" en localStorage$/, async ({ page }) => { await page.context().addInitScript(() => localStorage.removeItem('tema')); });
-When(/^abro "Facturas" desde el menú y anoto su modo$/, async ({ page, ctx }) => {
+When(/^abro "Lista de facturas" desde el menú y anoto su modo$/, async ({ page, ctx }) => {
   await mostrarMenu(page);
-  await page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: /(^|\s)Facturas$/ }).click();
+  await page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: /(^|\s)Lista de facturas$/ }).click();
   await page.waitForLoadState();
   ctx.datos.modoFacturas = String(await page.evaluate(() => document.documentElement.classList.contains('dark')));
 });
-Then(/^el dashboard se ve en el mismo modo que "Facturas"$/, async ({ page, ctx }) => {
+Then(/^el dashboard se ve en el mismo modo que "Lista de facturas"$/, async ({ page, ctx }) => {
   await D.alDashboard(page);
   expect(String(await page.evaluate(() => document.documentElement.classList.contains('dark')))).toBe(ctx.datos.modoFacturas);
 });

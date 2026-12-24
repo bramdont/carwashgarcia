@@ -27,7 +27,7 @@ Feature: HU-07 Menú y permisos según el rol
       | Tarifas y pagos            |
       | Caja                       |
       | Facturar                   |
-      | Facturas                   |
+      | Lista de facturas          |
       | Cierre de caja             |
       | Mis solicitudes y cierres  |
       | Bandeja de solicitudes     |
@@ -51,7 +51,7 @@ Feature: HU-07 Menú y permisos según el rol
       | Tarifas y pagos  |
       | Caja             |
       | Facturar         |
-      | Facturas         |
+      | Lista de facturas |
       | Cierre de caja   |
       | Mis solicitudes y cierres |
       | Almacén          |

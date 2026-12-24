@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (4)
+## 1. Historias nuevas (5)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-90 Cerrar la caja por turnos | EP-07 · SCRUM-227 | Alta | 8 | versión 17 |
 | HU-91 Separar el costo de compra del precio de venta | EP-03 · SCRUM-197 | Alta | 5 | versión 18 |
 | HU-92 Ver el margen de ganancia en el dashboard | EP-13 · SCRUM-699 | Alta | 5 | versión 19 |
+| HU-93 Ver las tablas completas en el celular | EP-01 · SCRUM-179 | Alta | 3 | versión 20 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -28,7 +29,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (25)
+## 3. Casos nuevos (30)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -59,8 +60,13 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU92-05 | HU-92 | El tooltip de una barra muestra la ganancia, el margen, el ingreso y lo que se resta |
 | CP-HU92-06 | HU-92 | Sin ventas en el periodo muestra RD$0.00 y el aviso |
 | CP-HU92-07 | HU-92 | Cambiar el costo de un producto no cambia la ganancia de lo ya facturado |
+| CP-HU93-01 | HU-93 | En el celular cada fila es una tarjeta con todos los datos y acciones a la vista |
+| CP-HU93-02 | HU-93 | Ninguna pantalla con tablas se desplaza hacia los lados |
+| CP-HU93-03 | HU-93 | En la computadora las tablas se siguen viendo como tablas |
+| CP-HU93-04 | HU-93 | Al girar o cambiar el ancho la tabla se acomoda sin recargar |
+| CP-HU93-05 | HU-93 | Los botones de la tarjeta funcionan igual que en la tabla |
 
-## 4. Casos que cambiaron (21)
+## 4. Casos que cambiaron (31)
 
 Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
 
@@ -87,6 +93,16 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU86-02 | SCRUM-783 | Al cambiar de tema se mantienen los textos, los datos y el periodo elegido | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
 | CP-HU86-03 | SCRUM-784 | Superficies y textos usan los tokens del portal de cada modo | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
 | CP-HU87-01 | SCRUM-790 | Con el volumen de referencia el dashboard carga en 3 segundos o menos | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU07-02 | SCRUM-396 | El administrador ve sus opciones y las del cajero, pero no las del lavador | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU07-03 | SCRUM-397 | El cajero no ve usuarios, pago a lavadores ni bitácora | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU33-01 | SCRUM-528 | La lista muestra número, fecha, cliente, total, método de pago y estado | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU33-02 | SCRUM-529 | Búsqueda por número | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU33-03 | SCRUM-530 | Búsqueda por rango de fechas | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU33-04 | SCRUM-531 | Al abrir una factura se ve su detalle y no hay opción de editarla | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU35-01 | SCRUM-535 | Cajero y administrador reimprimen desde la lista de facturas | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU35-03 | SCRUM-537 | Si falla la impresión original la factura queda generada y se puede reimprimir | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU86-07 | SCRUM-788 | La preferencia de tema se conserva al recargar y al navegar | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU86-08 | SCRUM-789 | Sin preferencia guardada se usa el modo por defecto del portal | la opción «Facturas» se llama «Lista de facturas» |
 
 ## 5. Por redactar antes de cargar
 
@@ -96,7 +112,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91 y HU-92, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92 y HU-93, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 460).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 465).

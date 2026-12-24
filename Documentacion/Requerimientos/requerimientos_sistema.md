@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 19** (2026-12-24).
+> **Versión 20** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -10,6 +10,7 @@
 > 6. Ampliación de la versión 17: cierres de caja por turno (se cita como **V17**), pedida por el cliente el 2026-12-23.
 > 7. Ampliación de la versión 18: costo de compra separado del precio de venta en el almacén (se cita como **V18**), pedida por el cliente el 2026-12-24.
 > 8. Ampliación de la versión 19: gráfica de margen de ganancia en el dashboard (se cita como **V19**), pedida por el cliente el 2026-12-24.
+> 9. Ampliación de la versión 20: tablas legibles en el celular y opción «Lista de facturas» (se cita como **V20**), pedida por el cliente el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -41,6 +42,7 @@
 | 17 | 2026-12-23 | **Cierres de caja por turno** (HU-90, pedido por el cliente): cada apertura de caja es un turno y se pueden cerrar y aprobar varios el mismo día, uno por uno y en orden. Los cierres se agrupan por día, con el total, los faltantes y los sobrantes. Abren y cierran el cajero o el administrador, no el lavador. Además, la coma de miles se lee completa en todos los montos, y facturar o cancelar mientras se envía el cierre ya no puede descuadrarlo. Nuevos RF-178 a RF-182, RN-53, CL-55 y CL-56; se ajustan RF-71, RF-149, RF-156, RN-26, RN-27, CL-15, CL-40 y S-33. |
 | 18 | 2026-12-24 | **Costo de compra separado del precio de venta** (HU-91, pedido por el cliente): cada producto del almacén tiene ahora un costo de compra, además del precio de venta que aparece en la factura. El costo es opcional: si falta, el producto se muestra «Sin costo», no en cero. Lo registran y modifican el cajero y el administrador; si un cajero cambia un costo ya registrado, el administrador recibe un aviso con quién lo hizo, el producto, el valor anterior y el nuevo (el mismo cambio hecho por el administrador, o completar un costo que faltaba, no avisa). Vender por debajo del costo avisa, pero no se impide. Cada línea de factura guarda el costo del momento, sin mostrarlo ahí. Es la base para la futura gráfica de margen de ganancia. Nuevos RF-183 a RF-187, RN-54, RN-55 y CL-57; se ajustan RF-21, RF-24 y el glosario de Producto. |
 | 19 | 2026-12-24 | **Gráfica de margen de ganancia en el dashboard** (HU-92, pedida por el cliente): el nuevo elemento DSH-11 muestra la ganancia bruta del periodo en RD$, el margen en % y barras por día. Resta al precio de las lavadas el pago al lavador, y al de los productos su costo de compra, todo sin ITBIS. Lo vendido sin costo conocido va aparte. No descuenta gastos como luz, agua o alquiler, que el sistema no registra. Queda confirmado que el costo de compra se escribe **sin ITBIS** (RN-54). Nuevos DSH-11, RF-188 a RF-190, RN-56, CL-58 y CL-59; se ajustan RF-145 y RF-157. |
+| 20 | 2026-12-24 | **Tablas en pantallas pequeñas** (HU-93): si una tabla no cabe en su espacio, cada fila se muestra como una tarjeta con todos sus datos y botones, sin desplazamiento horizontal; en DSH-10 el nombre del cajero ya no se oculta. La opción **Facturas** del administrador y del cajero pasa a llamarse **Lista de facturas**, para no confundirla con **Facturar**; el lavador conserva **Mis facturas**. Nuevos RF-191, RNF-34 y CL-60. |
 
 ---
 
@@ -278,6 +280,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-05 | El sistema debe impedir el inicio de sesión de cuentas inactivas. | Sistema | Alta | §3 (S-12) |
 | RF-06 | El módulo de usuarios debe ser accesible solo para el administrador. | Administrador | Alta | §3 |
 | RF-07 | El sistema debe mostrar a cada usuario solo las opciones de su rol. El administrador tiene las opciones de administrador y de cajero, pero no las del lavador. | Sistema | Alta | §3, P-25 |
+| RF-191 | La consulta de facturas debe aparecer en el menú como **Lista de facturas** para el administrador y el cajero, y como **Mis facturas** para el lavador. | Sistema | Media | V20 |
 | RF-08 | El administrador debe poder editar el nombre, el usuario y el rol de una cuenta. | Administrador | Media | P-21 |
 | RF-09 | El administrador debe poder reactivar una cuenta inactiva. | Administrador | Media | P-21 |
 | RF-100 | El administrador debe poder restablecer la contraseña de una cuenta. | Administrador | Alta | P-21 |
@@ -643,6 +646,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RNF-31 | Los textos y gráficos del dashboard y de los reportes deben tener un contraste mínimo de 4.5:1 en texto (WCAG 2.1 AA) en modo claro y en modo oscuro, y ninguna información debe depender solo del color: cada serie lleva leyenda o etiqueta y cada estado lleva texto (por ejemplo, **Atrasado**, **Faltante**). | Usabilidad / accesibilidad | V13 |
 | RNF-32 | Las librerías de gráficos y de exportación deben funcionar sin conexión a internet, servidas desde el propio servidor (no desde una CDN), para que el sistema siga funcionando en el servidor local y pueda trasladarse a la nube sin cambios (RNF-20). | Portabilidad / operación | RNF-20, V13 (S-53, S-54) |
 | RNF-33 | Las ventas y los totales por método de pago del dashboard, de los reportes y del cierre de caja deben calcularse con un único servicio de cálculo, de modo que para el mismo conjunto de facturas den el mismo resultado. Debe existir una prueba automatizada que lo compruebe. | Integridad / mantenimiento | V13 |
+| RNF-34 | Todas las tablas del portal deben poder leerse completas en cualquier ancho de pantalla desde 320 px, sin desplazamiento horizontal: cuando la tabla no cabe en su espacio, cada fila se muestra como una tarjeta con el nombre de cada dato y su valor, y conserva sus botones. No aplica a la factura impresa. | Usabilidad | V20 |
 
 ---
 
@@ -777,6 +781,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-57 | El precio de venta de un producto queda por debajo de su costo de compra. | El sistema avisa que cada unidad se vende con pérdida, pero permite guardar el cambio. | RF-187, RN-54 |
 | CL-58 | En el periodo se vendieron productos cuyo costo no se conocía al facturar (por ejemplo, todo lo facturado antes de la versión 18). | DSH-11 no los suma en la ganancia ni en el margen y muestra aparte su monto sin ITBIS. Si solo hubo productos sin costo, la ganancia es RD$0.00 y no hay margen. | RF-190, RN-56 |
 | CL-59 | Se cambia el costo de compra de un producto ya vendido. | La ganancia de las facturas anteriores no cambia: usa el costo guardado en cada línea. | RN-54, RN-56 |
+| CL-60 | Se gira el celular o se cambia el ancho de la ventana con una tabla abierta. | La tabla pasa a tarjetas o vuelve a ser tabla sin recargar la página ni perder lo escrito. | RNF-34 |
 
 ---
 

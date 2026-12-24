@@ -7,7 +7,7 @@
 
 | Épica | Historias |
 |---|---|
-| EP-01 Usuarios, roles y acceso | 8 |
+| EP-01 Usuarios, roles y acceso | 9 |
 | EP-02 Configuración y catálogos | 8 |
 | EP-03 Almacén e inventario | 7 |
 | EP-04 Apertura de caja | 2 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **77** |
+| **Total** | **78** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -141,6 +141,20 @@ Cuentas de usuario, roles únicos (Administrador, Cajero, Lavador), inicio de se
 2. La sesión del lavador expira tras 15 minutos de inactividad (CL-41).
 3. La sesión del cajero no expira por inactividad (CL-37).
 4. Los tiempos se leen de la tabla de configuración en base de datos (valores iniciales 30 y 15).
+
+
+### HU-93 Ver las tablas completas en el celular
+
+**Como** usuario del sistema, **quiero** ver todos los datos de las tablas en el celular sin desplazarme hacia los lados, **para** consultar y trabajar desde cualquier pantalla.
+
+**Prioridad:** Alta · **Trazabilidad:** RNF-34, CL-60 (versión 20 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. En una pantalla donde la tabla no cabe, cada fila se ve como una tarjeta con el nombre de cada dato encima de su valor; no hay que desplazarse hacia los lados.
+2. La tarjeta muestra todos los datos y botones de la fila, y los botones funcionan igual que en la tabla.
+3. Aplica a todas las tablas del portal, desde 320 px de ancho, incluida la de últimos cierres del dashboard.
+4. Si la tabla cabe, se ve como tabla; al girar el celular o cambiar el ancho se acomoda sin recargar la página.
 
 
 ## EP-02 Configuración y catálogos
