@@ -22,7 +22,7 @@ public class ProductoFila
 }
 
 public record BorradorFactura(string? Cliente, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
-    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos);
+    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null);
 
 public record LineaLavadaVista(int Indice, string Lavado, string Vehiculo, string? Placa, int? LavadorId, string? Lavador,
     decimal Precio, bool Exento, decimal Itbis, string? Problema);
@@ -50,7 +50,7 @@ public static class ItbisCalculo
 }
 
 /// <summary>
-/// Lo que se devuelve al cliente que paga en efectivo. Es una ayuda al cobrar: no se guarda en la factura ni cambia el cierre.
+/// Lo que se devuelve al cliente que paga en efectivo. No cambia el cierre: a la caja entra el total de la factura.
 /// La pantalla de Facturar hace la misma cuenta mientras se escribe.
 /// </summary>
 public static partial class Devuelta
@@ -64,6 +64,10 @@ public static partial class Devuelta
         var t = (texto ?? "").Replace(" ", "");
         return Dinero.TryParse(ConMiles().IsMatch(t) ? t.Replace(",", "") : t, out recibido);
     }
+
+    /// <summary>El monto que se guarda e imprime en la factura: solo en efectivo y si cubre el total. Si no, null; nunca impide facturar.</summary>
+    public static decimal? MontoAGuardar(string? pagaCon, MetodoPago metodo, decimal total) =>
+        metodo == MetodoPago.Efectivo && TryLeer(pagaCon, out var recibido) && recibido >= total ? recibido : null;
 
     /// <summary>El texto para el aviso de factura generada, o null si no se paga en efectivo o no hay un monto válido.</summary>
     public static string? Aviso(string? pagaCon, MetodoPago metodo, decimal total)
@@ -168,6 +172,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = cliente,
             CajeroUsuario = actor, CajeroNombre = nombreActor, AplicaItbis = b.AplicaItbis,
             MetodoPago = b.Metodo, ReferenciaPago = b.Metodo == MetodoPago.Efectivo ? null : referencia,
+            MontoRecibido = Devuelta.MontoAGuardar(b.PagaCon, b.Metodo, v.Total),
             Subtotal = v.Subtotal, Itbis = v.Itbis, Total = v.Total, Estado = EstadoFactura.Generada,
             Lavadas = ev.Lavadas.Select(l => new FacturaLavada
             {

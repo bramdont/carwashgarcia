@@ -12,7 +12,7 @@
     [BindProperty] public bool ConItbis { get; set; }
     [BindProperty] public MetodoPago Metodo { get; set; } = MetodoPago.Efectivo;
     [BindProperty] public string? Referencia { get; set; }
-    /// <summary>Con cuánto paga el cliente en efectivo (opcional). Solo sirve para calcular la devuelta: no se guarda.</summary>
+    /// <summary>Con cuánto paga el cliente en efectivo (opcional). La factura lo guarda y lo imprime con la devuelta si cubre el total.</summary>
     [BindProperty] public string? PagaCon { get; set; }
     [BindProperty] public List<LavadaFila> Lavadas { get; set; } = [];
     [BindProperty] public List<ProductoFila> Productos { get; set; } = [];
@@ -32,7 +32,7 @@
     public List<Producto> ProductosActivos { get; private set; } = [];
     public VistaFactura Vista { get; private set; } = new([], [], 0, 0, 0, []);
 
-    BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos);
+    BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon);
 
     public async Task OnGetAsync() => await Cargar();
 
