@@ -5,6 +5,8 @@
     public List<Producto> Productos { get; private set; } = [];
     public int CantidadNegativos { get; private set; }
     [BindProperty(SupportsGet = true)] public bool Negativos { get; set; }
+    /// <summary>Lo escrito en el buscador (HU-98). La lista la filtra wwwroot/js/buscador.js; aquí solo se conserva al marcar la casilla.</summary>
+    [BindProperty(SupportsGet = true)] public string? Buscar { get; set; }
     bool EsAdmin => User.GetRol() == Rol.Administrador;
 
     public async Task OnGetAsync() => await Cargar();
@@ -44,14 +46,20 @@
 
 <partial name="_IndicadorNegativos" model="CantidadNegativos" />
 
-<form method="get" class="mt-space-md">
-    <label class="flex items-center gap-space-xs font-body-md text-body-md">
+<form method="get" class="mt-space-md flex flex-col gap-space-sm sm:flex-row sm:items-end sm:gap-space-lg">
+    <div class="sm:w-96">
+        <label for="Buscar" class="cg-label">Buscar producto</label>
+        <input type="search" id="Buscar" name="Buscar" value="@Buscar" data-buscador="#productos" placeholder="Escriba parte del nombre" maxlength="100" class="cg-input" autocomplete="off" />
+    </div>
+    <label class="flex items-center gap-space-xs font-body-md text-body-md sm:pb-2">
         <input type="checkbox" name="Negativos" value="true" checked="@Negativos" onchange="this.form.submit()" class="h-4 w-4 accent-primary-container" />
         Mostrar solo productos con existencias negativas
     </label>
 </form>
+<p data-buscador-aviso aria-live="polite" class="mt-space-sm min-h-5 font-body-md text-body-md text-on-surface-variant"></p>
 
-<div class="mt-space-md cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+<div id="productos">
+<div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
     <table class="w-full min-w-[900px] text-left">
         <thead class="bg-surface-container text-on-surface-variant">
             <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
@@ -70,7 +78,7 @@
             {
                 var negativo = p.Existencias < 0;
                 <tr class="h-14 border-b border-outline-variant/30 last:border-0 @(negativo ? "bg-error-container/20" : "hover:bg-surface-container") @(p.Activo ? "" : "opacity-70")">
-                    <td data-campo="producto" class="px-space-sm font-body-md text-body-md font-medium">@p.Nombre</td>
+                    <td data-campo="producto" data-buscar class="px-space-sm font-body-md text-body-md font-medium">@p.Nombre</td>
                     <td data-campo="costo" class="px-space-sm text-right font-data-tabular text-data-tabular">
                         @if (p.Costo is { } costo) { @Dinero.Formato(costo) }
                         else { <span class="text-on-surface-variant">Sin costo</span> }
@@ -127,3 +135,8 @@
         </tbody>
     </table>
 </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/buscador.js" asp-append-version="true"></script>
+}

@@ -279,3 +279,36 @@ Then(/^no aparece la columna "([^"]+)"$/, async ({ page }, col: string) => {
 Then(/^veo un aviso que dice que cada unidad de "([^"]+)" se vende con pérdida$/, async ({ page }, _p: string) => {
   await expect(page.getByRole('status').filter({ hasText: 'se vende con pérdida' })).toBeVisible();
 });
+
+// ---------- HU-97: cambiar nombres ----------
+When(/^sigo el enlace "([^"]+)" de la explicación$/, async ({ page }, t: string) => page.locator('main').getByRole('link', { name: t, exact: true }).click());
+Then(/^Tarifas y pagos muestra "([^"]+)" y ya no "([^"]+)"$/, async ({ page }, nuevo: string, viejo: string) => {
+  await page.goto('/Catalogos/Tarifas');
+  await expect(page.getByRole('cell', { name: nuevo, exact: true }).first()).toBeVisible(); await expect(page.getByRole('cell', { name: viejo, exact: true })).toHaveCount(0);
+});
+
+// ---------- HU-98: buscador del almacén ----------
+const buscador = (p: Page) => p.getByLabel('Buscar producto');
+const nombresVisibles = (p: Page) => p.locator('#productos tbody tr:visible [data-campo="producto"]').allInnerTexts();
+const nombresTodos = (p: Page) => p.locator('#productos [data-campo="producto"]').count();
+When(/^abro el almacén y tecleo "([^"]+)" en el buscador$/, async ({ page }, t: string) => {
+  await irAlmacen(page);
+  await page.evaluate(() => { (window as any).__almacen = true; });
+  await buscador(page).pressSequentially(t);
+});
+When(/^sigo tecleando "([^"]+)" en el buscador$/, async ({ page }, t: string) => buscador(page).pressSequentially(t));
+When(/^pulso Enter en el buscador$/, async ({ page }) => { await buscador(page).press('Enter'); await page.waitForTimeout(300); });
+When(/^borro el buscador$/, async ({ page }) => buscador(page).fill(''));
+Then(/^el almacén muestra solo "([^"]+)" y dice cuántos quedan$/, async ({ page }, lista: string) => {
+  const esperados = lista.split(', ');
+  await expect.poll(async () => (await nombresVisibles(page).catch(() => [] as string[])).map(x => x.trim())).toEqual(esperados);
+  // El total se vuelve a leer en cada intento: la casilla de negativos recarga la página.
+  await expect.poll(async () => { try { const n = await nombresTodos(page); return (await page.locator('[data-buscador-aviso]').innerText({ timeout: 1000 })) === `${esperados.length} de ${n} producto${n === 1 ? '' : 's'}`; } catch { return false; } }).toBe(true);
+});
+Then(/^el almacén no muestra ningún producto y dice "([^"]+)"$/, async ({ page }, t: string) => { await expect(page.locator('[data-buscador-aviso]')).toHaveText(t); await expect(page.locator('#productos')).toBeHidden(); });
+Then(/^el almacén muestra otra vez todos los productos$/, async ({ page }) => { expect((await nombresVisibles(page)).length).toBe(await nombresTodos(page)); await expect(page.locator('[data-buscador-aviso]')).toHaveText(''); });
+Then(/^la página no se recargó ni pidió nada al servidor$/, async ({ page }) => {
+  const [misma, pedidos] = await page.evaluate(() => [(window as any).__almacen === true, performance.getEntriesByType('resource').filter(r => /fetch|xmlhttprequest/.test((r as PerformanceResourceTiming).initiatorType)).length] as const);
+  expect(misma, 'la página es la misma').toBe(true); expect(pedidos, 'peticiones de datos').toBe(0);
+});
+Then(/^"Buscar producto" conserva "([^"]+)"$/, async ({ page }, t: string) => expect(buscador(page)).toHaveValue(t));

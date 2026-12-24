@@ -9,7 +9,7 @@
 |---|---|
 | EP-01 Usuarios, roles y acceso | 9 |
 | EP-02 Configuración y catálogos | 9 |
-| EP-03 Almacén e inventario | 7 |
+| EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
 | EP-05 Facturación | 13 |
 | EP-06 Cancelación de facturas | 6 |
@@ -19,7 +19,7 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **80** |
+| **Total** | **82** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -400,6 +400,35 @@ Productos, precios, existencias, movimientos de inventario y control de existenc
 6. El administrador ve la ganancia por unidad (RD$ y porcentaje del precio de venta); el cajero no.
 7. Si el precio de venta queda por debajo del costo, el sistema avisa que se vende con pérdida, sin impedirlo.
 8. El costo se congela en cada línea de factura al generarla, igual que el precio y el ITBIS.
+
+
+### HU-97 Cambiar el nombre de un producto, un tipo de lavado o un tipo de vehículo
+
+**Como** administrador, **quiero** corregir o cambiar los nombres del almacén y de los servicios, **para** mantener el catálogo claro sin crear registros nuevos.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-199, RF-200, RF-10, RF-11, RN-05, CL-65 (versión 23 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Al editar un producto se puede cambiar su nombre, además del costo, el precio y la exención de ITBIS.
+2. El nombre del producto es obligatorio, de hasta 100 caracteres y no puede repetirse.
+3. El nombre nuevo se usa desde ese momento; las facturas ya emitidas conservan el que tenían.
+4. Las pantallas de tipos de lavado y de vehículo explican cómo cambiar un nombre, y Tarifas y pagos lleva a ellas.
+5. Solo el administrador cambia nombres, y el cambio queda en la bitácora.
+
+
+### HU-98 Buscar productos en el almacén mientras se escribe
+
+**Como** cajero o administrador, **quiero** escribir parte del nombre y ver al momento los productos que coinciden, **para** encontrarlos sin recorrer toda la lista ni esperar a que recargue la página.
+
+**Prioridad:** Media · **Trazabilidad:** RF-201, CL-66 (versión 23 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. La lista se filtra con cada letra, sin recargar la página, en computadora y en celular.
+2. No importan las mayúsculas, los acentos ni el orden de las palabras.
+3. Se dice cuántos productos quedan o que ninguno coincide; al borrar vuelve la lista completa.
+4. Se combina con el filtro de existencias negativas, que conserva lo escrito.
 
 
 ## EP-04 Apertura de caja
