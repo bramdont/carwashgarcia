@@ -33,6 +33,12 @@
     Cada combinación de tipo de lavado y tipo de vehículo tiene una tarifa (precio fijo en RD$, sin impuestos ni descuentos) y un valor de pago al lavador.
     @(EsAdmin ? "Como administrador también puede modificar los valores ya registrados." : "Usted puede registrar los que faltan; solo el administrador puede modificarlos.")
 </p>
+@if (EsAdmin)
+{
+    <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
+        Para cambiar los nombres, vaya a <a asp-page="Tipos" asp-route-tipo="lavado" class="text-primary underline">Tipos de lavado</a> o a <a asp-page="Tipos" asp-route-tipo="vehiculo" class="text-primary underline">Tipos de vehículo</a>.
+    </p>
+}
 
 <partial name="_Mensajes" />
 

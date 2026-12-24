@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (8)
+## 1. Historias nuevas (10)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -17,6 +17,8 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-94 Imprimir la factura directo en la impresora Bluetooth | EP-05 · SCRUM-208 | Alta | 5 | versión 21 |
 | HU-95 Ir del dashboard a la página que explica cada cifra | EP-13 · SCRUM-699 | Alta | 5 | versión 22 |
 | HU-96 Mostrar el teléfono del negocio en la factura | EP-02 · SCRUM-188 | Media | 2 | versión 22 |
+| HU-97 Cambiar el nombre de un producto, un tipo de lavado o un tipo de vehículo | EP-03 · SCRUM-197 | Alta | 3 | versión 23 |
+| HU-98 Buscar productos en el almacén mientras se escribe | EP-03 · SCRUM-197 | Media | 3 | versión 23 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -33,7 +35,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (48)
+## 3. Casos nuevos (56)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -87,6 +89,14 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU96-01 | HU-96 | El teléfono aparece en el encabezado de la factura, en 58 mm y en carta |
 | CP-HU96-02 | HU-96 | El teléfono tiene 10 dígitos y es opcional |
 | CP-HU96-03 | HU-96 | Sin teléfono la factura no muestra un renglón vacío |
+| CP-HU97-01 | HU-97 | El producto cambia de nombre y las facturas emitidas conservan el anterior |
+| CP-HU97-02 | HU-97 | El nombre del producto es obligatorio y único |
+| CP-HU97-03 | HU-97 | Al cambiar el nombre de un tipo, Tarifas y pagos muestra el nuevo |
+| CP-HU98-01 | HU-98 | La lista se va filtrando con cada letra, sin recargar la página |
+| CP-HU98-02 | HU-98 | No importan las mayúsculas, los acentos ni el orden de las palabras |
+| CP-HU98-03 | HU-98 | Sin coincidencias se dice, y al borrar vuelve la lista completa |
+| CP-HU98-04 | HU-98 | El buscador se combina con «solo existencias negativas» |
+| CP-HU98-05 | HU-98 | En el celular el buscador filtra las tarjetas |
 
 ## 4. Casos que cambiaron (31)
 
@@ -134,7 +144,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95 y HU-96, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97 y HU-98, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 483).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 491).

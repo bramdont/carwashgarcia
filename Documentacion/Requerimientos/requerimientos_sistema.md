@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 22** (2026-12-24).
+> **Versión 23** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -13,6 +13,7 @@
 > 9. Ampliación de la versión 20: tablas legibles en el celular y opción «Lista de facturas» (se cita como **V20**), pedida por el cliente el 2026-12-24.
 > 10. Ampliación de la versión 21: impresión directa de la factura en la impresora Bluetooth (se cita como **V21**), pedida el 2026-12-24.
 > 11. Ampliación de la versión 22: ir del dashboard a la página de cada cifra y teléfono del negocio en la factura (se cita como **V22**), pedida por el cliente el 2026-12-24.
+> 12. Ampliación de la versión 23: cambiar los nombres del catálogo y buscador del almacén (se cita como **V23**), pedida por el cliente el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -47,6 +48,7 @@
 | 20 | 2026-12-24 | **Tablas en pantallas pequeñas** (HU-93): si una tabla no cabe en su espacio, cada fila se muestra como una tarjeta con todos sus datos y botones, sin desplazamiento horizontal; en DSH-10 el nombre del cajero ya no se oculta. La opción **Facturas** del administrador y del cajero pasa a llamarse **Lista de facturas**, para no confundirla con **Facturar**; el lavador conserva **Mis facturas**. Nuevos RF-191, RNF-34 y CL-60. |
 | 21 | 2026-12-24 | **Impresión directa por Bluetooth** (HU-94): la factura en formato térmico se puede imprimir desde el portal en una impresora Bluetooth de 58 mm, sin otra aplicación, desde Chrome en Android (138 o posterior) y en computadora. La impresión normal del navegador se conserva. Nuevos: RF-192, RF-193, CL-61 y CL-62. |
 | 22 | 2026-12-24 | **Del dashboard al detalle** (HU-95): las tarjetas y gráficas abren la página del portal que explica su cifra, con el mismo periodo; las barras y los segmentos abren su propio día, lavador o método de pago. Para eso, Lavadas por lavador resume a todos los lavadores, Pago a lavadores muestra lo pendiente de cada uno y la Lista de facturas se filtra por método de pago. **Teléfono del negocio en la factura** (HU-96). Nuevos: RF-194 a RF-198, CL-63 y CL-64; se ajustan RF-51, RF-103 y RF-157. |
+| 23 | 2026-12-24 | **Cambiar nombres** (HU-97): el administrador puede cambiar el nombre de un producto; en los tipos de lavado y de vehículo ya podía, y ahora la pantalla lo explica. Las facturas emitidas conservan el nombre que tenían. **Buscador del almacén** (HU-98): la lista se filtra por nombre mientras se escribe, sin recargar la página. Nuevos: RF-199 a RF-201, CL-65 y CL-66; se ajustan RF-24 y RN-05. |
 
 ---
 
@@ -313,12 +315,15 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-21 | El cajero debe poder registrar un producto nuevo con nombre, precio de venta inicial (sin impuestos), costo de compra inicial opcional y existencias iniciales. | Cajero | Alta | §2-Almacén, V18 |
 | RF-22 | Al registrar un producto, el cajero o el administrador debe poder marcarlo como exento de ITBIS. | Cajero, Administrador | Alta | §2-Facturación |
 | RF-23 | El cajero debe poder registrar movimientos de entrada y de salida de existencias de un producto registrado. | Cajero | Alta | §2-Almacén, P-20, M-08 |
-| RF-24 | Solo el administrador debe poder modificar el precio de un producto después de su registro inicial. | Administrador | Alta | §2-Almacén |
+| RF-24 | Solo el administrador debe poder modificar el nombre (V23) y el precio de un producto después de su registro inicial. | Administrador | Alta | §2-Almacén, V23 |
 | RF-183 | El sistema debe permitir registrar un costo de compra opcional por producto, separado del precio de venta que aparece en la factura; si no se indica, el producto queda «Sin costo». | Cajero, Administrador | Alta | V18 |
 | RF-184 | El cajero y el administrador deben poder modificar el costo de compra de un producto en cualquier momento. | Cajero, Administrador | Alta | V18 |
 | RF-185 | El administrador debe ver, por producto, la ganancia por unidad (precio de venta menos costo) en RD$ y en porcentaje del precio de venta. | Administrador | Media | V18 |
 | RF-186 | Cuando un cajero modifica un costo de compra ya registrado, el sistema debe avisar al administrador indicando quién lo hizo, el producto, el valor anterior y el nuevo, y marcar el aviso como visto cuando el administrador lo revise. | Sistema | Alta | V18 |
 | RF-187 | El sistema debe advertir, sin impedirlo, cuando el precio de venta de un producto sea menor que su costo de compra. | Sistema | Media | V18 |
+| RF-199 | El administrador debe poder cambiar el nombre de un producto, activo o dado de baja. El nombre es obligatorio, de hasta 100 caracteres y único sin distinguir mayúsculas; el cambio queda en la bitácora. | Administrador | Alta | V23 |
+| RF-200 | Al cambiar el nombre de un producto, de un tipo de lavado o de un tipo de vehículo, las facturas ya emitidas deben conservar el nombre que tenían. | Sistema | Alta | V23 |
+| RF-201 | El almacén debe tener un buscador por nombre que filtre la lista con cada letra, sin recargar la página, sin distinguir mayúsculas ni acentos y con las palabras en cualquier orden, y que diga cuántos productos quedan. Debe poder combinarse con el filtro de existencias negativas. | Cajero, Administrador | Media | V23 |
 | RF-25 | Solo el administrador debe poder dar de baja un producto, conservando su historial. | Administrador | Media | §2-Almacén, P-12 |
 | RF-26 | El sistema debe permitir que un producto activo tenga cero existencias. | Sistema | Alta | §2-Almacén |
 | RF-27 | Solo el administrador debe poder modificar la marca de exento de ITBIS de un producto. | Administrador | Alta | P-14 |
@@ -565,7 +570,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-02 | Cualquier tipo de vehículo puede recibir cualquier tipo de lavado. | §2-Config |
 | RN-03 | Las tarifas son precios fijos, no incluyen impuestos y no admiten descuentos ni excepciones. | §2-Config, P-24 |
 | RN-04 | El precio de una lavada es la tarifa de su combinación. | §2-Facturación |
-| RN-05 | **Regla general de catálogos:** tarifas, valores de pago y productos los registra inicialmente el cajero o el administrador; modificar precios, tarifas, valores de pago y exenciones de ITBIS, crear o modificar tipos de lavado y de vehículo, y dar de baja o reactivar productos es exclusivo del administrador. Las existencias las mueve el cajero mediante movimientos. El costo de compra es la excepción: también lo modifica el cajero (RN-55, V18). | §2, §3, P-12, P-14, P-15, M-16 |
+| RN-05 | **Regla general de catálogos:** tarifas, valores de pago y productos los registra inicialmente el cajero o el administrador; modificar nombres de productos (V23), precios, tarifas, valores de pago y exenciones de ITBIS, crear o modificar tipos de lavado y de vehículo, y dar de baja o reactivar productos es exclusivo del administrador. Las existencias las mueve el cajero mediante movimientos. El costo de compra es la excepción: también lo modifica el cajero (RN-55, V18). | §2, §3, P-12, P-14, P-15, M-16 |
 | RN-06 | Un cambio de tarifa o de precio solo afecta facturas nuevas; un cambio de valor de pago solo afecta lavadas nuevas. Los valores ya facturados no cambian. | §2-Config, §2-Almacén, P-03 |
 | RN-07 | El tipo de lavado por defecto es **Sencillo**. | §2-Facturación |
 | RN-08 | Cada lavada requiere exactamente un lavador activo. | §2-Facturación |
@@ -797,6 +802,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-62 | El navegador no permite usar impresoras Bluetooth (iPhone, Firefox, Chrome antiguo). | No se ofrece el botón; queda la impresión normal. En Android se indica que se use Chrome actualizado. | RF-192 |
 | CL-63 | Se toca una barra o un segmento del dashboard en una pantalla táctil. | El primer toque muestra los valores y avisa que otro toque abre el detalle; el segundo lo abre. | RF-157, RF-195 |
 | CL-64 | Se escribe un teléfono del negocio que no tiene 10 dígitos. | El sistema no lo guarda y muestra un ejemplo del formato. Si se deja vacío, la factura no muestra ese renglón. | RF-198 |
+| CL-65 | Se cambia el nombre de un producto por uno que ya tiene otro producto, aunque esté dado de baja. | El sistema no lo guarda y avisa que ya existe. | RF-199 |
+| CL-66 | Ningún producto coincide con lo escrito en el buscador del almacén. | Se dice que no hay coincidencias; al borrar el texto vuelve la lista completa. | RF-201 |
 
 ---
 
