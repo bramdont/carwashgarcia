@@ -1,0 +1,102 @@
+# Pendiente de cargar en Jira y QAlity
+
+> Actualizado: 2026-12-24. Última carga en Jira: 2026-11-29 (commit `bf53347`). Bramdont pidió juntar todo aquí y cargarlo en una sola tanda.
+> Al terminar la carga, borre lo que ya esté hecho o el archivo completo.
+
+Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
+
+## 1. Historias nuevas (4)
+
+| Historia | Épica | Prioridad | Puntos | Requerimientos |
+|---|---|---|---|---|
+| HU-89 Facturar lavadas como lavador | EP-05 · SCRUM-208 | Alta | 5 | versión 16 |
+| HU-90 Cerrar la caja por turnos | EP-07 · SCRUM-227 | Alta | 8 | versión 17 |
+| HU-91 Separar el costo de compra del precio de venta | EP-03 · SCRUM-197 | Alta | 5 | versión 18 |
+| HU-92 Ver el margen de ganancia en el dashboard | EP-13 · SCRUM-699 | Alta | 5 | versión 19 |
+
+Los puntos son una propuesta, sin confirmar.
+
+## 2. Historias que cambiaron (5)
+
+| Historia | Clave | Qué cambiar |
+|---|---|---|
+| HU-18 | SCRUM-199 | «Precio» pasa a «precio de venta» en la historia y en el criterio 1; en la trazabilidad, mención del costo opcional (HU-91) |
+| HU-47 | SCRUM-232 | Criterio 3: los cierres de varios turnos se pueden aprobar el mismo día |
+| HU-50 | SCRUM-235 | Criterio 3 nuevo: los turnos de hoy no cuentan como días anteriores; aviso si un cierre se rechazó |
+| HU-51 | SCRUM-237 | Criterio 4 nuevo: cambios de costo de compra al final de la bandeja |
+| HU-76 | SCRUM-700 | El dashboard muestra DSH-01 a DSH-11 (antes DSH-10); la segunda fila incluye «Margen de ganancia» |
+
+Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
+
+## 3. Casos nuevos (25)
+
+Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
+
+| Caso | Historia | Título |
+|---|---|---|
+| CP-HU25-04 | HU-25 (ya existe en Jira) | Al lavador se le dice a quién pedir que abra la caja |
+| CP-HU89-01 | HU-89 | El lavador factura una lavada y la factura dice que atendió él |
+| CP-HU89-02 | HU-89 | Al lavador no se le ofrecen productos |
+| CP-HU89-03 | HU-89 | La referencia es obligatoria para el lavador si no cobra en efectivo |
+| CP-HU89-04 | HU-89 | El lavador solo ve sus facturas y la de otro no existe para él |
+| CP-HU89-05 | HU-89 | El cierre muestra lo cobrado por persona |
+| CP-HU90-01 | HU-90 | Al cerrar un turno se ofrece abrir el siguiente con la referencia del anterior |
+| CP-HU90-02 | HU-90 | Los cierres del día se agrupan con total, faltantes y sobrantes |
+| CP-HU90-03 | HU-90 | Un cierre rechazado no suma y se avisa que hay que rehacerlo |
+| CP-HU90-04 | HU-90 | Un turno abierto ayer pertenece a ayer aunque se cierre hoy |
+| CP-HU90-05 | HU-90 | El conteo acepta la coma de miles |
+| CP-HU91-01 | HU-91 | El costo es opcional y no aparece en la factura |
+| CP-HU91-02 | HU-91 | El costo debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales |
+| CP-HU91-03 | HU-91 | Si el cajero cambia un costo ya registrado, el administrador recibe el aviso completo |
+| CP-HU91-04 | HU-91 | Completar un costo que faltaba no avisa, y tampoco que lo cambie el administrador |
+| CP-HU91-05 | HU-91 | El lavador no cambia el costo ni entra a su pantalla |
+| CP-HU91-06 | HU-91 | El administrador ve la ganancia por unidad y el cajero no |
+| CP-HU91-07 | HU-91 | Vender por debajo del costo avisa pero no lo impide |
+| CP-HU92-01 | HU-92 | La ganancia resta el pago al lavador y el costo de compra, sin ITBIS ni facturas canceladas |
+| CP-HU92-02 | HU-92 | Lo vendido sin costo conocido no entra en la ganancia y se muestra aparte |
+| CP-HU92-03 | HU-92 | Vender por debajo del costo se ve como pérdida, con la barra bajo cero |
+| CP-HU92-04 | HU-92 | La cifra es la del periodo elegido; con Hoy, las barras son los últimos 7 días |
+| CP-HU92-05 | HU-92 | El tooltip de una barra muestra la ganancia, el margen, el ingreso y lo que se resta |
+| CP-HU92-06 | HU-92 | Sin ventas en el periodo muestra RD$0.00 y el aviso |
+| CP-HU92-07 | HU-92 | Cambiar el costo de un producto no cambia la ganancia de lo ya facturado |
+
+## 4. Casos que cambiaron (21)
+
+Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
+
+| Caso | Clave | Título actual | Motivo |
+|---|---|---|---|
+| CP-HU03-03 | SCRUM-374 | Al cambiar el rol la cuenta conserva un único rol y ve solo su menú | menú del lavador con Facturar |
+| CP-HU07-04 ★ | SCRUM-398 | El lavador ve su información y la facturación de lavadas | el lavador ahora factura lavadas |
+| CP-HU07-05 | SCRUM-399 | El servidor rechaza las páginas de otro rol aunque se escriba la URL | páginas que se le niegan a cada rol |
+| CP-HU17-01 | SCRUM-448 | Cajero y administrador ven nombre, precio, existencias, ITBIS y estado | el encabezado «precio base» pasa a «precio» |
+| CP-HU18-01 | SCRUM-452 | Cajero y administrador registran un producto con precio en RD$ sin impuestos | etiquetas de costo y precio de venta |
+| CP-HU18-02 | SCRUM-453 | El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales | etiquetas de costo y precio de venta |
+| CP-HU18-03 | SCRUM-454 | La marca de exento de ITBIS se define al registrar | etiquetas de costo y precio de venta |
+| CP-HU18-05 | SCRUM-456 | Límites de las existencias iniciales | etiquetas de costo y precio de venta |
+| CP-HU18-06 | SCRUM-457 | El nombre del producto es obligatorio y único | etiquetas de costo y precio de venta |
+| CP-HU20-01 | SCRUM-465 | El administrador modifica precio y exención de un producto | etiqueta «Precio de venta» |
+| CP-HU34-01 | SCRUM-532 | La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal | «Atendió» en lugar de «Cajero» |
+| CP-HU47-03 ★ | SCRUM-595 | Los cierres de varios turnos se aprueban el mismo día | antes era un caso negativo: un cierre por día |
+| CP-HU76-01 | SCRUM-713 | La página de inicio del administrador muestra el dashboard con la distribución de la maqueta | la segunda fila tiene ahora DSH-07, DSH-11 y DSH-08 |
+| CP-HU76-02 | SCRUM-714 | Con el área visible de referencia el dashboard cabe sin desplazamiento | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU76-08 | SCRUM-720 | Solo el administrador puede abrir el dashboard | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU76-11 | SCRUM-723 | Al cambiar de tema la distribución del dashboard no cambia | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU76-12 | SCRUM-798 | Con un área visible menor el dashboard se adapta sin desplazamiento horizontal ni textos cortados | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU80-03 | SCRUM-745 | Sin apertura abierta Caja actual indica Caja sin abrir | «DSH-04 a DSH-10» pasa a «DSH-04 a DSH-11» |
+| CP-HU86-02 | SCRUM-783 | Al cambiar de tema se mantienen los textos, los datos y el periodo elegido | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU86-03 | SCRUM-784 | Superficies y textos usan los tokens del portal de cada modo | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+| CP-HU87-01 | SCRUM-790 | Con el volumen de referencia el dashboard carga en 3 segundos o menos | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
+
+## 5. Por redactar antes de cargar
+
+- **Devuelta («Paga con»)**: está en producción desde el 2026-12-23, en pantalla y en la factura impresa, pero no tiene requerimiento, historia ni caso de prueba.
+- **HU-23, tres ejemplos desactualizados** (CP-HU23-01, ejemplos 2 y 3, y CP-HU23-03, ejemplo del administrador): buscan el indicador en el Panel de administración, donde ahora está la tarjeta DSH-06.
+- **CP-HU52-01, CP-HU52-02, CP-HU52-04 y CP-HU25-01 (administrador)**: esperan avisos que el Dashboard reemplazó.
+
+## 6. Después de crear las historias
+
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91 y HU-92, y cambiar su nota «pendiente de crear en Jira».
+2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
+3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 460).

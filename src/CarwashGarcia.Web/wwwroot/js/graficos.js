@@ -71,6 +71,7 @@
                         backgroundColor: oscuro() ? '#E8EFF5' : '#0F2233',
                         titleColor: oscuro() ? '#0B1622' : '#F2F7FA',
                         bodyColor: oscuro() ? '#0B1622' : '#F2F7FA',
+                        footerColor: oscuro() ? '#0B1622' : '#F2F7FA',
                         padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: false,
                         callbacks: {
                             label: function (ctx) {

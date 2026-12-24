@@ -20,7 +20,7 @@ Feature: HU-76 Estructura del dashboard, acceso y selector de periodo
       | DSH-04 Por pagar a lavadores    |
       | DSH-05 Pendientes de aprobación |
       | DSH-06 Existencias negativas    |
-    And la segunda fila muestra, en este orden, "DSH-07 Ventas diarias" y "DSH-08 Ventas por método de pago"
+    And la segunda fila muestra, en este orden, "DSH-07 Ventas diarias", "DSH-11 Margen de ganancia" y "DSH-08 Ventas por método de pago"
     And la tercera fila muestra, en este orden, "DSH-10 Últimos cierres de caja" y "DSH-09 Lavadas por lavador"
 
   @CP-HU76-02 @CA-2 @valores-limite
@@ -29,7 +29,7 @@ Feature: HU-76 Estructura del dashboard, acceso y selector de periodo
     And inicié sesión como administrador
     When abro "Panel de administración" desde el menú
     Then la página no tiene desplazamiento vertical ni horizontal
-    And DSH-01 a DSH-10 se ven completos
+    And DSH-01 a DSH-11 se ven completos
 
   @CP-HU76-12 @CA-2 @particion-equivalencia
   Scenario Outline: CP-HU76-12 Con un área visible menor el dashboard se adapta sin desplazamiento horizontal ni textos cortados
@@ -37,7 +37,7 @@ Feature: HU-76 Estructura del dashboard, acceso y selector de periodo
     And inicié sesión como administrador
     When abro "Panel de administración" desde el menú
     Then la página no tiene desplazamiento horizontal
-    And DSH-01 a DSH-10 se alcanzan desplazando la página verticalmente
+    And DSH-01 a DSH-11 se alcanzan desplazando la página verticalmente
     And ningún elemento del dashboard queda encima de otro ni tiene textos cortados
 
     Examples:
@@ -112,7 +112,7 @@ Feature: HU-76 Estructura del dashboard, acceso y selector de periodo
 
     Examples:
       | rol           | usuario         | resultado                                                                    |
-      | Administrador | admin_hu76_08   | veo el dashboard con los elementos DSH-01 a DSH-10                           |
+      | Administrador | admin_hu76_08   | veo el dashboard con los elementos DSH-01 a DSH-11                           |
       | Cajero        | cajero_hu76_08  | veo la página "Acceso denegado" y no se muestra ningún dato del dashboard    |
       | Lavador       | lavador_hu76_08 | veo la página "Acceso denegado" y no se muestra ningún dato del dashboard    |
 
@@ -140,10 +140,10 @@ Feature: HU-76 Estructura del dashboard, acceso y selector de periodo
     Given el portal está en modo claro
     And inicié sesión como administrador
     And el área visible del navegador mide 1920 × 1080 píxeles con el zoom al 100 %
-    When anoto la posición y el tamaño de DSH-01 a DSH-10
+    When anoto la posición y el tamaño de DSH-01 a DSH-11
     And pulso el botón de cambiar tema del portal
     Then el portal está en modo oscuro
-    And DSH-01 a DSH-10 tienen la misma posición y el mismo tamaño anotados
+    And DSH-01 a DSH-11 tienen la misma posición y el mismo tamaño anotados
 
   @CP-HU76-13 @CA-9 @negativo @bd-limpia
   Scenario: CP-HU76-13 El Panel de administración ya no muestra los indicadores de existencias negativas ni de solicitudes

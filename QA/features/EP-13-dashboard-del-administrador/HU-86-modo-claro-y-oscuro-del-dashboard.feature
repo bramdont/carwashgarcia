@@ -26,10 +26,10 @@ Feature: HU-86 Modo claro y oscuro del dashboard según la preferencia del usuar
     Given el portal está en modo claro
     And inicié sesión como administrador
     And elegí el periodo "Últimos 7 días" del dashboard
-    When anoto los textos y valores de DSH-01 a DSH-10
+    When anoto los textos y valores de DSH-01 a DSH-11
     And pulso el botón de cambiar tema del portal
     Then el periodo seleccionado sigue siendo "Últimos 7 días"
-    And DSH-01 a DSH-10 muestran exactamente los textos y valores anotados
+    And DSH-01 a DSH-11 muestran exactamente los textos y valores anotados
     And la página no se volvió a cargar
 
   @CP-HU86-03 @CA-3 @tabla-decision @bd-limpia @precondicion-bd
@@ -38,7 +38,7 @@ Feature: HU-86 Modo claro y oscuro del dashboard según la preferencia del usuar
     And inicié sesión como administrador
     When abro "Panel de administración" desde el menú
     Then el elemento <html> <clase> la clase "dark"
-    And el fondo de las tarjetas DSH-01 a DSH-10 y el color de sus textos son los valores de los tokens de tema.css del modo <modo>
+    And el fondo de las tarjetas DSH-01 a DSH-11 y el color de sus textos son los valores de los tokens de tema.css del modo <modo>
     And el fondo de las tarjetas es igual al de las tarjetas de la página "Facturas" en el mismo modo
 
     Examples:

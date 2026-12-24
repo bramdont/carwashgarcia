@@ -1,5 +1,5 @@
-// Gráficos del dashboard (EP-13): DSH-07 Ventas diarias (HU-82), DSH-08 Ventas por método de pago (HU-83) y DSH-09 Lavadas por
-// lavador (HU-84). Se dibujan con la base común de graficos.js (HU-78), que pone la tipografía, los colores del modo actual y el
+// Gráficos del dashboard (EP-13): DSH-07 Ventas diarias (HU-82), DSH-08 Ventas por método de pago (HU-83), DSH-09 Lavadas por
+// lavador (HU-84) y DSH-11 Margen de ganancia (HU-92). Se dibujan con la base común de graficos.js (HU-78), que pone la tipografía, los colores del modo actual y el
 // formato RD$1,250.00, y los vuelve a dibujar al cambiar de tema o de periodo sin recargar la página (HU-86).
 (function () {
     'use strict';
@@ -9,9 +9,22 @@
     /** Montos del eje vertical en forma corta: RD$0, RD$500, RD$25K, RD$1.2M (HU-82 CA-5). */
     function corto(v) {
         v = Number(v) || 0;
-        if (Math.abs(v) >= 1000000) return 'RD$' + (+(v / 1000000).toFixed(1)) + 'M';
-        if (Math.abs(v) >= 1000) return 'RD$' + (+(v / 1000).toFixed(1)) + 'K';
-        return 'RD$' + v;
+        var signo = v < 0 ? '-RD$' : 'RD$', n = Math.abs(v);
+        if (n >= 1000000) return signo + (+(n / 1000000).toFixed(1)) + 'M';
+        if (n >= 1000) return signo + (+(n / 1000).toFixed(1)) + 'K';
+        return signo + (+n.toFixed(2));
+    }
+
+    /** Eje horizontal de los gráficos por día, con el día de hoy resaltado (HU-82 CA-2). */
+    function ejeDias(dias, c) {
+        return {
+            stacked: true, grid: { display: false },
+            ticks: {
+                autoSkip: false, maxRotation: 0,
+                color: function (ctx) { return dias[ctx.index] && dias[ctx.index].hoy ? c.texto : c.textoSecundario; },
+                font: function (ctx) { return { weight: dias[ctx.index] && dias[ctx.index].hoy ? 700 : 400 }; }
+            }
+        };
     }
 
     // ---------- DSH-07 Ventas diarias: barras apiladas, lavadas abajo y productos arriba ----------
@@ -34,15 +47,7 @@
             options: {
                 interaction: { mode: 'index', intersect: false },
                 scales: {
-                    x: {
-                        stacked: true, grid: { display: false },
-                        ticks: {
-                            autoSkip: false, maxRotation: 0,
-                            // El día de hoy resaltado en el eje (HU-82 CA-2).
-                            color: function (ctx) { return dias[ctx.index] && dias[ctx.index].hoy ? c.texto : c.textoSecundario; },
-                            font: function (ctx) { return { weight: dias[ctx.index] && dias[ctx.index].hoy ? 700 : 400 }; }
-                        }
-                    },
+                    x: ejeDias(dias, c),
                     y: { stacked: true, ticks: { maxTicksLimit: 5, callback: corto } }
                 },
                 plugins: {
@@ -54,6 +59,50 @@
                                 if (!items.length) return '';
                                 var d = dias[items[0].dataIndex];
                                 return 'Total ' + base.monto((Number(d.lavadas) || 0) + (Number(d.productos) || 0));
+                            }
+                        }
+                    }
+                }
+            }
+        }));
+    });
+
+    // ---------- DSH-11 Margen de ganancia: barras apiladas como DSH-07 y con sus mismos colores; una pérdida va bajo cero ----------
+    G.registrar('margen-ganancia', function (canvas, datos, base) {
+        var dias = datos.dias || [], c = base.colores();
+        var ancho = dias.length > 10 ? 16 : 46;
+        return new window.Chart(canvas, base.config({
+            type: 'bar',
+            formato: 'monto',
+            data: {
+                labels: dias.map(function (d) { return d.eje; }),
+                datasets: [
+                    { label: 'Lavadas', data: dias.map(function (d) { return d.lavadas; }), backgroundColor: c.series[0],
+                      stack: 'g', maxBarThickness: ancho, borderSkipped: false, borderRadius: 0 },
+                    { label: 'Productos', data: dias.map(function (d) { return d.productos; }), backgroundColor: c.series[1],
+                      stack: 'g', maxBarThickness: ancho, borderSkipped: 'start', borderRadius: 4 }
+                ]
+            },
+            options: {
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: ejeDias(dias, c),
+                    y: {
+                        stacked: true, ticks: { maxTicksLimit: 5, callback: corto },
+                        // La línea del cero se marca más: separa la ganancia de la pérdida.
+                        grid: { color: function (ctx) { return ctx.tick && ctx.tick.value === 0 ? c.textoSecundario : c.cuadricula; } }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function (items) { return items.length ? dias[items[0].dataIndex].fecha : ''; },
+                            label: function (ctx) { return ctx.dataset.label + ' ' + base.monto(ctx.parsed.y); },
+                            footer: function (items) {
+                                if (!items.length) return '';
+                                var d = dias[items[0].dataIndex];
+                                return ['Ganancia ' + base.monto(d.ganancia) + ' · margen ' + d.margen,
+                                        'Ingreso ' + base.monto(d.ingreso), 'Pagos y costos ' + base.monto(d.resta)];
                             }
                         }
                     }

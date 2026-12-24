@@ -21,7 +21,7 @@ import * as D from './ayudas-dashboard';
 
 type DataTable = { hashes(): Record<string, string>[]; raw(): string[][] };
 const ids = (s: string) => {
-  // «DSH-01, DSH-02 y DSH-04 a DSH-10» → lista de ids
+  // «DSH-01, DSH-02 y DSH-04 a DSH-11» → lista de ids
   const r: string[] = [];
   for (const parte of s.split(/,\s*|\s+y\s+/)) {
     const rango = /DSH-(\d\d) a DSH-(\d\d)/.exec(parte);
@@ -250,7 +250,7 @@ When(/^anoto lo que muestran DSH-05, DSH-06 y DSH-10 con el periodo "([^"]+)"$/,
   await D.alDashboard(page, D.PERIODOS[periodo]);
   for (const id of ['DSH-05', 'DSH-06', 'DSH-10']) ctx.datos[`anotado:${id}`] = D.limpio(await D.tarjeta(page, id).innerText());
 });
-When(/^anoto la posición y el tamaño de DSH-01 a DSH-10$/, async ({ page, ctx }) => {
+When(/^anoto la posición y el tamaño de DSH-01 a DSH-11$/, async ({ page, ctx }) => {
   await D.alDashboard(page);
   for (const id of D.TODAS) ctx.datos[`caja:${id}`] = JSON.stringify(await caja(page, id));
 });
@@ -286,14 +286,21 @@ Then(/^la primera fila del dashboard muestra, en este orden, las tarjetas:$/, as
     expect(cajas[i].x, `${filas[i]} a la derecha de ${filas[i - 1]}`).toBeGreaterThan(cajas[i - 1].x);
   }
 });
-Then(/^la (segunda|tercera) fila muestra, en este orden, "(DSH-\d\d) ([^"]+)" y "(DSH-\d\d) ([^"]+)"$/, async ({ page }, cual: string, a: string, ta: string, b: string, tb: string) => {
+Then(/^la (segunda|tercera) fila muestra, en este orden, ("DSH-\d\d .+")$/, async ({ page }, cual: string, lista: string) => {
   await D.alDashboard(page);
-  await expect(D.tarjeta(page, a).getByRole('heading', { level: 2 })).toHaveText(ta);
-  await expect(D.tarjeta(page, b).getByRole('heading', { level: 2 })).toHaveText(tb);
-  const [ca, cb, anterior] = [await caja(page, a), await caja(page, b), await caja(page, cual === 'segunda' ? 'DSH-01' : 'DSH-07')];
-  expect(Math.abs(ca.y - cb.y), 'en la misma fila').toBeLessThan(2);
-  expect(cb.x, `${b} a la derecha de ${a}`).toBeGreaterThan(ca.x);
-  expect(ca.y, 'debajo de la fila anterior').toBeGreaterThanOrEqual(anterior.y + anterior.height);
+  const elementos = [...lista.matchAll(/"(DSH-\d\d) ([^"]+)"/g)].map(m => ({ id: m[1], titulo: m[2] }));
+  const anterior = await caja(page, cual === 'segunda' ? 'DSH-01' : 'DSH-07');
+  let previa: Awaited<ReturnType<typeof caja>> | undefined;
+  for (const { id, titulo } of elementos) {
+    await expect(D.tarjeta(page, id).getByRole('heading', { level: 2 })).toHaveText(titulo);
+    const c = await caja(page, id);
+    expect(c.y, `${id} debajo de la fila anterior`).toBeGreaterThanOrEqual(anterior.y + anterior.height);
+    if (previa) {
+      expect(Math.abs(c.y - previa.y), `${id} en la misma fila`).toBeLessThan(2);
+      expect(c.x, `${id} a la derecha del anterior`).toBeGreaterThan(previa.x);
+    }
+    previa = c;
+  }
 });
 const desplazamiento = (p: Page) => p.evaluate(() => ({ v: document.documentElement.scrollHeight > document.documentElement.clientHeight, h: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
 Then(/^la página no tiene desplazamiento vertical ni horizontal$/, async ({ page }) => {
@@ -304,14 +311,14 @@ Then(/^la página no tiene desplazamiento horizontal$/, async ({ page }) => {
   await D.alDashboard(page); await page.waitForTimeout(300);
   expect((await desplazamiento(page)).h).toBe(false);
 });
-Then(/^DSH-01 a DSH-10 se ven completos$/, async ({ page }) => {
+Then(/^DSH-01 a DSH-11 se ven completos$/, async ({ page }) => {
   const vp = page.viewportSize()!;
   for (const id of D.TODAS) {
     const c = await caja(page, id);
     expect(c.x >= 0 && c.y >= 0 && c.x + c.width <= vp.width + 0.5 && c.y + c.height <= vp.height + 0.5, `${id} dentro del área visible (${JSON.stringify(c)})`).toBe(true);
   }
 });
-Then(/^DSH-01 a DSH-10 se alcanzan desplazando la página verticalmente$/, async ({ page }) => {
+Then(/^DSH-01 a DSH-11 se alcanzan desplazando la página verticalmente$/, async ({ page }) => {
   const vp = page.viewportSize()!;
   for (const id of D.TODAS) {
     await D.tarjeta(page, id).scrollIntoViewIfNeeded();
@@ -336,7 +343,7 @@ Then(/^ningún elemento del dashboard queda encima de otro ni tiene textos corta
   });
   expect(r).toEqual({ encimados: [], cortados: [] });
 });
-Then(/^DSH-01 a DSH-10 tienen la misma posición y el mismo tamaño anotados$/, async ({ page, ctx }) => {
+Then(/^DSH-01 a DSH-11 tienen la misma posición y el mismo tamaño anotados$/, async ({ page, ctx }) => {
   await page.waitForTimeout(400); // la transición de colores no mueve nada, pero se espera a que termine el repintado
   for (const id of D.TODAS) {
     const antes = JSON.parse(ctx.datos[`caja:${id}`]), ahora = await caja(page, id);
@@ -363,7 +370,7 @@ Then(/^la página no se volvió a cargar(?:: el documento y el menú son los mis
   const r = await page.evaluate(() => ({ doc: (window as any).__marcaQA, menu: (document.getElementById('menu-lateral') as any)?.__marcaQA }));
   expect(r).toEqual({ doc: ctx.datos.marca, menu: ctx.datos.marca });
 });
-Then(/^veo el dashboard con los elementos DSH-01 a DSH-10$/, async ({ page }) => {
+Then(/^veo el dashboard con los elementos DSH-01 a DSH-11$/, async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Panel de administración' })).toBeVisible();
   for (const id of D.TODAS) await expect(D.tarjeta(page, id)).toBeVisible();
 });
@@ -380,9 +387,9 @@ Then(/^la página no muestra mensajes de error$/, async ({ page }) => {
   await expect(page.getByRole('alert').filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText(/error|excepción/i)).toHaveCount(0);
 });
-Then(/^DSH-01, DSH-02 y DSH-04 a DSH-10 se muestran sin mensajes de error$/, async ({ page }) => {
+Then(/^DSH-01, DSH-02 y DSH-04 a DSH-11 se muestran sin mensajes de error$/, async ({ page }) => {
   await D.alDashboard(page);
-  for (const id of ids('DSH-01, DSH-02 y DSH-04 a DSH-10')) { await expect(D.tarjeta(page, id)).toBeVisible(); await expect(D.tarjeta(page, id)).not.toContainText(/error|excepción/i); }
+  for (const id of ids('DSH-01, DSH-02 y DSH-04 a DSH-11')) { await expect(D.tarjeta(page, id)).toBeVisible(); await expect(D.tarjeta(page, id)).not.toContainText(/error|excepción/i); }
   await expect(page.getByRole('alert').filter({ visible: true })).toHaveCount(0);
 });
 
@@ -572,11 +579,11 @@ Then(/^cada serie de DSH-07, DSH-08 y DSH-09 tiene una leyenda o una etiqueta de
   expect(etiquetas09.length).toBeGreaterThan(0);
 });
 // Puntero sobre un elemento de un gráfico: se ubica el punto del elemento con la API de Chart.js y se mueve el ratón ahí.
-When(/^paso el puntero sobre (?:la barra de (hoy|ayer) de (DSH-07)|el segmento "([^"]+)" de (DSH-08)|la barra de "([^"]+)" de (DSH-09))$/, async ({ page }, ...g: (string | undefined)[]) => {
-  const id = g.find(x => x && /^DSH-0\d$/.test(x))!;
+When(/^paso el puntero sobre (?:la barra de (hoy|ayer) de (DSH-07|DSH-11)|el segmento "([^"]+)" de (DSH-08)|la barra de "([^"]+)" de (DSH-09))$/, async ({ page }, ...g: (string | undefined)[]) => {
+  const id = g.find(x => x && /^DSH-\d\d$/.test(x))!;
   await D.requiereGraficos(page, [id]);
-  // Grupos: [hoy|ayer, DSH-07] | [segmento, DSH-08] | [barra, DSH-09]
-  const etiqueta = id === 'DSH-07' ? (g[0] === 'ayer' ? '@ayer' : null) : (g.find(x => x && !/^DSH-0\d$/.test(x)) ?? null);
+  // Grupos: [hoy|ayer, DSH-07 o DSH-11] | [segmento, DSH-08] | [barra, DSH-09]
+  const etiqueta = id === 'DSH-07' || id === 'DSH-11' ? (g[0] === 'ayer' ? '@ayer' : null) : (g.find(x => x && !/^DSH-\d\d$/.test(x)) ?? null);
   await D.tarjeta(page, id).locator('canvas').scrollIntoViewIfNeeded(); // primero se desplaza; después se miden las coordenadas
   const punto = await D.tarjeta(page, id).locator('canvas').evaluate((c, et) => {
     const ch = (window as any).Chart.getChart(c);
@@ -816,6 +823,50 @@ Then(/^DSH-07 muestra la leyenda "Lavadas" y "Productos"$/, async ({ page }) => 
 });
 
 // =====================================================================================================================
+// HU-92 · Margen de ganancia (DSH-11). Cifra [data-valor], margen [data-margen], aviso [data-sin-costo] y tabla sr-only por día.
+// =====================================================================================================================
+Given(/^existen estas ventas con costo:$/, async ({}, tabla: DataTable) => {
+  D.soloLocal();
+  const itbis = (n: number) => Math.round(n * 18) / 100;
+  for (const f of tabla.hashes())
+    D.factura({ fecha: D.fechaLocal(D.diasAtras(f['fecha']), '10:00'), estado: D.estadoFactura(f['estado']),
+      lavadas: f['lavada'] ? [{ base: +f['lavada'], itbis: itbis(+f['lavada']), pago: +f['pago al lavador'] }] : [],
+      productos: f['producto'] ? [{ base: +f['producto'], cantidad: +f['cantidad'], itbis: itbis(+f['producto'] * +f['cantidad']), costo: f['costo'] ? +f['costo'] : undefined }] : [] });
+});
+const datos11 = (page: Page) => D.grafico(page, 'DSH-11', ch => {
+  const i = ch.data.labels.length - 1, ultima = (s: number) => { const b = ch.getDatasetMeta(s).data[i]; return { y: b.y, base: b.base }; };
+  return { lav: ch.data.datasets[0].data.map(Number) as number[], prod: ch.data.datasets[1].data.map(Number) as number[], productos: ultima(1), cero: ch.scales.y.getPixelForValue(0) as number };
+});
+Then(/^DSH-11 muestra una ganancia de "([^"]+)" y (?:un margen de "([^"]+)"|ningún margen)$/, async ({ page }, ganancia: string, margen?: string) => {
+  await D.requiereGraficos(page, ['DSH-11']);
+  await expect(D.valor(page, 'DSH-11')).toHaveText(ganancia);
+  if (margen) await expect(D.tarjeta(page, 'DSH-11').locator('[data-margen]')).toHaveText(margen);
+  else await expect(D.tarjeta(page, 'DSH-11').locator('[data-margen]')).toHaveCount(0);
+});
+Then(/^la barra de hoy de DSH-11 tiene lavadas "([^"]+)" y productos "([^"]+)"$/, async ({ page }, l: string, p: string) => {
+  const g = await datos11(page);
+  expect([montoTexto(g.lav.at(-1)!), montoTexto(g.prod.at(-1)!)]).toEqual([l, p]);
+});
+Then(/^la barra de hoy de DSH-11 queda por debajo de la línea del cero$/, async ({ page }) => {
+  const g = await datos11(page);
+  expect(g.productos.y, 'el extremo de la barra, más abajo que el cero').toBeGreaterThan(g.cero + 5);
+  expect(Math.abs(g.productos.base - g.cero), 'la barra nace en el cero').toBeLessThan(1);
+});
+Then(/^DSH-11 muestra (\d+) barras que suman "([^"]+)"$/, async ({ page }, n: string, suma: string) => {
+  const g = await datos11(page);
+  expect(g.lav.length).toBe(+n);
+  expect(montoTexto([...g.lav, ...g.prod].reduce((a, b) => a + b, 0))).toBe(suma);
+});
+Then(/^DSH-11 avisa de "([^"]+)" en productos sin costo$/, async ({ page }, monto: string) =>
+  expect(D.tarjeta(page, 'DSH-11').locator('[data-sin-costo]')).toHaveText(`${monto} en productos sin costo, no incluidos.`));
+Then(/^todos los textos del tooltip usan el color del modo actual$/, async ({ page }) => {
+  // Con el color por omisión de Chart.js (blanco), el pie del tooltip no se leía en modo oscuro.
+  const t = await D.grafico(page, ctx_tooltip.id!, ch => { const o = ch.tooltip.options; return [o.titleColor, o.bodyColor, o.footerColor] as string[]; });
+  expect(t).toEqual([t[0], t[0], t[0]]);
+});
+Then(/^DSH-11 no avisa de productos sin costo$/, async ({ page }) => expect(D.tarjeta(page, 'DSH-11').locator('[data-sin-costo]')).toHaveCount(0));
+
+// =====================================================================================================================
 // HU-84 · Lavadas por lavador (DSH-09): barras horizontales; las etiquetas son los nombres («(Inactivo)» si no está activo).
 // =====================================================================================================================
 const datos09 = (page: Page) => D.grafico(page, 'DSH-09', ch => ({ nombres: ch.data.labels as string[], lavadas: ch.data.datasets[0].data.map(Number) as number[] }));
@@ -1050,15 +1101,15 @@ Given(/^elegí el periodo "([^"]+)" del dashboard$/, async ({ page, ctx }, perio
   ctx.datos.periodo = D.PERIODOS[periodo];
 });
 Then(/^el periodo seleccionado sigue siendo "([^"]+)"$/, async ({ page }, p: string) => expect(page.locator('[data-periodo-opcion][aria-current="true"]')).toHaveText(p));
-When(/^anoto los textos y valores de DSH-01 a DSH-10$/, async ({ page, ctx }) => {
+When(/^anoto los textos y valores de DSH-01 a DSH-11$/, async ({ page, ctx }) => {
   await D.requiereGraficos(page, ['DSH-07', 'DSH-08', 'DSH-09']);
   for (const id of D.TODAS) ctx.datos[`texto:${id}`] = D.limpio(await D.tarjeta(page, id).innerText());
 });
-Then(/^DSH-01 a DSH-10 muestran exactamente los textos y valores anotados$/, async ({ page, ctx }) => {
+Then(/^DSH-01 a DSH-11 muestran exactamente los textos y valores anotados$/, async ({ page, ctx }) => {
   await page.waitForTimeout(400);
   for (const id of D.TODAS) expect(D.limpio(await D.tarjeta(page, id).innerText()), id).toBe(ctx.datos[`texto:${id}`]);
 });
-Then(/^el fondo de las tarjetas DSH-01 a DSH-10 y el color de sus textos son los valores de los tokens de tema\.css del modo (claro|oscuro)$/, async ({ page, ctx }, modo: string) => {
+Then(/^el fondo de las tarjetas DSH-01 a DSH-11 y el color de sus textos son los valores de los tokens de tema\.css del modo (claro|oscuro)$/, async ({ page, ctx }, modo: string) => {
   await D.alDashboard(page); await page.waitForTimeout(400);
   const fondo = await token(page, 'surface-container-low'), texto = await token(page, 'on-surface');
   const r: Record<string, { fondo: string; texto: string }> = {};
@@ -1118,10 +1169,10 @@ Given(/^la aplicación corre en el servidor local$/, async ({ baseURL }) => {
 When(/^abro "Panel de administración" desde el menú y elijo el periodo "([^"]+)"$/, async ({ page, ctx }, periodo: string) => {
   const inicio = Date.now();
   await page.goto(D.DASHBOARD + (D.PERIODOS[periodo] === 'hoy' ? '' : `?periodo=${D.PERIODOS[periodo]}`));
-  await D.requiereGraficos(page, ['DSH-07', 'DSH-08', 'DSH-09', 'DSH-10']); // incluye esperar a que terminen de dibujarse
+  await D.requiereGraficos(page, ['DSH-07', 'DSH-08', 'DSH-09', 'DSH-10', 'DSH-11']); // incluye esperar a que terminen de dibujarse
   ctx.datos.msCarga = String(Date.now() - inicio);
 });
-Then(/^DSH-01 a DSH-10 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado$/, async ({ ctx }) => {
+Then(/^DSH-01 a DSH-11 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado$/, async ({ ctx }) => {
   expect(+ctx.datos.msCarga).toBeLessThanOrEqual(3000);
 });
 Then(/^se registra el tiempo medido para el periodo "([^"]+)"$/, async ({ ctx }, periodo: string) => {
