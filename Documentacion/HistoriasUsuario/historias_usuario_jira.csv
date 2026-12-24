@@ -789,3 +789,12 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-192, RF-193, CL-61, CL-62 (versión 21 de los requerimientos)","High","facturacion","30"
+"108","Story","HU-96 Mostrar el teléfono del negocio en la factura","*Como* administrador, *quiero* registrar el teléfono del negocio, *para* que el cliente lo encuentre en el encabezado de su factura.
+
+h3. Criterios de aceptación
+# Datos del negocio tiene el campo Teléfono y su cambio queda en la bitácora.
+# El teléfono aparece en el encabezado de la factura, en 58 mm y en carta.
+# Es opcional y debe tener 10 dígitos; sin teléfono, la factura no muestra ese renglón.
+
+h3. Trazabilidad
+RF-198, RF-51, RF-103, CL-64 (versión 22 de los requerimientos)","Medium","configuracion","10"

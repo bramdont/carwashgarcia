@@ -5,6 +5,9 @@
 (function () {
     var ANCHO = 384;             // puntos imprimibles en un rollo de 58 mm (48 mm a 8 puntos por mm)
     var LETRA = 26, FUENTE = 'Roboto, Arial, Helvetica, sans-serif';
+    // Al pedir solo puertos Bluetooth (perfil de puerto serie), Chrome revisa antes si el Bluetooth está apagado o le falta permiso y
+    // ofrece activarlo; sin este filtro muestra una lista vacía sin decir por qué.
+    var SERIE = '00001101-0000-1000-8000-00805f9b34fb', SOLO_BLUETOOTH = { filters: [{ bluetoothServiceClassId: SERIE }], allowedBluetoothServiceClassIds: [SERIE] };
     var FRANJA = 64;             // filas por envío: las impresoras económicas tienen poca memoria
 
     var boton = document.getElementById('imprimir-bt'), otra = document.getElementById('otra-impresora'), estado = document.getElementById('estado-bt');
@@ -129,13 +132,13 @@
         } finally { await conPlazo(puerto.close(), 3000).catch(function () { }); }
     }
     async function elegir() {
-        var anteriores = await navigator.serial.getPorts(), nuevo = await navigator.serial.requestPort();
+        var anteriores = await navigator.serial.getPorts(), nuevo = await navigator.serial.requestPort(SOLO_BLUETOOTH);
         // Se recuerda una sola impresora, la última elegida.
         for (var p of anteriores) if (p !== nuevo && p.forget) await p.forget().catch(function () { });
         return nuevo;
     }
     function motivo(error) {
-        if (error.name === 'NotFoundError') return 'No se eligió ninguna impresora. Si no aparece en la lista, vincúlela primero en los ajustes de Bluetooth del celular.';
+        if (error.name === 'NotFoundError') return 'No se eligió ninguna impresora. Si no aparece en la lista, enciéndala, active el Bluetooth, vincúlela en los ajustes del celular e intente de nuevo.';
         if (error.name === 'SecurityError' || error.name === 'NotAllowedError') return 'Chrome no tiene permiso para usar el Bluetooth. Permítalo e intente de nuevo.';
         return 'No se pudo imprimir. Revise que la impresora esté encendida, cerca y con papel, y que otra aplicación no la esté usando. La factura está guardada: puede intentarlo de nuevo.';
     }

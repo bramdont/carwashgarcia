@@ -18,6 +18,9 @@ public record LavadaDePago(int FacturaLavadaId, int FacturaId, int FacturaNumero
     public string FacturaFormato => FacturaNumero.ToString("D8");
 }
 
+/// <summary>Lo que hay por pagar a un lavador, sin importar el periodo (HU-95). La suma de todos es DSH-04.</summary>
+public record PendienteLavador(int LavadorId, string Nombre, bool Activo, int Lavadas, decimal Bruto, decimal Descuentos, decimal Reintegros, DateTime? PrimeraUtc);
+
 public enum TipoAjuste { Descuento, Reintegro }
 
 /// <summary>Un descuento o un reintegro del lavador, con una descripción de su origen.</summary>
@@ -92,6 +95,27 @@ public class PagoService(AppDbContext db, TimeProvider clock)
     /// <summary>Lavadas que están en un pago vigente. Una lavada que no está aquí y cuya factura no está cancelada está pendiente de pago.</summary>
     public IQueryable<FacturaLavada> LavadasPagadas() =>
         db.FacturaLavadas.Where(l => db.PagoLavadorLavadas.Any(d => d.FacturaLavadaId == l.Id && d.Vigente));
+
+    // ---------- HU-95 ----------
+    /// <summary>Lo pendiente de pago de cada lavador, de más a menos (HU-95). Los inactivos aparecen aunque no se les pueda pagar.</summary>
+    public async Task<List<PendienteLavador>> PendientesPorLavadorAsync()
+    {
+        var lavadas = await (from l in db.FacturaLavadas.AsNoTracking()
+                             join f in db.Facturas.AsNoTracking() on l.FacturaId equals f.Id
+                             where f.Estado != EstadoFactura.Cancelada && !db.PagoLavadorLavadas.Any(d => d.FacturaLavadaId == l.Id && d.Vigente)
+                             select new { l.LavadorId, l.ValorPago, f.FechaUtc }).ToListAsync();
+        var descuentos = await db.DescuentosPendientes.AsNoTracking().Where(d => d.Estado == EstadoAjuste.Pendiente).Select(d => new { d.LavadorId, d.Monto }).ToListAsync();
+        var reintegros = await db.ReintegrosPendientes.AsNoTracking().Where(x => x.Estado == EstadoAjuste.Pendiente).Select(x => new { x.LavadorId, x.Monto }).ToListAsync();
+        var ids = lavadas.Select(x => x.LavadorId).Concat(descuentos.Select(x => x.LavadorId)).Concat(reintegros.Select(x => x.LavadorId)).Distinct().ToList();
+        var lavadores = await db.Usuarios.AsNoTracking().Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, u.Nombre, u.Activo }).ToListAsync();
+        return lavadores.Select(u =>
+        {
+            var suyas = lavadas.Where(x => x.LavadorId == u.Id).ToList();
+            return new PendienteLavador(u.Id, u.Nombre, u.Activo, suyas.Count, suyas.Sum(x => x.ValorPago),
+                descuentos.Where(x => x.LavadorId == u.Id).Sum(x => x.Monto), reintegros.Where(x => x.LavadorId == u.Id).Sum(x => x.Monto),
+                suyas.Count == 0 ? null : suyas.Min(x => x.FechaUtc));
+        }).OrderByDescending(x => x.Bruto).ThenBy(x => x.Nombre).ToList();
+    }
 
     // ---------- Calcular (HU-54, HU-55, HU-56) ----------
     public async Task<(Resultado Resultado, CalculoPago? Calculo)> CalcularAsync(int lavadorId, Periodo periodo, Rol rol)

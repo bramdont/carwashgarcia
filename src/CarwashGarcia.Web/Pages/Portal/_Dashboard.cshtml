@@ -14,6 +14,18 @@
     string M(decimal v) => DashboardFormato.Monto(v);
     string Plural(int n, string uno, string varios) => n == 1 ? uno : varios;
 
+    // Adónde lleva cada tarjeta (HU-95): la página que explica su cifra, con el mismo periodo del dashboard. Los días, segmentos y barras
+    // de los gráficos llevan a lo suyo con data-destinos; el clic lo resuelve wwwroot/js/dashboard.js.
+    string Iso(DateOnly x) => x.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    string Facturas(DateOnly desde, DateOnly hasta, MetodoPago? metodo = null) => Url.Page("/Facturas/Index", new { Desde = Iso(desde), Hasta = Iso(hasta), Metodo = metodo })!;
+    string Lavadas(int? lavador = null) => Url.Page("/Lavadores/Index", new { LavadorId = lavador, Desde = Iso(d.Periodo.Desde), Hasta = Iso(d.Periodo.Hasta) })!;
+    string FacturasPorMetodo(MetodoPago metodo) => Facturas(d.Periodo.Desde, d.Periodo.Hasta, metodo);
+    string facturasDelPeriodo = Facturas(d.Periodo.Desde, d.Periodo.Hasta);
+    string destinoCaja = Url.Page(d.Caja is null ? "/Caja/Index" : "/Cierre/Index")!;
+    string destinoCierres = Url.Page("/Cierre/Index")!, destinoLavadas = Lavadas();
+    // Con el periodo Hoy, Ventas diarias muestra los últimos 7 días: la tarjeta lleva a esos mismos días.
+    string destinoVentas = d.Graficos is { VentasDiarias: { Count: > 0 } v } ? Facturas(v[0].Dia, v[^1].Dia) : facturasDelPeriodo;
+
     // Encabezado común de las tarjetas de indicadores (función kpi() de la maqueta).
     void Encabezado(string icono, string titulo, string etiqueta, bool destacado = false)
     {
@@ -24,10 +36,10 @@
         </div>
     }
 
-    void EncabezadoGrafico(string id, string titulo, string subtitulo, string etiqueta)
+    void EncabezadoGrafico(string id, string titulo, string subtitulo, string etiqueta, string destino, string ayuda)
     {
         <div class="flex items-center gap-2 px-space-md pt-3">
-            <h2 class="min-w-0 font-headline-sm text-headline-sm font-bold leading-tight">@titulo</h2>
+            <h2 class="min-w-0 font-headline-sm text-headline-sm font-bold leading-tight"><a href="@destino" title="@ayuda" class="cg-dash-ir">@titulo</a></h2>
             <span class="whitespace-nowrap font-label-sm text-label-sm text-on-surface-variant">@id</span>
             <span class="flex-1"></span>
             <span data-etiqueta class="cg-dash-tag">@etiqueta</span>
@@ -85,14 +97,14 @@
 
 <div class="cg-dash-grid" data-periodo="@d.Opcion.Clave">
     @* ---------- DSH-01 Ventas netas (HU-79): estilo destacado solo en modo claro ---------- *@
-    <section data-dsh="DSH-01" aria-label="DSH-01 Ventas netas" class="cg-card cg-kpi cg-kpi-destacado">
+    <a href="@facturasDelPeriodo" data-dsh="DSH-01" title="Ver las facturas del periodo" class="cg-card cg-kpi cg-kpi-destacado cg-kpi-enlace">
         @{ Encabezado("receipt_long", "Ventas netas", etiquetaPeriodo); }
         <p data-valor class="cg-kpi-valor">@M(d.Ventas.VentasNetas)</p>
         <p class="cg-kpi-meta"><b>@d.Ventas.Facturas</b> @Plural(d.Ventas.Facturas, "factura", "facturas") · @(d.Ventas.Facturas == 0 ? sinDatos : "sin canceladas")</p>
-    </section>
+    </a>
 
     @* ---------- DSH-02 Lavadas realizadas (HU-79) ---------- *@
-    <section data-dsh="DSH-02" aria-label="DSH-02 Lavadas realizadas" class="cg-card cg-kpi">
+    <a href="@Lavadas()" data-dsh="DSH-02" title="Ver las lavadas del periodo por lavador" class="cg-card cg-kpi cg-kpi-enlace">
         @{ Encabezado("local_car_wash", "Lavadas realizadas", etiquetaPeriodo); }
         <p data-valor class="cg-kpi-valor">@d.Lavadas <small>@Plural(d.Lavadas, "lavada", "lavadas")</small></p>
         <p class="cg-kpi-meta">
@@ -108,10 +120,10 @@
                 }
             }
         </p>
-    </section>
+    </a>
 
     @* ---------- DSH-03 Caja actual (HU-80) ---------- *@
-    <section data-dsh="DSH-03" aria-label="DSH-03 Caja actual" class="cg-card cg-kpi">
+    <a href="@destinoCaja" data-dsh="DSH-03" title="@(d.Caja is null ? "Abrir la caja" : "Ver el turno abierto en Cierre de caja")" class="cg-card cg-kpi cg-kpi-enlace">
         @{ Encabezado("lock_open", "Caja actual", "AHORA"); }
         @if (d.Caja is { } caja)
         {
@@ -123,14 +135,14 @@
             <p data-valor class="cg-kpi-valor">Caja sin abrir</p>
             <p class="cg-kpi-meta">No hay una apertura de caja abierta.</p>
         }
-    </section>
+    </a>
 
     @* ---------- DSH-04 Por pagar a lavadores (HU-80) ---------- *@
-    <section data-dsh="DSH-04" aria-label="DSH-04 Por pagar a lavadores" class="cg-card cg-kpi">
+    <a href="@Url.Page("/Pagos/Index")" data-dsh="DSH-04" title="Ver lo pendiente de pago por lavador" class="cg-card cg-kpi cg-kpi-enlace">
         @{ Encabezado("account_balance_wallet", "Por pagar a lavadores", "AHORA"); }
         <p data-valor class="cg-kpi-valor">@M(d.PorPagar.Bruto)</p>
         <p class="cg-kpi-meta"><b>@d.PorPagar.Lavadas</b> @Plural(d.PorPagar.Lavadas, "lavada pend.", "lavadas pend.") · Desc. <b>@M(d.PorPagar.Descuentos)</b> · Reint. <b>@M(d.PorPagar.Reintegros)</b></p>
-    </section>
+    </a>
 
     @* ---------- DSH-05 Pendientes de aprobación (HU-81): abre la Bandeja de solicitudes ---------- *@
     <a asp-page="/Solicitudes/Index" data-dsh="DSH-05" title="Abrir la Bandeja de solicitudes" class="cg-card cg-kpi cg-kpi-enlace">
@@ -160,8 +172,8 @@
     </a>
 
     @* ---------- DSH-07 Ventas diarias (HU-82): barras apiladas, lavadas abajo y productos arriba ---------- *@
-    <section data-dsh="DSH-07" aria-label="DSH-07 Ventas diarias" class="cg-card cg-dash-grafico cg-c-ventas">
-        @{ EncabezadoGrafico("DSH-07", "Ventas diarias", (d.Opcion.Dias == 1 ? "Últimos 7 días (con el periodo Hoy)" : d.Periodo.Texto) + " · lavadas y productos, con ITBIS · sin facturas canceladas", etiquetaPeriodo); }
+    <section data-dsh="DSH-07" aria-label="DSH-07 Ventas diarias" class="cg-card cg-dash-grafico cg-c-ventas" data-destino="@destinoVentas">
+        @{ EncabezadoGrafico("DSH-07", "Ventas diarias", (d.Opcion.Dias == 1 ? "Últimos 7 días (con el periodo Hoy)" : d.Periodo.Texto) + " · lavadas y productos, con ITBIS · sin facturas canceladas", etiquetaPeriodo, destinoVentas, "Ver las facturas de estos días"); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -178,7 +190,7 @@
                 }),
             };
             <div class="cg-dash-cuerpo">
-                <canvas data-grafico="ventas-diarias" data-datos="@Json(datosVentas)" role="img"
+                <canvas data-grafico="ventas-diarias" data-datos="@Json(datosVentas)" data-destinos="@Json(dias.Select(x => Facturas(x.Dia, x.Dia)))" role="img"
                         aria-label="Ventas diarias: @dias.Count días, total @M(dias.Sum(x => x.Total))"></canvas>
             </div>
             @if (dias.All(x => x.Total == 0))
@@ -200,8 +212,8 @@
     </section>
 
     @* ---------- DSH-11 Margen de ganancia (HU-92): cifra del periodo arriba y barras por día; una pérdida se dibuja bajo cero ---------- *@
-    <section data-dsh="DSH-11" aria-label="DSH-11 Margen de ganancia" class="cg-card cg-dash-grafico cg-c-margen">
-        @{ EncabezadoGrafico("DSH-11", "Margen de ganancia", "Ganancia bruta, sin ITBIS · no descuenta gastos como luz o alquiler", etiquetaPeriodo); }
+    <section data-dsh="DSH-11" aria-label="DSH-11 Margen de ganancia" class="cg-card cg-dash-grafico cg-c-margen" data-destino="@facturasDelPeriodo">
+        @{ EncabezadoGrafico("DSH-11", "Margen de ganancia", "Ganancia bruta, sin ITBIS · no descuenta gastos como luz o alquiler", etiquetaPeriodo, facturasDelPeriodo, "Ver las facturas del periodo"); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -235,12 +247,12 @@
                 }
             </p>
             <div class="cg-dash-cuerpo">
-                <canvas data-grafico="margen-ganancia" data-datos="@Json(datosMargen)" role="img"
+                <canvas data-grafico="margen-ganancia" data-datos="@Json(datosMargen)" data-destinos="@Json(dias.Select(x => Facturas(x.Dia, x.Dia)))" role="img"
                         aria-label="Margen de ganancia: @dias.Count días, ganancia del periodo @M(total.Monto), margen @Margen(total.Margen)"></canvas>
             </div>
             @if (total.SinCosto > 0)
             {
-                <p class="cg-dash-nota" data-sin-costo><b>@M(total.SinCosto)</b> en productos sin costo, no incluidos.</p>
+                <p class="cg-dash-nota" data-sin-costo><b>@M(total.SinCosto)</b> en <a asp-page="/Almacen/Index" title="Completar los costos en el Almacén" class="underline">productos sin costo</a>, no incluidos.</p>
             }
             <div class="sr-only"><table data-tabla="DSH-11">
                 <caption>Margen de ganancia por día</caption>
@@ -256,8 +268,8 @@
     </section>
 
     @* ---------- DSH-08 Ventas por método de pago (HU-83): dona con el total al centro y leyenda con monto y % ---------- *@
-    <section data-dsh="DSH-08" aria-label="DSH-08 Ventas por método de pago" class="cg-card cg-dash-grafico cg-c-metodo">
-        @{ EncabezadoGrafico("DSH-08", "Ventas por método de pago", "Efectivo, tarjeta y transferencia", etiquetaPeriodo); }
+    <section data-dsh="DSH-08" aria-label="DSH-08 Ventas por método de pago" class="cg-card cg-dash-grafico cg-c-metodo" data-destino="@facturasDelPeriodo">
+        @{ EncabezadoGrafico("DSH-08", "Ventas por método de pago", "Efectivo, tarjeta y transferencia", etiquetaPeriodo, facturasDelPeriodo, "Ver las facturas del periodo"); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -265,7 +277,7 @@
             var datosMetodo = new { metodos = g.PorMetodo.Select(x => new { nombre = x.Nombre, monto = x.Monto, porcentaje = x.Porcentaje }) };
             <div class="cg-dash-cuerpo cg-metodo">
                 <div class="cg-metodo-dona">
-                    <canvas data-grafico="ventas-metodo" data-datos="@Json(datosMetodo)" role="img"
+                    <canvas data-grafico="ventas-metodo" data-datos="@Json(datosMetodo)" data-destinos="@Json(total == 0 ? [] : g.PorMetodo.Select(x => FacturasPorMetodo(x.Metodo)).ToArray())" role="img"
                             aria-label="Ventas por método de pago, total @M(total)"></canvas>
                     <div class="cg-metodo-centro" aria-hidden="true"><span>Total</span><b data-total>@M(total)</b></div>
                 </div>
@@ -273,9 +285,9 @@
                     @for (var i = 0; i < g.PorMetodo.Count; i++)
                     {
                         var x = g.PorMetodo[i];
-                        <li data-metodo="@x.Metodo">
+                        <li data-metodo="@x.Metodo" data-destino="@FacturasPorMetodo(x.Metodo)">
                             <i class="cg-serie-@(i + 1)" aria-hidden="true"></i>
-                            <span class="cg-metodo-nombre">@x.Nombre</span>
+                            <a href="@FacturasPorMetodo(x.Metodo)" title="Ver las facturas del periodo pagadas con @x.Nombre.ToLowerInvariant()" class="cg-metodo-nombre">@x.Nombre</a>
                             <span class="cg-metodo-valor"><b data-monto>@M(x.Monto)</b> · <span data-porcentaje>@Pct(x.Porcentaje)</span></span>
                         </li>
                     }
@@ -289,8 +301,8 @@
     </section>
 
     @* ---------- DSH-10 Últimos cierres de caja (HU-85): los 5 más recientes; compacta con menos de 520 px de ancho ---------- *@
-    <section data-dsh="DSH-10" aria-label="DSH-10 Últimos cierres de caja" class="cg-card cg-dash-grafico cg-c-cierres">
-        @{ EncabezadoGrafico("DSH-10", "Últimos cierres de caja", "Los 5 más recientes", "AHORA"); }
+    <section data-dsh="DSH-10" aria-label="DSH-10 Últimos cierres de caja" class="cg-card cg-dash-grafico cg-c-cierres" data-destino="@destinoCierres">
+        @{ EncabezadoGrafico("DSH-10", "Últimos cierres de caja", "Los 5 más recientes", "AHORA", destinoCierres, "Ver todos los cierres de caja"); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -310,8 +322,8 @@
                         {
                             var fecha = c.AperturaUtc.ToLocalTime();
                             var (clase, icono, texto) = EstadoCierreDash(c.Estado);
-                            <tr data-cierre="@c.CierreId" data-estado="@c.Estado">
-                                <td class="num"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span> <span class="cg-turno" title="Turno @c.Turno.Numero del día" data-turno="@c.Turno.Numero">T@(c.Turno.Numero)</span><span class="cg-corto cg-cajero-corto">@c.Cajero</span></td>
+                            <tr data-cierre="@c.CierreId" data-estado="@c.Estado" data-destino="@Url.Page("/Cierre/Detalle", new { aperturaId = c.AperturaId })">
+                                <td class="num"><a href="@Url.Page("/Cierre/Detalle", new { aperturaId = c.AperturaId })" title="Ver el detalle de este cierre"><span class="cg-largo">@fecha.ToString("dd/MM/yyyy")</span><span class="cg-corto">@fecha.ToString("dd/MM")</span></a> <span class="cg-turno" title="Turno @c.Turno.Numero del día" data-turno="@c.Turno.Numero">T@(c.Turno.Numero)</span><span class="cg-corto cg-cajero-corto">@c.Cajero</span></td>
                                 <td class="cg-col-cajero">@c.Cajero</td>
                                 <td class="r num">@M(c.TotalGeneral)</td>
                                 <td class="r num" data-diferencia>
@@ -348,8 +360,8 @@
     </section>
 
     @* ---------- DSH-09 Lavadas por lavador (HU-84): barras horizontales de mayor a menor ---------- *@
-    <section data-dsh="DSH-09" aria-label="DSH-09 Lavadas por lavador" class="cg-card cg-dash-grafico cg-c-lav">
-        @{ EncabezadoGrafico("DSH-09", "Lavadas por lavador", "Cantidad de lavadas · sin canceladas", etiquetaPeriodo); }
+    <section data-dsh="DSH-09" aria-label="DSH-09 Lavadas por lavador" class="cg-card cg-dash-grafico cg-c-lav" data-destino="@destinoLavadas">
+        @{ EncabezadoGrafico("DSH-09", "Lavadas por lavador", "Cantidad de lavadas · sin canceladas", etiquetaPeriodo, destinoLavadas, "Ver las lavadas del periodo por lavador"); }
         @if (g is null) { Pendiente(); }
         else if (g.PorLavador.Count == 0)
         {
@@ -365,7 +377,7 @@
             @* Si hay más lavadores de los que caben, la tarjeta se desplaza por dentro sin cambiar el alto del dashboard (CA-5). *@
             <div class="cg-dash-cuerpo cg-lav-scroll">
                 <div class="cg-lav-lienzo" style="height:@(g.PorLavador.Count * 30 + 8)px">
-                    <canvas data-grafico="lavadas-lavador" data-datos="@Json(datosLav)" role="img"
+                    <canvas data-grafico="lavadas-lavador" data-datos="@Json(datosLav)" data-destinos="@Json(g.PorLavador.Select(x => Lavadas(x.LavadorId)))" role="img"
                             aria-label="Lavadas por lavador: @g.PorLavador.Count lavadores, @g.PorLavador.Sum(x => x.Lavadas) lavadas"></canvas>
                 </div>
             </div>

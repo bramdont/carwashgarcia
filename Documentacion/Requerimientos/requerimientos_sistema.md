@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 21** (2026-12-24).
+> **Versión 22** (2026-12-24).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -12,6 +12,7 @@
 > 8. Ampliación de la versión 19: gráfica de margen de ganancia en el dashboard (se cita como **V19**), pedida por el cliente el 2026-12-24.
 > 9. Ampliación de la versión 20: tablas legibles en el celular y opción «Lista de facturas» (se cita como **V20**), pedida por el cliente el 2026-12-24.
 > 10. Ampliación de la versión 21: impresión directa de la factura en la impresora Bluetooth (se cita como **V21**), pedida el 2026-12-24.
+> 11. Ampliación de la versión 22: ir del dashboard a la página de cada cifra y teléfono del negocio en la factura (se cita como **V22**), pedida por el cliente el 2026-12-24.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -45,6 +46,7 @@
 | 19 | 2026-12-24 | **Gráfica de margen de ganancia en el dashboard** (HU-92, pedida por el cliente): el nuevo elemento DSH-11 muestra la ganancia bruta del periodo en RD$, el margen en % y barras por día. Resta al precio de las lavadas el pago al lavador, y al de los productos su costo de compra, todo sin ITBIS. Lo vendido sin costo conocido va aparte. No descuenta gastos como luz, agua o alquiler, que el sistema no registra. Queda confirmado que el costo de compra se escribe **sin ITBIS** (RN-54). Nuevos DSH-11, RF-188 a RF-190, RN-56, CL-58 y CL-59; se ajustan RF-145 y RF-157. |
 | 20 | 2026-12-24 | **Tablas en pantallas pequeñas** (HU-93): si una tabla no cabe en su espacio, cada fila se muestra como una tarjeta con todos sus datos y botones, sin desplazamiento horizontal; en DSH-10 el nombre del cajero ya no se oculta. La opción **Facturas** del administrador y del cajero pasa a llamarse **Lista de facturas**, para no confundirla con **Facturar**; el lavador conserva **Mis facturas**. Nuevos RF-191, RNF-34 y CL-60. |
 | 21 | 2026-12-24 | **Impresión directa por Bluetooth** (HU-94): la factura en formato térmico se puede imprimir desde el portal en una impresora Bluetooth de 58 mm, sin otra aplicación, desde Chrome en Android (138 o posterior) y en computadora. La impresión normal del navegador se conserva. Nuevos: RF-192, RF-193, CL-61 y CL-62. |
+| 22 | 2026-12-24 | **Del dashboard al detalle** (HU-95): las tarjetas y gráficas abren la página del portal que explica su cifra, con el mismo periodo; las barras y los segmentos abren su propio día, lavador o método de pago. Para eso, Lavadas por lavador resume a todos los lavadores, Pago a lavadores muestra lo pendiente de cada uno y la Lista de facturas se filtra por método de pago. **Teléfono del negocio en la factura** (HU-96). Nuevos: RF-194 a RF-198, CL-63 y CL-64; se ajustan RF-51, RF-103 y RF-157. |
 
 ---
 
@@ -302,7 +304,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-18 | Al crear un tipo de lavado, el administrador debe poder marcarlo como exento de ITBIS. | Administrador | Alta | §2-Facturación, P-15 |
 | RF-19 | Solo el administrador debe poder modificar la marca de exento de ITBIS de un tipo de lavado. | Administrador | Alta | P-14 |
 | RF-102 | El sistema debe avisar qué combinaciones no tienen tarifa o valor de pago, en particular al crear un tipo de lavado o de vehículo. | Sistema | Media | M-12 |
-| RF-103 | El administrador debe poder registrar y modificar los datos del negocio que van en la factura: logo, dirección y RNC. | Administrador | Alta | P-22 (S-24) |
+| RF-103 | El administrador debe poder registrar y modificar los datos del negocio que van en la factura: logo, dirección, teléfono (V22) y RNC. | Administrador | Alta | P-22 (S-24), V22 |
 
 ### 5.3 Almacén
 | ID | Descripción | Actor | Prioridad | Fuente |
@@ -357,11 +359,13 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-49 | Al generar la factura, el sistema debe asociar cada lavada a su lavador como pendiente de pago. | Sistema | Alta | §2-Facturación |
 | RF-50 | Al generar la factura, el sistema debe guardar el precio base y el ITBIS de cada ítem vigentes en ese momento. | Sistema | Alta | §2-Config, §2-Almacén |
 | RF-112 | Al generar la factura, el sistema debe guardar en cada lavada el valor de pago al lavador vigente en ese momento. | Sistema | Alta | P-03, M-03 |
-| RF-51 | El cajero debe poder imprimir una factura generada con logo, dirección y RNC del negocio, número, fecha y hora, cliente, quién atendió («Atendido por», V16), ítems, ITBIS, total y método de pago. | Cajero | Alta | §2-Facturación, P-22 |
+| RF-51 | El cajero debe poder imprimir una factura generada con logo, dirección, teléfono (V22) y RNC del negocio, número, fecha y hora, cliente, quién atendió («Atendido por», V16), ítems, ITBIS, total y método de pago. | Cajero | Alta | §2-Facturación, P-22, V22 |
 | RF-113 | La factura debe poder imprimirse en formato de impresora térmica (58 mm) y en formato carta. | Cajero | Alta | P-22 |
 | RF-114 | El cajero y el administrador deben poder reimprimir una factura generada, sin marca de copia. El lavador, solo las suyas (V16). | Cajero, Administrador, Lavador | Media | P-13, M-13 |
 | RF-192 | La factura en formato térmico debe poder imprimirse directo en una impresora Bluetooth de 58 mm desde el portal, sin otra aplicación, en los navegadores que lo permiten (Chrome en Android desde la versión 138 y en computadora). Sale el mismo contenido de la hoja en pantalla. | Cajero, Administrador, Lavador | Alta | V21 |
 | RF-193 | El portal debe recordar la impresora elegida en ese navegador y permitir elegir otra. | Sistema | Media | V21 |
+| RF-198 | El teléfono del negocio es opcional y tiene 10 dígitos; se acepta con o sin guiones, paréntesis o el código 1, y se guarda como 809-555-0100. Si existe, debe aparecer en el encabezado de la factura, en 58 mm y en carta. | Administrador | Media | V22 |
+| RF-197 | La Lista de facturas debe poder filtrarse por método de pago. | Cajero, Administrador, Lavador | Media | V22 |
 | RF-173 | El lavador debe poder generar facturas con una o varias lavadas. El sistema debe proponerlo a él como lavador de cada lavada y permitirle elegir a otro lavador activo. | Lavador | Alta | V16 |
 | RF-174 | El sistema no debe permitir que el lavador facture productos: no se los muestra y rechaza el envío que los incluya. | Lavador | Alta | V16 |
 | RF-175 | Si el lavador cobra con Tarjeta o Transferencia, el sistema debe exigir la referencia de la transacción. Para el cajero y el administrador sigue siendo opcional (RF-111). | Lavador | Alta | V16 |
@@ -447,6 +451,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-96 | Si la configuración lo permite, el sistema debe mostrar al lavador el monto acumulado pendiente de pago y, por separado, sus descuentos y reintegros pendientes. | Sistema | Media | §2-Lavadores, P-04, P-41 (S-36) |
 | RF-127 | El lavador debe poder consultar sus pagos recibidos (fecha y periodo); los montos solo se muestran si la configuración lo permite. | Lavador | Media | M-14 (S-37) |
 | RF-97 | El administrador debe poder consultar todas las lavadas de un lavador, incluidas las canceladas y su motivo. | Administrador | Alta | §2-Lavadores, §3 |
+| RF-196 | Sin elegir un lavador, **Lavadas por lavador** debe mostrar por cada uno sus lavadas del periodo (total sin canceladas, pagadas, pendientes, canceladas y valor de pago), y **Pago a lavadores** lo que cada uno tiene pendiente hasta hoy. Desde cada fila se debe poder abrir el detalle o calcular el pago. | Administrador | Media | V22 |
 
 ### 5.9 Solicitudes y notificaciones
 | ID | Descripción | Actor | Prioridad | Fuente |
@@ -502,12 +507,14 @@ Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas cancel
 | RF-154 | DSH-08 debe mostrar un gráfico de dona con el monto y el porcentaje de Efectivo, Tarjeta y Transferencia en el periodo. La suma de los tres montos debe ser igual a DSH-01 y los porcentajes, con 1 decimal, deben sumar 100.0%: se calculan por el método del resto mayor (cada porcentaje se trunca a 1 decimal y las décimas que faltan se asignan, de una en una, a los métodos con mayor resto; si empatan, al de mayor monto y luego en el orden Efectivo, Tarjeta, Transferencia). Sin ventas en el periodo, los tres métodos muestran RD$0.00 y 0.0% (RF-159). | Sistema | Alta | V13, RN-11, RF-69, V15 |
 | RF-155 | DSH-09 debe mostrar un gráfico de barras horizontales con la cantidad de lavadas de cada lavador en el periodo (solo facturas no canceladas), de mayor a menor. Un lavador inactivo con lavadas en el periodo debe aparecer marcado como inactivo. | Sistema | Alta | V13, RF-97 |
 | RF-156 | DSH-10 debe mostrar los 5 cierres de caja más recientes con fecha y turno de la apertura, cajero, total general, diferencia (sobrante o faltante) y estado, con la marca **Atrasado** cuando corresponda. Los cierres rechazados se muestran como filas propias. | Sistema | Alta | V13, RF-141, RF-122 |
-| RF-157 | Los gráficos del dashboard deben ser interactivos: al pasar el puntero deben mostrar el valor exacto (en RD$ o cantidad; en DSH-09, también el valor de pago generado), y al hacer clic en un elemento deben abrir el reporte relacionado con el mismo periodo (DSH-07 y DSH-08 → REP-01, DSH-09 → REP-06; DSH-11 no tiene reporte relacionado). Al hacer clic en un cierre de DSH-10 debe abrir REP-05 con la fecha de la apertura de ese cierre, y el enlace del dashboard a REP-05 lo abre con su periodo por defecto (PR-12). | Administrador | Media | V13 (S-53), V15 |
+| RF-157 | Los gráficos del dashboard deben ser interactivos: al pasar el puntero deben mostrar el valor exacto (en RD$ o cantidad; en DSH-09, también el valor de pago generado), y al hacer clic en un elemento deben abrir el reporte relacionado con el mismo periodo (DSH-07 y DSH-08 → REP-01, DSH-09 → REP-06; DSH-11 no tiene reporte relacionado). Al hacer clic en un cierre de DSH-10 debe abrir REP-05 con la fecha de la apertura de ese cierre, y el enlace del dashboard a REP-05 lo abre con su periodo por defecto (PR-12). Mientras no exista el módulo de reportes, los enlaces abren las páginas de RF-194 y RF-195 (V22). | Administrador | Media | V13 (S-53), V15, V22 |
 | RF-158 | El dashboard debe ser visible solo para el administrador. Ni el cajero ni el lavador deben verlo en el menú ni poder abrirlo por su dirección (URL). | Sistema | Alta | V13, RF-07 |
 | RF-159 | Si un elemento no tiene datos en el periodo, debe mostrar RD$0.00 o 0 y el mensaje **Sin datos en el periodo**, nunca un espacio vacío ni un error. | Sistema | Media | V13 |
 | RF-188 | DSH-11 debe mostrar la ganancia bruta del periodo en RD$ (RN-56) y el margen, que es la ganancia dividida entre el ingreso sin ITBIS, en porcentaje con 1 decimal. Una pérdida se muestra en negativo. Si no hay ingreso con el que comparar, no se muestra porcentaje. | Sistema | Alta | V19 |
 | RF-189 | DSH-11 debe mostrar barras apiladas por día con la ganancia de lavadas y la de productos; una pérdida se dibuja por debajo de cero. Con el periodo **Hoy**, la cifra es la de hoy y las barras son los últimos 7 días. Al pasar el puntero debe mostrar la ganancia, el margen, el ingreso y lo que se resta de ese día. | Sistema | Alta | V19 |
 | RF-190 | DSH-11 debe decir que es ganancia bruta, sin ITBIS y sin descontar gastos, y mostrar aparte cuánto se vendió en productos sin costo conocido. | Sistema | Alta | V19 |
+| RF-194 | Al pulsar una tarjeta o el título de una gráfica, el dashboard debe abrir la página con el detalle de esa cifra: DSH-01, DSH-07, DSH-08 y DSH-11 → Lista de facturas; DSH-02 y DSH-09 → Lavadas por lavador; DSH-03 → Cierre de caja, o Caja si no hay una abierta; DSH-04 → Pago a lavadores; DSH-10 → Cierre de caja. Las que dependen del periodo deben abrir con el mismo periodo. | Administrador | Alta | V22 |
+| RF-195 | Al pulsar una barra, un segmento o una fila debe abrirse su propio detalle: el día en DSH-07 y DSH-11, el método de pago en DSH-08, el lavador en DSH-09 y el cierre en DSH-10. | Administrador | Alta | V22 |
 
 ### 5.12 Módulo de reportes y exportación
 
@@ -788,6 +795,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-60 | Se gira el celular o se cambia el ancho de la ventana con una tabla abierta. | La tabla pasa a tarjetas o vuelve a ser tabla sin recargar la página ni perder lo escrito. | RNF-34 |
 | CL-61 | La impresora Bluetooth está apagada, lejos o en uso por otra aplicación. | Se avisa qué revisar; la factura ya está guardada y se puede volver a imprimir. | RF-192, RF-114 |
 | CL-62 | El navegador no permite usar impresoras Bluetooth (iPhone, Firefox, Chrome antiguo). | No se ofrece el botón; queda la impresión normal. En Android se indica que se use Chrome actualizado. | RF-192 |
+| CL-63 | Se toca una barra o un segmento del dashboard en una pantalla táctil. | El primer toque muestra los valores y avisa que otro toque abre el detalle; el segundo lo abre. | RF-157, RF-195 |
+| CL-64 | Se escribe un teléfono del negocio que no tiene 10 dígitos. | El sistema no lo guarda y muestra un ejemplo del formato. Si se deja vacío, la factura no muestra ese renglón. | RF-198 |
 
 ---
 

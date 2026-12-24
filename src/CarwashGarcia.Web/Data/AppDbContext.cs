@@ -161,6 +161,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Direccion).HasMaxLength(300);
             e.Property(x => x.Rnc).HasMaxLength(20);
+            e.Property(x => x.Telefono).HasMaxLength(20);
             e.Property(x => x.LogoContentType).HasMaxLength(50);
             e.ToTable("DatosNegocio");
         });

@@ -115,6 +115,7 @@ public static class DbSeeder
         {
             negocio.Direccion = "Av. de Prueba 123, Santo Domingo (preproducción)";
             negocio.Rnc = "000000000";
+            negocio.Telefono ??= "809-555-0100";
             cargado.Add("datos del negocio");
         }
 

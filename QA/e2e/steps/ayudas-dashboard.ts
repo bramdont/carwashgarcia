@@ -9,7 +9,7 @@ import { expect, type Page } from '@playwright/test';
 import { sql, hayBD, test, env, login } from './fixtures';
 import { aUtc, haceDias, m2 } from './ayudas-pagos';
 
-export const HU_DASHBOARD = /^HU-(7[6-9]|8[0-8]|92)$/;
+export const HU_DASHBOARD = /^HU-(7[6-9]|8[0-8]|92|95)$/;
 export const RAZON_GRAFICOS = 'Depende del contenido de los gráficos y la tabla del dashboard (HU-82 a HU-85: DSH-07 a DSH-10), que todavía no se desarrolla.';
 export const RAZON_RD = 'Depende del formato RD$ sin espacio en el cierre de caja (RNF-30 v15), que todavía no está en la aplicación.';
 const q = (s: string) => s.replace(/'/g, "''");

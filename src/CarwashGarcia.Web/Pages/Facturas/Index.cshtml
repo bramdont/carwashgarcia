@@ -5,6 +5,7 @@
     [BindProperty(SupportsGet = true)] public string? Numero { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    [BindProperty(SupportsGet = true)] public MetodoPago? Metodo { get; set; }
     public List<FacturaResumen> Filas { get; private set; } = [];
     public bool Truncado { get; private set; }
     /// <summary>El lavador ve aquí solo las facturas que hizo él (RF-176).</summary>
@@ -27,7 +28,7 @@
             ModelState.AddModelError("", "La fecha inicial no puede ser posterior a la final.");
             return;
         }
-        Filas = await Facturas.ListarVisiblesAsync(User.GetUsuario(), User.GetRol(), numero, Desde, Hasta);
+        Filas = await Facturas.ListarVisiblesAsync(User.GetUsuario(), User.GetRol(), numero, Desde, Hasta, Metodo);
         Truncado = Filas.Count > FacturaService.MaxFacturasListadas;
         if (Truncado) Filas.RemoveAt(Filas.Count - 1);
     }
@@ -50,7 +51,7 @@
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
 
-<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-4 sm:items-end">
+<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-2 sm:items-end lg:grid-cols-5">
     <div>
         <label for="Numero" class="cg-label">Número</label>
         <input id="Numero" name="Numero" value="@Numero" inputmode="numeric" placeholder="00000001" class="cg-input font-data-tabular" autocomplete="off" />
@@ -62,6 +63,13 @@
     <div>
         <label for="Hasta" class="cg-label">Hasta</label>
         <input id="Hasta" name="Hasta" type="date" value="@Hasta?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
+    </div>
+    <div>
+        <label for="Metodo" class="cg-label">Método de pago</label>
+        <select id="Metodo" name="Metodo" class="cg-input">
+            <option value="">Todos</option>
+            @foreach (var m in Enum.GetValues<MetodoPago>()) { <option value="@m" selected="@(m == Metodo)">@m</option> }
+        </select>
     </div>
     <div class="flex flex-wrap gap-space-xs">
         <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Buscar</button>

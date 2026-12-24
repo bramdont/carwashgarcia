@@ -364,7 +364,7 @@ Given(/^el navegador tiene una impresora Bluetooth "(encendida|apagada|sin elegi
   };
   Object.defineProperty(navigator, 'serial', { configurable: true, value: {
     async getPorts() { return localStorage.getItem('impresoraElegida') ? [puerto] : []; },
-    async requestPort() { sim.pedidos++; if (modo === 'sin elegir') throw new DOMException('', 'NotFoundError'); localStorage.setItem('impresoraElegida', 'sí'); return puerto; },
+    async requestPort(o?: any) { sim.pedidos++; if (!o?.filters?.every((f: any) => f.bluetoothServiceClassId)) throw new Error('Debe pedir solo impresoras Bluetooth'); if (modo === 'sin elegir') throw new DOMException('', 'NotFoundError'); localStorage.setItem('impresoraElegida', 'sí'); return puerto; },
   } });
 }, situacion));
 Given(/^el navegador no puede usar impresoras Bluetooth$/, async ({ page }) => page.addInitScript(() => { delete (Navigator.prototype as any).serial; }));
