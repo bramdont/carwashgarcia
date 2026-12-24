@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (12)
+## 1. Historias nuevas (13)
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-98 Buscar productos en el almacén mientras se escribe | EP-03 · SCRUM-197 | Media | 3 | versión 23 |
 | HU-99 Eliminar un tipo de lavado | EP-02 · SCRUM-188 | Alta | 3 | versión 24 |
 | HU-100 Facturar un lavado personalizado con su propio monto | EP-05 · SCRUM-208 | Alta | 5 | versión 24 |
+| HU-101 Armar la factura sin recargar la página | EP-05 · SCRUM-208 | Alta | 5 | versión 25 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -39,7 +40,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (62)
+## 3. Casos nuevos (67)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -107,8 +108,13 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU100-01 | HU-100 | Los campos del monto y del pago al lavador aparecen solo con Personalizado, sin recargar |
 | CP-HU100-02 | HU-100 | Se cobra el monto escrito, el lavador gana el pago escrito y nada queda en Tarifas y pagos |
 | CP-HU100-03 | HU-100 | Sin un monto y un pago al lavador válidos no se agrega la lavada |
+| CP-HU101-01 | HU-101 | Agregar y quitar lavadas y productos no recarga la página ni envía nada al servidor |
+| CP-HU101-02 | HU-101 | Los totales y el aviso de existencias cambian al momento |
+| CP-HU101-03 | HU-101 | Tras quitar una línea del medio se genera la factura con las líneas y el total que se ven |
+| CP-HU101-04 | HU-101 | Si un precio cambió mientras se armaba la factura, se avisa del total nuevo antes de cobrar |
+| CP-HU101-05 | HU-101 | Si la sesión venció, se avisa sin perder lo que lleva la factura |
 
-## 4. Casos que cambiaron (32)
+## 4. Casos que cambiaron (36)
 
 Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
 
@@ -125,6 +131,10 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU18-05 | SCRUM-456 | Límites de las existencias iniciales | etiquetas de costo y precio de venta |
 | CP-HU18-06 | SCRUM-457 | El nombre del producto es obligatorio y único | etiquetas de costo y precio de venta |
 | CP-HU20-01 | SCRUM-465 | El administrador modifica precio y exención de un producto | etiqueta «Precio de venta» |
+| CP-HU29-01 | SCRUM-509 | Con ITBIS activo se calcula el 18 % de cada ítem no exento y se suma al total | se quita el paso «Actualizar totales»: el total ya cambia solo |
+| CP-HU29-02 | SCRUM-510 | El ITBIS se redondea a 2 decimales en cada ítem, no sobre el total | se quita el paso «Actualizar totales»: el total ya cambia solo |
+| CP-HU29-03 | SCRUM-511 | Los productos y tipos de lavado exentos no generan ITBIS | se quita el paso «Actualizar totales»: el total ya cambia solo |
+| CP-HU29-04 | SCRUM-512 | Con el checkbox inactivo el total es la suma de los precios base | se quita el paso «Actualizar totales»: el total ya cambia solo |
 | CP-HU34-01 | SCRUM-532 | La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal | «Atendió» en lugar de «Cajero» |
 | CP-HU47-03 ★ | SCRUM-595 | Los cierres de varios turnos se aprueban el mismo día | antes era un caso negativo: un cierre por día |
 | CP-HU76-01 | SCRUM-713 | La página de inicio del administrador muestra el dashboard con la distribución de la maqueta | la segunda fila tiene ahora DSH-07, DSH-11 y DSH-08 |
@@ -155,7 +165,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99 y HU-100, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100 y HU-101, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 497).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 502).

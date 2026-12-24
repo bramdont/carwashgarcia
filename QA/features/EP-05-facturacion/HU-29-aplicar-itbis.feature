@@ -17,7 +17,6 @@ Feature: HU-29 Aplicar ITBIS a la factura
     And agrego la lavada "Sencillo" × "Carro HU29" con el lavador "Lavador HU29"
     And agrego 2 unidades del producto "Gravado HU29"
     And marco "Aplicar ITBIS (18 %)"
-    And pulso "Actualizar totales"
     Then los totales son:
       | Subtotal     | RD$600.00  |
       | ITBIS (18 %) | RD$108.00  |
@@ -33,7 +32,6 @@ Feature: HU-29 Aplicar ITBIS a la factura
     And agrego 1 unidad del producto "Redondeo A HU29"
     And agrego 1 unidad del producto "Redondeo B HU29"
     And marco "Aplicar ITBIS (18 %)"
-    And pulso "Actualizar totales"
     Then los totales son:
       | Subtotal     | RD$20.06  |
       | ITBIS (18 %) | RD$3.62   |
@@ -47,7 +45,6 @@ Feature: HU-29 Aplicar ITBIS a la factura
     When abro "Facturar" desde el menú
     And agrego <item>
     And marco "Aplicar ITBIS (18 %)"
-    And pulso "Actualizar totales"
     Then el ITBIS total es "RD$0.00"
     And la línea muestra la marca "Exento"
 
@@ -63,7 +60,6 @@ Feature: HU-29 Aplicar ITBIS a la factura
     And agrego la lavada "Sencillo" × "Carro HU29" con el lavador "Lavador HU29"
     And agrego 1 unidad del producto "SinItbis HU29"
     And dejo sin marcar "Aplicar ITBIS (18 %)"
-    And pulso "Actualizar totales"
     Then los totales son:
       | Subtotal               | RD$450.00  |
       | ITBIS (no aplicado)    | RD$0.00    |
