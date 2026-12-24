@@ -158,6 +158,9 @@ html.menu-abierto .cg-menu { display: block; }
   html:not(.menu-oculto) .cg-con-menu { padding-left: 18rem; }
 }
 
+/* Lo oculto con el atributo hidden no se ve aunque su clase le ponga un display (.cg-badge, .cg-error, flex…). */
+[hidden] { display: none !important; }
+
 /* Tablas del portal (.cg-tabla envuelve a la <table>). Si la tabla no cabe en su espacio, wwwroot/js/tablas.js agrega
    .cg-tarjetas y cada fila se ve como una tarjeta: el nombre de la columna encima de cada valor, sin desplazarse hacia los lados.
    Una celda con .cg-ancha ocupa todo el ancho de la tarjeta (textos largos). */

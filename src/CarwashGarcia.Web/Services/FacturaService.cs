@@ -29,7 +29,10 @@ public class ProductoFila
 }
 
 public record BorradorFactura(string? Cliente, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
-    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null);
+    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null, decimal? TotalVisto = null);
+
+/// <summary>Lo que necesita la pantalla de Facturar para armar una lavada sin consultar al servidor (HU-101).</summary>
+public record CombinacionFacturable(int LavadoId, int VehiculoId, decimal Precio, bool Exento, bool Libre, string? Problema);
 
 public record LineaLavadaVista(int Indice, string Lavado, string Vehiculo, string? Placa, int? LavadorId, string? Lavador,
     decimal Precio, bool Exento, decimal Itbis, string? Problema, decimal? PagoEscrito = null);
@@ -122,6 +125,18 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         return p > m ? PagoMayorQueMonto : null;
     }
 
+    /// <summary>El precio de cada lavado × vehículo, o por qué no se puede facturar. No incluye el valor de pago al lavador.</summary>
+    public async Task<List<CombinacionFacturable>> CombinacionesAsync()
+    {
+        var lavados = await db.TiposLavado.AsNoTracking().Where(t => !t.Eliminado).ToListAsync();
+        var vehiculos = await db.TiposVehiculo.AsNoTracking().ToListAsync();
+        var registradas = (await db.Combinaciones.AsNoTracking().ToListAsync()).ToDictionary(c => (c.TipoLavadoId, c.TipoVehiculoId));
+        return (from l in lavados
+                from v in vehiculos
+                let c = registradas.GetValueOrDefault((l.Id, v.Id))
+                select new CombinacionFacturable(l.Id, v.Id, l.MontoAlFacturar ? 0m : c?.Tarifa ?? 0m, l.ExentoItbis, l.MontoAlFacturar, FaltaDe(c, l, v.Nombre))).ToList();
+    }
+
     // ---------- Generar la factura (HU-31, HU-32) ----------
     /// <summary>
     /// Valida todo y registra la factura en una sola transacción: numeración consecutiva, factura con sus líneas congeladas,
@@ -187,8 +202,12 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             return (r, null);
         }
 
-        var ahora = clock.GetUtcNow().UtcDateTime;
         var v = ev.Vista;
+        // Se factura con los precios vigentes (S-13), pero no con un total distinto del que vio quien cobra (RN-59, CL-69).
+        if (b.TotalVisto is { } visto && visto != v.Total)
+            return (r.Error("General", $"Los precios cambiaron mientras armaba la factura: el total era {Dinero.Formato(visto)} y ahora es {Dinero.Formato(v.Total)}. Revíselo y vuelva a generarla."), null);
+
+        var ahora = clock.GetUtcNow().UtcDateTime;
         var factura = new Factura
         {
             Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = cliente,

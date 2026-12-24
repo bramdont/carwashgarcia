@@ -313,7 +313,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         var cajero = await Sesion(Rol.Cajero);
         var html = await (await Post(cajero, "Actualizar", [.. Borrador(NuevoLavador()), ("PagaCon", "1000")])).Content.TextoAsync();
         Assert.Contains("name=\"PagaCon\" value=\"1000\"", html);
-        Assert.Contains("data-total=\"250.00\"", html);
+        Assert.Contains("name=\"TotalVisto\" value=\"250.00\"", html);
         Assert.DoesNotContain("id=\"devuelta\" hidden", html);
 
         html = await (await Post(cajero, "Actualizar", [.. Borrador(NuevoLavador(), metodo: "Tarjeta"), ("PagaCon", "1000")])).Content.TextoAsync();
@@ -560,6 +560,43 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Contains($"Venta · factura {f.NumeroFormato}", html);
         Assert.Contains("−3", html);
         Assert.Contains($"/Facturas/Detalle/{f.Id}", html); // enlace a la factura
+    }
+
+    // ---------- HU-101: facturar sin recargar ----------
+    [Fact] // RN-59, CL-69: se factura con los precios vigentes, pero no con un total distinto del que se vio
+    public async Task Si_el_total_cambio_mientras_se_armaba_la_factura_se_avisa_y_no_se_genera()
+    {
+        var cajero = await Sesion(Rol.Cajero);
+        var lavador = NuevoLavador();
+        var antes = Leer(db => db.Facturas.Count());
+
+        var html = System.Net.WebUtility.HtmlDecode(await (await Post(cajero, "Generar", [.. Borrador(lavador, itbis: true), ("TotalVisto", "236.00")])).Content.ReadAsStringAsync());
+        Assert.Contains("el total era RD$236.00 y ahora es RD$295.00", html);
+        Assert.Contains("name=\"TotalVisto\" value=\"295.00\"", html); // ya con el total nuevo, la segunda vez se genera
+        Assert.Contains("Sencillo × Carro", html);
+        Assert.Equal(antes, Leer(db => db.Facturas.Count()));
+
+        var r = await Post(cajero, "Generar", [.. Borrador(lavador, itbis: true), ("TotalVisto", "295.00")]);
+        Assert.StartsWith("/Facturas/Detalle/", r.Ruta());
+        Assert.Equal(295m, UltimaFactura().Total);
+    }
+
+    [Fact]
+    public async Task Los_datos_para_facturar_exigen_sesion_y_al_lavador_no_le_dan_los_productos()
+    {
+        Assert.NotEqual(HttpStatusCode.OK, (await _app.NuevoCliente().GetAsync("/Facturar?handler=Datos")).StatusCode);
+        var nombre = Unico("Cera ");
+        NuevoProducto(nombre, 5);
+
+        var cajero = System.Text.Json.JsonDocument.Parse(await (await Sesion(Rol.Cajero)).GetStringAsync("/Facturar?handler=Datos")).RootElement;
+        Assert.Contains(cajero.GetProperty("productos").EnumerateObject(), p => p.Value.GetProperty("nombre").GetString() == nombre);
+        var completa = cajero.GetProperty("combinaciones").GetProperty($"{Sencillo}-{Carro}");
+        Assert.Equal(250m, completa.GetProperty("precio").GetDecimal());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, completa.GetProperty("problema").ValueKind);
+        Assert.Contains("no tiene valor de pago", cajero.GetProperty("combinaciones").GetProperty($"{Sencillo}-{Motor}").GetProperty("problema").GetString());
+
+        var lavador = System.Text.Json.JsonDocument.Parse(await (await Sesion(Rol.Lavador)).GetStringAsync("/Facturar?handler=Datos")).RootElement;
+        Assert.Empty(lavador.GetProperty("productos").EnumerateObject());
     }
 
     // ---------- HU-99 y HU-100 ----------
