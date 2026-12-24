@@ -408,6 +408,10 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.Property<decimal?>("MontoRecibido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("Numero")
                         .HasColumnType("int");
 
