@@ -61,7 +61,7 @@
     };
 }
 
-<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> @(User.GetRol() == Rol.Lavador ? "Mis facturas" : "Facturas")</a>
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> @(User.GetRol() == Rol.Lavador ? "Mis facturas" : "Lista de facturas")</a>
 
 <div class="mt-space-sm flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
     <div>
@@ -147,7 +147,7 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
         <div><dt class="cg-label">Referencia</dt><dd class="font-data-tabular text-data-tabular">@(Factura.ReferenciaPago ?? "—")</dd></div>
     </dl>
 
-    <div class="mt-space-lg overflow-x-auto rounded-lg border border-outline-variant/60">
+    <div class="mt-space-lg cg-tabla rounded-lg border border-outline-variant/60">
         <table class="w-full min-w-[640px] text-left">
             <thead class="bg-surface-container text-on-surface-variant">
                 <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">

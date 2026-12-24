@@ -44,7 +44,7 @@ public static class Menu
         new("Tarifas y pagos", "/Catalogos/Tarifas", "payments", [Rol.Administrador, Rol.Cajero]),
         new("Caja", "/Caja/Index", "lock_open", [Rol.Administrador, Rol.Cajero]),
         new("Facturar", "/Facturar/Index", "receipt_long", [Rol.Administrador, Rol.Cajero, Rol.Lavador]),
-        new("Facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero]),
+        new("Lista de facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero]),
         new("Mis facturas", "/Facturas/Index", "description", [Rol.Lavador]),
         new("Cierre de caja", "/Cierre/Index", "account_balance", [Rol.Administrador, Rol.Cajero]),
         new("Mis solicitudes y cierres", "/MisSolicitudes/Index", "fact_check", [Rol.Administrador, Rol.Cajero]),

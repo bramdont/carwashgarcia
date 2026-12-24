@@ -39,7 +39,7 @@ Feature: HU-86 Modo claro y oscuro del dashboard según la preferencia del usuar
     When abro "Panel de administración" desde el menú
     Then el elemento <html> <clase> la clase "dark"
     And el fondo de las tarjetas DSH-01 a DSH-11 y el color de sus textos son los valores de los tokens de tema.css del modo <modo>
-    And el fondo de las tarjetas es igual al de las tarjetas de la página "Facturas" en el mismo modo
+    And el fondo de las tarjetas es igual al de las tarjetas de la página "Lista de facturas" en el mismo modo
 
     Examples:
       | modo   | clase     |
@@ -90,12 +90,12 @@ Feature: HU-86 Modo claro y oscuro del dashboard según la preferencia del usuar
     Examples:
       | accion                                                                 |
       | recargo la página                                                      |
-      | abro "Facturas" desde el menú y luego "Panel de administración"        |
+      | abro "Lista de facturas" desde el menú y luego "Panel de administración"        |
 
   @CP-HU86-08 @CA-7 @positivo @bd-limpia @precondicion-bd
   Scenario: CP-HU86-08 Sin preferencia guardada se usa el modo por defecto del portal
     Given el navegador no tiene la clave "tema" en localStorage
     And inicié sesión como administrador
-    When abro "Facturas" desde el menú y anoto su modo
+    When abro "Lista de facturas" desde el menú y anoto su modo
     And abro "Panel de administración" desde el menú
-    Then el dashboard se ve en el mismo modo que "Facturas"
+    Then el dashboard se ve en el mismo modo que "Lista de facturas"

@@ -33,7 +33,7 @@
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
 
-<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-3 lg:grid-cols-6 lg:items-end">
+<form method="get" class="cg-card mt-space-lg grid grid-cols-1 gap-space-sm sm:grid-cols-3 xl:grid-cols-6 xl:items-end">
     <div>
         <label for="Desde" class="cg-label">Desde</label>
         <input id="Desde" name="Desde" type="date" value="@Desde?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular" />
@@ -60,7 +60,7 @@
             @foreach (var e in Entidades) { <option value="@e" selected="@(e == Entidad)">@e</option> }
         </select>
     </div>
-    <div class="flex gap-space-xs">
+    <div class="flex flex-wrap gap-space-xs">
         <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">search</span> Buscar</button>
         <a asp-page="Index" class="cg-btn-secondary">Limpiar</a>
     </div>
@@ -68,8 +68,8 @@
 
 <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant">@Datos.TotalRegistros registro(s) · página @Datos.Pagina de @Datos.TotalPaginas</p>
 
-<div class="mt-space-xs overflow-x-auto rounded-lg border border-outline-variant/60 bg-surface-container-low">
-    <table class="w-full min-w-[960px] text-left">
+<div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[880px] text-left">
         <thead class="bg-surface-container text-on-surface-variant">
             <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
                 <th class="px-space-md">Fecha</th>
@@ -88,8 +88,8 @@
                     <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@a.Usuario</td>
                     <td class="px-space-md py-space-sm font-data-tabular text-data-tabular font-medium">@a.Accion</td>
                     <td class="px-space-md py-space-sm font-data-tabular text-data-tabular">@a.Entidad <span class="text-on-surface-variant">#@a.EntidadId</span></td>
-                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs text-on-surface-variant">@(AuditoriaService.Legible(a.ValorAnterior) ?? "—")</td>
-                    <td class="max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs">@(AuditoriaService.Legible(a.ValorNuevo) ?? "—")</td>
+                    <td class="cg-ancha max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs text-on-surface-variant">@(AuditoriaService.Legible(a.ValorAnterior) ?? "—")</td>
+                    <td class="cg-ancha max-w-[260px] break-all px-space-md py-space-sm font-mono text-xs">@(AuditoriaService.Legible(a.ValorNuevo) ?? "—")</td>
                 </tr>
             }
             @if (Datos.Registros.Count == 0)

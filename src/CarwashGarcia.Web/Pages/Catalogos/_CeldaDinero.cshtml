@@ -6,7 +6,7 @@
 }
 else
 {
-    <form method="post" asp-page="/Catalogos/Tarifas" asp-page-handler="Guardar" asp-route-incompletas="@Model.Incompletas" class="flex items-center gap-space-xs" novalidate>
+    <form method="post" asp-page="/Catalogos/Tarifas" asp-page-handler="Guardar" asp-route-incompletas="@Model.Incompletas" class="flex flex-wrap items-center gap-space-xs" novalidate>
         <input type="hidden" name="campo" value="@Model.Campo" />
         <input type="hidden" name="lavadoId" value="@Model.Fila.LavadoId" />
         <input type="hidden" name="vehiculoId" value="@Model.Fila.VehiculoId" />

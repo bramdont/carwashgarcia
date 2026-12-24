@@ -76,16 +76,16 @@ else
         <div class="flex flex-wrap items-baseline gap-x-space-lg gap-y-space-xs border-b border-outline-variant/60 bg-surface-container px-space-md py-space-sm">
             <h3 class="font-label-lg text-label-lg">@d.Dia.ToString("dd/MM/yyyy") <span class="font-normal text-on-surface-variant">· @d.Turnos @(d.Turnos == 1 ? "turno" : "turnos")</span></h3>
             <dl class="flex flex-wrap gap-x-space-md gap-y-space-xs font-body-md text-body-md sm:ml-auto">
-                <div class="flex gap-space-xs"><dt class="text-on-surface-variant">Total del día</dt><dd class="font-data-tabular font-semibold" data-total-dia>@Dinero.Formato(d.Total)</dd></div>
-                <div class="flex gap-space-xs"><dt class="text-on-surface-variant">Faltantes</dt><dd class="font-data-tabular @(d.Faltantes == 0 ? "" : "text-tertiary")" data-faltantes-dia>@Dinero.Formato(d.Faltantes)</dd></div>
-                <div class="flex gap-space-xs"><dt class="text-on-surface-variant">Sobrantes</dt><dd class="font-data-tabular @(d.Sobrantes == 0 ? "" : "text-tertiary")" data-sobrantes-dia>@Dinero.Formato(d.Sobrantes)</dd></div>
+                <div class="flex flex-wrap gap-space-xs"><dt class="text-on-surface-variant">Total del día</dt><dd class="font-data-tabular font-semibold" data-total-dia>@Dinero.Formato(d.Total)</dd></div>
+                <div class="flex flex-wrap gap-space-xs"><dt class="text-on-surface-variant">Faltantes</dt><dd class="font-data-tabular @(d.Faltantes == 0 ? "" : "text-tertiary")" data-faltantes-dia>@Dinero.Formato(d.Faltantes)</dd></div>
+                <div class="flex flex-wrap gap-space-xs"><dt class="text-on-surface-variant">Sobrantes</dt><dd class="font-data-tabular @(d.Sobrantes == 0 ? "" : "text-tertiary")" data-sobrantes-dia>@Dinero.Formato(d.Sobrantes)</dd></div>
             </dl>
             @if (d.SinCierre > 0)
             {
                 <p class="w-full font-body-md text-body-md text-on-surface-variant" data-sin-cierre="@d.SinCierre">Total parcial: @(d.SinCierre == 1 ? "falta el cierre de 1 turno" : $"faltan los cierres de {d.SinCierre} turnos").</p>
             }
         </div>
-        <div class="overflow-x-auto">
+        <div class="cg-tabla">
             <table class="w-full min-w-[760px] text-left">
                 <thead class="text-on-surface-variant">
                     <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
