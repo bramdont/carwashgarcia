@@ -15,7 +15,7 @@ Feature: HU-33 Consultar facturas generadas
     And existe la factura "F-SOL" para el cliente "Sol HU33" con la cancelación solicitada por "cajero_hu33"
     And existe la factura "F-CAN" para el cliente "Can HU33" cancelada por el administrador
     And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
-    When abro "Facturas" desde el menú
+    When abro "Lista de facturas" desde el menú
     Then veo estas facturas con su número de 8 dígitos y la fecha:
       | factura | cliente  | total      | pago     | estado                 |
       | F-GEN   | Gen HU33 | RD$100.00  | Tarjeta  | Generada               |
@@ -26,7 +26,7 @@ Feature: HU-33 Consultar facturas generadas
   Scenario Outline: CP-HU33-02 Búsqueda por número
     Given existe la factura generada "F-BUSCA" para el cliente "Busca HU33" con 1 unidad del producto "Lista HU33" pagada con "Efectivo"
     And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
-    When abro "Facturas" desde el menú
+    When abro "Lista de facturas" desde el menú
     And escribo "<numero>" en "Número"
     And pulso "Buscar"
     Then <resultado>
@@ -42,7 +42,7 @@ Feature: HU-33 Consultar facturas generadas
   Scenario Outline: CP-HU33-03 Búsqueda por rango de fechas
     Given existe la factura generada "F-HOY" para el cliente "Hoy HU33" con 1 unidad del producto "Lista HU33" pagada con "Efectivo"
     And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
-    When abro "Facturas" desde el menú
+    When abro "Lista de facturas" desde el menú
     And escribo "<desde>" en "Desde" y "<hasta>" en "Hasta"
     And pulso "Buscar"
     Then <resultado>
@@ -59,7 +59,7 @@ Feature: HU-33 Consultar facturas generadas
   Scenario: CP-HU33-04 Al abrir una factura se ve su detalle y no hay opción de editarla
     Given existe la factura generada "F-VER" para el cliente "Ver HU33" con 1 unidad del producto "Lista HU33" pagada con "Efectivo"
     And inicié sesión como "cajero_hu33" con contraseña "Clave-QA-2026"
-    When abro "Facturas" desde el menú
+    When abro "Lista de facturas" desde el menú
     And pulso "Ver" en la fila de "F-VER"
     Then veo la página "Factura <número de F-VER>"
     And veo el cliente "Ver HU33", el estado "Generada" y el método de pago "Efectivo"
