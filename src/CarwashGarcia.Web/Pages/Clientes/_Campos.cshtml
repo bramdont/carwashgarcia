@@ -1,0 +1,22 @@
+@model CamposCliente
+@* Los datos de un cliente: los mismos al registrar y al editar (HU-104). *@
+<div>
+    <label for="Nombre" class="cg-label">Nombre *</label>
+    <input id="Nombre" name="Nombre" value="@Model.Nombre" maxlength="100" placeholder="Persona o negocio" class="cg-input" autocomplete="off" />
+</div>
+<div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+    <div>
+        <label for="Telefono" class="cg-label">Teléfono *</label>
+        <input id="Telefono" name="Telefono" value="@Model.Telefono" type="tel" maxlength="20" placeholder="809-555-0100" class="cg-input font-data-tabular" autocomplete="off" />
+    </div>
+    <div>
+        <label for="Documento" class="cg-label">Cédula o RNC <span class="text-outline">(opcional)</span></label>
+        <input id="Documento" name="Documento" value="@Model.Documento" inputmode="numeric" maxlength="20" class="cg-input font-data-tabular" autocomplete="off" />
+    </div>
+</div>
+@if (Model.PreguntarOtraPersona)
+{
+    <label class="flex items-start gap-space-xs font-body-md text-body-md">
+        <input type="checkbox" name="OtraPersona" value="true" checked="@Model.OtraPersona" class="mt-1 h-4 w-4 accent-primary-container" /> Es otra persona que comparte ese teléfono
+    </label>
+}

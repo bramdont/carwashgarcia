@@ -46,7 +46,7 @@ public class SolicitudesServiceTests : IDisposable
 
     private async Task<int> Facturar(string cliente = "Cliente", string cajero = "cajero1")
     {
-        var b = new BorradorFactura(cliente, false, MetodoPago.Efectivo, null,
+        var b = new BorradorFactura(_bd.ClienteRegistrado(cliente), false, MetodoPago.Efectivo, null,
             [new LavadaFila { LavadoId = Sencillo, VehiculoId = Carro, LavadorId = _lavador.Id, Placa = "A123456" }], []);
         var (r, id) = await _fac.GenerarAsync(b, cajero, "Cajero", Rol.Cajero);
         Ok(r);

@@ -52,7 +52,7 @@ public class FacturaServiceTests : IDisposable
 
     private static ProductoFila P(int id, int cantidad = 1) => new() { ProductoId = id, Cantidad = cantidad };
 
-    private static BorradorFactura B(string? cliente = null, bool itbis = false, MetodoPago metodo = MetodoPago.Efectivo, string? referencia = null,
+    private static BorradorFactura B(int? cliente = null, bool itbis = false, MetodoPago metodo = MetodoPago.Efectivo, string? referencia = null,
         LavadaFila[]? lavadas = null, ProductoFila[]? productos = null) => new(cliente, itbis, metodo, referencia, lavadas ?? [], productos ?? []);
 
     private async Task<Factura> Facturar(BorradorFactura b, Rol rol = Rol.Cajero, string actor = "cajero1")
@@ -131,9 +131,11 @@ public class FacturaServiceTests : IDisposable
     [Fact] // criterio 3 (CL-07)
     public async Task Sin_cliente_la_factura_dice_Cliente_general()
     {
-        foreach (var vacio in new string?[] { null, "", "   " })
-            Assert.Equal("Cliente general", (await Facturar(B(vacio, lavadas: [L()]))).Cliente);
-        Assert.Equal("Ana Pérez", (await Facturar(B("  Ana Pérez ", lavadas: [L()]))).Cliente);
+        var general = await Facturar(B(lavadas: [L()]));
+        Assert.Equal(("Cliente general", null), (general.Cliente, general.ClienteId));
+        var id = _bd.ClienteRegistrado("Ana Pérez");
+        var suya = await Facturar(B(id, lavadas: [L()]));
+        Assert.Equal(("Ana Pérez", (int?)id), (suya.Cliente, suya.ClienteId));
     }
 
     [Fact] // criterio 2: la fecha y hora son las del momento de generar
@@ -146,12 +148,25 @@ public class FacturaServiceTests : IDisposable
         Assert.Equal(("cajero1", "Nombre cajero1", apertura!.Id, EstadoFactura.Generada), (f.CajeroUsuario, f.CajeroNombre, f.AperturaId, f.Estado));
     }
 
-    [Fact]
-    public async Task El_cliente_no_puede_pasar_de_100_caracteres()
+    [Fact] // CL-76: entre que se abrió Facturar y se generó, el administrador dio de baja al cliente
+    public async Task Un_cliente_dado_de_baja_o_inexistente_no_se_factura_ni_gasta_un_numero()
     {
-        var r = await Rechazada(B(new string('x', 101), lavadas: [L()]));
-        Assert.True(r.Errores.ContainsKey("Cliente"));
+        var id = _bd.ClienteRegistrado("De Baja");
+        Assert.True((await new ClienteService(_bd.Db, _bd.Reloj).CambiarEstadoAsync(id, false, "admin1", Rol.Administrador)).Ok);
+        foreach (var malo in new[] { id, 9999, 0 })
+            Assert.Equal(FacturaService.ClienteNoDisponible, (await Rechazada(B(malo, lavadas: [L()]))).Errores["ClienteId"]);
         Assert.Equal(0, await CuentaFacturas());
+        Assert.Equal(1, (await Facturar(B(lavadas: [L()]))).Numero);
+    }
+
+    [Fact] // HU-104: la factura guarda el nombre de ese momento
+    public async Task Renombrar_al_cliente_no_cambia_sus_facturas()
+    {
+        var id = _bd.ClienteRegistrado("Ana Peres");
+        var f = await Facturar(B(id, lavadas: [L()]));
+        Assert.True((await new ClienteService(_bd.Db, _bd.Reloj).EditarAsync(id, "Ana Pérez", "809-555-0100", null, "cajero1", Rol.Cajero)).Resultado.Ok);
+        Assert.Equal("Ana Peres", (await _fac.ObtenerAsync(f.Id))!.Cliente);
+        Assert.Equal("Ana Pérez", (await Facturar(B(id, lavadas: [L()]))).Cliente);
     }
 
     // ---------- HU-27 lavadas ----------
@@ -582,7 +597,7 @@ public class FacturaServiceTests : IDisposable
     [Fact]
     public async Task Las_facturas_se_listan_de_la_mas_reciente_a_la_mas_antigua_con_sus_datos()
     {
-        var f1 = await Facturar(B("Ana", metodo: MetodoPago.Tarjeta, lavadas: [L()]));
+        var f1 = await Facturar(B(_bd.ClienteRegistrado("Ana"), metodo: MetodoPago.Tarjeta, lavadas: [L()]));
         var f2 = await Facturar(B(lavadas: [L(Profundo, Carro)]));
         var lista = await _fac.ListarAsync();
         Assert.Equal([f2.Numero, f1.Numero], lista.Select(f => f.Numero));

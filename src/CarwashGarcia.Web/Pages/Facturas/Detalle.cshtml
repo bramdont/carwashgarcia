@@ -8,7 +8,17 @@
     public SolicitudCancelacion? Pendiente { get; private set; }
     /// <summary>Lavadas de esta factura que ya se pagaron al lavador (HU-41).</summary>
     public List<FacturaLavada> Pagadas { get; private set; } = [];
+    /// <summary>Todas las facturas de su grupo, incluida esta; vacía si no está unida a otra (HU-106).</summary>
+    public List<Factura> Grupo { get; private set; } = [];
+    public bool AdmiteProductos { get; private set; }
+    /// <summary>Número de la factura unida a la que pertenecen las lavadas de <see cref="Pagadas"/>, si no son de esta.</summary>
+    public string? PagadasDeLaUnida { get; private set; }
+    List<Factura> UnidasVigentes => Grupo.Where(f => f.Id != Factura!.Id && f.Estado != EstadoFactura.Cancelada).ToList();
+    int VigentesDelGrupo => Grupo.Count(f => f.Estado != EstadoFactura.Cancelada);
+
     [BindProperty] public string? Motivo { get; set; }
+    /// <summary>Casilla «Cancelar también la factura unida».</summary>
+    [BindProperty] public bool IncluirUnidas { get; set; }
     /// <summary>Casilla «Cancelar y descontar del pago siguiente».</summary>
     [BindProperty] public bool DescontarPagadas { get; set; }
 
@@ -23,6 +33,12 @@
         Cancelacion = await Cancelaciones.ObtenerCancelacionAsync(id);
         Pendiente = await Cancelaciones.SolicitudPendienteAsync(id);
         Pagadas = Cancelacion is null ? await Cancelaciones.LavadasPagadasAsync(id) : [];
+        Grupo = await Facturas.GrupoAsync(Factura, User.GetRol());
+        // Las lavadas están solo en la primera factura: desde la de los productos, el descuento hace falta si se cancelan juntas.
+        if (Cancelacion is null && Factura.FacturaOrigenId is { } primera && UnidasVigentes.Find(f => f.Id == primera) is { } original
+            && await Cancelaciones.LavadasPagadasAsync(primera) is { Count: > 0 } deLaUnida)
+            (Pagadas, PagadasDeLaUnida) = (deLaUnida, original.NumeroFormato);
+        AdmiteProductos = (EsAdmin || EsCajero) && await Facturas.ParaAgregarProductosAsync(id, User.GetRol()) is { Primera: not null, Problema: null };
         return true;
     }
 
@@ -30,17 +46,17 @@
 
     /// <summary>El cajero pide cancelar; llega al administrador (HU-37).</summary>
     public async Task<IActionResult> OnPostSolicitarAsync(int id) =>
-        await Terminar(id, await Cancelaciones.SolicitarAsync(id, User.GetUsuario(), User.GetRol(), DescontarPagadas), "Solicitud de cancelación enviada al administrador.");
+        await Terminar(id, await Cancelaciones.SolicitarAsync(id, User.GetUsuario(), User.GetRol(), DescontarPagadas, IncluirUnidas), "Solicitud de cancelación enviada al administrador.");
 
     /// <summary>El administrador cancela sin solicitud previa (HU-39).</summary>
     public async Task<IActionResult> OnPostCancelarAsync(int id) =>
-        await Terminar(id, await Cancelaciones.CancelarDirectamenteAsync(id, Motivo, User.GetUsuario(), User.GetRol(), DescontarPagadas), "Factura cancelada.");
+        await Terminar(id, await Cancelaciones.CancelarDirectamenteAsync(id, Motivo, User.GetUsuario(), User.GetRol(), DescontarPagadas, IncluirUnidas), IncluirUnidas ? "Facturas canceladas." : "Factura cancelada.");
 
     public async Task<IActionResult> OnPostAprobarAsync(int id, int solicitudId) =>
-        await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: true, Motivo, User.GetUsuario(), User.GetRol(), DescontarPagadas), "Solicitud aprobada: la factura quedó cancelada.");
+        await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: true, Motivo, User.GetUsuario(), User.GetRol(), DescontarPagadas, IncluirUnidas), IncluirUnidas ? "Solicitud aprobada: las facturas quedaron canceladas." : "Solicitud aprobada: la factura quedó cancelada.");
 
     public async Task<IActionResult> OnPostRechazarAsync(int id, int solicitudId) =>
-        await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: false, Motivo, User.GetUsuario(), User.GetRol()), "Solicitud rechazada: la factura vuelve a Generada.");
+        await Terminar(id, await Cancelaciones.ResolverAsync(solicitudId, aprobar: false, Motivo, User.GetUsuario(), User.GetRol(), incluirUnidas: IncluirUnidas), "Solicitud rechazada: la factura vuelve a Generada.");
 
     private async Task<IActionResult> Terminar(int id, Resultado r, string exito)
     {
@@ -71,12 +87,42 @@
         </p>
     </div>
     <div class="flex flex-wrap gap-space-xs">
-        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="termico" target="_blank" rel="noopener" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir (58 mm)</a>
-        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" target="_blank" rel="noopener" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir (carta)</a>
+        @if (AdmiteProductos) { <a asp-page="/Facturar/Index" asp-route-AgregarA="@Factura.Id" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add_shopping_cart</span> Agregar productos</a> }
+        @if (VigentesDelGrupo > 1)
+        {
+            <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="termico" asp-route-junto="true" target="_blank" rel="noopener" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir recibo único</a>
+        }
+        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="termico" target="_blank" rel="noopener" class="@(VigentesDelGrupo > 1 ? "cg-btn-secondary" : "cg-btn-primary")"><span class="material-symbols-outlined text-[18px]">print</span> @(VigentesDelGrupo > 1 ? "Imprimir solo esta" : "Imprimir (58 mm)")</a>
+        @if (VigentesDelGrupo <= 1)
+        {
+            <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" target="_blank" rel="noopener" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir (carta)</a>
+        }
     </div>
 </div>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+@if (Grupo.Count > 0)
+{
+    <section id="facturas-unidas" class="cg-card mt-space-lg">
+        <h2 class="font-headline-sm text-headline-sm">Facturas unidas</h2>
+        <p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">Cada una se cobró por su lado; el recibo único las junta.</p>
+        <ul class="mt-space-sm flex flex-col">
+            @foreach (var g in Grupo)
+            {
+                <li class="flex flex-wrap items-baseline justify-between gap-x-space-md gap-y-1 border-b border-outline-variant/30 py-space-xs">
+                    <span class="font-body-md text-body-md">
+                        @if (g.Id == Factura.Id) { <strong class="font-data-tabular">@g.NumeroFormato</strong> <span class="text-on-surface-variant">(esta)</span> }
+                        else { <a asp-page="Detalle" asp-route-id="@g.Id" class="font-data-tabular text-primary underline">@g.NumeroFormato</a> }
+                        · @(g.FacturaOrigenId is null ? "Primera factura" : "Productos agregados") · @g.MetodoPago@(g.Estado == EstadoFactura.Generada ? "" : " · " + Estado(g.Estado))
+                    </span>
+                    <span class="font-data-tabular text-data-tabular @(g.Estado == EstadoFactura.Cancelada ? "text-on-surface-variant line-through" : "")">@Dinero.Formato(g.Total)</span>
+                </li>
+            }
+        </ul>
+        <p class="mt-space-sm flex justify-between font-label-lg text-label-lg"><span>Total de las vigentes</span><span class="font-data-tabular">@Dinero.Formato(Grupo.Where(g => g.Estado != EstadoFactura.Cancelada).Sum(g => g.Total))</span></p>
+    </section>
+}
 
 @if (Cancelacion is { } c)
 {
@@ -102,7 +148,8 @@ else if (Factura!.Estado == EstadoFactura.CancelacionSolicitada && Pendiente is 
                     <label for="Motivo" class="cg-label !text-tertiary">Motivo <span class="font-normal">(obligatorio al aprobar)</span></label>
                     <textarea id="Motivo" name="Motivo" rows="2" maxlength="300" class="cg-input !text-on-surface">@Motivo</textarea>
                 </div>
-                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, EsPost ? DescontarPagadas : p.DescontarPagadas)" />
+                <partial name="_CasillaUnidas" model="new CasillaUnidas(UnidasVigentes, EsPost ? IncluirUnidas : p.IncluirUnidas, ResuelveSolicitud: true)" />
+                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, EsPost ? DescontarPagadas : p.DescontarPagadas, PagadasDeLaUnida)" />
                 <div class="flex flex-wrap gap-space-xs">
                     <button type="submit" asp-page-handler="Aprobar" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]">check</span> Aprobar y cancelar</button>
                     <button type="submit" asp-page-handler="Rechazar" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">close</span> Rechazar solicitud</button>
@@ -121,7 +168,8 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
                     <label for="Motivo" class="cg-label">Cancelar esta factura <span class="font-normal text-outline">(motivo obligatorio)</span></label>
                     <textarea id="Motivo" name="Motivo" rows="2" maxlength="300" class="cg-input">@Motivo</textarea>
                 </div>
-                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, DescontarPagadas)" />
+                <partial name="_CasillaUnidas" model="new CasillaUnidas(UnidasVigentes, IncluirUnidas)" />
+                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, DescontarPagadas, PagadasDeLaUnida)" />
                 <p class="font-body-sm text-body-sm text-on-surface-variant">Regresa los productos al almacén, saca la factura del cierre y de los pagos pendientes. No se puede deshacer.</p>
                 <div><button type="submit" asp-page-handler="Cancelar" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]">block</span> Cancelar factura</button></div>
             </form>
@@ -129,7 +177,8 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
         else
         {
             <form method="post" class="flex flex-col gap-space-sm" novalidate>
-                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, DescontarPagadas)" />
+                <partial name="_CasillaUnidas" model="new CasillaUnidas(UnidasVigentes, IncluirUnidas)" />
+                <partial name="_CasillaDescuento" model="new CasillaDescuento(Pagadas, DescontarPagadas, PagadasDeLaUnida)" />
                 <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
                     <p class="font-body-md text-body-md text-on-surface-variant">¿Hay un error en esta factura? Pida su cancelación; el administrador la aprueba o la rechaza.</p>
                     <button type="submit" asp-page-handler="Solicitar" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">block</span> Solicitar cancelación</button>

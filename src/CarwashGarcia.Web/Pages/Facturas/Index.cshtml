@@ -95,7 +95,10 @@
             {
                 var (texto, clase) = Estado(f.Estado);
                 <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
-                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">@f.NumeroFormato</td>
+                    <td class="px-space-md font-data-tabular text-data-tabular font-medium">@(f.NumeroFormato)@foreach (var u in f.Unidas.Any(u => u.EsPrimera) ? f.Unidas.Where(u => u.EsPrimera) : f.Unidas)
+                        {
+                            <a asp-page="Detalle" asp-route-id="@u.Id" class="block w-fit font-body-sm text-body-sm font-normal text-primary underline">@(u.EsPrimera ? "Unida a la" : "Productos en la") @u.NumeroFormato@(u.Estado == EstadoFactura.Cancelada ? " (cancelada)" : "")</a>
+                        }</td>
                     <td class="px-space-md font-data-tabular text-data-tabular">@f.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="px-space-md font-body-md text-body-md">@f.Cliente</td>
                     <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(f.Total)</td>
@@ -103,7 +106,7 @@
                     <td class="px-space-md"><span class="cg-badge border @clase">@texto</span></td>
                     <td class="px-space-md text-right">
                         <a asp-page="Detalle" asp-route-id="@f.Id" class="cg-btn-secondary !px-3 !py-1.5">Ver</a>
-                        <a asp-page="Imprimir" asp-route-id="@f.Id" target="_blank" rel="noopener" class="cg-btn-secondary !px-3 !py-1.5">Imprimir</a>
+                        <a asp-page="Imprimir" asp-route-id="@f.Id" asp-route-junto="@(f.Estado != EstadoFactura.Cancelada && f.Unidas.Any(u => u.Estado != EstadoFactura.Cancelada) ? "true" : null)" target="_blank" rel="noopener" class="cg-btn-secondary !px-3 !py-1.5">Imprimir</a>
                     </td>
                 </tr>
             }

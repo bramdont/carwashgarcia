@@ -271,6 +271,47 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.ToTable("Cierres", (string)null);
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.Cliente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Documento")
+                        .HasMaxLength(11)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RegistradoPor")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telefono")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Documento")
+                        .IsUnique();
+
+                    b.HasIndex("Telefono");
+
+                    b.ToTable("Clientes", (string)null);
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Combinacion", b =>
                 {
                     b.Property<int>("Id")
@@ -431,10 +472,16 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("ClienteId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(25)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("FacturaOrigenId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("FechaUtc")
                         .HasColumnType("TEXT");
@@ -470,6 +517,10 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AperturaId");
+
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("FacturaOrigenId");
 
                     b.HasIndex("Numero")
                         .IsUnique();
@@ -986,6 +1037,9 @@ namespace CarwashGarcia.Web.Data.Migrations
                     b.Property<DateTime>("FechaUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IncluirUnidas")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Motivo")
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
@@ -1186,6 +1240,16 @@ namespace CarwashGarcia.Web.Data.Migrations
                         .HasForeignKey("AperturaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("CarwashGarcia.Web.Domain.Cliente", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CarwashGarcia.Web.Domain.Factura", null)
+                        .WithMany()
+                        .HasForeignKey("FacturaOrigenId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("CarwashGarcia.Web.Domain.FacturaLavada", b =>

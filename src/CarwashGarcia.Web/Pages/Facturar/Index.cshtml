@@ -7,10 +7,12 @@
 @inject InventarioService Inventario
 @inject UsuarioService Usuarios
 @inject CajaService Caja
+@inject ClienteService Clientes
 @inject TimeProvider Reloj
-@{ ViewData["Title"] = "Facturar"; }
+@{ ViewData["Title"] = Primera is null ? "Facturar" : "Agregar productos"; }
 @functions {
-    [BindProperty] public string? Cliente { get; set; }
+    /// <summary>El cliente registrado que se eligió; vacío es «Cliente general».</summary>
+    [BindProperty] public int? ClienteId { get; set; }
     [BindProperty] public bool ConItbis { get; set; }
     [BindProperty] public MetodoPago Metodo { get; set; } = MetodoPago.Efectivo;
     [BindProperty] public string? Referencia { get; set; }
@@ -20,6 +22,11 @@
     [BindProperty] public string? TotalVisto { get; set; }
     [BindProperty] public List<LavadaFila> Lavadas { get; set; } = [];
     [BindProperty] public List<ProductoFila> Productos { get; set; } = [];
+
+    /// <summary>La factura ya generada a la que se le agregan productos; vacío es una factura normal (HU-106).</summary>
+    [BindProperty(SupportsGet = true)] public int? AgregarA { get; set; }
+    /// <summary>La primera factura del grupo de <see cref="AgregarA"/>: da el cliente y el ITBIS.</summary>
+    public Factura? Primera { get; private set; }
 
     // Controles para agregar una lavada o un producto
     [BindProperty] public int NuevoLavadoId { get; set; }
@@ -34,6 +41,7 @@
     [BindProperty] public string? NuevaCantidad { get; set; } = "1";
 
     public AperturaCaja? Apertura { get; private set; }
+    public List<ClienteOpcion> ClientesActivos { get; private set; } = [];
     public List<TipoLavado> TiposLavado { get; private set; } = [];
     public List<TipoVehiculo> TiposVehiculo { get; private set; } = [];
     public List<Usuario> LavadoresActivos { get; private set; } = [];
@@ -45,10 +53,26 @@
 
     bool PideMonto => TiposLavado.Any(t => t.Id == NuevoLavadoId && t.MontoAlFacturar);
 
-    BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon,
-        decimal.TryParse(TotalVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var visto) ? visto : null);
+    BorradorFactura Borrador() => new(ClienteId, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon,
+        decimal.TryParse(TotalVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var visto) ? visto : null, AgregarA);
 
-    public async Task OnGetAsync() => await Cargar();
+    /// <param name="cliente">El que se acaba de registrar desde aquí: aparece elegido (HU-105).</param>
+    public async Task<IActionResult> OnGetAsync(int? cliente)
+    {
+        if (AgregarA is { } id)
+        {
+            var (primera, problema) = await Facturas.ParaAgregarProductosAsync(id, User.GetRol());
+            if (primera is null) return EsLavador ? Forbid() : NotFound();
+            if (problema is not null)
+            {
+                TempData["Atencion"] = problema;
+                return RedirectToPage("/Facturas/Detalle", new { id });
+            }
+        }
+        ClienteId = cliente;
+        await Cargar();
+        return Page();
+    }
 
     /// <summary>Los datos con los que facturar.js calcula: van en la página y se vuelven a pedir al agregar líneas.</summary>
     public string Datos { get; private set; } = "{}";
@@ -65,6 +89,7 @@
             c => new { precio = c.Precio, exento = c.Exento, libre = c.Libre, problema = c.Problema }),
         productos = ProductosActivos.ToDictionary(p => p.Id.ToString(),
             p => new { nombre = p.Nombre, precio = p.Precio, exento = p.ExentoItbis, existencias = p.Existencias, opcion = Opcion(p) }),
+        usuario = User.GetId(),
         lavadorPropuesto = EsLavador ? User.GetId().ToString() : "",
         maxCantidad = FacturaService.MaxCantidad,
         mensajes = new
@@ -82,6 +107,13 @@
     private async Task Cargar()
     {
         Apertura = await Caja.VigenteAsync();
+        if (AgregarA is { } id && (await Facturas.ParaAgregarProductosAsync(id, User.GetRol())).Primera is { } primera)
+        {
+            Primera = primera;
+            ConItbis = primera.AplicaItbis; // el mismo ITBIS en las dos (RN-65)
+            Lavadas.Clear();
+        }
+        ClientesActivos = await Clientes.OpcionesAsync(User.GetRol());
         TiposLavado = await Catalogo.ListarLavadosAsync();
         TiposVehiculo = await Catalogo.ListarVehiculosAsync();
         LavadoresActivos = await Usuarios.LavadoresActivos().AsNoTracking().OrderBy(u => u.Nombre).ToListAsync();
@@ -167,7 +199,9 @@
             return Page();
         }
         var factura = (await Facturas.ObtenerAsync(id!.Value))!;
-        TempData["Mensaje"] = $"Factura {factura.NumeroFormato} generada."
+        TempData["Mensaje"] = (factura.FacturaOrigenId is { } primera
+                ? $"Factura {factura.NumeroFormato} generada y unida a la {(await Facturas.ObtenerAsync(primera))!.NumeroFormato}."
+                : $"Factura {factura.NumeroFormato} generada.")
             + (Devuelta.Aviso(PagaCon, factura.MetodoPago, factura.Total) is { } devuelta ? " " + devuelta : "")
             + (r.Avisos.Count > 0 ? " Atención: " + string.Join(" ", r.Avisos) : "");
         return RedirectToPage("/Facturas/Detalle", new { id });
@@ -176,10 +210,24 @@
     static string Moneda(decimal v) => Dinero.Formato(v);
 }
 
-<h1 class="font-headline-lg text-headline-lg tracking-tight">Facturar</h1>
+@if (Primera is not null)
+{
+    <a asp-page="/Facturas/Detalle" asp-route-id="@AgregarA" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Volver a la factura sin agregar</a>
+}
+<h1 class="font-headline-lg text-headline-lg tracking-tight">@ViewData["Title"]</h1>
 <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">
-    @(EsLavador ? "Agregue las lavadas, elija el método de pago y genere la factura. El dinero va a la caja que abrió el cajero o el administrador."
-                : "Agregue lavadas y productos, elija el método de pago y genere la factura. El cajero, el administrador y los lavadores facturan sobre la misma apertura de caja.")
+    @if (Primera is not null)
+    {
+        <text>Agregando a la factura <strong class="font-data-tabular">@Primera.NumeroFormato</strong>, que no cambia. Los productos se cobran en otra factura unida a ella, y las dos se pueden imprimir en un recibo único.</text>
+    }
+    else if (EsLavador)
+    {
+        <text>Agregue las lavadas, elija el método de pago y genere la factura. El dinero va a la caja que abrió el cajero o el administrador.</text>
+    }
+    else
+    {
+        <text>Agregue lavadas y productos, elija el método de pago y genere la factura. El cajero, el administrador y los lavadores facturan sobre la misma apertura de caja.</text>
+    }
 </p>
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
@@ -200,13 +248,18 @@ else
 {
     <form id="factura" method="post" novalidate autocomplete="off" class="mt-space-lg flex flex-col gap-space-lg">
         <input type="hidden" name="TotalVisto" value="@Vista.Total.ToString("F2", CultureInfo.InvariantCulture)" />
+        @if (Primera is not null) { <input type="hidden" name="AgregarA" value="@AgregarA" /> }
         <p id="factura-aviso" class="sr-only" aria-live="polite"></p>
+        <div id="recuperada" hidden class="cg-alert-ok flex flex-wrap items-center justify-between gap-space-sm" role="status">
+            <span>Su factura está como la dejó.</span>
+            <a asp-page="/Facturar/Index" class="underline">Empezar de nuevo</a>
+        </div>
         <div id="sesion-vencida" hidden class="cg-alert-error" role="alert">
             Su sesión venció por inactividad. Lo que lleva de la factura sigue aquí: <a href="/Login" target="_blank" rel="noopener" class="underline">inicie sesión en otra pestaña</a> y vuelva a esta para generarla.
         </div>
         @* Primer botón del formulario: lo que dispara la tecla Enter es solo recalcular, nunca agregar ni generar. *@
         <button type="submit" asp-page-handler="Actualizar" data-accion="actualizar" class="hidden" tabindex="-1" aria-hidden="true"></button>
-        <section class="cg-card relative overflow-hidden">
+        <section class="cg-card">
             <h2 class="font-headline-sm text-headline-sm">Datos de la factura</h2>
             <div class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-3">
                 <div>
@@ -214,12 +267,30 @@ else
                     <p class="font-data-tabular text-data-tabular">@Reloj.GetUtcNow().LocalDateTime.ToString("dd/MM/yyyy HH:mm")</p>
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="Cliente" class="cg-label">Cliente <span class="text-outline">(opcional)</span></label>
-                    <input id="Cliente" name="Cliente" value="@Cliente" maxlength="100" placeholder="@FacturaService.ClienteGeneral" class="cg-input" autocomplete="off" />
+                    @if (Primera is not null)
+                    {
+                        <span class="cg-label">Cliente</span>
+                        <p id="cliente-heredado" class="font-body-md text-body-md">@Primera.Cliente <span class="text-on-surface-variant">(el mismo de la factura @Primera.NumeroFormato)</span></p>
+                    }
+                    else
+                    {
+                    <label for="ClienteId" class="cg-label">Cliente <span class="text-outline">(opcional)</span></label>
+                    <div class="flex flex-col gap-space-sm sm:flex-row sm:items-start">
+                        <div class="min-w-0 sm:flex-1">
+                            <select id="ClienteId" name="ClienteId" data-selector class="cg-input">
+                                <option value="">@FacturaService.ClienteGeneral</option>
+                                @foreach (var c in ClientesActivos) { <option value="@c.Id" selected="@(c.Id == ClienteId)" data-nombre="@c.Nombre" data-detalle="@c.Telefono">@c.Nombre · @c.Telefono</option> }
+                            </select>
+                        </div>
+                        <a id="agregar-cliente" asp-page="/Clientes/Crear" asp-route-factura="true" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">person_add</span> Agregar cliente</a>
+                    </div>
+                    }
                 </div>
             </div>
         </section>
 
+        @if (Primera is null)
+        {
         <section class="cg-card">
             <h2 class="font-headline-sm text-headline-sm">Lavadas</h2>
             <div id="nueva-lavada" class="mt-space-md grid grid-cols-1 gap-space-sm sm:grid-cols-3 sm:items-end @(PideMonto ? "lg:grid-cols-4" : "lg:grid-cols-5")">
@@ -277,6 +348,7 @@ else
             </div>
             <p id="sin-lavadas" class="mt-space-md font-body-md text-body-md text-on-surface-variant" hidden="@(Vista.Lavadas.Count > 0)">Aún no hay lavadas.@(EsLavador ? "" : " Puede facturar solo productos.")</p>
         </section>
+        }
 
         @if (EsLavador)
         {
@@ -344,8 +416,9 @@ else
                         <input id="Referencia" name="Referencia" value="@Referencia" maxlength="50" class="cg-input font-data-tabular sm:w-72" placeholder="Aprobación o últimos dígitos" autocomplete="off" />
                     </div>
                     <label class="flex items-center gap-space-xs font-body-md text-body-md">
-                        <input type="checkbox" name="ConItbis" value="true" checked="@ConItbis" class="h-4 w-4 accent-primary-container" /> Aplicar ITBIS (18 %)
+                        <input type="checkbox" name="ConItbis" value="true" checked="@ConItbis" disabled="@(Primera is not null)" class="h-4 w-4 accent-primary-container" /> Aplicar ITBIS (18 %)
                     </label>
+                    @if (Primera is not null) { <p class="font-body-sm text-body-sm text-on-surface-variant">El ITBIS va igual que en la factura @Primera.NumeroFormato.</p> }
                 </div>
                 <div>
                     <h2 class="font-headline-sm text-headline-sm">Totales</h2>
@@ -371,12 +444,13 @@ else
     </form>
 
     @* Las filas que agrega facturar.js: el mismo marcado que las que dibuja el servidor. *@
-    <template id="plantilla-lavada">@{ await FilaLavada(new(1, "", "", null, null, null, 0, false, 0, null), new()); }</template>
+    @if (Primera is null) { <template id="plantilla-lavada">@{ await FilaLavada(new(1, "", "", null, null, null, 0, false, 0, null), new()); }</template> }
     @if (!EsLavador) { <template id="plantilla-producto">@{ await FilaProducto(new(1, "", 1, 0, false, 0, 0, 0, null, null), new()); }</template> }
     <script id="datos-factura" type="application/json">@Html.Raw(Datos)</script>
 }
 
 @section Scripts {
+<script src="~/js/selector.js" asp-append-version="true"></script>
 <script src="~/js/facturar.js" asp-append-version="true"></script>
 }
 
