@@ -22,6 +22,7 @@ builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<InventarioService>();
 builder.Services.AddScoped<CajaService>();
+builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<FacturaService>();
 builder.Services.AddScoped<CancelacionService>();
 builder.Services.AddScoped<CierreService>();
@@ -76,6 +77,10 @@ builder.Services.AddRazorPages(o =>
     // Facturación (EP-05): facturan, consultan e imprimen el cajero, el administrador y el lavador (HU-89: solo lavadas y solo sus facturas).
     o.Conventions.AuthorizeFolder("/Facturar", Policies.Facturar);
     o.Conventions.AuthorizeFolder("/Facturas", Policies.Facturar);
+    // Clientes (HU-104): los administran el cajero y el administrador; el lavador solo registra uno nuevo desde Facturar.
+    o.Conventions.AuthorizePage("/Clientes/Index", Policies.Cajero);
+    o.Conventions.AuthorizePage("/Clientes/Editar", Policies.Cajero);
+    o.Conventions.AuthorizePage("/Clientes/Crear", Policies.Facturar);
     // Cierre de caja (EP-07): lo envía el cajero (o el administrador, que tiene sus permisos); aprobar y rechazar lo valida el servicio.
     o.Conventions.AuthorizeFolder("/Cierre", Policies.Cajero);
     // Bandeja de solicitudes (cancelaciones y cierres pendientes): solo el administrador las resuelve.

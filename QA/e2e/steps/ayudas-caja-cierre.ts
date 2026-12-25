@@ -9,7 +9,7 @@
 //    El resto se omite con el motivo indicado.
 import { expect, type Page, type Browser } from '@playwright/test';
 import { login, sql, hayBD, env, nuevoContexto, test, type Ctx } from './fixtures';
-import { abrirCaja, agregarProducto, agregarLavada, generar, crearProducto, credenciales } from './comunes.steps';
+import { abrirCaja, agregarProducto, agregarLavada, generar, crearProducto, credenciales, elegirCliente } from './comunes.steps';
 export const CLAVE_QA = 'Clave-QA-2026';
 export const RAZON_LOCAL = 'Cambia de forma irreversible la apertura y los cierres del ambiente (o necesita mover fechas en la base); se ejecuta con la base local.';
 export const RAZON_PAGOS = 'Depende del módulo de pagos a lavadores (EP-09), sin pantalla todavía.';
@@ -67,7 +67,7 @@ export async function facturaMonto(p: Page, admin: Page, monto: number, metodo =
 }
 export async function facturaDeProducto(p: Page, producto: string, cliente?: string) {
   await p.goto('/Facturar');
-  if (cliente) await p.getByLabel('Cliente').fill(cliente);
+  if (cliente) await elegirCliente(p, cliente);
   await agregarProducto(p, producto, '1');
   return generar(p);
 }

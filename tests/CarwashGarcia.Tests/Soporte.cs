@@ -54,7 +54,21 @@ public sealed class BaseDatos : IDisposable
         return u;
     }
 
+    /// <summary>Id de un cliente registrado, listo para facturarle.</summary>
+    public int ClienteRegistrado(string nombre, string telefono = "809-555-0100") => Prueba.Cliente(Db, nombre, telefono);
+
     public void Dispose() { Db.Dispose(); _conn.Dispose(); }
+}
+
+public static class Prueba
+{
+    public static int Cliente(AppDbContext db, string nombre, string telefono = "809-555-0100")
+    {
+        var c = new Cliente { Nombre = nombre, Telefono = telefono, RegistradoPor = "semilla", FechaUtc = DateTime.UtcNow };
+        db.Clientes.Add(c);
+        db.SaveChanges();
+        return c.Id;
+    }
 }
 
 /// <summary>Aplicación completa sobre SQLite en memoria y con reloj controlable.</summary>

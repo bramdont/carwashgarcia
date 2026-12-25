@@ -1069,8 +1069,9 @@ Then(/^DSH-10 muestra la columna "Cajero", la fecha como dd\/mm\/aaaa y las dife
   expect(await compacta(page)).toEqual({ cajero: true, fecha: `${D.ddmmaaaa(1)} T1`, difs: [a, b] });
 });
 Then(/^ningún texto de DSH-10 está cortado$/, async ({ page }) => {
+  // En tarjetas el encabezado de la tabla queda oculto a propósito: cada dato lleva su nombre encima (HU-93).
   const cortados = await D.tarjeta(page, 'DSH-10').evaluate(card => [...card.querySelectorAll<HTMLElement>('*')]
-    .filter(e => !e.closest('.sr-only') && getComputedStyle(e).display !== 'none' && (e.scrollWidth > e.clientWidth + 1) && getComputedStyle(e).overflow !== 'visible')
+    .filter(e => !e.closest('.sr-only, .cg-tarjetas > table > thead') && getComputedStyle(e).display !== 'none' && (e.scrollWidth > e.clientWidth + 1) && getComputedStyle(e).overflow !== 'visible')
     .map(e => e.className || e.tagName));
   expect(cortados).toEqual([]);
 });

@@ -55,7 +55,7 @@ public abstract class EscenariosConcurrencia : IDisposable
             for (var i = 0; i < facturasPorUsuario; i++)
             {
                 await using var db = Contexto(); // una petición = un contexto nuevo
-                var borrador = new BorradorFactura("Cliente " + u, true, MetodoPago.Efectivo, null,
+                var borrador = new BorradorFactura(null, true, MetodoPago.Efectivo, null,
                     [new LavadaFila { LavadoId = 1, VehiculoId = 2, LavadorId = _lavadorId }],
                     [new ProductoFila { ProductoId = _productoId, Cantidad = cantidadPorFactura }]);
                 var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(borrador, $"usuario{u}", $"Usuario {u}", rol);
@@ -241,6 +241,42 @@ public abstract class EscenariosConcurrencia : IDisposable
             var facturado = (await verif.Facturas.AsNoTracking().Where(f => f.AperturaId == aperturaId).Select(f => f.Total).ToListAsync()).Sum();
             Assert.Equal(facturado, cierre.TotalEfectivo);
             Assert.True((await new CajaService(verif, _reloj).AbrirAsync("0", "cajero1", Rol.Cajero)).Ok);
+        }
+    }
+
+    /// <summary>
+    /// El cajero agrega productos mientras el administrador cancela la factura junto con sus unidas (HU-106). O los productos llegan
+    /// antes y se cancelan con ella, o llegan después y se rechazan: nunca quedan cobrados aparte ni se pierden existencias.
+    /// </summary>
+    protected async Task AgregarMientrasSeCancelanJuntasAsync()
+    {
+        for (var vuelta = 0; vuelta < 12; vuelta++)
+        {
+            var primera = await FacturaConLavadaAsync(_reloj.Ahora);
+            var arranque = new TaskCompletionSource();
+            var agregan = Enumerable.Range(0, 3).Select(u => Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                var b = new BorradorFactura(null, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = 1 }], FacturaOrigenId: primera);
+                var (r, _) = await new FacturaService(db, _reloj).GenerarAsync(b, $"usuario{u}", $"Usuario {u}", Rol.Cajero);
+                if (!r.Ok) Assert.Equal(FacturaService.CanceladaAlAgregar, Assert.Single(r.Errores.Values));
+            })).ToList();
+            var cancela = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await Task.Delay(vuelta * 2);
+                await using var db = Contexto();
+                return await new CancelacionService(db, _reloj).CancelarDirectamenteAsync(primera, "Prueba", "admin1", Rol.Administrador, incluirUnidas: true);
+            });
+            arranque.SetResult();
+            await Task.WhenAll(agregan);
+            var r = await cancela;
+            Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+
+            await using var verif = Contexto();
+            Assert.False(await verif.Facturas.AnyAsync(f => (f.Id == primera || f.FacturaOrigenId == primera) && f.Estado != EstadoFactura.Cancelada));
+            Assert.Equal(ExistenciasIniciales, (await verif.Productos.AsNoTracking().SingleAsync()).Existencias);
         }
     }
 
@@ -509,6 +545,9 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
     public Task Facturar_mientras_se_envia_el_cierre_no_deja_facturas_fuera_del_total() => FacturarMientrasSeCierraAsync();
 
     [Fact]
+    public Task Agregar_productos_mientras_se_cancela_junto_no_los_deja_cobrados_aparte() => AgregarMientrasSeCancelanJuntasAsync();
+
+    [Fact]
     public Task Dos_pagos_con_efectivo_para_uno_solo_sacan_dinero_de_la_caja_una_vez() => DosPagosConEfectivoParaUnoAsync();
 
     [Fact]
@@ -566,6 +605,9 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Facturar_mientras_se_envia_el_cierre_no_deja_facturas_fuera_del_total() => FacturarMientrasSeCierraAsync();
+
+    [SqlServerFact]
+    public Task Agregar_productos_mientras_se_cancela_junto_no_los_deja_cobrados_aparte() => AgregarMientrasSeCancelanJuntasAsync();
 
     [SqlServerFact]
     public Task Dos_pagos_con_efectivo_para_uno_solo_sacan_dinero_de_la_caja_una_vez() => DosPagosConEfectivoParaUnoAsync();

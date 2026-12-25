@@ -1,0 +1,50 @@
+@page "{id:int}"
+@inject ClienteService Clientes
+@{ ViewData["Title"] = "Editar cliente"; }
+@functions {
+    public Cliente? Actual { get; private set; }
+    [BindProperty] public string? Nombre { get; set; }
+    [BindProperty] public string? Telefono { get; set; }
+    [BindProperty] public string? Documento { get; set; }
+    [BindProperty] public bool OtraPersona { get; set; }
+    bool _preguntar;
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Actual = await Clientes.ObtenerAsync(id);
+        if (Actual is null) return NotFound();
+        (Nombre, Telefono, Documento) = (Actual.Nombre, Actual.Telefono, Contacto.Documento(Actual.Documento));
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        Actual = await Clientes.ObtenerAsync(id);
+        if (Actual is null) return NotFound();
+        var g = await Clientes.EditarAsync(id, Nombre, Telefono, Documento, User.GetUsuario(), User.GetRol(), OtraPersona);
+        if (!g.Resultado.Ok)
+        {
+            ModelState.AddErrores(g.Resultado);
+            _preguntar = OtraPersona || g.Resultado.Errores.ContainsKey(ClienteService.TelefonoRepetido);
+            return Page();
+        }
+        TempData["Mensaje"] = $"Cambios guardados en «{(await Clientes.ObtenerAsync(id))!.Nombre}».";
+        return RedirectToPage("Index");
+    }
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Clientes</a>
+<h1 class="mt-space-sm break-words font-headline-lg text-headline-lg tracking-tight">Editar «@Actual!.Nombre»</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Las facturas ya emitidas conservan el nombre que tenían. Los cambios quedan en la bitácora.</p>
+
+<div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
+
+<form method="post" class="cg-card relative mt-space-lg max-w-2xl overflow-hidden !p-space-lg" novalidate>
+    <div class="flex flex-col gap-space-md">
+        <partial name="_Campos" model="new CamposCliente(Nombre, Telefono, Documento, OtraPersona, _preguntar)" />
+        <div class="flex justify-end gap-space-sm pt-space-sm">
+            <a asp-page="Index" class="cg-btn-secondary">Cancelar</a>
+            <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+        </div>
+    </div>
+</form>

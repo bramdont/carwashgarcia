@@ -1,0 +1,101 @@
+@page
+@inject ClienteService Clientes
+@{ ViewData["Title"] = "Nuevo cliente"; }
+@functions {
+    [BindProperty] public string? Nombre { get; set; }
+    [BindProperty] public string? Telefono { get; set; }
+    [BindProperty] public string? Documento { get; set; }
+    [BindProperty] public bool OtraPersona { get; set; }
+    /// <summary>Se llegó desde Facturar: la factura espera en el navegador y aquí se ofrece volver a ella (HU-105).</summary>
+    [BindProperty(SupportsGet = true)] public bool Factura { get; set; }
+    /// <summary>El cliente recién registrado: la página pasa a ofrecer «Volver a la factura» con él elegido.</summary>
+    [BindProperty(SupportsGet = true)] public int? Registrado { get; set; }
+
+    public Cliente? Nuevo { get; private set; }
+    /// <summary>Quien ya tiene ese teléfono o ese documento: quizás es el cliente que se buscaba.</summary>
+    public Cliente? Repetido { get; private set; }
+    bool _preguntar;
+
+    /// <summary>El lavador no administra clientes: solo registra uno para la factura que está haciendo.</summary>
+    bool EsLavador => User.GetRol() == Rol.Lavador;
+
+    public async Task<IActionResult> OnGetAsync()
+    {
+        if (EsLavador) Factura = true;
+        if (!Factura || Registrado is not { } id) return Page();
+        Nuevo = await Clientes.ObtenerAsync(id);
+        return Nuevo is null ? NotFound() : Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        if (EsLavador) Factura = true;
+        var g = await Clientes.RegistrarAsync(Nombre, Telefono, Documento, User.GetUsuario(), User.GetRol(), OtraPersona);
+        if (!g.Resultado.Ok)
+        {
+            ModelState.AddErrores(g.Resultado);
+            Repetido = g.Repetido;
+            _preguntar = OtraPersona || g.Resultado.Errores.ContainsKey(ClienteService.TelefonoRepetido);
+            return Page();
+        }
+        if (Factura) return RedirectToPage(new { factura = true, registrado = g.Id });
+        TempData["Mensaje"] = $"Cliente «{(await Clientes.ObtenerAsync(g.Id!.Value))!.Nombre}» registrado.";
+        return RedirectToPage("Index");
+    }
+}
+
+@if (Factura)
+{
+    if (Nuevo is null) { <a href="/Facturar" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Volver a la factura sin registrar</a> }
+}
+else
+{
+    <a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Clientes</a>
+}
+
+@if (Nuevo is not null)
+{
+    <h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Cliente registrado</h1>
+    <div class="cg-card mt-space-lg max-w-2xl !p-space-lg">
+        <div class="cg-alert-ok" role="status">«@Nuevo.Nombre» quedó registrado.</div>
+        <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">Su factura sigue como la dejó. Al volver, este cliente ya estará elegido.</p>
+        <div class="mt-space-lg flex justify-end">
+            <a href="/Facturar?cliente=@Nuevo.Id" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Volver a la factura</a>
+        </div>
+    </div>
+}
+else
+{
+    <h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Nuevo cliente</h1>
+    <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@(Factura ? "Su factura queda guardada mientras registra al cliente. El teléfono sirve para distinguir a dos clientes con el mismo nombre." : "Podrá elegirlo al facturar. El teléfono sirve para distinguir a dos clientes con el mismo nombre.")</p>
+
+    <div asp-validation-summary="All" class="cg-alert-error mt-space-md"></div>
+    @if (Factura && Repetido is { Activo: true })
+    {
+        <p class="mt-space-sm"><a href="/Facturar?cliente=@Repetido.Id" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">person_check</span> Usar a «@Repetido.Nombre» en la factura</a></p>
+    }
+
+    <form method="post" class="cg-card relative mt-space-lg max-w-2xl overflow-hidden !p-space-lg" novalidate onsubmit="var b=this.querySelector('[type=submit]');setTimeout(function(){b.disabled=true;setTimeout(function(){b.disabled=false},4000)})">
+        <input type="hidden" name="Factura" value="@(Factura ? "true" : "false")" />
+        <div class="flex flex-col gap-space-md">
+            <partial name="_Campos" model="new CamposCliente(Nombre, Telefono, Documento, OtraPersona, _preguntar)" />
+            <div class="flex justify-end gap-space-sm pt-space-sm">
+                @if (!Factura) { <a asp-page="Index" class="cg-btn-secondary">Cancelar</a> }
+                <button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">save</span> Registrar cliente</button>
+            </div>
+        </div>
+    </form>
+}
+
+@if (Factura && Nuevo is null)
+{
+    @section Scripts {
+        <script>
+            // El nombre que se buscó en Facturar sin encontrarlo se propone aquí. No viaja en la dirección: está en esta pestaña.
+            (function () {
+                var nombre = document.getElementById('Nombre');
+                try { if (!nombre.value) nombre.value = JSON.parse(sessionStorage.getItem('cg.factura')).buscado || ''; } catch (e) { }
+            })();
+        </script>
+    }
+}
