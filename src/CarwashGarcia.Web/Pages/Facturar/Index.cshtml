@@ -8,12 +8,17 @@
 @inject UsuarioService Usuarios
 @inject CajaService Caja
 @inject ClienteService Clientes
+@inject CobroService Cobros
 @inject TimeProvider Reloj
 @{ ViewData["Title"] = Primera is null ? "Facturar" : "Agregar productos"; }
 @functions {
     /// <summary>El cliente registrado que se eligió; vacío es «Cliente general».</summary>
     [BindProperty] public int? ClienteId { get; set; }
     [BindProperty] public bool ConItbis { get; set; }
+    /// <summary>«A crédito (se paga después)»: el método y la referencia pasan a ser los del abono inicial (HU-107).</summary>
+    [BindProperty] public bool ACredito { get; set; }
+    [BindProperty] public DateOnly? Vence { get; set; }
+    [BindProperty] public string? Abono { get; set; }
     [BindProperty] public MetodoPago Metodo { get; set; } = MetodoPago.Efectivo;
     [BindProperty] public string? Referencia { get; set; }
     /// <summary>Con cuánto paga el cliente en efectivo (opcional). La factura lo guarda y lo imprime con la devuelta si cubre el total.</summary>
@@ -51,10 +56,25 @@
     /// <summary>El lavador factura solo lavadas, con él mismo como lavador propuesto (HU-89). Lo que no puede hacer lo rechaza también el servicio.</summary>
     bool EsLavador => User.GetRol() == Rol.Lavador;
 
+    /// <summary>Al agregar productos, el crédito es para quien ya es cliente de la primera factura: «Cliente general» no puede deber (RN-67).</summary>
+    public string? Deudor { get; private set; }
+    bool AdmiteCredito => Primera is null || Deudor is not null;
+    /// <summary>A crédito y sin abono no hay nada que cobrar ahora: el método no se pide.</summary>
+    bool PideMetodo => !ACredito || !string.IsNullOrWhiteSpace(Abono);
+
+    /// <summary>Lo que debe un cliente registrado, para verlo antes de darle más crédito (RF-228).</summary>
+    public async Task<IActionResult> OnGetDebeAsync(int cliente) => new JsonResult(new { texto = await TextoDeudaAsync(cliente) });
+
+    private async Task<string> TextoDeudaAsync(int cliente) => await Cobros.DeClienteAsync(cliente) is { Total: > 0 } d
+        ? $"Este cliente ya debe {Moneda(d.Total)} en {d.Facturas} {(d.Facturas == 1 ? "factura" : "facturas")}{(d.Vencido > 0 ? $", {Moneda(d.Vencido)} vencido" : "")}."
+        : "Este cliente no debe nada.";
+    public string DeudaDelCliente { get; private set; } = "";
+
     bool PideMonto => TiposLavado.Any(t => t.Id == NuevoLavadoId && t.MontoAlFacturar);
 
     BorradorFactura Borrador() => new(ClienteId, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon,
-        decimal.TryParse(TotalVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var visto) ? visto : null, AgregarA);
+        decimal.TryParse(TotalVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var visto) ? visto : null, AgregarA,
+        ACredito ? new CreditoPedido(Vence, Abono) : null);
 
     /// <param name="cliente">El que se acaba de registrar desde aquí: aparece elegido (HU-105).</param>
     public async Task<IActionResult> OnGetAsync(int? cliente)
@@ -112,7 +132,13 @@
             Primera = primera;
             ConItbis = primera.AplicaItbis; // el mismo ITBIS en las dos (RN-65)
             Lavadas.Clear();
+            var deuda = primera.ClienteId is null ? await Cobros.DeFacturaAsync(primera.Id) : null; // se pasó a crédito después
+            Deudor = primera.ClienteId is null ? deuda?.Cliente : primera.Cliente;
+            if ((primera.ClienteId ?? deuda?.ClienteId) is { } deudorId) DeudaDelCliente = await TextoDeudaAsync(deudorId);
+            else ACredito = false;
         }
+        else if (ClienteId is { } elegido) DeudaDelCliente = await TextoDeudaAsync(elegido);
+        Vence ??= await Cobros.VencimientoPropuestoAsync();
         ClientesActivos = await Clientes.OpcionesAsync(User.GetRol());
         TiposLavado = await Catalogo.ListarLavadosAsync();
         TiposVehiculo = await Catalogo.ListarVehiculosAsync();
@@ -202,7 +228,9 @@
         TempData["Mensaje"] = (factura.FacturaOrigenId is { } primera
                 ? $"Factura {factura.NumeroFormato} generada y unida a la {(await Facturas.ObtenerAsync(primera))!.NumeroFormato}."
                 : $"Factura {factura.NumeroFormato} generada.")
-            + (Devuelta.Aviso(PagaCon, factura.MetodoPago, factura.Total) is { } devuelta ? " " + devuelta : "")
+            + (await Cobros.DeFacturaAsync(factura.Id) is { } deuda
+                ? $" Es a crédito: {deuda.Cliente} queda debiendo {Moneda(deuda.Saldo)}, vence el {deuda.Vencimiento:dd/MM/yyyy}."
+                : Devuelta.Aviso(PagaCon, factura.MetodoPago, factura.Total) is { } devuelta ? " " + devuelta : "")
             + (r.Avisos.Count > 0 ? " Atención: " + string.Join(" ", r.Avisos) : "");
         return RedirectToPage("/Facturas/Detalle", new { id });
     }
@@ -274,7 +302,7 @@ else
                     }
                     else
                     {
-                    <label for="ClienteId" class="cg-label">Cliente <span class="text-outline">(opcional)</span></label>
+                    <label for="ClienteId" class="cg-label">Cliente <span id="cliente-exigido" class="text-outline">@(ACredito ? "(obligatorio a crédito)" : "(opcional)")</span></label>
                     <div class="flex flex-col gap-space-sm sm:flex-row sm:items-start">
                         <div class="min-w-0 sm:flex-1">
                             <select id="ClienteId" name="ClienteId" data-selector class="cg-input">
@@ -405,20 +433,42 @@ else
             <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
                 <div class="flex flex-col gap-space-md">
                     <h2 class="font-headline-sm text-headline-sm">Pago</h2>
-                    <div>
-                        <label for="Metodo" class="cg-label">Método de pago</label>
-                        <select id="Metodo" name="Metodo" class="cg-input sm:w-60">
-                            @foreach (var m in Enum.GetValues<MetodoPago>()) { <option value="@m" selected="@(m == Metodo)">@m</option> }
-                        </select>
-                    </div>
-                    <div>
-                        <label for="Referencia" class="cg-label">Referencia <span class="text-outline">@(EsLavador ? "(obligatoria con tarjeta o transferencia)" : "(opcional, solo tarjeta o transferencia)")</span></label>
-                        <input id="Referencia" name="Referencia" value="@Referencia" maxlength="50" class="cg-input font-data-tabular sm:w-72" placeholder="Aprobación o últimos dígitos" autocomplete="off" />
-                    </div>
                     <label class="flex items-center gap-space-xs font-body-md text-body-md">
                         <input type="checkbox" name="ConItbis" value="true" checked="@ConItbis" disabled="@(Primera is not null)" class="h-4 w-4 accent-primary-container" /> Aplicar ITBIS (18 %)
                     </label>
                     @if (Primera is not null) { <p class="font-body-sm text-body-sm text-on-surface-variant">El ITBIS va igual que en la factura @Primera.NumeroFormato.</p> }
+                    @if (AdmiteCredito)
+                    {
+                        <label class="flex items-center gap-space-xs font-body-md text-body-md">
+                            <input type="checkbox" id="ACredito" name="ACredito" value="true" checked="@ACredito" aria-controls="credito" class="h-4 w-4 accent-primary-container" /> A crédito (se paga después)
+                        </label>
+                        <div id="credito" hidden="@(!ACredito)" class="flex flex-col gap-space-sm rounded-lg border border-outline-variant/60 bg-surface px-space-md py-space-sm">
+                            @if (Primera is null) { <p id="falta-cliente" hidden="@(ClienteId is not null)" class="font-body-md text-body-md text-tertiary">Elija arriba el cliente que queda debiendo: «Cliente general» solo sirve al contado.</p> }
+                            <p id="deuda-cliente" class="font-body-md text-body-md" aria-live="polite" data-deuda>@DeudaDelCliente</p>
+                            <div class="flex flex-wrap gap-space-md">
+                                <div>
+                                    <label for="Vence" class="cg-label">Vence el</label>
+                                    <input id="Vence" name="Vence" type="date" value="@Vence?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular sm:w-44" />
+                                </div>
+                                <div>
+                                    <label for="Abono" class="cg-label">Abono inicial (RD$) <span class="text-outline">(opcional)</span></label>
+                                    <input id="Abono" name="Abono" value="@Abono" inputmode="decimal" maxlength="15" placeholder="0.00" class="cg-input font-data-tabular sm:w-44" autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div id="campos-metodo" hidden="@(!PideMetodo)" class="flex flex-col gap-space-md">
+                        <div>
+                            <label for="Metodo" id="etiqueta-metodo" class="cg-label">@(ACredito ? "Método de pago del abono" : "Método de pago")</label>
+                            <select id="Metodo" name="Metodo" class="cg-input sm:w-60">
+                                @foreach (var m in Enum.GetValues<MetodoPago>()) { <option value="@m" selected="@(m == Metodo)">@m</option> }
+                            </select>
+                        </div>
+                        <div>
+                            <label for="Referencia" class="cg-label">Referencia <span class="text-outline">@(EsLavador ? "(obligatoria con tarjeta o transferencia)" : "(opcional, solo tarjeta o transferencia)")</span></label>
+                            <input id="Referencia" name="Referencia" value="@Referencia" maxlength="50" class="cg-input font-data-tabular sm:w-72" placeholder="Aprobación o últimos dígitos" autocomplete="off" />
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <h2 class="font-headline-sm text-headline-sm">Totales</h2>
@@ -427,7 +477,8 @@ else
                         <div class="flex justify-between"><dt id="t-itbis-nombre">ITBIS @(ConItbis ? "(18 %)" : "(no aplicado)")</dt><dd id="t-itbis">@Moneda(Vista.Itbis)</dd></div>
                         <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd id="t-total">@Moneda(Vista.Total)</dd></div>
                     </dl>
-                    <div id="devuelta" hidden="@(Metodo != MetodoPago.Efectivo)" class="mt-space-md border-t border-outline-variant/60 pt-space-md">
+                    <dl id="queda" hidden="@(!ACredito)" class="mt-space-sm flex justify-between font-data-tabular text-data-tabular"><dt>Queda debiendo</dt><dd id="t-queda" class="font-semibold">@Moneda(Vista.Total - (Dinero.TryParse(Abono, out var abonado) ? Math.Min(abonado, Vista.Total) : 0))</dd></dl>
+                    <div id="devuelta" hidden="@(ACredito || Metodo != MetodoPago.Efectivo)" class="mt-space-md border-t border-outline-variant/60 pt-space-md">
                         <div class="flex items-center justify-between gap-space-md">
                             <label for="PagaCon" class="cg-label !mb-0">Paga con <span class="text-outline">(opcional)</span></label>
                             <input id="PagaCon" name="PagaCon" value="@PagaCon" inputmode="decimal" maxlength="15" placeholder="0.00" aria-describedby="devuelta-resultado" class="cg-input !w-40 text-right font-data-tabular" autocomplete="off" />

@@ -81,4 +81,4 @@ Feature: HU-95 Ir del dashboard a la página que explica cada cifra
     When hago clic en la leyenda "Productos" de DSH-07
     And elijo el periodo "Últimos 30 días" del dashboard
     And pulso "Actualizar"
-    Then veo el dashboard con los elementos DSH-01 a DSH-11
+    Then veo el dashboard con los elementos DSH-01 a DSH-12

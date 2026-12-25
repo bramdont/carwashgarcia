@@ -30,7 +30,7 @@ public class ProductoFila
 
 public record BorradorFactura(int? ClienteId, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
     IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null, decimal? TotalVisto = null,
-    int? FacturaOrigenId = null);
+    int? FacturaOrigenId = null, CreditoPedido? Credito = null);
 
 /// <summary>Lo que necesita la pantalla de Facturar para armar una lavada sin consultar al servidor (HU-101).</summary>
 public record CombinacionFacturable(int LavadoId, int VehiculoId, decimal Precio, bool Exento, bool Libre, string? Problema);
@@ -55,6 +55,8 @@ public record FacturaUnida(int Id, int Numero, decimal Total, MetodoPago Metodo,
 public record FacturaResumen(int Id, int Numero, DateTime FechaUtc, string Cliente, decimal Total, MetodoPago Metodo, EstadoFactura Estado,
     List<FacturaUnida> Unidas)
 {
+    /// <summary>Su deuda si es a crédito, o null si es al contado (HU-107).</summary>
+    public DeudaFactura? Credito { get; init; }
     public string NumeroFormato => Numero.ToString("D8");
 }
 
@@ -109,9 +111,11 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     public const string TurnoCerradoAlAgregar = "El turno de caja de esa factura ya se cerró: cobre los productos en una factura nueva.";
     public const string CanceladaAlAgregar = "Esa factura está cancelada: cobre los productos en una factura nueva.";
     public const string SolicitadaAlAgregar = "Esa factura tiene una cancelación solicitada: espere a que se resuelva o cobre los productos en una factura nueva.";
+    public const string CreditoSinCliente = "Esa factura es de «Cliente general»: los productos que se le agregan solo se cobran al contado.";
     public const int MaxCantidad = 10_000;
     public const int MaxFacturasListadas = 500;
     private const int MaxIntentos = 5;
+    private readonly CobroService _cobros = new(db, clock);
 
     private static bool PuedeFacturar(Rol rol) => rol is Rol.Administrador or Rol.Cajero or Rol.Lavador;
 
@@ -166,12 +170,21 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var referencia = string.IsNullOrWhiteSpace(b.Referencia) ? null : b.Referencia.Trim();
         if (referencia?.Length > 50) r.Error("Referencia", "La referencia no puede pasar de 50 caracteres.");
         if (!Enum.IsDefined(b.Metodo)) r.Error("Metodo", "Elija un método de pago.");
+        var abono = 0m;
+        if (b.Credito is { } pedido)
+        {
+            if (b.ClienteId is null && b.FacturaOrigenId is null) r.Error("ClienteId", CobroService.ClienteObligatorio); // RN-67
+            if (!string.IsNullOrWhiteSpace(pedido.Abono) && !Dinero.TryParse(pedido.Abono, out abono, permitirCero: true)) r.Error("Abono", CobroService.AbonoInvalido);
+            var vence = pedido.Vence ?? await _cobros.VencimientoPropuestoAsync();
+            if (_cobros.ProblemaDeVencimiento(vence) is { } problema) r.Error("Vence", problema);
+            b = b with { Credito = pedido with { Vence = vence }, Metodo = abono > 0 ? b.Metodo : MetodoPago.Efectivo };
+        }
         if (rol == Rol.Lavador)
         {
             if (b.FacturaOrigenId is not null) return (r.Error("General", SoloCajaAgrega), null); // RF-220
             if (b.Productos.Count > 0) return (r.Error("General", SoloLavadas), null); // RF-174
             // RF-175: sin efectivo de por medio el cuadre no detecta un cobro que no se hizo; la referencia permite comprobarlo.
-            if (b.Metodo != MetodoPago.Efectivo && referencia is null) r.Error("Referencia", ReferenciaObligatoria);
+            if (b.Metodo != MetodoPago.Efectivo && referencia is null && (b.Credito is null || abono > 0)) r.Error("Referencia", ReferenciaObligatoria);
         }
         if (b.FacturaOrigenId is not null && b.Lavadas.Count > 0) r.Error("General", SoloProductosAlAgregar); // RN-64
         else if (b.Lavadas.Count == 0 && b.Productos.Count == 0) // CL-06
@@ -183,7 +196,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             db.ChangeTracker.Clear();
             try
             {
-                return await IntentarAsync(b, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, rol, r);
+                return await IntentarAsync(b, abono, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, rol, r);
             }
             catch (DbUpdateConcurrencyException) when (intento < MaxIntentos)
             {
@@ -199,10 +212,10 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     }
 
     // Si se sale sin confirmar, la transacción se revierte completa (también el incremento del contador: sin saltos de número).
-    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string? referencia, string actor, string nombreActor, Rol rol, Resultado r) =>
-        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, referencia, actor, nombreActor, rol, r));
+    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, decimal abono, string? referencia, string actor, string nombreActor, Rol rol, Resultado r) =>
+        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, abono, referencia, actor, nombreActor, rol, r));
 
-    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, string? referencia, string actor, string nombreActor, Rol rol, Resultado r)
+    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, decimal abono, string? referencia, string actor, string nombreActor, Rol rol, Resultado r)
     {
 
         // La primera escritura toma el bloqueo: las demás facturas esperan aquí y leen el estado ya actualizado (RNF-22).
@@ -226,6 +239,16 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var cliente = b.ClienteId is { } clienteId ? await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.Id == clienteId) : null;
         if (b.ClienteId is not null && cliente is not { Activo: true }) return (r.Error("ClienteId", ClienteNoDisponible), null); // CL-76
 
+        // Al agregar productos, el crédito es para el cliente de la primera factura o, si esa se pasó a crédito, para quien la debe.
+        var deudor = cliente;
+        if (b.Credito is not null && origen is not null)
+        {
+            var deudorId = origen.ClienteId ?? await db.CuentasPorCobrar.Where(c => c.FacturaId == origen.Id).Select(c => (int?)c.ClienteId).FirstOrDefaultAsync();
+            if (deudorId is null) return (r.Error("General", CreditoSinCliente), null);
+            deudor = await db.Clientes.AsNoTracking().FirstAsync(c => c.Id == deudorId);
+            if (!deudor.Activo) return (r.Error("General", ClienteNoDisponible), null);
+        }
+
         var ev = await EvaluarAsync(b);
         if (ev.Errores.Count > 0)
         {
@@ -238,13 +261,15 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         if (b.TotalVisto is { } visto && visto != v.Total)
             return (r.Error("General", $"Los precios cambiaron mientras armaba la factura: el total era {Dinero.Formato(visto)} y ahora es {Dinero.Formato(v.Total)}. Revíselo y vuelva a generarla."), null);
 
+        if (b.Credito is not null && abono >= v.Total) return (r.Error("Abono", CobroService.AbonoCubreTodo), null); // CL-81
+
         var ahora = clock.GetUtcNow().UtcDateTime;
         var factura = new Factura
         {
             Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = origen?.Cliente ?? cliente?.Nombre ?? ClienteGeneral, ClienteId = origen?.ClienteId ?? cliente?.Id, FacturaOrigenId = origen?.Id,
             CajeroUsuario = actor, CajeroNombre = nombreActor, AplicaItbis = b.AplicaItbis,
-            MetodoPago = b.Metodo, ReferenciaPago = b.Metodo == MetodoPago.Efectivo ? null : referencia,
-            MontoRecibido = Devuelta.MontoAGuardar(b.PagaCon, b.Metodo, v.Total),
+            MetodoPago = b.Metodo, ReferenciaPago = b.Metodo == MetodoPago.Efectivo || b.Credito is not null ? null : referencia, // la del abono va en su cobro
+            MontoRecibido = b.Credito is null ? Devuelta.MontoAGuardar(b.PagaCon, b.Metodo, v.Total) : null,
             Subtotal = v.Subtotal, Itbis = v.Itbis, Total = v.Total, Estado = EstadoFactura.Generada,
             Lavadas = ev.Lavadas.Select(l => new FacturaLavada
             {
@@ -272,10 +297,18 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
                 Usuario = actor, FechaUtc = ahora,
             });
         }
-        db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.Generar", "Factura", factura.Id.ToString(), null,
-            origen is null
-                ? JsonSerializer.Serialize(new { numero = factura.NumeroFormato, apertura = apertura.Id, total = factura.Total, metodo = factura.MetodoPago.ToString() })
-                : JsonSerializer.Serialize(new { numero = factura.NumeroFormato, apertura = apertura.Id, total = factura.Total, metodo = factura.MetodoPago.ToString(), unidaA = origen.NumeroFormato })));
+        var registro = new Dictionary<string, object?>
+        {
+            ["numero"] = factura.NumeroFormato, ["apertura"] = apertura.Id, ["total"] = factura.Total,
+            ["metodo"] = b.Credito is null ? factura.MetodoPago.ToString() : "A crédito",
+        };
+        if (origen is not null) registro["unidaA"] = origen.NumeroFormato;
+        if (b.Credito is { Vence: { } vence })
+        {
+            var cuenta = await _cobros.DarCreditoAsync(factura, deudor!, vence, abono, b.Metodo == MetodoPago.Efectivo ? null : referencia, actor, nombreActor, rol, ahora);
+            (registro["cliente"], registro["abono"], registro["vence"]) = (deudor!.Nombre, abono, cuenta.Vencimiento.ToString("yyyy-MM-dd"));
+        }
+        db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.Generar", "Factura", factura.Id.ToString(), null, JsonSerializer.Serialize(registro)));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
 
@@ -445,8 +478,8 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         rol is Rol.Administrador or Rol.Cajero ? q : q.Where(f => f.CajeroUsuario == actor);
 
     /// <summary>Lo mismo que <see cref="ListarAsync"/>, pero solo con las facturas que puede ver quien consulta. Es la que usan las páginas.</summary>
-    public Task<List<FacturaResumen>> ListarVisiblesAsync(string actor, Rol rol, int? numero = null, DateOnly? desde = null, DateOnly? hasta = null, MetodoPago? metodo = null) =>
-        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta, metodo, conUnidas: rol is Rol.Administrador or Rol.Cajero);
+    public Task<List<FacturaResumen>> ListarVisiblesAsync(string actor, Rol rol, int? numero = null, DateOnly? desde = null, DateOnly? hasta = null, MetodoPago? metodo = null, bool aCredito = false) =>
+        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta, metodo, aCredito, conUnidas: rol is Rol.Administrador or Rol.Cajero);
 
     /// <summary>La factura, o null si no existe o si quien consulta no puede verla (CL-54). Es la que usan las páginas.</summary>
     public Task<Factura?> ObtenerVisibleAsync(int id, string actor, Rol rol) =>
@@ -454,14 +487,16 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
 
     /// <summary>Facturas de la más reciente a la más antigua, con búsqueda por número y por rango de fechas (en hora local).</summary>
     public Task<List<FacturaResumen>> ListarAsync(int? numero = null, DateOnly? desde = null, DateOnly? hasta = null) =>
-        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta, null, conUnidas: true);
+        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta, null, false, conUnidas: true);
 
-    private async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta, MetodoPago? metodo, bool conUnidas)
+    private async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta, MetodoPago? metodo, bool aCredito, bool conUnidas)
     {
         if (numero is { } n) q = q.Where(f => f.Numero == n);
         if (desde is { } d) { var u = ALocalUtc(d); q = q.Where(f => f.FechaUtc >= u); }
         if (hasta is { } h) { var u = ALocalUtc(h.AddDays(1)); q = q.Where(f => f.FechaUtc < u); }
-        if (metodo is { } m) q = q.Where(f => f.MetodoPago == m);
+        // Una factura a crédito no se pagó con un método: su filtro es «A crédito» (RF-239).
+        if (aCredito) q = q.Where(f => db.CuentasPorCobrar.Any(c => c.FacturaId == f.Id));
+        else if (metodo is { } m) q = q.Where(f => f.MetodoPago == m && !db.CuentasPorCobrar.Any(c => c.FacturaId == f.Id));
         var filas = await q.OrderByDescending(f => f.Numero).Take(MaxFacturasListadas + 1)
             .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado, f.FacturaOrigenId }).ToListAsync();
 
@@ -478,8 +513,9 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             grupos = originales.Concat(agregadas).OrderBy(f => f.Numero)
                 .ToLookup(f => f.Primera, f => new FacturaUnida(f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado, f.Id == f.Primera));
         }
+        var creditos = await CobroService.DeFacturasAsync(db, filas.Select(f => f.Id).ToList());
         return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado,
-            grupos[f.FacturaOrigenId ?? f.Id].Where(u => u.Id != f.Id).ToList())).ToList();
+            grupos[f.FacturaOrigenId ?? f.Id].Where(u => u.Id != f.Id).ToList()) { Credito = creditos.GetValueOrDefault(f.Id) }).ToList();
     }
 
     /// <summary>

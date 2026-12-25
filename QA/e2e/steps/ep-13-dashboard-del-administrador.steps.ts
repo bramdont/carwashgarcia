@@ -21,7 +21,7 @@ import * as D from './ayudas-dashboard';
 
 type DataTable = { hashes(): Record<string, string>[]; raw(): string[][] };
 const ids = (s: string) => {
-  // «DSH-01, DSH-02 y DSH-04 a DSH-11» → lista de ids
+  // «DSH-01, DSH-02 y DSH-04 a DSH-12» → lista de ids
   const r: string[] = [];
   for (const parte of s.split(/,\s*|\s+y\s+/)) {
     const rango = /DSH-(\d\d) a DSH-(\d\d)/.exec(parte);
@@ -250,7 +250,7 @@ When(/^anoto lo que muestran DSH-05, DSH-06 y DSH-10 con el periodo "([^"]+)"$/,
   await D.alDashboard(page, D.PERIODOS[periodo]);
   for (const id of ['DSH-05', 'DSH-06', 'DSH-10']) ctx.datos[`anotado:${id}`] = D.limpio(await D.tarjeta(page, id).innerText());
 });
-When(/^anoto la posición y el tamaño de DSH-01 a DSH-11$/, async ({ page, ctx }) => {
+When(/^anoto la posición y el tamaño de DSH-01 a DSH-12$/, async ({ page, ctx }) => {
   await D.alDashboard(page);
   for (const id of D.TODAS) ctx.datos[`caja:${id}`] = JSON.stringify(await caja(page, id));
 });
@@ -269,7 +269,7 @@ When(/^envío directamente la consulta de datos que usa el botón "Actualizar" d
 // =====================================================================================================================
 Then(/^estoy en el "([^"]+)"$/, async ({ page }, t: string) => expect(page.getByRole('heading', { level: 1, name: t })).toBeVisible());
 Then(/^la primera fila del dashboard muestra, en este orden, las tarjetas:$/, async ({ page }, tabla: DataTable) => {
-  // La distribución de la maqueta (6 tarjetas por fila) es la del área visible de referencia, 1920 × 1080 (S-58); en áreas menores
+  // La distribución de la maqueta (7 tarjetas por fila) es la del área visible de referencia, 1920 × 1080 (S-58); en áreas menores
   // el dashboard se reacomoda (CA-2, CP-HU76-12). Si el navegador del escenario es más chico, se usa el área de referencia.
   const vp = page.viewportSize();
   if (!vp || vp.width < 1920) await page.setViewportSize({ width: 1920, height: 1080 });
@@ -311,14 +311,14 @@ Then(/^la página no tiene desplazamiento horizontal$/, async ({ page }) => {
   await D.alDashboard(page); await page.waitForTimeout(300);
   expect((await desplazamiento(page)).h).toBe(false);
 });
-Then(/^DSH-01 a DSH-11 se ven completos$/, async ({ page }) => {
+Then(/^DSH-01 a DSH-12 se ven completos$/, async ({ page }) => {
   const vp = page.viewportSize()!;
   for (const id of D.TODAS) {
     const c = await caja(page, id);
     expect(c.x >= 0 && c.y >= 0 && c.x + c.width <= vp.width + 0.5 && c.y + c.height <= vp.height + 0.5, `${id} dentro del área visible (${JSON.stringify(c)})`).toBe(true);
   }
 });
-Then(/^DSH-01 a DSH-11 se alcanzan desplazando la página verticalmente$/, async ({ page }) => {
+Then(/^DSH-01 a DSH-12 se alcanzan desplazando la página verticalmente$/, async ({ page }) => {
   const vp = page.viewportSize()!;
   for (const id of D.TODAS) {
     await D.tarjeta(page, id).scrollIntoViewIfNeeded();
@@ -343,7 +343,7 @@ Then(/^ningún elemento del dashboard queda encima de otro ni tiene textos corta
   });
   expect(r).toEqual({ encimados: [], cortados: [] });
 });
-Then(/^DSH-01 a DSH-11 tienen la misma posición y el mismo tamaño anotados$/, async ({ page, ctx }) => {
+Then(/^DSH-01 a DSH-12 tienen la misma posición y el mismo tamaño anotados$/, async ({ page, ctx }) => {
   await page.waitForTimeout(400); // la transición de colores no mueve nada, pero se espera a que termine el repintado
   for (const id of D.TODAS) {
     const antes = JSON.parse(ctx.datos[`caja:${id}`]), ahora = await caja(page, id);
@@ -370,7 +370,7 @@ Then(/^la página no se volvió a cargar(?:: el documento y el menú son los mis
   const r = await page.evaluate(() => ({ doc: (window as any).__marcaQA, menu: (document.getElementById('menu-lateral') as any)?.__marcaQA }));
   expect(r).toEqual({ doc: ctx.datos.marca, menu: ctx.datos.marca });
 });
-Then(/^veo el dashboard con los elementos DSH-01 a DSH-11$/, async ({ page }) => {
+Then(/^veo el dashboard con los elementos DSH-01 a DSH-12$/, async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Panel de administración' })).toBeVisible();
   for (const id of D.TODAS) await expect(D.tarjeta(page, id)).toBeVisible();
 });
@@ -387,9 +387,9 @@ Then(/^la página no muestra mensajes de error$/, async ({ page }) => {
   await expect(page.getByRole('alert').filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText(/error|excepción/i)).toHaveCount(0);
 });
-Then(/^DSH-01, DSH-02 y DSH-04 a DSH-11 se muestran sin mensajes de error$/, async ({ page }) => {
+Then(/^DSH-01, DSH-02 y DSH-04 a DSH-12 se muestran sin mensajes de error$/, async ({ page }) => {
   await D.alDashboard(page);
-  for (const id of ids('DSH-01, DSH-02 y DSH-04 a DSH-11')) { await expect(D.tarjeta(page, id)).toBeVisible(); await expect(D.tarjeta(page, id)).not.toContainText(/error|excepción/i); }
+  for (const id of ids('DSH-01, DSH-02 y DSH-04 a DSH-12')) { await expect(D.tarjeta(page, id)).toBeVisible(); await expect(D.tarjeta(page, id)).not.toContainText(/error|excepción/i); }
   await expect(page.getByRole('alert').filter({ visible: true })).toHaveCount(0);
 });
 
@@ -1105,15 +1105,15 @@ Given(/^elegí el periodo "([^"]+)" del dashboard$/, async ({ page, ctx }, perio
   ctx.datos.periodo = D.PERIODOS[periodo];
 });
 Then(/^el periodo seleccionado sigue siendo "([^"]+)"$/, async ({ page }, p: string) => expect(page.locator('[data-periodo-opcion][aria-current="true"]')).toHaveText(p));
-When(/^anoto los textos y valores de DSH-01 a DSH-11$/, async ({ page, ctx }) => {
+When(/^anoto los textos y valores de DSH-01 a DSH-12$/, async ({ page, ctx }) => {
   await D.requiereGraficos(page, ['DSH-07', 'DSH-08', 'DSH-09']);
   for (const id of D.TODAS) ctx.datos[`texto:${id}`] = D.limpio(await D.tarjeta(page, id).innerText());
 });
-Then(/^DSH-01 a DSH-11 muestran exactamente los textos y valores anotados$/, async ({ page, ctx }) => {
+Then(/^DSH-01 a DSH-12 muestran exactamente los textos y valores anotados$/, async ({ page, ctx }) => {
   await page.waitForTimeout(400);
   for (const id of D.TODAS) expect(D.limpio(await D.tarjeta(page, id).innerText()), id).toBe(ctx.datos[`texto:${id}`]);
 });
-Then(/^el fondo de las tarjetas DSH-01 a DSH-11 y el color de sus textos son los valores de los tokens de tema\.css del modo (claro|oscuro)$/, async ({ page, ctx }, modo: string) => {
+Then(/^el fondo de las tarjetas DSH-01 a DSH-12 y el color de sus textos son los valores de los tokens de tema\.css del modo (claro|oscuro)$/, async ({ page, ctx }, modo: string) => {
   await D.alDashboard(page); await page.waitForTimeout(400);
   const fondo = await token(page, 'surface-container-low'), texto = await token(page, 'on-surface');
   const r: Record<string, { fondo: string; texto: string }> = {};
@@ -1173,10 +1173,10 @@ Given(/^la aplicación corre en el servidor local$/, async ({ baseURL }) => {
 When(/^abro "Panel de administración" desde el menú y elijo el periodo "([^"]+)"$/, async ({ page, ctx }, periodo: string) => {
   const inicio = Date.now();
   await page.goto(D.DASHBOARD + (D.PERIODOS[periodo] === 'hoy' ? '' : `?periodo=${D.PERIODOS[periodo]}`));
-  await D.requiereGraficos(page, ['DSH-07', 'DSH-08', 'DSH-09', 'DSH-10', 'DSH-11']); // incluye esperar a que terminen de dibujarse
+  await D.requiereGraficos(page, ['DSH-07', 'DSH-08', 'DSH-09', 'DSH-10', 'DSH-11', 'DSH-12']); // incluye esperar a que terminen de dibujarse
   ctx.datos.msCarga = String(Date.now() - inicio);
 });
-Then(/^DSH-01 a DSH-11 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado$/, async ({ ctx }) => {
+Then(/^DSH-01 a DSH-12 terminan de mostrarse en 3 segundos o menos, medidos desde la solicitud hasta el último gráfico dibujado$/, async ({ ctx }) => {
   expect(+ctx.datos.msCarga).toBeLessThanOrEqual(3000);
 });
 Then(/^se registra el tiempo medido para el periodo "([^"]+)"$/, async ({ ctx }, periodo: string) => {

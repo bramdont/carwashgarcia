@@ -154,6 +154,7 @@
                             <td class="px-space-md font-data-tabular text-data-tabular">
                                 <a asp-page="/Facturas/Detalle" asp-route-id="@l.FacturaId" class="underline">@l.FacturaFormato</a>
                                 @if (NotaFactura(l.EstadoFactura) is { Length: > 0 } nota) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary">@nota</span> }
+                                @if (l.SinCobrar) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary" title="La factura es a crédito y el cliente todavía debe">Factura sin cobrar</span> }
                             </td>
                             <td class="px-space-md">@l.Lavado</td><td class="px-space-md">@l.Vehiculo</td>
                             <td class="px-space-md font-data-tabular text-data-tabular">@(l.Placa ?? "—")</td>

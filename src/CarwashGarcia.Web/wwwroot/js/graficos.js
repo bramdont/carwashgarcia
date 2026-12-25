@@ -17,8 +17,8 @@
     // Paletas de series de la maqueta: «Agua clara» (claro) y «Noche de agua» (oscuro). La identidad nunca depende solo del
     // color: cada serie lleva leyenda o etiqueta de texto (RNF-31).
     var PALETAS = {
-        claro: ['#1474B8', '#2BB5AE', '#E0962F'],
-        oscuro: ['#3987E5', '#1AA39A', '#C98500']
+        claro: ['#1474B8', '#2BB5AE', '#E0962F', '#7A5CC4'],
+        oscuro: ['#3987E5', '#1AA39A', '#C98500', '#9B7FE6']
     };
 
     var montoFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

@@ -40,6 +40,10 @@ public record DatosDashboard(PeriodoDashboard Opcion, Periodo Periodo, DateOnly 
 {
     /// <summary>Lo pagado a los lavadores en el periodo, que acompaña a DSH-04 (HU-103).</summary>
     public PagadoLavadores Pagado { get; init; } = new(0, 0);
+    /// <summary>DSH-12: lo que deben los clientes ahora (HU-111).</summary>
+    public TotalPorCobrar PorCobrar { get; init; } = new(0, 0, 0, 0);
+    /// <summary>Lo cobrado de deudas en el periodo, que acompaña a DSH-12. No es venta: se vendió el día de su factura (RN-70).</summary>
+    public decimal Cobrado { get; init; }
     /// <summary>Datos de DSH-07 a DSH-11 (HU-82 a HU-85 y HU-92).</summary>
     public GraficosDashboard? Graficos { get; init; }
 }
@@ -71,6 +75,7 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
         var opcion = Opcion(periodo);
         var rango = opcion.Aplicar(hoy);
         var ventas = new VentasService(db);
+        var cobros = new CobroService(db, clock);
         var resumen = await ventas.CalcularAsync(rango);
         var (lavadas, porTipo) = await LavadasAsync(ventas, rango);
 
@@ -78,6 +83,8 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
             await CajaAsync(), await PorPagarAsync(), await PendientesAsync(), await NegativosAsync())
         {
             Pagado = await PagadoAsync(rango),
+            PorCobrar = await cobros.TotalAsync(),
+            Cobrado = await cobros.CobradoAsync(rango),
             Graficos = await DashboardGraficos.CalcularAsync(db, clock, opcion, rango, hoy, resumen),
         });
     }

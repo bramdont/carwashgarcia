@@ -15,6 +15,8 @@ public record FiltroPagos(List<LavadorOpcion> Lavadores, int? LavadorId, DateOnl
 public record LavadaDePago(int FacturaLavadaId, int FacturaId, int FacturaNumero, DateTime FechaUtc, string Lavado, string Vehiculo,
     string? Placa, decimal ValorPago, EstadoFactura EstadoFactura)
 {
+    /// <summary>Su factura es a crédito y el cliente todavía debe. No impide el pago: solo se avisa (RF-240).</summary>
+    public bool SinCobrar { get; init; }
     public string FacturaFormato => FacturaNumero.ToString("D8");
 }
 
@@ -467,6 +469,8 @@ public class PagoService(AppDbContext db, TimeProvider clock)
                              select new LavadaDePago(l.Id, f.Id, f.Numero, f.FechaUtc, l.Lavado, l.Vehiculo, l.Placa, l.ValorPago, f.Estado)).ToListAsync();
         var descuentos = await DescuentosAsync(db.DescuentosPendientes.Where(d => d.LavadorId == lavador.Id && d.Estado == EstadoAjuste.Pendiente));
         var reintegros = await ReintegrosAsync(db.ReintegrosPendientes.Where(x => x.LavadorId == lavador.Id && x.Estado == EstadoAjuste.Pendiente));
+        var creditos = await CobroService.DeFacturasAsync(db, lavadas.Select(l => l.FacturaId).Distinct().ToList());
+        lavadas = lavadas.Select(l => l with { SinCobrar = creditos.GetValueOrDefault(l.FacturaId) is { Saldo: > 0 } }).ToList();
         return new CalculoPago(lavador, periodo, lavadas, descuentos, reintegros);
     }
 

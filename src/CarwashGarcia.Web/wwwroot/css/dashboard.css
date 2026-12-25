@@ -1,9 +1,10 @@
 /* Dashboard del administrador (EP-13, Pages/Portal/_Dashboard.cshtml). Distribución de la maqueta oficial
-   (Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html): 6 tarjetas, Ventas diarias + Margen de ganancia (HU-92) + Ventas por método,
+   (Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html): 7 tarjetas (DSH-12 es de HU-111), Ventas diarias + Margen de ganancia (HU-92) + Ventas por método,
    Últimos cierres + Lavadas por lavador. Igual en modo claro y oscuro: los colores salen de los tokens de tema.css.
 
-   - Responsive según el ancho disponible (container queries): 1, 2, 3 o 6 columnas, sin desplazamiento horizontal (HU-76 CA-2).
-   - Con 6 columnas y al menos 820 px de alto visible, el dashboard ocupa exactamente el alto de la ventana: a 1920×1080 cabe
+   - Responsive según el ancho disponible (container queries): 1 o 2 columnas; desde 880 px, 7 tarjetas en dos filas (4 y 3), y desde 1480 px
+     en una sola. Sin desplazamiento horizontal (HU-76 CA-2).
+   - Desde 1480 px de ancho y con al menos 820 px de alto visible, el dashboard ocupa exactamente el alto de la ventana: a 1920×1080 cabe
      sin desplazamiento (S-58). La resta de 146 px es el espacio del encabezado y los márgenes del layout (pt-24 + pb-space-2xl). */
 .cg-dash { container-type: inline-size; }
 .cg-dash-marco { display: flex; flex-direction: column; gap: 12px; }
@@ -14,22 +15,29 @@
 
 @container (min-width: 540px) {
   .cg-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cg-dash-grafico { grid-column: span 2; }
+  .cg-dash-grafico, .cg-kpi:first-child { grid-column: span 2; } /* 7 tarjetas: la primera ocupa la fila */
 }
 @container (min-width: 880px) {
-  .cg-dash-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cg-c-ventas { grid-column: span 3; }
-  .cg-c-margen { grid-column: span 2; }
-  .cg-c-metodo { grid-column: span 1; }
-  .cg-c-cierres, .cg-c-lav { grid-column: span 3; }
+  .cg-dash-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .cg-kpi, .cg-kpi:first-child { grid-column: span 3; }
+  .cg-kpi:nth-child(n + 5) { grid-column: span 4; }
+  .cg-c-ventas { grid-column: span 12; }
+  .cg-c-margen { grid-column: span 8; }
+  .cg-c-metodo { grid-column: span 4; }
+  .cg-c-cierres, .cg-c-lav { grid-column: span 12; }
 }
 @container (min-width: 1200px) {
-  .cg-dash-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cg-c-ventas, .cg-c-margen, .cg-c-metodo { grid-column: span 2; }
-  .cg-c-cierres, .cg-c-lav { grid-column: span 3; }
+  .cg-c-ventas, .cg-c-margen, .cg-c-metodo { grid-column: span 4; }
+  .cg-c-cierres, .cg-c-lav { grid-column: span 6; }
+}
+@container (min-width: 1480px) {
+  .cg-dash-grid { grid-template-columns: repeat(42, minmax(0, 1fr)); }
+  .cg-kpi, .cg-kpi:first-child, .cg-kpi:nth-child(n + 5) { grid-column: span 6; }
+  .cg-c-ventas, .cg-c-margen, .cg-c-metodo { grid-column: span 14; }
+  .cg-c-cierres, .cg-c-lav { grid-column: span 21; }
 }
 @media (min-height: 820px) {
-  @container (min-width: 1200px) {
+  @container (min-width: 1480px) {
     .cg-dash-marco { height: calc(100dvh - 146px); }
     .cg-dash-grid { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
     .cg-dash-grafico { min-height: 0; }
@@ -43,7 +51,7 @@
   background: rgb(var(--c-surface-container)); color: rgb(var(--c-on-surface-variant));
 }
 
-/* ---------- Tarjetas de indicadores (DSH-01 a DSH-06) ---------- */
+/* ---------- Tarjetas de indicadores (DSH-01 a DSH-06 y DSH-12) ---------- */
 .cg-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 12px 14px !important; color: rgb(var(--c-on-surface)); }
 .cg-kpi-icono {
   display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px;
@@ -85,9 +93,9 @@ html:not(.dark) .cg-kpi-destacado .cg-dash-tag { background: rgb(255 255 255 / .
 
 /* ---------- DSH-07 a DSH-10 (HU-82 a HU-85) ---------- */
 /* Series de los gráficos por modo, de la maqueta: «Agua clara» (claro) y «Noche de agua» (oscuro). Las mismas que graficos.js. */
-html { --cg-s1: #1474B8; --cg-s2: #2BB5AE; --cg-s3: #E0962F; }
-html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }
-.cg-serie-1 { background: var(--cg-s1); } .cg-serie-2 { background: var(--cg-s2); } .cg-serie-3 { background: var(--cg-s3); }
+html { --cg-s1: #1474B8; --cg-s2: #2BB5AE; --cg-s3: #E0962F; --cg-s4: #7A5CC4; }
+html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; --cg-s4: #9B7FE6; }
+.cg-serie-1 { background: var(--cg-s1); } .cg-serie-2 { background: var(--cg-s2); } .cg-serie-3 { background: var(--cg-s3); } .cg-serie-4 { background: var(--cg-s4); }
 
 .cg-dash-nota { margin: -6px 14px 10px; font-size: 12px; color: rgb(var(--c-on-surface-variant)); }
 

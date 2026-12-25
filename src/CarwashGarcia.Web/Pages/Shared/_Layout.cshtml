@@ -1,11 +1,15 @@
 ﻿@inject SolicitudesService Solicitudes
 @inject InventarioService Inventario
+@inject CobroService Cobros
 @{
     var rol = User.GetRol();
     // Contador de la bandeja en el menú (HU-52): solo para el administrador, que es quien resuelve.
     var pendientesBandeja = rol == Rol.Administrador ? (await Solicitudes.PendientesAsync()).Total : 0;
     // Avisos de cambios de costo sin ver (HU-91): la campana del encabezado, solo para el administrador.
     var avisosCosto = rol == Rol.Administrador ? await Inventario.ContarAvisosCostoAsync() : 0;
+    // Créditos dados por lavadores sin ver (RF-229): la misma campana.
+    var avisosCredito = rol == Rol.Administrador ? await Cobros.ContarAvisosAsync() : 0;
+    var avisos = avisosCosto + avisosCredito;
     var paginaActual = (string?)ViewContext.RouteData.Values["page"];
     var tipoActual = (string?)ViewContext.RouteData.Values["tipo"];
     // Iniciales para el avatar del encabezado (solo presentación).
@@ -33,12 +37,15 @@
         <div class="flex min-w-0 items-center gap-space-sm md:gap-space-md">
             @if (rol == Rol.Administrador)
             {
-                var textoAvisos = avisosCosto switch { 0 => "Avisos: ninguno sin ver", 1 => "Avisos: 1 cambio de costo sin ver", _ => $"Avisos: {avisosCosto} cambios de costo sin ver" };
-                <a asp-page="/Solicitudes/Index" asp-fragment="cambios-costo" id="campana-avisos" aria-label="@textoAvisos" title="@textoAvisos" class="cg-icon-btn relative">
+                var partes = new List<string>();
+                if (avisosCredito > 0) partes.Add(avisosCredito == 1 ? "1 crédito dado por un lavador" : $"{avisosCredito} créditos dados por lavadores");
+                if (avisosCosto > 0) partes.Add(avisosCosto == 1 ? "1 cambio de costo" : $"{avisosCosto} cambios de costo");
+                var textoAvisos = avisos == 0 ? "Avisos: ninguno sin ver" : $"Avisos: {string.Join(" y ", partes)} sin ver";
+                <a asp-page="/Solicitudes/Index" asp-fragment="@(avisosCredito > 0 ? "creditos" : "cambios-costo")" id="campana-avisos" aria-label="@textoAvisos" title="@textoAvisos" class="cg-icon-btn relative">
                     <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-                    @if (avisosCosto > 0)
+                    @if (avisos > 0)
                     {
-                        <span id="contador-avisos" class="absolute -right-1 -top-1 min-w-[1.25rem] rounded-full bg-tertiary-container px-1 text-center font-label-sm text-label-sm font-bold text-on-tertiary-container" aria-hidden="true">@avisosCosto</span>
+                        <span id="contador-avisos" class="absolute -right-1 -top-1 min-w-[1.25rem] rounded-full bg-tertiary-container px-1 text-center font-label-sm text-label-sm font-bold text-on-tertiary-container" aria-hidden="true">@avisos</span>
                     }
                 </a>
             }

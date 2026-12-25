@@ -42,7 +42,7 @@ Feature: HU-80 Indicadores de caja actual y pago pendiente a lavadores
     And inicié sesión como administrador
     When abro "Panel de administración" desde el menú
     Then DSH-03 muestra "Caja sin abrir"
-    And DSH-01, DSH-02 y DSH-04 a DSH-11 se muestran sin mensajes de error
+    And DSH-01, DSH-02 y DSH-04 a DSH-12 se muestran sin mensajes de error
 
     Examples:
       | situacion                                                    |

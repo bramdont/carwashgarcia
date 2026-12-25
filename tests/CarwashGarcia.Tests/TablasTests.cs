@@ -14,7 +14,7 @@ public class TablasTests
         var sinMarco = new List<string>();
         foreach (var archivo in Directory.EnumerateFiles(Paginas, "*.cshtml", SearchOption.AllDirectories))
         {
-            if (Path.GetFileName(archivo) == "Imprimir.cshtml") continue; // la factura impresa tiene su propio formato
+            if (Path.GetFileName(archivo) is "Imprimir.cshtml" or "Recibo.cshtml") continue; // lo que se imprime tiene su propio formato
             var texto = File.ReadAllText(archivo);
             foreach (Match t in Regex.Matches(texto, "<table"))
             {
