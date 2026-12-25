@@ -895,3 +895,17 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-32, RF-217, RF-218, RF-219, RN-20, RN-62, RN-63, CL-76, CL-77 (versión 27 de los requerimientos)","High","clientes","115"
+"118","Story","HU-106 Agregar productos a una factura generada","*Como* cajero o administrador, *quiero* agregar productos a una factura que ya se generó, *para* cobrar lo que el cliente consumió después y darle un solo recibo.
+
+h3. Criterios de aceptación
+# En el detalle de una factura generada, el cajero y el administrador ven Agregar productos. Los productos se cobran con su propio método de pago y su devuelta.
+# Se genera otra factura unida a la primera, que no cambia. El detalle y la lista muestran la unión, con un enlace a la otra.
+# Las dos se imprimen en un recibo único, en 58 mm, por Bluetooth o en carta, con los dos números y el total general. También se pueden imprimir por separado.
+# El cliente y el ITBIS son los de la primera factura.
+# El lavador no puede agregar productos ni ve los que se agregaron a su factura.
+# No se agrega a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado, y se dice por qué.
+# Cancelar una deja válida la otra.
+# Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
+
+h3. Trazabilidad
+RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versión 28 de los requerimientos)","High","facturacion","30"

@@ -11,7 +11,7 @@
 | EP-02 Configuración y catálogos | 10 |
 | EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 15 |
+| EP-05 Facturación | 16 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -20,7 +20,7 @@
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
 | EP-14 Clientes y cuentas por cobrar | 2 |
-| **Total** | **88** |
+| **Total** | **89** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -695,6 +695,24 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 4. Al presionar Generar factura se envía todo, el sistema lo valida y guarda la factura con las líneas y el total que se ven.
 5. Si un precio cambió mientras se armaba, la factura no se genera: se avisa el total anterior y el nuevo, y al generarla otra vez se cobra el nuevo.
 6. Si la sesión venció, al agregar otra línea se avisa sin perder lo que lleva la factura.
+
+
+### HU-106 Agregar productos a una factura generada
+
+**Como** cajero o administrador, **quiero** agregar productos a una factura que ya se generó, **para** cobrar lo que el cliente consumió después y darle un solo recibo.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versión 28 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. En el detalle de una factura generada, el cajero y el administrador ven Agregar productos. Los productos se cobran con su propio método de pago y su devuelta.
+2. Se genera otra factura unida a la primera, que no cambia. El detalle y la lista muestran la unión, con un enlace a la otra.
+3. Las dos se imprimen en un recibo único, en 58 mm, por Bluetooth o en carta, con los dos números y el total general. También se pueden imprimir por separado.
+4. El cliente y el ITBIS son los de la primera factura.
+5. El lavador no puede agregar productos ni ve los que se agregaron a su factura.
+6. No se agrega a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado, y se dice por qué.
+7. Cancelar una deja válida la otra.
+8. Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
 
 
 ## EP-06 Cancelación de facturas

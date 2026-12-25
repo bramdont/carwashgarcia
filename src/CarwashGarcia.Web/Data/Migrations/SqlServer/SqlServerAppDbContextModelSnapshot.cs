@@ -504,6 +504,9 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
+                    b.Property<int?>("FacturaOrigenId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("FechaUtc")
                         .HasColumnType("datetime2");
 
@@ -540,6 +543,8 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.HasIndex("AperturaId");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("FacturaOrigenId");
 
                     b.HasIndex("Numero")
                         .IsUnique();
@@ -1078,6 +1083,9 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.Property<DateTime>("FechaUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IncluirUnidas")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Motivo")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -1288,6 +1296,11 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.HasOne("CarwashGarcia.Web.Domain.Cliente", null)
                         .WithMany()
                         .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CarwashGarcia.Web.Domain.Factura", null)
+                        .WithMany()
+                        .HasForeignKey("FacturaOrigenId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

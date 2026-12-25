@@ -7,6 +7,7 @@
     if (!form) return;
     var $ = function (id) { return document.getElementById(id); };
     var datos = JSON.parse($('datos-factura').textContent), msj = datos.mensajes;
+    // Al agregar productos a una factura ya generada (HU-106) no hay lavadas ni se elige el cliente.
     var filasLavada = $('filas-lavadas'), filasProducto = $('filas-productos'), itbis = form.elements.ConItbis;
     var ultimaConsulta = Date.now();
 
@@ -177,7 +178,7 @@
     };
     form.addEventListener('submit', function (e) {
         var accion = e.submitter && e.submitter.dataset.accion;
-        if (!accion) return olvidar(); // «Generar factura»: aquí sí se envía todo
+        if (!accion) return cliente && olvidar(); // «Generar factura»: aquí sí se envía todo
         e.preventDefault();
         acciones[accion](e.submitter);
     });
@@ -221,7 +222,7 @@
         filaNueva.querySelectorAll('[data-personalizado]').forEach(function (c) { c.hidden = !pide; if (!pide) c.querySelector('input').value = ''; });
         return pide;
     }
-    $('NuevoLavadoId').addEventListener('change', function () { if (personalizado()) $('NuevoMonto').focus(); });
+    if (filaNueva) $('NuevoLavadoId').addEventListener('change', function () { if (personalizado()) $('NuevoMonto').focus(); });
 
     // ---------- Devuelta: al generar, el servidor la repite con el total real de la factura ----------
     var metodo = $('Metodo'), pagaCon = $('PagaCon'), salida = $('devuelta-resultado');
@@ -290,15 +291,17 @@
         calcular();
         if (g.lavadas.length || g.productos.length) $('recuperada').hidden = false;
     }
-    $('agregar-cliente').addEventListener('click', function (e) {
-        if (!guardar() && !confirm('Este navegador no permite guardar la factura. Si continúa, tendrá que volver a escribirla.')) e.preventDefault();
-    });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) olvidar(); }); // «Atrás» trajo la página intacta
-    recuperar();
+    if (cliente) { // al agregar productos no se toca una factura que haya quedado guardada a medias
+        $('agregar-cliente').addEventListener('click', function (e) {
+            if (!guardar() && !confirm('Este navegador no permite guardar la factura. Si continúa, tendrá que volver a escribirla.')) e.preventDefault();
+        });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) olvidar(); }); // «Atrás» trajo la página intacta
+        recuperar();
+    }
 
     // ---------- Cambios en las líneas ----------
     itbis.addEventListener('change', calcular);
-    filasLavada.addEventListener('change', function (e) { revisarLavada(e.target.closest('tr')); });
+    if (filasLavada) filasLavada.addEventListener('change', function (e) { revisarLavada(e.target.closest('tr')); });
     if (filasProducto) filasProducto.addEventListener('input', function (e) { revisarProducto(e.target.closest('tr')); calcular(); });
-    window.addEventListener('pageshow', function () { personalizado(); devuelta(); }); // también al volver atrás
+    window.addEventListener('pageshow', function () { if (filaNueva) personalizado(); devuelta(); }); // también al volver atrás
 })();

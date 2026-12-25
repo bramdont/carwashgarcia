@@ -274,6 +274,11 @@ public class Factura
     public string Cliente { get; set; } = "";
     /// <summary>El cliente registrado que se eligió, o null si es «Cliente general» o la factura es anterior al registro de clientes.</summary>
     public int? ClienteId { get; set; }
+    /// <summary>
+    /// La factura a la que se le agregaron estos productos, o null si es una factura normal (HU-106). Las dos se cobran por separado y se
+    /// pueden imprimir en un recibo único. Siempre apunta a la primera: agregar varias veces no encadena una con otra.
+    /// </summary>
+    public int? FacturaOrigenId { get; set; }
     public string CajeroUsuario { get; set; } = "";
     public string CajeroNombre { get; set; } = "";
     public bool AplicaItbis { get; set; }
@@ -353,6 +358,8 @@ public class SolicitudCancelacion
     /// precarga la casilla del administrador, que es quien decide al aprobar.
     /// </summary>
     public bool DescontarPagadas { get; set; }
+    /// <summary>Se solicitó junto con la de las facturas unidas a esta (HU-106). Precarga la casilla del administrador.</summary>
+    public bool IncluirUnidas { get; set; }
 }
 
 /// <summary>

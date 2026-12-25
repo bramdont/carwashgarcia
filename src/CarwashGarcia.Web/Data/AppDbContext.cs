@@ -268,6 +268,7 @@ public class AppDbContext : DbContext
         b.Entity<Factura>(e =>
         {
             e.HasOne<Cliente>().WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaOrigenId).OnDelete(DeleteBehavior.Restrict); // HU-106
             e.Property(x => x.Cliente).HasMaxLength(100).IsRequired();
             e.Property(x => x.CajeroUsuario).HasMaxLength(50).IsRequired();
             e.Property(x => x.CajeroNombre).HasMaxLength(100).IsRequired();

@@ -29,7 +29,8 @@ public class ProductoFila
 }
 
 public record BorradorFactura(int? ClienteId, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
-    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null, decimal? TotalVisto = null);
+    IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null, decimal? TotalVisto = null,
+    int? FacturaOrigenId = null);
 
 /// <summary>Lo que necesita la pantalla de Facturar para armar una lavada sin consultar al servidor (HU-101).</summary>
 public record CombinacionFacturable(int LavadoId, int VehiculoId, decimal Precio, bool Exento, bool Libre, string? Problema);
@@ -44,7 +45,15 @@ public record LineaProductoVista(int Indice, string Producto, int Cantidad, deci
 public record VistaFactura(List<LineaLavadaVista> Lavadas, List<LineaProductoVista> Productos,
     decimal Subtotal, decimal Itbis, decimal Total, List<string> Advertencias);
 
-public record FacturaResumen(int Id, int Numero, DateTime FechaUtc, string Cliente, decimal Total, MetodoPago Metodo, EstadoFactura Estado)
+/// <summary>Otra factura del mismo grupo: la primera o una con los productos que se le agregaron (HU-106).</summary>
+public record FacturaUnida(int Id, int Numero, decimal Total, MetodoPago Metodo, EstadoFactura Estado, bool EsPrimera)
+{
+    public string NumeroFormato => Numero.ToString("D8");
+}
+
+/// <param name="Unidas">Las demás facturas de su grupo; vacía si no tiene o si quien consulta no puede verlas.</param>
+public record FacturaResumen(int Id, int Numero, DateTime FechaUtc, string Cliente, decimal Total, MetodoPago Metodo, EstadoFactura Estado,
+    List<FacturaUnida> Unidas)
 {
     public string NumeroFormato => Numero.ToString("D8");
 }
@@ -94,6 +103,12 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     public const string ReferenciaObligatoria = "Escriba la referencia del pago con tarjeta o transferencia.";
     public const string ClienteGeneral = "Cliente general";
     public const string ClienteNoDisponible = "El cliente elegido ya no está disponible. Elija otro.";
+    public const string SoloCajaAgrega = "Solo el cajero o el administrador agregan productos a una factura.";
+    public const string SoloProductosAlAgregar = "A una factura ya generada solo se le agregan productos.";
+    public const string SinProductosQueAgregar = "Agregue al menos un producto.";
+    public const string TurnoCerradoAlAgregar = "El turno de caja de esa factura ya se cerró: cobre los productos en una factura nueva.";
+    public const string CanceladaAlAgregar = "Esa factura está cancelada: cobre los productos en una factura nueva.";
+    public const string SolicitadaAlAgregar = "Esa factura tiene una cancelación solicitada: espere a que se resuelva o cobre los productos en una factura nueva.";
     public const int MaxCantidad = 10_000;
     public const int MaxFacturasListadas = 500;
     private const int MaxIntentos = 5;
@@ -153,12 +168,14 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         if (!Enum.IsDefined(b.Metodo)) r.Error("Metodo", "Elija un método de pago.");
         if (rol == Rol.Lavador)
         {
+            if (b.FacturaOrigenId is not null) return (r.Error("General", SoloCajaAgrega), null); // RF-220
             if (b.Productos.Count > 0) return (r.Error("General", SoloLavadas), null); // RF-174
             // RF-175: sin efectivo de por medio el cuadre no detecta un cobro que no se hizo; la referencia permite comprobarlo.
             if (b.Metodo != MetodoPago.Efectivo && referencia is null) r.Error("Referencia", ReferenciaObligatoria);
         }
-        if (b.Lavadas.Count == 0 && b.Productos.Count == 0) // CL-06
-            r.Error("General", "Agregue al menos una lavada o un producto para generar la factura.");
+        if (b.FacturaOrigenId is not null && b.Lavadas.Count > 0) r.Error("General", SoloProductosAlAgregar); // RN-64
+        else if (b.Lavadas.Count == 0 && b.Productos.Count == 0) // CL-06
+            r.Error("General", b.FacturaOrigenId is null ? "Agregue al menos una lavada o un producto para generar la factura." : SinProductosQueAgregar);
         if (!r.Ok) return (r, null);
 
         for (var intento = 1; ; intento++)
@@ -194,6 +211,17 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var apertura = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
         if (apertura is null) return (r.Error("General", rol == Rol.Lavador ? CajaService.CajaCerradaLavador : CajaService.CajaCerrada), null); // HU-25, CL-19
 
+        // Productos que se agregan a otra factura: heredan su cliente y su ITBIS, no lo que envíe la pantalla (RN-65). Se lee con el
+        // bloqueo tomado, así que una cancelación simultánea ya terminó o va a encontrar esta factura.
+        Factura? origen = null;
+        if (b.FacturaOrigenId is { } origenId)
+        {
+            origen = await PrimeraAsync(origenId);
+            if (origen is null) return (r.Error("General", "La factura no existe."), null);
+            if (NoAdmiteProductos(origen, apertura.Id) is { } motivo) return (r.Error("General", motivo), null);
+            b = b with { ClienteId = null, AplicaItbis = origen.AplicaItbis };
+        }
+
         // «Cliente general» es no elegir ninguno (CL-07). El nombre queda escrito en la factura: renombrar al cliente no la cambia.
         var cliente = b.ClienteId is { } clienteId ? await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.Id == clienteId) : null;
         if (b.ClienteId is not null && cliente is not { Activo: true }) return (r.Error("ClienteId", ClienteNoDisponible), null); // CL-76
@@ -213,7 +241,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var ahora = clock.GetUtcNow().UtcDateTime;
         var factura = new Factura
         {
-            Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = cliente?.Nombre ?? ClienteGeneral, ClienteId = cliente?.Id,
+            Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = origen?.Cliente ?? cliente?.Nombre ?? ClienteGeneral, ClienteId = origen?.ClienteId ?? cliente?.Id, FacturaOrigenId = origen?.Id,
             CajeroUsuario = actor, CajeroNombre = nombreActor, AplicaItbis = b.AplicaItbis,
             MetodoPago = b.Metodo, ReferenciaPago = b.Metodo == MetodoPago.Efectivo ? null : referencia,
             MontoRecibido = Devuelta.MontoAGuardar(b.PagaCon, b.Metodo, v.Total),
@@ -245,12 +273,54 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             });
         }
         db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.Generar", "Factura", factura.Id.ToString(), null,
-            JsonSerializer.Serialize(new { numero = factura.NumeroFormato, apertura = apertura.Id, total = factura.Total, metodo = factura.MetodoPago.ToString() })));
+            origen is null
+                ? JsonSerializer.Serialize(new { numero = factura.NumeroFormato, apertura = apertura.Id, total = factura.Total, metodo = factura.MetodoPago.ToString() })
+                : JsonSerializer.Serialize(new { numero = factura.NumeroFormato, apertura = apertura.Id, total = factura.Total, metodo = factura.MetodoPago.ToString(), unidaA = origen.NumeroFormato })));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
 
         r.Avisos.AddRange(v.Advertencias);
         return (r, factura.Id);
+    }
+
+    // ---------- Productos agregados a una factura (HU-106) ----------
+    /// <summary>La primera factura del grupo: la indicada o, si esta ya es de productos agregados, aquella a la que se agregaron.</summary>
+    private async Task<Factura?> PrimeraAsync(int id)
+    {
+        var f = await db.Facturas.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        return f?.FacturaOrigenId is { } primera ? await db.Facturas.AsNoTracking().FirstAsync(x => x.Id == primera) : f;
+    }
+
+    private static string? NoAdmiteProductos(Factura primera, int? aperturaAbiertaId) => primera.Estado switch
+    {
+        EstadoFactura.Cancelada => CanceladaAlAgregar,
+        EstadoFactura.CancelacionSolicitada => SolicitadaAlAgregar,
+        _ => primera.AperturaId == aperturaAbiertaId ? null : TurnoCerradoAlAgregar,
+    };
+
+    /// <summary>
+    /// La factura a la que se le agregan productos y, si no se puede, por qué. Se puede mientras siga abierto su turno de caja y no
+    /// esté cancelada ni en proceso de cancelación (RN-64).
+    /// </summary>
+    public async Task<(Factura? Primera, string? Problema)> ParaAgregarProductosAsync(int id, Rol rol)
+    {
+        if (rol is not (Rol.Administrador or Rol.Cajero)) return (null, SoloCajaAgrega);
+        if (await PrimeraAsync(id) is not { } f) return (null, "La factura no existe.");
+        var abierta = await db.Aperturas.AsNoTracking().Where(a => a.Estado == EstadoApertura.Abierta).Select(a => (int?)a.Id).FirstOrDefaultAsync();
+        return (f, NoAdmiteProductos(f, abierta));
+    }
+
+    /// <summary>
+    /// Todas las facturas del grupo con sus líneas, de la primera a la última, incluida la indicada y las canceladas; vacía si no está
+    /// unida a otra. El lavador no las ve: solo consulta las que hizo él (RF-176).
+    /// </summary>
+    public async Task<List<Factura>> GrupoAsync(Factura f, Rol rol)
+    {
+        if (rol is not (Rol.Administrador or Rol.Cajero)) return [];
+        var primera = f.FacturaOrigenId ?? f.Id;
+        var grupo = await db.Facturas.AsNoTracking().Include(x => x.Lavadas).Include(x => x.Productos).AsSplitQuery()
+            .Where(x => x.Id == primera || x.FacturaOrigenId == primera).OrderBy(x => x.Numero).ToListAsync();
+        return grupo.Count > 1 ? grupo : [];
     }
 
     /// <summary>Siguiente número de factura (RN-16). Debe llamarse dentro de la transacción: es lo primero que se escribe.</summary>
@@ -376,7 +446,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
 
     /// <summary>Lo mismo que <see cref="ListarAsync"/>, pero solo con las facturas que puede ver quien consulta. Es la que usan las páginas.</summary>
     public Task<List<FacturaResumen>> ListarVisiblesAsync(string actor, Rol rol, int? numero = null, DateOnly? desde = null, DateOnly? hasta = null, MetodoPago? metodo = null) =>
-        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta, metodo);
+        ListarAsync(VisiblesPara(db.Facturas.AsNoTracking(), actor, rol), numero, desde, hasta, metodo, conUnidas: rol is Rol.Administrador or Rol.Cajero);
 
     /// <summary>La factura, o null si no existe o si quien consulta no puede verla (CL-54). Es la que usan las páginas.</summary>
     public Task<Factura?> ObtenerVisibleAsync(int id, string actor, Rol rol) =>
@@ -384,17 +454,32 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
 
     /// <summary>Facturas de la más reciente a la más antigua, con búsqueda por número y por rango de fechas (en hora local).</summary>
     public Task<List<FacturaResumen>> ListarAsync(int? numero = null, DateOnly? desde = null, DateOnly? hasta = null) =>
-        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta, null);
+        ListarAsync(db.Facturas.AsNoTracking(), numero, desde, hasta, null, conUnidas: true);
 
-    private static async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta, MetodoPago? metodo)
+    private async Task<List<FacturaResumen>> ListarAsync(IQueryable<Factura> q, int? numero, DateOnly? desde, DateOnly? hasta, MetodoPago? metodo, bool conUnidas)
     {
         if (numero is { } n) q = q.Where(f => f.Numero == n);
         if (desde is { } d) { var u = ALocalUtc(d); q = q.Where(f => f.FechaUtc >= u); }
         if (hasta is { } h) { var u = ALocalUtc(h.AddDays(1)); q = q.Where(f => f.FechaUtc < u); }
         if (metodo is { } m) q = q.Where(f => f.MetodoPago == m);
         var filas = await q.OrderByDescending(f => f.Numero).Take(MaxFacturasListadas + 1)
-            .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
-        return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado)).ToList();
+            .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado, f.FacturaOrigenId }).ToListAsync();
+
+        // Las facturas unidas (HU-106) son pocas: se leen aparte y se reparten por grupo, sin complicar la consulta de la lista.
+        var grupos = Enumerable.Empty<(int Primera, FacturaUnida Factura)>().ToLookup(x => x.Primera, x => x.Factura);
+        if (conUnidas && filas.Count > 0)
+        {
+            var primeras = filas.Select(f => f.FacturaOrigenId ?? f.Id).Distinct().ToList();
+            var agregadas = await db.Facturas.AsNoTracking().Where(f => f.FacturaOrigenId != null && primeras.Contains(f.FacturaOrigenId.Value))
+                .Select(f => new { Primera = f.FacturaOrigenId!.Value, f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
+            var conAgregadas = agregadas.Select(f => f.Primera).Distinct().ToList();
+            var originales = conAgregadas.Count == 0 ? [] : await db.Facturas.AsNoTracking().Where(f => conAgregadas.Contains(f.Id))
+                .Select(f => new { Primera = f.Id, f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
+            grupos = originales.Concat(agregadas).OrderBy(f => f.Numero)
+                .ToLookup(f => f.Primera, f => new FacturaUnida(f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado, f.Id == f.Primera));
+        }
+        return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado,
+            grupos[f.FacturaOrigenId ?? f.Id].Where(u => u.Id != f.Id).ToList())).ToList();
     }
 
     /// <summary>

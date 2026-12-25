@@ -5,7 +5,7 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (17) y una épica nueva
+## 1. Historias nuevas (18) y una épica nueva
 
 Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clientes`): Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.
 
@@ -28,6 +28,7 @@ Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clien
 | HU-103 Ver en el dashboard lo pagado a los lavadores | EP-13 · SCRUM-699 | Media | 2 | versión 26 |
 | HU-104 Registrar y administrar clientes | EP-14 · por crear | Alta | 5 | versión 27 |
 | HU-105 Elegir o agregar un cliente sin perder la factura | EP-14 · por crear | Alta | 8 | versión 27 |
+| HU-106 Agregar productos a una factura generada | EP-05 · SCRUM-208 | Alta | 8 | versión 28 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -49,7 +50,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (89)
+## 3. Casos nuevos (99)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -144,6 +145,16 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU105-04 | HU-105 | Una factura ya generada no reaparece al volver a facturar |
 | CP-HU105-05 | HU-105 | El lavador registra al cliente de su factura y ve solo el final del teléfono de los demás |
 | CP-HU105-06 | HU-105 | En el celular la lista y los botones caben sin desplazarse hacia los lados |
+| CP-HU106-01 | HU-106 | El cajero agrega productos a la factura del lavador e imprime un recibo único |
+| CP-HU106-02 | HU-106 | El cliente y el ITBIS son los de la primera factura |
+| CP-HU106-03 | HU-106 | El lavador no puede agregar productos ni ve los que se agregaron |
+| CP-HU106-04 | HU-106 | A una factura cancelada no se le agregan productos |
+| CP-HU106-05 | HU-106 | Cancelar una factura unida deja válida la otra |
+| CP-HU106-06 | HU-106 | Con la casilla se cancelan las dos con el mismo motivo |
+| CP-HU106-07 | HU-106 | El cajero solicita cancelar las dos y el administrador las resuelve juntas |
+| CP-HU106-08 | HU-106 | Con la lavada ya pagada las dos no se cancelan sin marcar el descuento |
+| CP-HU106-09 | HU-106 | El recibo único se imprime completo por Bluetooth |
+| CP-HU106-10 | HU-106 | En el celular la pantalla y las facturas unidas caben sin desplazarse hacia los lados |
 
 ## 4. Casos que cambiaron (40)
 
@@ -200,7 +211,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104 y HU-105, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104, HU-105 y HU-106, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23, 2026-12-24 y 2026-12-25.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 524).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 534).

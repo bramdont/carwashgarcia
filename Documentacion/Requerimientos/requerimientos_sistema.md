@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 27** (2026-12-25).
+> **Versión 28** (2026-12-25).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -18,6 +18,7 @@
 > 14. Ampliación de la versión 25: armar la factura sin recargar la página (se cita como **V25**), pedida el 2026-12-24.
 > 15. Ampliación de la versión 26: pagar a los lavadores con dinero de la caja (se cita como **V26**), aprobada el 2026-12-24.
 > 16. Ampliación de la versión 27: registro de clientes, primera etapa de las facturas a crédito (se cita como **V27**), pedida y aprobada el 2026-12-25.
+> 17. Ampliación de la versión 28: agregar productos a una factura generada y recibo único (se cita como **V28**), pedida y aprobada el 2026-12-25.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -57,6 +58,7 @@
 | 25 | 2026-12-24 | **Armar la factura sin recargar la página** (HU-101): las lavadas y los productos se agregan, cambian y quitan en el navegador, con los totales al momento; solo al presionar «Generar factura» se envía todo, y ahí el sistema vuelve a validar. Si los precios cambiaron entretanto, avisa del total nuevo antes de cobrar. Nuevos: RF-205, RF-206, RN-59, CL-69 y CL-70; se ajusta CL-26. |
 | 26 | 2026-12-24 | **Pagar a los lavadores con dinero de la caja** (HU-102 y HU-103): al registrar un pago se indica si el dinero sale de la caja abierta o de fuera de ella. Lo que sale de la caja se resta del efectivo esperado y aparece en el cierre del turno; al revertir ese pago se indica si el dinero volvió. El dashboard muestra lo pagado en el periodo. Cambia la regla original «los pagos a lavadores no afectan el cierre de caja», que ahora vale solo para los pagos con dinero de fuera. Nuevos: RF-207 a RF-213, RN-60, RN-61, CL-71 a CL-73; se ajustan RF-73, RF-122, RF-149, RF-150, RN-29, RN-32, RN-37 y S-34. |
 | 27 | 2026-12-25 | **Registro de clientes** (HU-104 y HU-105), primera de las tres etapas de las facturas a crédito: los clientes se registran con nombre y teléfono, y al facturar se eligen de una lista con buscador que empieza en Cliente general. Si no está, se registra sin perder la factura que se estaba armando. El crédito y los cobros llegan en la segunda etapa; el seguimiento de lo vencido, en la tercera. Nuevos: sección 5.13, RF-214 a RF-219, RN-62, RN-63, CL-74 a CL-77 y la entidad Cliente; se ajustan RF-32, RN-20 y CL-07. |
+| 28 | 2026-12-25 | **Agregar productos a una factura generada** (HU-106): cuando el cliente consume algo después de que el lavador facturó la lavada, el cajero o el administrador agrega los productos desde esa factura. Se genera otra factura unida a la primera, que no cambia, y las dos se imprimen en un recibo único. Se cancelan por separado o, con una casilla, juntas. Nuevos: RF-220 a RF-223, RN-64 a RN-66, CL-78 a CL-80; se ajustan PR-03, PR-04 y las entidades Factura y Solicitud. |
 
 ---
 
@@ -91,7 +93,7 @@ Portal web para administrar el carwash García. Permite:
 | Reportes | Reportes detallados con filtros y exportación a PDF y Excel (exclusivo del administrador, V13). |
 
 ### 1.3 Fuera del alcance
-- Facturas a crédito, cobros y cuentas por cobrar: aprobados el 2026-12-25 para las etapas siguientes; en la versión 27 toda factura se sigue pagando al contado.
+- Facturas a crédito, cobros y cuentas por cobrar: aprobados el 2026-12-25 para las etapas siguientes; en la versión 28 toda factura se sigue pagando al contado.
 - Otros gastos pagados con dinero de la caja (luz, compras, alquiler): el cierre solo descuenta los pagos a lavadores (V26).
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
 - Varias cajas a la vez o cierres por cajero: cada turno tiene un solo cierre para todo el negocio (P-08, V17).
@@ -201,6 +203,7 @@ Cada usuario tiene **un único rol** (P-25).
    c. asocia cada lavada a su lavador como pendiente de pago;
    d. congela en la factura el precio base y el ITBIS de cada ítem, y en cada lavada el valor de pago al lavador vigente.
 9. El cajero imprime la factura en formato térmico (58 mm) o carta. Puede reimprimirla después.
+10. Si el cliente consume algo más después, el cajero o el administrador abre la factura y pulsa **Agregar productos** (V28). El sistema genera otra factura solo con los productos, unida a la primera, y permite imprimir las dos en un **recibo único**.
 
 ### PR-04 Cancelación de factura — §2-Facturación, P-04, P-05, P-06
 1. El cajero selecciona una factura generada y pide cancelarla; el administrador puede hacerlo directamente.
@@ -216,6 +219,7 @@ Cada usuario tiene **un único rol** (P-25).
    e. oculta las lavadas canceladas del historial del lavador (siguen visibles para el administrador);
    f. registra quién solicitó, quién autorizó y el motivo.
 7. Si el administrador rechaza la solicitud, la factura vuelve al estado **Generada**.
+8. Si la factura está unida a otra (V28), se cancela solo la elegida. Con la casilla **Cancelar también la factura unida** se solicitan, cancelan o rechazan todas juntas; si una no se puede cancelar, no se cancela ninguna.
 
 ### PR-05 Cierre de caja — §2-Cierre, P-06, P-07, P-08, P-09, P-30, P-32 a P-35, M-05, M-06, M-19
 1. El cajero abre el módulo **Cierre de caja** (separado de Facturación). Si hay días anteriores sin cierre aprobado, el sistema lo advierte.
@@ -390,6 +394,9 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-174 | El sistema no debe permitir que el lavador facture productos: no se los muestra y rechaza el envío que los incluya. | Lavador | Alta | V16 |
 | RF-175 | Si el lavador cobra con Tarjeta o Transferencia, el sistema debe exigir la referencia de la transacción. Para el cajero y el administrador sigue siendo opcional (RF-111). | Lavador | Alta | V16 |
 | RF-176 | El lavador debe poder consultar, imprimir y reimprimir solo las facturas que generó él. | Lavador | Alta | V16 |
+| RF-220 | El cajero y el administrador deben poder agregar productos a una factura generada, desde su detalle. El sistema genera otra factura solo con esos productos, unida a la primera, con su propio número, método de pago y devuelta; la primera no cambia. | Cajero, Administrador | Alta | V28 |
+| RF-221 | Las facturas unidas deben poder imprimirse en un **recibo único**, en 58 mm (también por Bluetooth) y en carta, con los números de todas, las líneas, quién atendió y cómo se pagó cada una, y el total general. Cada factura también se puede imprimir sola. | Cajero, Administrador | Alta | V28 |
+| RF-222 | El detalle y la Lista de facturas deben mostrar con qué facturas está unida cada una, con un enlace a ellas. El lavador sigue viendo e imprimiendo solo la suya, sin indicación de lo que se agregó. | Cajero, Administrador | Alta | V28 |
 | RF-52 | El sistema no debe permitir editar una factura generada. | Sistema | Alta | §2-Facturación |
 
 ### 5.5 Cancelación de facturas
@@ -407,6 +414,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-60 | Al cancelar, el sistema debe excluir la factura del cierre de caja. | Sistema | Alta | §2-Facturación |
 | RF-61 | El sistema debe conservar la factura cancelada con su estado, motivo, quién la solicitó y quién la autorizó. | Sistema | Alta | §2-Lavadores, M-09 |
 | RF-119 | Mientras una solicitud de cancelación está pendiente, la factura debe mostrar el estado **Cancelación solicitada**; si se rechaza, vuelve a **Generada**. | Sistema | Media | P-05 (S-32) |
+| RF-223 | Al solicitar, aprobar, rechazar o cancelar una factura unida a otras, el sistema debe ofrecer la casilla **Cancelar también la factura unida**, sin marcar por defecto, para hacerlo con todas a la vez y con el mismo motivo. | Cajero, Administrador | Alta | V28 |
 
 ### 5.6 Cierre de caja
 | ID | Descripción | Actor | Prioridad | Fuente |
@@ -662,6 +670,9 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-61 | Las salidas y entradas de caja no se editan ni se borran, y un cierre enviado no cambia porque un pago se revierta después: el dinero que vuelve pertenece al turno en que vuelve. | V26 |
 | RN-62 | Administrador y cajero registran, consultan y editan clientes; solo el administrador los da de baja o los reactiva. El lavador puede registrar al cliente de la factura que está armando, pero no entra a la lista de clientes, y al facturar ve solo los últimos cuatro dígitos de los teléfonos. | V27 |
 | RN-63 | Una factura a medio armar nunca se guarda en el sistema: queda solo en la pestaña del navegador mientras se registra un cliente, sirve únicamente a la misma persona y por un máximo de 12 horas, y se borra al recuperarla o al generar la factura. | V27 |
+| RN-64 | Solo se agregan productos, no lavadas, y solo mientras siga abierto el turno de caja de la primera factura y esta no esté cancelada ni con la cancelación solicitada. Se puede agregar más de una vez: todas quedan unidas a la primera. | V28 |
+| RN-65 | La factura de los productos agregados lleva el mismo cliente y el mismo ITBIS (aplicado o no) que la primera. | V28 |
+| RN-66 | Cada factura unida se cancela por su lado y las demás siguen válidas. Si se elige cancelarlas juntas, se cancelan todas o ninguna. | V28 |
 
 ---
 
@@ -751,11 +762,11 @@ erDiagram
 | **Configuracion** | lavadores ven montos (sí/no), minutos de expiración de sesión del administrador (30), minutos de expiración de sesión del lavador (15), intentos fallidos máximos (10), minutos de bloqueo (60) | Global (P-10, P-27, P-36). |
 | **Cliente** | id, nombre, teléfono, cédula o RNC (opcional, único), estado (activo/de baja), quién lo registró, fecha y hora | No se borra: se da de baja (V27). |
 | **AperturaCaja** | id, fecha y hora, cajero, fondo inicial, estado (abierta / cierre enviado / cerrada) | Agrupa las facturas hasta su cierre aprobado (P-33). Solo una apertura abierta a la vez. |
-| **Factura** | número (≥ 8 dígitos), fecha y hora, cliente registrado (vacío si es Cliente general, V27), nombre del cliente al facturar (por defecto "Cliente general"), cajero, apertura de caja, aplica ITBIS, subtotal, total ITBIS, total, método de pago, referencia de transacción, estado (generada / cancelación solicitada / cancelada), motivo de cancelación, administrador que autorizó, cierre de caja | 0..n lavadas y 0..n líneas de producto; al menos un ítem (S-02). |
+| **Factura** | número (≥ 8 dígitos), fecha y hora, cliente registrado (vacío si es Cliente general, V27), nombre del cliente al facturar (por defecto "Cliente general"), cajero, apertura de caja, aplica ITBIS, subtotal, total ITBIS, total, método de pago, referencia de transacción, estado (generada / cancelación solicitada / cancelada), motivo de cancelación, administrador que autorizó, cierre de caja, factura a la que se agregaron estos productos (vacía si es una factura normal, V28) | 0..n lavadas y 0..n líneas de producto; al menos un ítem (S-02). |
 | **Lavada** | factura, tipo de lavado, tipo de vehículo, placa (opcional), lavador, precio base, ITBIS, valor de pago congelado, estado de pago (pendiente/pagada), pago | Lavador obligatorio. |
 | **LineaProducto** | factura, producto, cantidad, precio base unitario, ITBIS, costo unitario (opcional, V18) | Valores congelados al facturar. El costo no se muestra en la factura. |
 | **AvisoCosto** (V18) | id, producto, costo anterior, costo nuevo, usuario que lo cambió, fecha y hora, visto por, visto el | Se crea cuando un cajero cambia un costo ya registrado. No se borra; solo se marca como visto. |
-| **Solicitud** | id, tipo (cancelación/cierre), factura o cierre, solicitante, fecha, estado (pendiente/aprobada/rechazada), administrador que resolvió, fecha de resolución, motivo, casilla "descontar del pago siguiente" | Bandeja del administrador. |
+| **Solicitud** | id, tipo (cancelación/cierre), factura o cierre, solicitante, fecha, estado (pendiente/aprobada/rechazada), administrador que resolvió, fecha de resolución, motivo, casilla "descontar del pago siguiente", casilla "cancelar también la factura unida" (V28) | Bandeja del administrador. |
 | **CierreCaja** | id, fecha y hora, cajero, apertura, fondo inicial, total general, total efectivo, total tarjeta, total transferencia, pagado a lavadores (V26), efectivo esperado, conteo físico, diferencia, comentario de la diferencia, estado (pendiente/aprobado/rechazado), administrador que resolvió | Una apertura puede tener varios cierres rechazados y como máximo uno aprobado. Un día puede tener varios cierres aprobados, uno por turno (V17). |
 | **PagoLavador** | id, lavador, fecha, fecha inicio, fecha fin, monto bruto, descuentos aplicados, reintegros aplicados, monto neto, origen del dinero (caja / fuera; vacío en los anteriores a V26) | Incluye 1..n lavadas (M-02); las facturas se obtienen de las lavadas. |
 | **DescuentoPendiente** | id, lavador, lavada cancelada de origen, monto, estado (pendiente/aplicado/anulado), pago en que se aplicó, pago revertido que lo anuló | Se crea al cancelar con la casilla marcada. Se anula si se revierte el pago que incluía su lavada (P-26). |
@@ -857,6 +868,9 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-75 | Dos personas distintas comparten un teléfono. | Se avisa de quién es ese teléfono y se registra solo si se confirma que es otra persona. | RF-215 |
 | CL-76 | El cliente elegido se da de baja antes de generar la factura. | La factura no se genera ni gasta número, y se pide elegir otro cliente. | RF-217 |
 | CL-77 | Se vuelve a Facturar sin registrar al cliente, por el menú o con el botón Atrás del navegador. | La factura aparece como estaba, con la opción **Empezar de nuevo**. Si entre tanto cambió un precio, al generarla se avisa (CL-69). | RF-219, RN-63 |
+| CL-78 | Se intenta agregar productos a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado. | No se agrega y se dice por qué; los productos se cobran en una factura nueva. | RF-220, RN-64 |
+| CL-79 | Se cancela la factura de la lavada y no la de los productos, o al revés. | La otra sigue válida y cobrada, el recibo único deja de ofrecerse y se imprime sola. | RN-66 |
+| CL-80 | Se cancelan juntas y la lavada ya se le pagó al lavador. | No se cancela ninguna hasta marcar **Cancelar y descontar del pago siguiente** (RF-117). | RF-223, RN-66 |
 
 ---
 
