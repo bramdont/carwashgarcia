@@ -240,7 +240,7 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
         return n.Logo is { Length: > 0 } && n.LogoContentType is not null ? (n.Logo, n.LogoContentType) : null;
     }
 
-    public const string MensajeTelefono = "El teléfono debe tener 10 dígitos, por ejemplo 809-555-0100.";
+    public const string MensajeTelefono = Contacto.MensajeTelefono;
 
     public async Task<Resultado> GuardarNegocioAsync(string? direccion, string? rnc, byte[]? logo, string actor, Rol rol, string? telefono = null)
     {
@@ -249,13 +249,8 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
 
         var dir = string.IsNullOrWhiteSpace(direccion) ? null : direccion.Trim();
         if (dir?.Length > 300) r.Error("Direccion", "La dirección no puede pasar de 300 caracteres.");
-        var rncLimpio = new string((rnc ?? "").Where(char.IsDigit).ToArray());
-        if (!string.IsNullOrWhiteSpace(rnc) && (rncLimpio.Length is not (9 or 11) || rnc.Any(ch => !char.IsDigit(ch) && ch is not ('-' or ' '))))
-            r.Error("Rnc", "El RNC debe tener 9 dígitos (o 11 si es cédula); puede llevar guiones.");
-        var tel = new string((telefono ?? "").Where(char.IsAsciiDigit).ToArray());
-        if (tel.Length == 11 && tel[0] == '1') tel = tel[1..]; // código de país
-        if (!string.IsNullOrWhiteSpace(telefono) && (tel.Length != 10 || telefono.Any(ch => !char.IsAsciiDigit(ch) && !"-+(). ".Contains(ch))))
-            r.Error("Telefono", MensajeTelefono);
+        if (!Contacto.TryDocumento(rnc, out var rncLimpio)) r.Error("Rnc", "El RNC debe tener 9 dígitos (o 11 si es cédula); puede llevar guiones.");
+        if (!Contacto.TryTelefono(telefono, out var tel)) r.Error("Telefono", MensajeTelefono);
         string? tipoLogo = null;
         if (logo is { Length: > 0 })
         {
@@ -269,8 +264,8 @@ public class CatalogoService(AppDbContext db, TimeProvider clock)
 
         var anterior = SnapshotNegocio(negocio.Direccion, negocio.Rnc, negocio.Telefono, negocio.Logo is not null);
         negocio.Direccion = dir;
-        negocio.Telefono = tel.Length == 0 ? null : $"{tel[..3]}-{tel[3..6]}-{tel[6..]}";
-        negocio.Rnc = rncLimpio.Length == 0 ? null : rncLimpio;
+        negocio.Telefono = tel;
+        negocio.Rnc = rncLimpio;
         var logoCambia = tipoLogo is not null;
         if (logoCambia) { negocio.Logo = logo; negocio.LogoContentType = tipoLogo; }
         var nuevo = SnapshotNegocio(negocio.Direccion, negocio.Rnc, negocio.Telefono, negocio.Logo is not null);

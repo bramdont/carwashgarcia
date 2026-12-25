@@ -7,10 +7,12 @@
 @inject InventarioService Inventario
 @inject UsuarioService Usuarios
 @inject CajaService Caja
+@inject ClienteService Clientes
 @inject TimeProvider Reloj
 @{ ViewData["Title"] = "Facturar"; }
 @functions {
-    [BindProperty] public string? Cliente { get; set; }
+    /// <summary>El cliente registrado que se eligió; vacío es «Cliente general».</summary>
+    [BindProperty] public int? ClienteId { get; set; }
     [BindProperty] public bool ConItbis { get; set; }
     [BindProperty] public MetodoPago Metodo { get; set; } = MetodoPago.Efectivo;
     [BindProperty] public string? Referencia { get; set; }
@@ -34,6 +36,7 @@
     [BindProperty] public string? NuevaCantidad { get; set; } = "1";
 
     public AperturaCaja? Apertura { get; private set; }
+    public List<ClienteOpcion> ClientesActivos { get; private set; } = [];
     public List<TipoLavado> TiposLavado { get; private set; } = [];
     public List<TipoVehiculo> TiposVehiculo { get; private set; } = [];
     public List<Usuario> LavadoresActivos { get; private set; } = [];
@@ -45,10 +48,15 @@
 
     bool PideMonto => TiposLavado.Any(t => t.Id == NuevoLavadoId && t.MontoAlFacturar);
 
-    BorradorFactura Borrador() => new(Cliente, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon,
+    BorradorFactura Borrador() => new(ClienteId, ConItbis, Metodo, Referencia, Lavadas, Productos, PagaCon,
         decimal.TryParse(TotalVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var visto) ? visto : null);
 
-    public async Task OnGetAsync() => await Cargar();
+    /// <param name="cliente">El que se acaba de registrar desde aquí: aparece elegido (HU-105).</param>
+    public async Task OnGetAsync(int? cliente)
+    {
+        ClienteId = cliente;
+        await Cargar();
+    }
 
     /// <summary>Los datos con los que facturar.js calcula: van en la página y se vuelven a pedir al agregar líneas.</summary>
     public string Datos { get; private set; } = "{}";
@@ -65,6 +73,7 @@
             c => new { precio = c.Precio, exento = c.Exento, libre = c.Libre, problema = c.Problema }),
         productos = ProductosActivos.ToDictionary(p => p.Id.ToString(),
             p => new { nombre = p.Nombre, precio = p.Precio, exento = p.ExentoItbis, existencias = p.Existencias, opcion = Opcion(p) }),
+        usuario = User.GetId(),
         lavadorPropuesto = EsLavador ? User.GetId().ToString() : "",
         maxCantidad = FacturaService.MaxCantidad,
         mensajes = new
@@ -82,6 +91,7 @@
     private async Task Cargar()
     {
         Apertura = await Caja.VigenteAsync();
+        ClientesActivos = await Clientes.OpcionesAsync(User.GetRol());
         TiposLavado = await Catalogo.ListarLavadosAsync();
         TiposVehiculo = await Catalogo.ListarVehiculosAsync();
         LavadoresActivos = await Usuarios.LavadoresActivos().AsNoTracking().OrderBy(u => u.Nombre).ToListAsync();
@@ -201,12 +211,16 @@ else
     <form id="factura" method="post" novalidate autocomplete="off" class="mt-space-lg flex flex-col gap-space-lg">
         <input type="hidden" name="TotalVisto" value="@Vista.Total.ToString("F2", CultureInfo.InvariantCulture)" />
         <p id="factura-aviso" class="sr-only" aria-live="polite"></p>
+        <div id="recuperada" hidden class="cg-alert-ok flex flex-wrap items-center justify-between gap-space-sm" role="status">
+            <span>Su factura está como la dejó.</span>
+            <a asp-page="/Facturar/Index" class="underline">Empezar de nuevo</a>
+        </div>
         <div id="sesion-vencida" hidden class="cg-alert-error" role="alert">
             Su sesión venció por inactividad. Lo que lleva de la factura sigue aquí: <a href="/Login" target="_blank" rel="noopener" class="underline">inicie sesión en otra pestaña</a> y vuelva a esta para generarla.
         </div>
         @* Primer botón del formulario: lo que dispara la tecla Enter es solo recalcular, nunca agregar ni generar. *@
         <button type="submit" asp-page-handler="Actualizar" data-accion="actualizar" class="hidden" tabindex="-1" aria-hidden="true"></button>
-        <section class="cg-card relative overflow-hidden">
+        <section class="cg-card">
             <h2 class="font-headline-sm text-headline-sm">Datos de la factura</h2>
             <div class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-3">
                 <div>
@@ -214,8 +228,16 @@ else
                     <p class="font-data-tabular text-data-tabular">@Reloj.GetUtcNow().LocalDateTime.ToString("dd/MM/yyyy HH:mm")</p>
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="Cliente" class="cg-label">Cliente <span class="text-outline">(opcional)</span></label>
-                    <input id="Cliente" name="Cliente" value="@Cliente" maxlength="100" placeholder="@FacturaService.ClienteGeneral" class="cg-input" autocomplete="off" />
+                    <label for="ClienteId" class="cg-label">Cliente <span class="text-outline">(opcional)</span></label>
+                    <div class="flex flex-col gap-space-sm sm:flex-row sm:items-start">
+                        <div class="min-w-0 sm:flex-1">
+                            <select id="ClienteId" name="ClienteId" data-selector class="cg-input">
+                                <option value="">@FacturaService.ClienteGeneral</option>
+                                @foreach (var c in ClientesActivos) { <option value="@c.Id" selected="@(c.Id == ClienteId)" data-nombre="@c.Nombre" data-detalle="@c.Telefono">@c.Nombre · @c.Telefono</option> }
+                            </select>
+                        </div>
+                        <a id="agregar-cliente" asp-page="/Clientes/Crear" asp-route-factura="true" class="cg-btn-secondary shrink-0"><span class="material-symbols-outlined text-[18px]">person_add</span> Agregar cliente</a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -377,6 +399,7 @@ else
 }
 
 @section Scripts {
+<script src="~/js/selector.js" asp-append-version="true"></script>
 <script src="~/js/facturar.js" asp-append-version="true"></script>
 }
 

@@ -55,7 +55,7 @@ public abstract class EscenariosConcurrencia : IDisposable
             for (var i = 0; i < facturasPorUsuario; i++)
             {
                 await using var db = Contexto(); // una petición = un contexto nuevo
-                var borrador = new BorradorFactura("Cliente " + u, true, MetodoPago.Efectivo, null,
+                var borrador = new BorradorFactura(null, true, MetodoPago.Efectivo, null,
                     [new LavadaFila { LavadoId = 1, VehiculoId = 2, LavadorId = _lavadorId }],
                     [new ProductoFila { ProductoId = _productoId, Cantidad = cantidadPorFactura }]);
                 var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(borrador, $"usuario{u}", $"Usuario {u}", rol);

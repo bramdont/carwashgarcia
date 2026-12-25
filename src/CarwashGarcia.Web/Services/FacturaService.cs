@@ -28,7 +28,7 @@ public class ProductoFila
     public int Cantidad { get; set; } = 1;
 }
 
-public record BorradorFactura(string? Cliente, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
+public record BorradorFactura(int? ClienteId, bool AplicaItbis, MetodoPago Metodo, string? Referencia,
     IReadOnlyList<LavadaFila> Lavadas, IReadOnlyList<ProductoFila> Productos, string? PagaCon = null, decimal? TotalVisto = null);
 
 /// <summary>Lo que necesita la pantalla de Facturar para armar una lavada sin consultar al servidor (HU-101).</summary>
@@ -93,6 +93,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     public const string SoloLavadas = "Los productos los factura el cajero o el administrador.";
     public const string ReferenciaObligatoria = "Escriba la referencia del pago con tarjeta o transferencia.";
     public const string ClienteGeneral = "Cliente general";
+    public const string ClienteNoDisponible = "El cliente elegido ya no está disponible. Elija otro.";
     public const int MaxCantidad = 10_000;
     public const int MaxFacturasListadas = 500;
     private const int MaxIntentos = 5;
@@ -147,8 +148,6 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var r = new Resultado();
         if (!PuedeFacturar(rol)) return (r.Error("General", SinPermiso), null);
 
-        var cliente = string.IsNullOrWhiteSpace(b.Cliente) ? ClienteGeneral : b.Cliente.Trim();
-        if (cliente.Length > 100) r.Error("Cliente", "El nombre del cliente no puede pasar de 100 caracteres.");
         var referencia = string.IsNullOrWhiteSpace(b.Referencia) ? null : b.Referencia.Trim();
         if (referencia?.Length > 50) r.Error("Referencia", "La referencia no puede pasar de 50 caracteres.");
         if (!Enum.IsDefined(b.Metodo)) r.Error("Metodo", "Elija un método de pago.");
@@ -167,7 +166,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
             db.ChangeTracker.Clear();
             try
             {
-                return await IntentarAsync(b, cliente, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, rol, r);
+                return await IntentarAsync(b, referencia, actor, string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, rol, r);
             }
             catch (DbUpdateConcurrencyException) when (intento < MaxIntentos)
             {
@@ -183,10 +182,10 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     }
 
     // Si se sale sin confirmar, la transacción se revierte completa (también el incremento del contador: sin saltos de número).
-    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Rol rol, Resultado r) =>
-        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, cliente, referencia, actor, nombreActor, rol, r));
+    private Task<(Resultado, int?)> IntentarAsync(BorradorFactura b, string? referencia, string actor, string nombreActor, Rol rol, Resultado r) =>
+        db.EnTransaccionAsync(tx => GenerarEnTransaccionAsync(tx, b, referencia, actor, nombreActor, rol, r));
 
-    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, string cliente, string? referencia, string actor, string nombreActor, Rol rol, Resultado r)
+    private async Task<(Resultado, int?)> GenerarEnTransaccionAsync(IDbContextTransaction tx, BorradorFactura b, string? referencia, string actor, string nombreActor, Rol rol, Resultado r)
     {
 
         // La primera escritura toma el bloqueo: las demás facturas esperan aquí y leen el estado ya actualizado (RNF-22).
@@ -194,6 +193,10 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
 
         var apertura = await db.Aperturas.AsNoTracking().FirstOrDefaultAsync(a => a.Estado == EstadoApertura.Abierta);
         if (apertura is null) return (r.Error("General", rol == Rol.Lavador ? CajaService.CajaCerradaLavador : CajaService.CajaCerrada), null); // HU-25, CL-19
+
+        // «Cliente general» es no elegir ninguno (CL-07). El nombre queda escrito en la factura: renombrar al cliente no la cambia.
+        var cliente = b.ClienteId is { } clienteId ? await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.Id == clienteId) : null;
+        if (b.ClienteId is not null && cliente is not { Activo: true }) return (r.Error("ClienteId", ClienteNoDisponible), null); // CL-76
 
         var ev = await EvaluarAsync(b);
         if (ev.Errores.Count > 0)
@@ -210,7 +213,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         var ahora = clock.GetUtcNow().UtcDateTime;
         var factura = new Factura
         {
-            Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = cliente,
+            Numero = numero, AperturaId = apertura.Id, FechaUtc = ahora, Cliente = cliente?.Nombre ?? ClienteGeneral, ClienteId = cliente?.Id,
             CajeroUsuario = actor, CajeroNombre = nombreActor, AplicaItbis = b.AplicaItbis,
             MetodoPago = b.Metodo, ReferenciaPago = b.Metodo == MetodoPago.Efectivo ? null : referencia,
             MontoRecibido = Devuelta.MontoAGuardar(b.PagaCon, b.Metodo, v.Total),

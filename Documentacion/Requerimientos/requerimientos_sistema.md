@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 26** (2026-12-24).
+> **Versión 27** (2026-12-25).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -17,6 +17,7 @@
 > 13. Ampliación de la versión 24: eliminar tipos de lavado y lavado personalizado con monto al facturar (se cita como **V24**), pedida por el cliente el 2026-12-24.
 > 14. Ampliación de la versión 25: armar la factura sin recargar la página (se cita como **V25**), pedida el 2026-12-24.
 > 15. Ampliación de la versión 26: pagar a los lavadores con dinero de la caja (se cita como **V26**), aprobada el 2026-12-24.
+> 16. Ampliación de la versión 27: registro de clientes, primera etapa de las facturas a crédito (se cita como **V27**), pedida y aprobada el 2026-12-25.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -55,6 +56,7 @@
 | 24 | 2026-12-24 | **Eliminar tipos de lavado** (HU-99): el administrador puede quitar del catálogo un tipo que ya no ofrece, y restaurarlo; las facturas emitidas no cambian. **Lavado personalizado** (HU-100): es un tipo de lavado más del catálogo, sin tarifa ni valor de pago; quien factura escribe cuánto se cobra y cuánto gana el lavador, y vale solo para esa factura. Nuevos: RF-202 a RF-204, RN-57, RN-58, CL-67 y CL-68; se ajustan RF-12, RF-38, RN-03, RN-04 y RN-33. |
 | 25 | 2026-12-24 | **Armar la factura sin recargar la página** (HU-101): las lavadas y los productos se agregan, cambian y quitan en el navegador, con los totales al momento; solo al presionar «Generar factura» se envía todo, y ahí el sistema vuelve a validar. Si los precios cambiaron entretanto, avisa del total nuevo antes de cobrar. Nuevos: RF-205, RF-206, RN-59, CL-69 y CL-70; se ajusta CL-26. |
 | 26 | 2026-12-24 | **Pagar a los lavadores con dinero de la caja** (HU-102 y HU-103): al registrar un pago se indica si el dinero sale de la caja abierta o de fuera de ella. Lo que sale de la caja se resta del efectivo esperado y aparece en el cierre del turno; al revertir ese pago se indica si el dinero volvió. El dashboard muestra lo pagado en el periodo. Cambia la regla original «los pagos a lavadores no afectan el cierre de caja», que ahora vale solo para los pagos con dinero de fuera. Nuevos: RF-207 a RF-213, RN-60, RN-61, CL-71 a CL-73; se ajustan RF-73, RF-122, RF-149, RF-150, RN-29, RN-32, RN-37 y S-34. |
+| 27 | 2026-12-25 | **Registro de clientes** (HU-104 y HU-105), primera de las tres etapas de las facturas a crédito: los clientes se registran con nombre y teléfono, y al facturar se eligen de una lista con buscador que empieza en Cliente general. Si no está, se registra sin perder la factura que se estaba armando. El crédito y los cobros llegan en la segunda etapa; el seguimiento de lo vencido, en la tercera. Nuevos: sección 5.13, RF-214 a RF-219, RN-62, RN-63, CL-74 a CL-77 y la entidad Cliente; se ajustan RF-32, RN-20 y CL-07. |
 
 ---
 
@@ -84,15 +86,17 @@ Portal web para administrar el carwash García. Permite:
 | Pago a lavadores | Cálculo, registro y reversión de pagos por periodo, con descuentos pendientes (exclusivo del administrador). |
 | Portal del lavador | Consulta del historial propio de lavadas y pagos. Factura lavadas y consulta sus propias facturas (V16). |
 | Auditoría | Bitácora de cambios sensibles. |
+| Clientes | Registro de clientes con nombre y teléfono, para elegirlos al facturar (V27). |
 | Dashboard | Pantalla única de indicadores y gráficos clave de ventas, caja, lavadores, inventario y aprobaciones pendientes, en el panel de administración (exclusivo del administrador, V13). |
 | Reportes | Reportes detallados con filtros y exportación a PDF y Excel (exclusivo del administrador, V13). |
 
 ### 1.3 Fuera del alcance
+- Facturas a crédito, cobros y cuentas por cobrar: aprobados el 2026-12-25 para las etapas siguientes; en la versión 27 toda factura se sigue pagando al contado.
 - Otros gastos pagados con dinero de la caja (luz, compras, alquiler): el cierre solo descuenta los pagos a lavadores (V26).
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
 - Varias cajas a la vez o cierres por cajero: cada turno tiene un solo cierre para todo el negocio (P-08, V17).
 - **Datos fiscales** (NCF / e-CF): quedan **fuera de alcance por el momento** (§6, P-01). La factura del sistema no es un comprobante fiscal.
-- **Indicadores y reportes sin datos en el sistema** (V13): gastos, comisiones, clientes frecuentes (el cliente es texto libre, sin identificación) y reportes fiscales. El dashboard y los reportes no los incluyen. El costo de compra por producto se registra desde la versión 18, y la ganancia por unidad la ve el administrador en Almacén; la ganancia bruta del periodo, en el dashboard desde la versión 19 (DSH-11). Como los gastos no se registran, no hay ganancia neta.
+- **Indicadores y reportes sin datos en el sistema** (V13): gastos, comisiones, clientes frecuentes (los clientes se registran desde la versión 27, pero las facturas anteriores solo tienen el nombre escrito) y reportes fiscales. El dashboard y los reportes no los incluyen. El costo de compra por producto se registra desde la versión 18, y la ganancia por unidad la ve el administrador en Almacén; la ganancia bruta del periodo, en el dashboard desde la versión 19 (DSH-11). Como los gastos no se registran, no hay ganancia neta.
 
 ---
 
@@ -181,7 +185,7 @@ Cada usuario tiene **un único rol** (P-25).
 ### PR-03 Facturación — §2-Facturación, §4, P-02, P-16, P-23, P-31, P-33
 1. El cajero selecciona **Facturar** en el menú de hamburguesa. El sistema solo lo permite si la caja está abierta. Que factura un solo cajero a la vez es una práctica del negocio, no un bloqueo del sistema; el administrador puede facturar en paralelo con el cajero, y los lavadores también (V16). Desde la versión 16, donde este proceso dice «el cajero» aplica también al lavador, que solo factura lavadas (paso 4) y no productos (paso 5).
 2. El sistema muestra la fecha y hora actuales.
-3. El cajero ingresa el nombre del cliente o lo deja vacío; vacío se guarda como **Cliente general**.
+3. El cajero deja **Cliente general** o elige a un cliente registrado de la lista. Si no está, pulsa **Agregar cliente**, lo registra y vuelve a la factura, que conserva lo que llevaba (V27).
 4. **Si hay lavadas**, por cada una el cajero indica:
    a. tipo de lavado (por defecto **Sencillo**);
    b. tipo de vehículo;
@@ -351,7 +355,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-138 | El sistema debe permitir que el administrador, el cajero y los lavadores facturen al mismo tiempo sobre la misma apertura de caja. | Cajero, Administrador, Lavador | Alta | P-31, V16 |
 | RF-30 | El sistema debe ofrecer la opción **Facturar** en el menú de hamburguesa. | Cajero, Administrador, Lavador | Alta | §2-Facturación, V16 |
 | RF-31 | El formulario de factura debe mostrar la fecha y hora actuales. | Sistema | Alta | §2-Facturación |
-| RF-32 | El nombre del cliente debe ser opcional; si queda vacío, el sistema debe guardar **Cliente general**. | Cajero | Alta | §2-Facturación, P-16 |
+| RF-32 | Identificar al cliente debe ser opcional: la factura empieza con **Cliente general** y se puede cambiar por un cliente registrado (RF-217). | Cajero | Alta | §2-Facturación, P-16, V27 |
 | RF-33 | El cajero debe poder agregar cero, una o varias lavadas a una factura. | Cajero | Alta | §2-Facturación |
 | RF-34 | Cada lavada debe registrar tipo de lavado, con **Sencillo** como valor por defecto. | Cajero | Alta | §2-Facturación |
 | RF-35 | Cada lavada debe registrar tipo de vehículo. | Cajero | Alta | §2-Facturación |
@@ -578,6 +582,17 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RF-171 | Si un reporte no tiene registros para los filtros elegidos, el sistema debe mostrar **Sin registros para los filtros aplicados** y permitir exportar el archivo con su encabezado y ese mensaje. | Sistema | Media | V13 |
 | RF-172 | Los gráficos del módulo deben ser interactivos: mostrar el valor exacto al pasar el puntero y permitir ocultar o mostrar series desde la leyenda. | Administrador | Media | V13 (S-53) |
 
+### 5.13 Clientes
+
+| ID | Descripción | Actor | Prioridad | Fuente |
+|---|---|---|---|---|
+| RF-214 | El sistema debe permitir registrar clientes con nombre (hasta 100 caracteres), teléfono de 10 dígitos y, si se quiere, cédula (11 dígitos) o RNC (9 dígitos). | Administrador, Cajero, Lavador (solo desde la factura) | Alta | V27 |
+| RF-215 | No se debe registrar dos veces a la misma persona: se rechaza el mismo nombre con el mismo teléfono y la cédula o el RNC repetidos, y un teléfono ya registrado a otro nombre exige confirmar que es otra persona. | Sistema | Alta | V27 |
+| RF-216 | La opción **Clientes** debe mostrar la lista con un buscador por nombre, teléfono, cédula o RNC que filtra mientras se escribe, y permitir editar, dar de baja y reactivar. Cambiar el nombre no cambia las facturas emitidas, y cada cambio queda en la bitácora. | Administrador, Cajero | Alta | V27 |
+| RF-217 | Al facturar, el cliente se debe elegir de una lista desplegable que filtra por nombre o teléfono mientras se escribe, empieza en **Cliente general** y ofrece solo clientes activos. | Administrador, Cajero, Lavador | Alta | V27 |
+| RF-218 | Junto a la lista, **Agregar cliente** debe llevar al registro, con el nombre que ya se había escrito. | Administrador, Cajero, Lavador | Alta | V27 |
+| RF-219 | Tras registrarlo, **Volver a la factura** debe mostrar la factura como estaba (lavadas, productos, ITBIS, método de pago, referencia y «Paga con») con el cliente nuevo elegido. También se puede volver sin registrar. | Administrador, Cajero, Lavador | Alta | V27 |
+
 ---
 
 ## 6. Reglas de negocio
@@ -603,7 +618,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-17 | Una factura generada no se puede editar. Se puede imprimir y reimprimir. | §2-Facturación, P-13 |
 | RN-18 | Se puede facturar un producto con existencias insuficientes; el sistema solo avisa. | P-02 |
 | RN-19 | Generar una factura descuenta los productos del almacén y suma las lavadas a los pendientes de pago de cada lavador. | §2-Facturación |
-| RN-20 | Si el cliente no se identifica, la factura usa el nombre **Cliente general**. | P-16 |
+| RN-20 | Si el cliente no se identifica, la factura usa el nombre **Cliente general**, que es válido para toda venta al contado y no se puede registrar como cliente. | P-16, V27 |
 | RN-21 | Solo se puede facturar con la caja abierta. El administrador puede facturar en paralelo con el cajero; que facture un solo cajero a la vez es una práctica del negocio, no una regla del sistema. Los lavadores también facturan sobre esa misma apertura (RN-52). | P-09, P-31, P-33, V16 |
 | RN-22 | Una factura solo se cancela con aprobación del administrador (o por el administrador directamente) y si no está en un cierre pendiente ni aprobado. | §2-Facturación, P-05, P-06 |
 | RN-23 | Una factura con lavadas ya pagadas solo se cancela si se marca **Cancelar y descontar del pago siguiente**; cada lavada pagada genera un descuento pendiente al lavador. | P-04 |
@@ -645,6 +660,8 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-59 | Una factura se genera con los precios vigentes (S-13), pero nunca con un total distinto del que vio quien cobra: si cambió, lo confirma generándola de nuevo. | V25 |
 | RN-60 | La caja abierta solo paga lo que debe haber en ella: un pago nunca deja su efectivo esperado por debajo de cero. | V26 |
 | RN-61 | Las salidas y entradas de caja no se editan ni se borran, y un cierre enviado no cambia porque un pago se revierta después: el dinero que vuelve pertenece al turno en que vuelve. | V26 |
+| RN-62 | Administrador y cajero registran, consultan y editan clientes; solo el administrador los da de baja o los reactiva. El lavador puede registrar al cliente de la factura que está armando, pero no entra a la lista de clientes, y al facturar ve solo los últimos cuatro dígitos de los teléfonos. | V27 |
+| RN-63 | Una factura a medio armar nunca se guarda en el sistema: queda solo en la pestaña del navegador mientras se registra un cliente, sirve únicamente a la misma persona y por un máximo de 12 horas, y se borra al recuperarla o al generar la factura. | V27 |
 
 ---
 
@@ -732,8 +749,9 @@ erDiagram
 | **MovimientoInventario** | id, producto, tipo (entrada/salida), cantidad, motivo, usuario, fecha y hora, factura (si es automático) | Motivo obligatorio en salidas manuales. |
 | **DatosNegocio** | logo, dirección, RNC | Registro único; lo mantiene el administrador. |
 | **Configuracion** | lavadores ven montos (sí/no), minutos de expiración de sesión del administrador (30), minutos de expiración de sesión del lavador (15), intentos fallidos máximos (10), minutos de bloqueo (60) | Global (P-10, P-27, P-36). |
+| **Cliente** | id, nombre, teléfono, cédula o RNC (opcional, único), estado (activo/de baja), quién lo registró, fecha y hora | No se borra: se da de baja (V27). |
 | **AperturaCaja** | id, fecha y hora, cajero, fondo inicial, estado (abierta / cierre enviado / cerrada) | Agrupa las facturas hasta su cierre aprobado (P-33). Solo una apertura abierta a la vez. |
-| **Factura** | número (≥ 8 dígitos), fecha y hora, nombre del cliente (por defecto "Cliente general"), cajero, apertura de caja, aplica ITBIS, subtotal, total ITBIS, total, método de pago, referencia de transacción, estado (generada / cancelación solicitada / cancelada), motivo de cancelación, administrador que autorizó, cierre de caja | 0..n lavadas y 0..n líneas de producto; al menos un ítem (S-02). |
+| **Factura** | número (≥ 8 dígitos), fecha y hora, cliente registrado (vacío si es Cliente general, V27), nombre del cliente al facturar (por defecto "Cliente general"), cajero, apertura de caja, aplica ITBIS, subtotal, total ITBIS, total, método de pago, referencia de transacción, estado (generada / cancelación solicitada / cancelada), motivo de cancelación, administrador que autorizó, cierre de caja | 0..n lavadas y 0..n líneas de producto; al menos un ítem (S-02). |
 | **Lavada** | factura, tipo de lavado, tipo de vehículo, placa (opcional), lavador, precio base, ITBIS, valor de pago congelado, estado de pago (pendiente/pagada), pago | Lavador obligatorio. |
 | **LineaProducto** | factura, producto, cantidad, precio base unitario, ITBIS, costo unitario (opcional, V18) | Valores congelados al facturar. El costo no se muestra en la factura. |
 | **AvisoCosto** (V18) | id, producto, costo anterior, costo nuevo, usuario que lo cambió, fecha y hora, visto por, visto el | Se crea cuando un cajero cambia un costo ya registrado. No se borra; solo se marca como visto. |
@@ -768,7 +786,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-04 | Una lavada no tiene lavador. | El sistema bloquea **Generar factura** e indica qué lavada está incompleta. | RF-37 |
 | CL-05 | Una combinación no tiene tarifa o valor de pago registrado. | El sistema no permite agregar esa lavada e indica qué falta. | RN-01, RF-102 (S-08) |
 | CL-06 | Factura sin lavadas ni productos. | El sistema no permite generarla. | S-02 |
-| CL-07 | Se deja vacío el nombre del cliente. | La factura se genera con **Cliente general**. | RF-32 |
+| CL-07 | No se elige un cliente, o lo que se escribe en la lista no es de ninguno. | La factura se genera con **Cliente general**. | RF-32 |
 | CL-08 | Se intenta editar una factura generada. | No existe la opción; cualquier intento se rechaza. | RF-52 |
 | CL-09 | Se intenta cancelar una factura de un cierre aprobado o pendiente. | El sistema rechaza la cancelación e informa el motivo. | RF-56 |
 | CL-10 | Se intenta cancelar una factura de un cierre rechazado. | Se permite (la factura quedó libre). | RF-124 |
@@ -835,6 +853,10 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-71 | Se quiere pagar a un lavador con dinero de la caja y no hay una abierta, o su efectivo esperado no alcanza. | Solo se puede registrar con dinero de fuera; la pantalla dice cuánto debe haber en la caja y cuánto es el pago. No se divide un pago entre los dos orígenes. | RF-207, RN-60 |
 | CL-72 | Se revierte un pago de la caja cuando su turno ya se cerró, o sin ninguna caja abierta. | Si el dinero volvió, entra a la caja abierta y el cierre anterior no cambia. Sin una caja abierta no se puede indicar que volvió: primero se abre. | RF-211, RN-61 |
 | CL-73 | Un pago tiene monto neto RD$0.00 porque los descuentos cubren todo el bruto. | No se pregunta el origen ni se mueve dinero; el historial dice «Sin dinero». | RF-207 |
+| CL-74 | Se registra a alguien con el mismo nombre y teléfono de un cliente, o con la cédula o el RNC de otro. | No se registra; el mensaje dice quién lo tiene. Si se venía de una factura, se ofrece usar a ese cliente. | RF-215 |
+| CL-75 | Dos personas distintas comparten un teléfono. | Se avisa de quién es ese teléfono y se registra solo si se confirma que es otra persona. | RF-215 |
+| CL-76 | El cliente elegido se da de baja antes de generar la factura. | La factura no se genera ni gasta número, y se pide elegir otro cliente. | RF-217 |
+| CL-77 | Se vuelve a Facturar sin registrar al cliente, por el menú o con el botón Atrás del navegador. | La factura aparece como estaba, con la opción **Empezar de nuevo**. Si entre tanto cambió un precio, al generarla se avisa (CL-69). | RF-219, RN-63 |
 
 ---
 

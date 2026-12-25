@@ -1,7 +1,7 @@
 // Pasos de EP-05 · Facturación (HU-26 a HU-36). Los pasos genéricos viven en ./comunes.steps.ts
 import { expect, type Page, type Locator } from '@playwright/test';
 import { Given, When, Then, sql } from './fixtures';
-import { agregarLavada, agregarProducto, generar, credenciales, desactivar } from './comunes.steps';
+import { agregarLavada, agregarProducto, elegirCliente, generar, credenciales, desactivar } from './comunes.steps';
 import { sesion, cancelar, solicitarCancelacion, comoAdmin } from './ayudas-caja-cierre';
 import { correrPruebasDotnet, pasaLaPrueba } from './ayudas-dotnet';
 
@@ -23,9 +23,6 @@ Then(/^"Fecha y hora" muestra la fecha y hora actuales con el formato dd\/MM\/yy
   expect(Math.min(resto, 36e5 - resto)).toBeLessThan(60e3);
 });
 Then(/^el detalle de la factura generada muestra el cliente "([^"]+)"$/, async ({ page }, c: string) => expect(dd(page, 'Cliente')).toHaveText(c));
-When(/^escribo un nombre de 101 caracteres en "Cliente"$/, async ({ page }) => rellenar(page, 'Cliente (opcional)', 101).catch(async () => { const c = page.locator('#Cliente'); await c.click(); await c.pressSequentially('a'.repeat(101)); }));
-Then(/^el campo "Cliente" conserva solo los primeros 100 caracteres$/, async ({ page }) => expect(page.locator('#Cliente')).toHaveValue('a'.repeat(100)));
-Then(/^el detalle de la factura generada muestra el cliente de 100 caracteres$/, async ({ page }) => expect(dd(page, 'Cliente')).toHaveText('a'.repeat(100)));
 
 // ---------- HU-27: lavadas ----------
 When(/^agrego (\d+) lavadas "([^"]+)" × "([^"]+)" con el lavador "([^"]+)"$/, async ({ page, ctx }, n: string, l: string, v: string, lav: string) => {
@@ -204,7 +201,7 @@ const fechaISO = (v: string) => {
 };
 Given(/^existe la factura "([^"]+)"(?: para el cliente "([^"]+)")? cancelada por el administrador$/, async ({ admin, ctx }, a: string, cliente?: string) => {
   const producto = ctx.datos.producto; if (!producto) throw new Error('No hay producto para facturar: declare «existe el producto …» antes.');
-  await admin.goto('/Facturar'); if (cliente) await admin.getByLabel('Cliente').fill(cliente);
+  await admin.goto('/Facturar'); if (cliente) await elegirCliente(admin, cliente);
   await agregarProducto(admin, producto, '1'); const f = await generar(admin); ctx.alias.set(a, f);
   await cancelar(admin, f.id, 'Prueba automática');
   await expect(admin.getByRole('status').filter({ hasText: 'Factura cancelada.' })).toBeVisible();
@@ -245,7 +242,7 @@ Given(/^los datos del negocio tienen el logo "([^"]+)", la dirección "([^"]+)" 
 Given(/^"([^"]+)" generó la factura "([^"]+)" para el cliente "([^"]+)" con ITBIS, la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)", pagada con "([^"]+)" y referencia "([^"]+)"$/,
   async ({ browser, baseURL, ctx }, u: string, a: string, cliente: string, l: string, v: string, lav: string, metodo: string, ref: string) => {
     const k = credenciales(ctx, u, 'Clave-QA-2026'); const p = await sesion(browser, baseURL, k.u, k.c);
-    await p.goto('/Facturar'); await p.getByLabel('Cliente').fill(cliente); await agregarLavada(p, l, v, nombreLavador(ctx, lav));
+    await p.goto('/Facturar'); await elegirCliente(p, cliente); await agregarLavada(p, l, v, nombreLavador(ctx, lav));
     await p.getByLabel(/Aplicar ITBIS/).check(); await p.getByLabel('Método de pago').selectOption({ label: metodo }); await p.getByLabel('Referencia').fill(ref);
     ctx.alias.set(a, await generar(p)); await p.context().close();
   });

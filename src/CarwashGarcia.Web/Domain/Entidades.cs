@@ -244,6 +244,22 @@ public enum MetodoPago { Efectivo, Tarjeta, Transferencia }
 public enum EstadoFactura { Generada, CancelacionSolicitada, Cancelada }
 
 /// <summary>
+/// Cliente registrado (HU-104). Se puede elegir al facturar; sin elegirlo la factura es de «Cliente general». No se borra: se da de baja.
+/// </summary>
+public class Cliente
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    /// <summary>Diez dígitos con guiones (809-555-0100). Distingue a dos clientes con el mismo nombre.</summary>
+    public string Telefono { get; set; } = "";
+    /// <summary>Cédula (11 dígitos) o RNC (9), solo dígitos; null si no se anotó.</summary>
+    public string? Documento { get; set; }
+    public bool Activo { get; set; } = true;
+    public string RegistradoPor { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+}
+
+/// <summary>
 /// Factura generada. Es inmutable: precios, ITBIS y valores de pago quedan congelados al generarla (RNF-06) y lo único
 /// que puede cambiar es el estado hacia la cancelación (RNF-05). Pertenece a la apertura de caja vigente (HU-25).
 /// </summary>
@@ -254,8 +270,10 @@ public class Factura
     public int Numero { get; set; }
     public int AperturaId { get; set; }
     public DateTime FechaUtc { get; set; }
-    /// <summary>Nombre del cliente, o "Cliente general" si no se identificó (CL-07).</summary>
+    /// <summary>Nombre del cliente tal como estaba al facturar, o "Cliente general" si no se identificó (CL-07).</summary>
     public string Cliente { get; set; } = "";
+    /// <summary>El cliente registrado que se eligió, o null si es «Cliente general» o la factura es anterior al registro de clientes.</summary>
+    public int? ClienteId { get; set; }
     public string CajeroUsuario { get; set; } = "";
     public string CajeroNombre { get; set; } = "";
     public bool AplicaItbis { get; set; }
