@@ -13,7 +13,11 @@ public record SolicitudPendiente(int Id, int FacturaId, int FacturaNumero, strin
 }
 
 /// <summary>Datos de la casilla «Cancelar y descontar del pago siguiente»: las lavadas ya pagadas de la factura y si está marcada.</summary>
-public record CasillaDescuento(List<FacturaLavada> Pagadas, bool Marcada);
+/// <param name="DeLaUnida">Número de la factura unida a la que pertenecen, si no son de la que se cancela (HU-106).</param>
+public record CasillaDescuento(List<FacturaLavada> Pagadas, bool Marcada, string? DeLaUnida = null);
+
+/// <summary>Datos de la casilla «Cancelar también la factura unida» (HU-106): las unidas que siguen vigentes y si está marcada.</summary>
+public record CasillaUnidas(List<Factura> Unidas, bool Marcada, bool ResuelveSolicitud = false);
 
 /// <summary>
 /// Cancelación de facturas (EP-06). El cajero solicita y el administrador aprueba o rechaza; el administrador también puede
@@ -21,6 +25,8 @@ public record CasillaDescuento(List<FacturaLavada> Pagadas, bool Marcada);
 /// Cancelar y aprobar aplican exactamente los mismos efectos (HU-39 criterio 2).
 /// Si alguna lavada de la factura ya se pagó al lavador, la cancelación se bloquea salvo que se marque «Cancelar y descontar
 /// del pago siguiente»; con la casilla se crea un descuento pendiente por el valor de pago congelado de cada lavada pagada (HU-41).
+/// Las facturas unidas (HU-106) se cancelan cada una por su lado; con «Cancelar también la factura unida» se cancelan todas las del
+/// grupo en la misma transacción: si una no se puede, no se cancela ninguna (RN-66).
 /// </summary>
 public class CancelacionService(AppDbContext db, TimeProvider clock)
 {
@@ -58,7 +64,7 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     public Task<int> ContarPendientesAsync() => db.SolicitudesCancelacion.CountAsync(s => s.Estado == EstadoSolicitud.Pendiente);
 
     // ---------- Solicitar (HU-37) ----------
-    public Task<Resultado> SolicitarAsync(int facturaId, string actor, Rol rol, bool descontarPagadas = false) => ConReintentosAsync(async tx =>
+    public Task<Resultado> SolicitarAsync(int facturaId, string actor, Rol rol, bool descontarPagadas = false, bool incluirUnidas = false) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol == Rol.Administrador) return r.Error("General", SoloCajero);
@@ -68,13 +74,22 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
         if (f is null) return r.Error("General", "La factura no existe.");
         if (EstadoInvalido(f) is { } estado) return r.Error("General", estado);
         if (await BloqueoDeCierreAsync(f.AperturaId) is { } bloqueo) return r.Error("General", bloqueo); // CL-09
-        if (!descontarPagadas && (await LavadasPagadasAsync(f.Id)).Count > 0) return r.Error("General", LavadasPagadas); // CL-11
+        List<Factura> facturas = [f, .. incluirUnidas ? await UnidasVigentesAsync(f) : []];
+        if (facturas.Find(x => x.Estado == EstadoFactura.CancelacionSolicitada) is { } solicitada) return r.Error("General", UnidaConSolicitud(solicitada));
+        foreach (var x in facturas)
+            if (!descontarPagadas && (await LavadasPagadasAsync(x.Id)).Count > 0) return r.Error("General", LavadasPagadasDe(x, f)); // CL-11
 
         var ahora = clock.GetUtcNow().UtcDateTime;
-        db.SolicitudesCancelacion.Add(new SolicitudCancelacion { FacturaId = f.Id, Solicitante = actor, FechaUtc = ahora, DescontarPagadas = descontarPagadas });
-        f.Estado = EstadoFactura.CancelacionSolicitada; // HU-37 criterio 2
-        db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.SolicitarCancelacion", "Factura", f.Id.ToString(),
-            Estado(EstadoFactura.Generada), Estado(EstadoFactura.CancelacionSolicitada)));
+        foreach (var x in facturas)
+        {
+            db.SolicitudesCancelacion.Add(new SolicitudCancelacion
+            {
+                FacturaId = x.Id, Solicitante = actor, FechaUtc = ahora, DescontarPagadas = descontarPagadas, IncluirUnidas = facturas.Count > 1,
+            });
+            x.Estado = EstadoFactura.CancelacionSolicitada; // HU-37 criterio 2
+            db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.SolicitarCancelacion", "Factura", x.Id.ToString(),
+                Estado(EstadoFactura.Generada), Estado(EstadoFactura.CancelacionSolicitada)));
+        }
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return r;
@@ -85,7 +100,11 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     /// La casilla «Cancelar y descontar del pago siguiente» tal como la dejó el administrador. Si es nulo vale lo que marcó el
     /// cajero al solicitar. Solo cuenta al aprobar.
     /// </param>
-    public Task<Resultado> ResolverAsync(int solicitudId, bool aprobar, string? motivo, string actor, Rol rol, bool? descontarPagadas = null) => ConReintentosAsync(async tx =>
+    /// <param name="incluirUnidas">
+    /// La casilla de las facturas unidas (HU-106); si es nulo vale lo que marcó el cajero. Al aprobar se cancelan todas juntas, tengan o
+    /// no su propia solicitud; al rechazar, se rechazan también las solicitudes que se hicieron junto con esta.
+    /// </param>
+    public Task<Resultado> ResolverAsync(int solicitudId, bool aprobar, string? motivo, string actor, Rol rol, bool? descontarPagadas = null, bool? incluirUnidas = null) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
@@ -96,39 +115,54 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
         if (s is null) return r.Error("General", "La solicitud no existe.");
         if (s.Estado != EstadoSolicitud.Pendiente) return r.Error("General", "La solicitud ya fue resuelta.");
         var f = await db.Facturas.Include(x => x.Productos).FirstAsync(x => x.Id == s.FacturaId);
+        var juntas = incluirUnidas ?? s.IncluirUnidas;
         var ahora = clock.GetUtcNow().UtcDateTime;
 
         if (!aprobar)
         {
-            s.Estado = EstadoSolicitud.Rechazada;
-            s.ResueltaPor = actor;
-            s.FechaResolucionUtc = ahora;
-            s.Motivo = texto;
-            f.Estado = EstadoFactura.Generada; // vuelve a Generada y sigue en su cierre (HU-37 criterio 3, CL-14)
-            db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.RechazarCancelacion", "Factura", f.Id.ToString(),
-                Estado(EstadoFactura.CancelacionSolicitada), JsonSerializer.Serialize(new { estado = nameof(EstadoFactura.Generada), solicito = s.Solicitante, rechazo = actor, motivo = texto })));
+            var unidas = juntas ? await UnidasVigentesAsync(f) : [];
+            var deLasUnidas = await SolicitudesPendientesDeAsync(unidas);
+            foreach (var (x, sol) in new[] { (f, s) }.Concat(unidas.Join(deLasUnidas.Where(q => q.IncluirUnidas), u => u.Id, q => q.FacturaId, (u, q) => (u, q))))
+            {
+                sol.Estado = EstadoSolicitud.Rechazada;
+                sol.ResueltaPor = actor;
+                sol.FechaResolucionUtc = ahora;
+                sol.Motivo = texto;
+                x.Estado = EstadoFactura.Generada; // vuelve a Generada y sigue en su cierre (HU-37 criterio 3, CL-14)
+                db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Factura.RechazarCancelacion", "Factura", x.Id.ToString(),
+                    Estado(EstadoFactura.CancelacionSolicitada), JsonSerializer.Serialize(new { estado = nameof(EstadoFactura.Generada), solicito = sol.Solicitante, rechazo = actor, motivo = texto })));
+            }
             await db.SaveChangesAsync();
             await tx.CommitAsync();
             return r;
         }
 
         if (await BloqueoDeCierreAsync(f.AperturaId) is { } bloqueo) return r.Error("General", bloqueo); // la solicitud queda pendiente
-        // Una lavada pudo pagarse después de la solicitud: sin la casilla la solicitud queda pendiente (CL-11).
-        var pagadas = await LavadasPagadasAsync(f.Id);
+        List<Factura> facturas = [f, .. juntas ? await UnidasVigentesAsync(f) : []];
+        var solicitudes = await SolicitudesPendientesDeAsync(facturas);
         var descontar = descontarPagadas ?? s.DescontarPagadas;
-        if (pagadas.Count > 0 && !descontar) return r.Error("General", LavadasPagadas);
-        s.Estado = EstadoSolicitud.Aprobada;
-        s.ResueltaPor = actor;
-        s.FechaResolucionUtc = ahora;
-        s.Motivo = texto;
-        await AplicarCancelacionAsync(f, texto!, s.Solicitante, actor, ahora, descontar ? pagadas : []);
+        foreach (var x in facturas)
+        {
+            // Una lavada pudo pagarse después de la solicitud: sin la casilla la solicitud queda pendiente (CL-11).
+            var pagadas = await LavadasPagadasAsync(x.Id);
+            if (pagadas.Count > 0 && !descontar) return r.Error("General", LavadasPagadasDe(x, f));
+            var solicitud = solicitudes.Find(q => q.FacturaId == x.Id);
+            if (solicitud is not null)
+            {
+                solicitud.Estado = EstadoSolicitud.Aprobada;
+                solicitud.ResueltaPor = actor;
+                solicitud.FechaResolucionUtc = ahora;
+                solicitud.Motivo = texto;
+            }
+            await AplicarCancelacionAsync(x, texto!, solicitud?.Solicitante, actor, ahora, pagadas);
+        }
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return r;
     });
 
     // ---------- Cancelar directamente (HU-39) ----------
-    public Task<Resultado> CancelarDirectamenteAsync(int facturaId, string? motivo, string actor, Rol rol, bool descontarPagadas = false) => ConReintentosAsync(async tx =>
+    public Task<Resultado> CancelarDirectamenteAsync(int facturaId, string? motivo, string actor, Rol rol, bool descontarPagadas = false, bool incluirUnidas = false) => ConReintentosAsync(async tx =>
     {
         var r = new Resultado();
         if (rol != Rol.Administrador) return r.Error("General", SoloAdministrador);
@@ -141,10 +175,16 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
             return r.Error("General", "Esta factura tiene una solicitud de cancelación pendiente: apruébela o recházela.");
         if (EstadoInvalido(f) is { } estado) return r.Error("General", estado);
         if (await BloqueoDeCierreAsync(f.AperturaId) is { } bloqueo) return r.Error("General", bloqueo);
-        var pagadas = await LavadasPagadasAsync(f.Id);
-        if (pagadas.Count > 0 && !descontarPagadas) return r.Error("General", LavadasPagadas); // CL-11
+        List<Factura> facturas = [f, .. incluirUnidas ? await UnidasVigentesAsync(f) : []];
+        if (facturas.Find(x => x.Estado == EstadoFactura.CancelacionSolicitada) is { } solicitada) return r.Error("General", UnidaConSolicitud(solicitada));
 
-        await AplicarCancelacionAsync(f, texto!, solicitadaPor: null, actor, clock.GetUtcNow().UtcDateTime, descontarPagadas ? pagadas : []);
+        var ahora = clock.GetUtcNow().UtcDateTime;
+        foreach (var x in facturas)
+        {
+            var pagadas = await LavadasPagadasAsync(x.Id);
+            if (pagadas.Count > 0 && !descontarPagadas) return r.Error("General", LavadasPagadasDe(x, f)); // CL-11: no se guarda nada, tampoco lo de las demás
+            await AplicarCancelacionAsync(x, texto!, solicitadaPor: null, actor, ahora, pagadas);
+        }
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return r;
@@ -187,6 +227,31 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
                 descuentos = lavadasADescontar.Select(l => new { lavada = l.Id, lavador = l.LavadorId, monto = l.ValorPago }),
             })));
     }
+
+    // ---------- Facturas unidas (HU-106) ----------
+    /// <summary>
+    /// Las demás facturas del grupo que no están canceladas, con seguimiento. Dentro de una transacción debe llamarse con el bloqueo ya
+    /// tomado (BloqueoDeCierreAsync): así ve también unos productos que se estuvieran agregando a la vez.
+    /// </summary>
+    private Task<List<Factura>> UnidasVigentesAsync(Factura f)
+    {
+        var primera = f.FacturaOrigenId ?? f.Id;
+        return db.Facturas.Include(x => x.Productos)
+            .Where(x => x.Id != f.Id && (x.Id == primera || x.FacturaOrigenId == primera) && x.Estado != EstadoFactura.Cancelada)
+            .OrderBy(x => x.Numero).ToListAsync();
+    }
+
+    private Task<List<SolicitudCancelacion>> SolicitudesPendientesDeAsync(List<Factura> facturas)
+    {
+        var ids = facturas.Select(f => f.Id).ToList();
+        return db.SolicitudesCancelacion.Where(s => ids.Contains(s.FacturaId) && s.Estado == EstadoSolicitud.Pendiente).ToListAsync();
+    }
+
+    private static string LavadasPagadasDe(Factura f, Factura elegida) =>
+        f.Id == elegida.Id ? LavadasPagadas : LavadasPagadas.Replace("Esta factura tiene", $"La factura unida {f.NumeroFormato} tiene").Replace("Para cancelarla", "Para cancelarlas juntas");
+
+    private static string UnidaConSolicitud(Factura f) =>
+        $"La factura unida {f.NumeroFormato} tiene una solicitud de cancelación pendiente: resuélvala antes o cancele solo esta.";
 
     // ---------- Soporte ----------
     private static string Estado(EstadoFactura e) => JsonSerializer.Serialize(new { estado = e.ToString() });

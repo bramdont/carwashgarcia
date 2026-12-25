@@ -62,6 +62,24 @@ export async function agregarLavada(p: Page, lavado: string, vehiculo: string, l
   if (lavador) await p.getByLabel('Lavador', { exact: true }).selectOption({ label: lavador });
   await p.getByRole('button', { name: 'Agregar lavada' }).click();
 }
+/** Con Facturar abierto, elige al cliente en la lista; si no está registrado, lo registra con «Agregar cliente» y vuelve (HU-104, HU-105). */
+// Por id y no por etiqueta: antes de que selector.js arme la lista, la etiqueta es del <select>, que después se oculta.
+export const listaClientes = (p: Page) => p.locator('#ClienteId-buscar');
+export async function elegirCliente(p: Page, nombre: string) {
+  await expect(listaClientes(p)).toBeVisible();
+  if (await p.locator(`#ClienteId option[data-nombre="${nombre}"]`).count()) {
+    await listaClientes(p).fill(nombre);
+    await p.getByRole('option').filter({ hasText: nombre }).first().click();
+  } else {
+    await p.getByRole('link', { name: 'Agregar cliente' }).click();
+    await p.getByLabel('Nombre').fill(nombre);
+    await p.getByLabel('Teléfono').fill(telefonoNuevo());
+    await p.getByRole('button', { name: 'Registrar cliente' }).click();
+    await p.getByRole('link', { name: /Volver a la factura$/ }).click();
+  }
+  await expect(listaClientes(p)).toHaveValue(new RegExp(`^${nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `));
+}
+export const telefonoNuevo = () => '849' + String(Math.floor(Math.random() * 1e7)).padStart(7, '0');
 export async function generar(p: Page) {
   await p.getByRole('button', { name: 'Generar factura' }).click();
   await p.waitForURL(/\/Facturas\/Detalle\/\d+/);
@@ -205,7 +223,7 @@ Given(/^existe la factura generada "([^"]+)" con (\d+) unidad(?:es)? del product
 Given(/^existe la factura generada "([^"]+)" (?:para el cliente "([^"]+)" )?con (\d+) unidad(?:es)? del producto "([^"]+)" pagada con "([^"]+)"$/,
   async ({ admin, ctx }, a: string, cliente: string | undefined, n: string, p: string, metodo: string) => {
     await admin.goto('/Facturar');
-    if (cliente) await admin.getByLabel('Cliente').fill(cliente);
+    if (cliente) await elegirCliente(admin, cliente);
     await agregarProducto(admin, p, n);
     await admin.getByLabel('Método de pago').selectOption({ label: metodo });
     ctx.alias.set(a, await generar(admin));

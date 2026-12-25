@@ -9,12 +9,92 @@
     [BindProperty(SupportsGet = true)] public string? Formato { get; set; }
     public bool Termico => !string.Equals(Formato, "carta", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Recibo único: esta factura y las unidas a ella, sin las canceladas (HU-106).</summary>
+    [BindProperty(SupportsGet = true)] public bool Junto { get; set; }
+    /// <summary>Las facturas que salen en la hoja: una, o todas las vigentes del grupo en el recibo único.</summary>
+    public List<Factura> Hoja { get; private set; } = [];
+    /// <summary>Hay otra factura vigente con la que imprimir el recibo único.</summary>
+    public bool TieneUnidas { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(int id)
     {
         Factura = await Facturas.ObtenerVisibleAsync(id, User.GetUsuario(), User.GetRol());
         if (Factura is null) return NotFound();
+        var vigentes = (await Facturas.GrupoAsync(Factura, User.GetRol())).Where(f => f.Estado != EstadoFactura.Cancelada).ToList();
+        TieneUnidas = vigentes.Count > 1;
+        Junto = Junto && TieneUnidas; // si solo queda una, se imprime la que se pidió
+        Hoja = Junto ? vigentes : [Factura];
         Negocio = await Catalogo.ObtenerNegocioAsync();
         return Page();
+    }
+}
+@{
+    // Los bloques de la hoja van planos, uno tras otro: wwwroot/js/impresora.js los recorre así para imprimir por Bluetooth.
+    string Numeros() => Hoja.Count == 1 ? Hoja[0].NumeroFormato : string.Join(", ", Hoja.SkipLast(1).Select(f => f.NumeroFormato)) + " y " + Hoja[^1].NumeroFormato;
+
+    void Estado(Factura f)
+    {
+        if (f.Estado == EstadoFactura.Generada) return;
+        <div class="cancelada">@(f.Estado == EstadoFactura.Cancelada ? "FACTURA CANCELADA" : "CANCELACIÓN SOLICITADA")</div>
+    }
+
+    void Pago(Factura f)
+    {
+        <tr><td>@(Junto ? "Pago" : "Método de pago")</td><td class="der">@f.MetodoPago</td></tr>
+        @if (!string.IsNullOrWhiteSpace(f.ReferenciaPago)) { <tr><td>Referencia</td><td class="der">@f.ReferenciaPago</td></tr> }
+        @if (f.MontoRecibido is { } recibido)
+        {
+            <tr><td>Recibido</td><td class="mon">@Dinero.Formato(recibido)</td></tr>
+            <tr><td>Devuelta</td><td class="mon">@Dinero.Formato(f.Devuelta!.Value)</td></tr>
+        }
+    }
+
+    void Lineas(Factura f)
+    {
+        var titulo = Junto ? "Factura " + f.NumeroFormato : "Descripción";
+        if (Termico)
+        {
+            // En 58 mm no caben tres columnas: la descripción ocupa el ancho completo y debajo van cantidad × precio e importe.
+            <div class="encabezado fila"><span>@titulo</span><span>Importe</span></div>
+            @foreach (var l in f.Lavadas)
+            {
+                <div class="item">
+                    <div>Lavado @l.Lavado — @l.Vehiculo@(string.IsNullOrEmpty(l.Placa) ? "" : " (" + l.Placa + ")")@(l.ExentoItbis ? " (E)" : "")</div>
+                    <div class="fila"><span class="mon">1 × @Dinero.Formato(l.PrecioBase)</span><span class="mon">@Dinero.Formato(l.PrecioBase)</span></div>
+                </div>
+            }
+            @foreach (var p in f.Productos)
+            {
+                <div class="item">
+                    <div>@p.Producto@(p.ExentoItbis ? " (E)" : "")</div>
+                    <div class="fila"><span class="mon">@p.Cantidad × @Dinero.Formato(p.PrecioBase)</span><span class="mon">@Dinero.Formato(p.PrecioBase * p.Cantidad)</span></div>
+                </div>
+            }
+        }
+        else
+        {
+            <table>
+                <thead><tr><th>@titulo</th><th class="der">Cant.</th><th class="der">Importe</th></tr></thead>
+                <tbody>
+                    @foreach (var l in f.Lavadas)
+                    {
+                        <tr>
+                            <td>Lavado @l.Lavado — @l.Vehiculo@(string.IsNullOrEmpty(l.Placa) ? "" : " (" + l.Placa + ")")@(l.ExentoItbis ? " (E)" : "")</td>
+                            <td class="der">1</td>
+                            <td class="der">@Dinero.Formato(l.PrecioBase)</td>
+                        </tr>
+                    }
+                    @foreach (var p in f.Productos)
+                    {
+                        <tr>
+                            <td>@p.Producto@(p.ExentoItbis ? " (E)" : "")</td>
+                            <td class="der">@p.Cantidad</td>
+                            <td class="der">@Dinero.Formato(p.PrecioBase * p.Cantidad)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
     }
 }
 <!DOCTYPE html>
@@ -22,7 +102,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Factura @Factura!.NumeroFormato · Carwash García</title>
+    <title>@(Junto ? "Recibo único" : "Factura") @string.Join(" y ", Hoja.Select(f => f.NumeroFormato)) · Carwash García</title>
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; background: #e5e7eb; color: @(Termico ? "#000" : "#111"); font-family: @(Termico ? "Arial, Helvetica, Roboto, sans-serif" : "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"); font-size: 13px; font-weight: @(Termico ? "700" : "400"); line-height: @(Termico ? "1.3" : "normal"); }
@@ -62,8 +142,12 @@
             <button type="button" id="imprimir-bt" hidden>Imprimir por Bluetooth</button>
             <button type="button" id="otra-impresora" hidden>Elegir otra impresora</button>
         }
-        <a asp-page="Imprimir" asp-route-id="@Factura!.Id" asp-route-formato="termico" class="@(Termico ? "activo" : "")">Térmico 58 mm</a>
-        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" class="@(Termico ? "" : "activo")">Carta</a>
+        <a asp-page="Imprimir" asp-route-id="@Factura!.Id" asp-route-formato="termico" asp-route-junto="@(Junto ? "true" : null)" class="@(Termico ? "activo" : "")">Térmico 58 mm</a>
+        <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="carta" asp-route-junto="@(Junto ? "true" : null)" class="@(Termico ? "" : "activo")">Carta</a>
+        @if (TieneUnidas)
+        {
+            <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="@(Termico ? "termico" : "carta")" asp-route-junto="@(Junto ? null : "true")">@(Junto ? $"Solo la {Factura.NumeroFormato}" : "Recibo único")</a>
+        }
         <a asp-page="Detalle" asp-route-id="@Factura.Id">Volver</a>
         @if (Termico) { <p id="estado-bt" role="status" hidden></p> }
     </div>
@@ -78,78 +162,42 @@
         </div>
         <div class="linea"></div>
         <table>
-            <tr><td>@(Termico ? "Factura" : "Factura n.º")</td><td class="der"><strong>@Factura.NumeroFormato</strong></td></tr>
-            <tr><td>@(Termico ? "Fecha" : "Fecha y hora")</td><td class="der">@Factura.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
-            <tr><td>Cliente</td><td class="der">@Factura.Cliente</td></tr>
-            <tr><td>Atendido por</td><td class="der">@Factura.CajeroNombre</td></tr>
+            <tr><td>@(Junto ? "Facturas" : Termico ? "Factura" : "Factura n.º")</td><td class="der" style="white-space: normal"><strong>@Numeros()</strong></td></tr>
+            <tr><td>@(Termico ? "Fecha" : "Fecha y hora")</td><td class="der">@Hoja[^1].FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
+            <tr><td>Cliente</td><td class="der">@Hoja[0].Cliente</td></tr>
+            @if (!Junto) { <tr><td>Atendido por</td><td class="der">@Factura.CajeroNombre</td></tr> }
         </table>
-        @if (Factura.Estado != EstadoFactura.Generada)
-        {
-            <div class="cancelada">@(Factura.Estado == EstadoFactura.Cancelada ? "FACTURA CANCELADA" : "CANCELACIÓN SOLICITADA")</div>
-        }
+        @if (!Junto) { Estado(Factura); }
         <div class="linea"></div>
-        @if (Termico)
+        @foreach (var f in Hoja)
         {
-            // En 58 mm no caben tres columnas: la descripción ocupa el ancho completo y debajo van cantidad × precio e importe.
-            <div class="encabezado fila"><span>Descripción</span><span>Importe</span></div>
-            @foreach (var l in Factura.Lavadas)
+            Lineas(f);
+            if (Junto)
             {
-                <div class="item">
-                    <div>Lavado @l.Lavado — @l.Vehiculo@(string.IsNullOrEmpty(l.Placa) ? "" : " (" + l.Placa + ")")@(l.ExentoItbis ? " (E)" : "")</div>
-                    <div class="fila"><span class="mon">1 × @Dinero.Formato(l.PrecioBase)</span><span class="mon">@Dinero.Formato(l.PrecioBase)</span></div>
-                </div>
+                Estado(f);
+                <table>
+                    <tr><td>Total factura</td><td class="mon">@Dinero.Formato(f.Total)</td></tr>
+                    <tr><td>Atendido por</td><td class="der">@f.CajeroNombre</td></tr>
+                    @{ Pago(f); }
+                </table>
             }
-            @foreach (var p in Factura.Productos)
-            {
-                <div class="item">
-                    <div>@p.Producto@(p.ExentoItbis ? " (E)" : "")</div>
-                    <div class="fila"><span class="mon">@p.Cantidad × @Dinero.Formato(p.PrecioBase)</span><span class="mon">@Dinero.Formato(p.PrecioBase * p.Cantidad)</span></div>
-                </div>
-            }
+            <div class="linea"></div>
         }
-        else
+        <table>
+            <tr><td>Subtotal</td><td class="mon">@Dinero.Formato(Hoja.Sum(f => f.Subtotal))</td></tr>
+            <tr><td>ITBIS @(Factura.AplicaItbis ? "(18 %)" : "(no aplicado)")</td><td class="mon">@Dinero.Formato(Hoja.Sum(f => f.Itbis))</td></tr>
+            <tr class="total"><td>TOTAL</td><td class="mon">@Dinero.Formato(Hoja.Sum(f => f.Total))</td></tr>
+        </table>
+        @if (!Junto)
         {
+            <div class="linea"></div>
             <table>
-                <thead><tr><th>Descripción</th><th class="der">Cant.</th><th class="der">Importe</th></tr></thead>
-                <tbody>
-                    @foreach (var l in Factura.Lavadas)
-                    {
-                        <tr>
-                            <td>Lavado @l.Lavado — @l.Vehiculo@(string.IsNullOrEmpty(l.Placa) ? "" : " (" + l.Placa + ")")@(l.ExentoItbis ? " (E)" : "")</td>
-                            <td class="der">1</td>
-                            <td class="der">@Dinero.Formato(l.PrecioBase)</td>
-                        </tr>
-                    }
-                    @foreach (var p in Factura.Productos)
-                    {
-                        <tr>
-                            <td>@p.Producto@(p.ExentoItbis ? " (E)" : "")</td>
-                            <td class="der">@p.Cantidad</td>
-                            <td class="der">@Dinero.Formato(p.PrecioBase * p.Cantidad)</td>
-                        </tr>
-                    }
-                </tbody>
+                @{ Pago(Factura); }
             </table>
         }
         <div class="linea"></div>
-        <table>
-            <tr><td>Subtotal</td><td class="mon">@Dinero.Formato(Factura.Subtotal)</td></tr>
-            <tr><td>ITBIS @(Factura.AplicaItbis ? "(18 %)" : "(no aplicado)")</td><td class="mon">@Dinero.Formato(Factura.Itbis)</td></tr>
-            <tr class="total"><td>TOTAL</td><td class="mon">@Dinero.Formato(Factura.Total)</td></tr>
-        </table>
-        <div class="linea"></div>
-        <table>
-            <tr><td>Método de pago</td><td class="der">@Factura.MetodoPago</td></tr>
-            @if (!string.IsNullOrWhiteSpace(Factura.ReferenciaPago)) { <tr><td>Referencia</td><td class="der">@Factura.ReferenciaPago</td></tr> }
-            @if (Factura.MontoRecibido is { } recibido)
-            {
-                <tr><td>Recibido</td><td class="mon">@Dinero.Formato(recibido)</td></tr>
-                <tr><td>Devuelta</td><td class="mon">@Dinero.Formato(Factura.Devuelta!.Value)</td></tr>
-            }
-        </table>
-        <div class="linea"></div>
         <div class="pie">
-            @if (Factura.Lavadas.Any(l => l.ExentoItbis) || Factura.Productos.Any(p => p.ExentoItbis)) { <div>(E) = exento de ITBIS</div> }
+            @if (Hoja.Any(f => f.Lavadas.Any(l => l.ExentoItbis) || f.Productos.Any(p => p.ExentoItbis))) { <div>(E) = exento de ITBIS</div> }
             <div>Montos en pesos dominicanos (RD$).</div>
             <div><strong>Este documento no es un comprobante fiscal.</strong></div>
             <div>¡Gracias por su visita!</div>

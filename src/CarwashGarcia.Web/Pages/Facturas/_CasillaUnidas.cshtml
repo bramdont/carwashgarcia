@@ -1,0 +1,15 @@
+@model CasillaUnidas
+@* HU-106: solo aparece si la factura está unida a otra que sigue vigente. Apagada por defecto: cada factura se cancela por su lado. *@
+@if (Model.Unidas.Count > 0)
+{
+    var una = Model.Unidas.Count == 1;
+    var numeros = string.Join(", ", Model.Unidas.Select(f => f.NumeroFormato));
+    <label class="flex items-start gap-space-xs rounded-lg border border-outline-variant/60 px-space-md py-space-sm font-body-md text-body-md text-on-surface">
+        <input type="checkbox" name="IncluirUnidas" value="true" checked="@Model.Marcada" class="mt-1 h-4 w-4 shrink-0 accent-primary-container" />
+        <span>
+            <strong>Cancelar también @(una ? "la factura unida" : "las facturas unidas") <span class="font-data-tabular">@numeros</span></strong> (@Dinero.Formato(Model.Unidas.Sum(f => f.Total))).
+            Se cancelan todas con el mismo motivo o ninguna. Sin marcarla, @(una ? "esa factura sigue válida y cobrada" : "esas facturas siguen válidas y cobradas").
+            @(Model.ResuelveSolicitud ? "Al rechazar, se rechazan también las solicitudes que se hicieron juntas." : "")
+        </span>
+    </label>
+}

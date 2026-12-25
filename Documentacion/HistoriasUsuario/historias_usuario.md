@@ -11,7 +11,7 @@
 | EP-02 Configuración y catálogos | 10 |
 | EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 15 |
+| EP-05 Facturación | 16 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -19,7 +19,8 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| **Total** | **86** |
+| EP-14 Clientes y cuentas por cobrar | 2 |
+| **Total** | **89** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -485,7 +486,7 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 ### HU-26 Iniciar una factura
 
-**Como** cajero, **quiero** abrir la opción Facturar y ver la fecha y hora actuales e ingresar el cliente, **para** comenzar a registrar una venta.
+**Como** cajero, **quiero** abrir la opción Facturar y ver la fecha y hora actuales y elegir el cliente, **para** comenzar a registrar una venta.
 
 **Prioridad:** Alta · **Trazabilidad:** RF-30, RF-31, RF-32, RN-20, CL-07
 
@@ -493,7 +494,7 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 1. La opción Facturar está en el menú de hamburguesa.
 2. El formulario muestra la fecha y hora actuales.
-3. El nombre del cliente es opcional; si queda vacío se guarda "Cliente general" (CL-07).
+3. El cliente es opcional: la lista empieza en "Cliente general" y se puede elegir uno registrado (CL-07, HU-105).
 
 
 ### HU-27 Agregar lavadas a la factura
@@ -694,6 +695,24 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 4. Al presionar Generar factura se envía todo, el sistema lo valida y guarda la factura con las líneas y el total que se ven.
 5. Si un precio cambió mientras se armaba, la factura no se genera: se avisa el total anterior y el nuevo, y al generarla otra vez se cobra el nuevo.
 6. Si la sesión venció, al agregar otra línea se avisa sin perder lo que lleva la factura.
+
+
+### HU-106 Agregar productos a una factura generada
+
+**Como** cajero o administrador, **quiero** agregar productos a una factura que ya se generó, **para** cobrar lo que el cliente consumió después y darle un solo recibo.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versión 28 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. En el detalle de una factura generada, el cajero y el administrador ven Agregar productos. Los productos se cobran con su propio método de pago y su devuelta.
+2. Se genera otra factura unida a la primera, que no cambia. El detalle y la lista muestran la unión, con un enlace a la otra.
+3. Las dos se imprimen en un recibo único, en 58 mm, por Bluetooth o en carta, con los dos números y el total general. También se pueden imprimir por separado.
+4. El cliente y el ITBIS son los de la primera factura.
+5. El lavador no puede agregar productos ni ve los que se agregaron a su factura.
+6. No se agrega a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado, y se dice por qué.
+7. Cancelar una deja válida la otra.
+8. Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
 
 
 ## EP-06 Cancelación de facturas
@@ -1338,3 +1357,43 @@ Pantalla única de indicadores y gráficos en el Panel de administración. Las h
 2. Dice cuánto de lo pagado salió de la caja.
 3. Los pagos revertidos no cuentan.
 4. Caja actual ya descuenta lo pagado con dinero de la caja; el margen de ganancia no cambia.
+
+
+## EP-14 Clientes y cuentas por cobrar
+
+Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.
+
+
+### HU-104 Registrar y administrar clientes
+
+**Como** cajero o administrador, **quiero** registrar a los clientes con su nombre y su teléfono, **para** elegirlos al facturar y no confundir a dos personas con el mismo nombre.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-214, RF-215, RF-216, RN-62, CL-74, CL-75 (versión 27 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Se registra un cliente con nombre y teléfono; la cédula o el RNC es opcional.
+2. Los datos que faltan o no son válidos se rechazan con un mensaje que dice qué corregir. «Cliente general» no se puede registrar.
+3. La misma persona no se registra dos veces, y un teléfono que ya es de otro cliente exige confirmar que es otra persona.
+4. La lista de clientes tiene un buscador por nombre, teléfono, cédula o RNC que filtra mientras se escribe.
+5. Se pueden editar los datos; las facturas emitidas conservan el nombre con el que se generaron.
+6. Solo el administrador da de baja o reactiva; un cliente dado de baja deja de ofrecerse al facturar.
+7. El lavador no entra a la lista de clientes.
+8. Cada registro y cada cambio quedan en la bitácora.
+
+
+### HU-105 Elegir o agregar un cliente sin perder la factura
+
+**Como** cajero, administrador o lavador, **quiero** elegir al cliente de una lista y registrarlo si no está, **para** poner su nombre en la factura sin volver a escribir lo que ya llevaba.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-32, RF-217, RF-218, RF-219, RN-20, RN-62, RN-63, CL-76, CL-77 (versión 27 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. El cliente se elige de una lista desplegable que empieza en «Cliente general» y filtra por nombre o teléfono mientras se escribe.
+2. «Agregar cliente» lleva al registro con el nombre que ya se había escrito.
+3. Al registrarlo, «Volver a la factura» muestra la factura como estaba, con el cliente nuevo elegido.
+4. Se puede volver sin registrar: la factura también se conserva, y «Empezar de nuevo» la vacía.
+5. Una factura ya generada, o la de otra persona, no reaparece.
+6. El lavador ve solo los últimos cuatro dígitos del teléfono de los clientes.
+7. Si el cliente elegido se dio de baja entre tanto, la factura no se genera y se pide elegir otro.

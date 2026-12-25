@@ -7,6 +7,7 @@
     if (!form) return;
     var $ = function (id) { return document.getElementById(id); };
     var datos = JSON.parse($('datos-factura').textContent), msj = datos.mensajes;
+    // Al agregar productos a una factura ya generada (HU-106) no hay lavadas ni se elige el cliente.
     var filasLavada = $('filas-lavadas'), filasProducto = $('filas-productos'), itbis = form.elements.ConItbis;
     var ultimaConsulta = Date.now();
 
@@ -103,6 +104,27 @@
     function avisar(texto) { $('factura-aviso').textContent = texto; }
     function elegido(id) { var s = $(id); return s.options[s.selectedIndex]; }
 
+    var CAMPOS_LAVADA = ['LavadoId', 'VehiculoId', 'Placa', 'Monto', 'Pago', 'LavadorId'], CAMPOS_PRODUCTO = ['ProductoId', 'Cantidad'];
+    function ponerLavada(d) {
+        var fila = nueva('plantilla-lavada', filasLavada), c = datos.combinaciones[d.LavadoId + '-' + d.VehiculoId];
+        CAMPOS_LAVADA.forEach(function (n) { campo(fila, n).value = d[n] || ''; });
+        poner(fila, 'nombre', d.nombre);
+        poner(fila, 'placa', d.Placa || '—');
+        fila.querySelector('[data-parte="exento"]').hidden = !(c && c.exento);
+        fila.querySelector('[data-parte="pago"]').hidden = !(c && c.libre);
+        if (c && c.libre) poner(fila, 'pago', 'Pago al lavador: ' + moneda(centavos(d.Pago) || 0));
+        revisarLavada(fila);
+    }
+    function ponerProducto(d) {
+        var fila = nueva('plantilla-producto', filasProducto), p = datos.productos[d.ProductoId], nombre = p ? p.nombre : d.nombre;
+        CAMPOS_PRODUCTO.forEach(function (n) { campo(fila, n).value = d[n]; });
+        campo(fila, 'Cantidad').setAttribute('aria-label', 'Cantidad de ' + nombre);
+        fila.querySelector('[data-accion]').setAttribute('aria-label', 'Quitar ' + nombre);
+        poner(fila, 'nombre', nombre);
+        fila.querySelector('[data-parte="exento"]').hidden = !(p && p.exento);
+        return fila;
+    }
+
     function agregarLavada() {
         var tipo = $('NuevoLavadoId'), vehiculo = $('NuevoVehiculoId'), placa = $('NuevaPlaca').value.trim();
         if (vehiculo.value === '0') return error('lavada', 'Elija el tipo de vehículo de la lavada.');
@@ -112,20 +134,9 @@
         if (falta) return error('lavada', 'No se puede agregar la lavada: ' + falta + '.'); // CL-05, CL-68
         error('lavada', '');
 
-        var fila = nueva('plantilla-lavada', filasLavada);
-        campo(fila, 'LavadoId').value = tipo.value;
-        campo(fila, 'VehiculoId').value = vehiculo.value;
-        campo(fila, 'Placa').value = placa;
-        campo(fila, 'Monto').value = c.libre ? monto : '';
-        campo(fila, 'Pago').value = c.libre ? pago : '';
-        campo(fila, 'LavadorId').value = $('NuevoLavadorId').value;
         var nombre = elegido('NuevoLavadoId').text + ' × ' + elegido('NuevoVehiculoId').text;
-        poner(fila, 'nombre', nombre);
-        poner(fila, 'placa', placa || '—');
-        fila.querySelector('[data-parte="exento"]').hidden = !c.exento;
-        fila.querySelector('[data-parte="pago"]').hidden = !c.libre;
-        if (c.libre) poner(fila, 'pago', 'Pago al lavador: ' + moneda(centavos(pago)));
-        revisarLavada(fila);
+        ponerLavada({ LavadoId: tipo.value, VehiculoId: vehiculo.value, Placa: placa, Monto: c.libre ? monto : '', Pago: c.libre ? pago : '',
+            LavadorId: $('NuevoLavadorId').value, nombre: nombre });
         ['NuevaPlaca', 'NuevoMonto', 'NuevoPago'].forEach(function (id) { $(id).value = ''; });
         $('NuevoLavadorId').value = datos.lavadorPropuesto;
         numerar(filasLavada, 'Lavadas');
@@ -141,15 +152,7 @@
         error('producto', '');
         var fila = filas(filasProducto).find(function (f) { return campo(f, 'ProductoId').value === id; });
         if (fila) campo(fila, 'Cantidad').value = entero(campo(fila, 'Cantidad').value) + n; // el mismo producto se suma a su línea
-        else {
-            fila = nueva('plantilla-producto', filasProducto);
-            campo(fila, 'ProductoId').value = id;
-            campo(fila, 'Cantidad').value = n;
-            campo(fila, 'Cantidad').setAttribute('aria-label', 'Cantidad de ' + p.nombre);
-            fila.querySelector('[data-accion]').setAttribute('aria-label', 'Quitar ' + p.nombre);
-            poner(fila, 'nombre', p.nombre);
-            fila.querySelector('[data-parte="exento"]').hidden = !p.exento;
-        }
+        else fila = ponerProducto({ ProductoId: id, Cantidad: n, nombre: p.nombre });
         revisarProducto(fila);
         $('NuevaCantidad').value = '1';
         numerar(filasProducto, 'Productos');
@@ -175,7 +178,7 @@
     };
     form.addEventListener('submit', function (e) {
         var accion = e.submitter && e.submitter.dataset.accion;
-        if (!accion) return; // «Generar factura»: aquí sí se envía todo
+        if (!accion) return cliente && olvidar(); // «Generar factura»: aquí sí se envía todo
         e.preventDefault();
         acciones[accion](e.submitter);
     });
@@ -219,7 +222,7 @@
         filaNueva.querySelectorAll('[data-personalizado]').forEach(function (c) { c.hidden = !pide; if (!pide) c.querySelector('input').value = ''; });
         return pide;
     }
-    $('NuevoLavadoId').addEventListener('change', function () { if (personalizado()) $('NuevoMonto').focus(); });
+    if (filaNueva) $('NuevoLavadoId').addEventListener('change', function () { if (personalizado()) $('NuevoMonto').focus(); });
 
     // ---------- Devuelta: al generar, el servidor la repite con el total real de la factura ----------
     var metodo = $('Metodo'), pagaCon = $('PagaCon'), salida = $('devuelta-resultado');
@@ -242,9 +245,63 @@
     pagaCon.addEventListener('input', devuelta);
     metodo.addEventListener('change', devuelta);
 
+    // ---------- Ir a registrar un cliente y volver sin perder la factura (HU-105) ----------
+    // Lo escrito se guarda en esta pestaña del navegador, nunca en la base, y se borra al recuperarlo o al generar la factura. Los
+    // precios no se recuperan: al volver, la página ya trae los del momento.
+    var GUARDADA = 'cg.factura', HORAS = 12, cliente = $('ClienteId');
+    var SUELTOS = ['NuevoLavadoId', 'NuevoVehiculoId', 'NuevaPlaca', 'NuevoMonto', 'NuevoPago', 'NuevoLavadorId', 'NuevoProductoId', 'NuevaCantidad', 'Metodo', 'Referencia', 'PagaCon'];
+    function olvidar() { try { sessionStorage.removeItem(GUARDADA); } catch (e) { /* sin almacenamiento no hay nada que borrar */ } }
+    function lineas(cuerpo, campos) {
+        return filas(cuerpo).map(function (fila) {
+            var d = { nombre: fila.querySelector('[data-parte="nombre"]').textContent.trim() };
+            campos.forEach(function (n) { d[n] = campo(fila, n).value; });
+            return d;
+        });
+    }
+    function guardar() {
+        var g = { usuario: datos.usuario, cuando: Date.now(), cliente: cliente.value, buscado: cliente.dataset.buscado || '', itbis: itbis.checked,
+            lavadas: lineas(filasLavada, CAMPOS_LAVADA), productos: lineas(filasProducto, CAMPOS_PRODUCTO), sueltos: {} };
+        SUELTOS.forEach(function (id) { if ($(id)) g.sueltos[id] = $(id).value; });
+        try { sessionStorage.setItem(GUARDADA, JSON.stringify(g)); return true; } catch (e) { return false; }
+    }
+    function recuperar() {
+        var g = null;
+        try { g = JSON.parse(sessionStorage.getItem(GUARDADA)); } catch (e) { /* ilegible: como si no hubiera */ }
+        olvidar();
+        var elegido = new URLSearchParams(location.search).has('cliente');
+        if (elegido) history.replaceState(null, '', location.pathname); // recargar no vuelve a elegirlo
+        // De otra persona que usó esta pestaña o de otro día no se recupera; tampoco sobre una factura que el servidor devolvió con errores.
+        if (!g || g.usuario !== datos.usuario || Date.now() - g.cuando > HORAS * 3600000 || filas(filasLavada).length || filas(filasProducto).length) return;
+        g.lavadas.forEach(ponerLavada);
+        if (filasProducto) g.productos.forEach(function (d) { revisarProducto(ponerProducto(d)); });
+        numerar(filasLavada, 'Lavadas');
+        numerar(filasProducto, 'Productos');
+        Object.keys(g.sueltos).forEach(function (id) {
+            var c = $(id), antes = c && c.value;
+            if (!c) return;
+            c.value = g.sueltos[id];
+            if (c.tagName === 'SELECT' && c.selectedIndex < 0) c.value = antes; // esa opción ya no existe
+        });
+        itbis.checked = g.itbis;
+        if (!elegido) {
+            cliente.value = g.cliente;
+            if (cliente.selectedIndex < 0) cliente.selectedIndex = 0;
+            cliente.dispatchEvent(new Event('change'));
+        }
+        calcular();
+        if (g.lavadas.length || g.productos.length) $('recuperada').hidden = false;
+    }
+    if (cliente) { // al agregar productos no se toca una factura que haya quedado guardada a medias
+        $('agregar-cliente').addEventListener('click', function (e) {
+            if (!guardar() && !confirm('Este navegador no permite guardar la factura. Si continúa, tendrá que volver a escribirla.')) e.preventDefault();
+        });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) olvidar(); }); // «Atrás» trajo la página intacta
+        recuperar();
+    }
+
     // ---------- Cambios en las líneas ----------
     itbis.addEventListener('change', calcular);
-    filasLavada.addEventListener('change', function (e) { revisarLavada(e.target.closest('tr')); });
+    if (filasLavada) filasLavada.addEventListener('change', function (e) { revisarLavada(e.target.closest('tr')); });
     if (filasProducto) filasProducto.addEventListener('input', function (e) { revisarProducto(e.target.closest('tr')); calcular(); });
-    window.addEventListener('pageshow', function () { personalizado(); devuelta(); }); // también al volver atrás
+    window.addEventListener('pageshow', function () { if (filaNueva) personalizado(); devuelta(); }); // también al volver atrás
 })();

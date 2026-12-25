@@ -60,11 +60,11 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Http.PostAsync(c, "/Facturar", $"/Facturar?handler={handler}", campos);
 
     /// <summary>Campos del borrador con una lavada (Sencillo × Carro) y, opcionalmente, un producto.</summary>
-    private static List<(string, string)> Borrador(int lavadorId, int? productoId = null, int cantidad = 1, bool itbis = false, string metodo = "Efectivo", string referencia = "", string cliente = "")
+    private List<(string, string)> Borrador(int lavadorId, int? productoId = null, int cantidad = 1, bool itbis = false, string metodo = "Efectivo", string referencia = "", string cliente = "")
     {
         var campos = new List<(string, string)>
         {
-            ("Cliente", cliente), ("Metodo", metodo), ("Referencia", referencia),
+            ("ClienteId", cliente.Length == 0 ? "" : Leer(db => Prueba.Cliente(db, cliente)).ToString()), ("Metodo", metodo), ("Referencia", referencia),
             ("Lavadas[0].LavadoId", Sencillo.ToString()), ("Lavadas[0].VehiculoId", Carro.ToString()),
             ("Lavadas[0].Placa", "A1234"), ("Lavadas[0].LavadorId", lavadorId.ToString()),
         };
@@ -405,7 +405,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
     public async Task Generar_una_factura_vacia_se_rechaza()
     {
         var cajero = await Sesion(Rol.Cajero);
-        var r = await Post(cajero, "Generar", ("Cliente", ""), ("Metodo", "Efectivo"));
+        var r = await Post(cajero, "Generar", ("ClienteId", ""), ("Metodo", "Efectivo"));
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.Contains("Agregue al menos una lavada o un producto para generar la factura.", await r.Content.TextoAsync());
     }

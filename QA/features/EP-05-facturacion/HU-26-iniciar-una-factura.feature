@@ -28,26 +28,27 @@ Feature: HU-26 Iniciar una factura
     Then "Fecha y hora" muestra la fecha y hora actuales con el formato dd/MM/yyyy HH:mm y un margen de 1 minuto
 
   @CP-HU26-03 @CA-3 @particion-equivalencia @automatizable
-  Scenario Outline: CP-HU26-03 El cliente es opcional y vacío se guarda como "Cliente general"
-    Given inicié sesión como administrador
+  Scenario Outline: CP-HU26-03 El cliente es opcional y sin elegirlo se guarda como "Cliente general"
+    Given existe el cliente "María Gómez HU26"
+    And inicié sesión como administrador
     When abro "Facturar" desde el menú
-    And escribo "<cliente>" en "Cliente"
+    Then la lista de clientes tiene elegido "Cliente general"
+    When elijo el cliente "<cliente>"
     And agrego 1 unidad del producto "Base HU26"
     And pulso "Generar factura"
-    Then el detalle de la factura generada muestra el cliente "<guardado>"
+    Then el detalle de la factura generada muestra el cliente "<cliente>"
 
     Examples:
-      | caso            | cliente           | guardado          |
-      | vacío           |                   | Cliente general   |
-      | con nombre      | María Gómez HU26  | María Gómez HU26  |
-      | con espacios    |   Pedro HU26      | Pedro HU26        |
+      | caso         | cliente          |
+      | sin elegir   | Cliente general  |
+      | registrado   | María Gómez HU26 |
 
-  @CP-HU26-04 @codigo-fuente @valores-limite @automatizable
-  Scenario: CP-HU26-04 El nombre del cliente admite hasta 100 caracteres
+  @CP-HU26-04 @CA-3 @negativo @automatizable
+  Scenario: CP-HU26-04 Lo escrito que no es un cliente registrado no pasa a la factura
     Given inicié sesión como administrador
     When abro "Facturar" desde el menú
-    And escribo un nombre de 101 caracteres en "Cliente"
-    Then el campo "Cliente" conserva solo los primeros 100 caracteres
+    And escribo "Nadie HU26" en la lista de clientes y salgo del campo
+    Then la lista de clientes tiene elegido "Cliente general"
     When agrego 1 unidad del producto "Base HU26"
     And pulso "Generar factura"
-    Then el detalle de la factura generada muestra el cliente de 100 caracteres
+    Then el detalle de la factura generada muestra el cliente "Cliente general"

@@ -251,12 +251,12 @@ h3. Criterios de aceptación
 h3. Trazabilidad
 RF-109, RN-21, CL-19","High","caja","27"
 "30","Epic","EP-05 Facturación","Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeración consecutiva, impresión y reimpresión.","","facturacion",""
-"31","Story","HU-26 Iniciar una factura","*Como* cajero, *quiero* abrir la opción Facturar y ver la fecha y hora actuales e ingresar el cliente, *para* comenzar a registrar una venta.
+"31","Story","HU-26 Iniciar una factura","*Como* cajero, *quiero* abrir la opción Facturar y ver la fecha y hora actuales y elegir el cliente, *para* comenzar a registrar una venta.
 
 h3. Criterios de aceptación
 # La opción Facturar está en el menú de hamburguesa.
 # El formulario muestra la fecha y hora actuales.
-# El nombre del cliente es opcional; si queda vacío se guarda ""Cliente general"" (CL-07).
+# El cliente es opcional: la lista empieza en ""Cliente general"" y se puede elegir uno registrado (CL-07, HU-105).
 
 h3. Trazabilidad
 RF-30, RF-31, RF-32, RN-20, CL-07","High","facturacion","30"
@@ -867,3 +867,45 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-73, RF-122, RF-207 a RF-212, RN-29, RN-32, RN-60, RN-61, CL-71, CL-72, CL-73 (versión 26 de los requerimientos)","High","pago-lavadores","62"
+"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.","","clientes",""
+"116","Story","HU-104 Registrar y administrar clientes","*Como* cajero o administrador, *quiero* registrar a los clientes con su nombre y su teléfono, *para* elegirlos al facturar y no confundir a dos personas con el mismo nombre.
+
+h3. Criterios de aceptación
+# Se registra un cliente con nombre y teléfono; la cédula o el RNC es opcional.
+# Los datos que faltan o no son válidos se rechazan con un mensaje que dice qué corregir. «Cliente general» no se puede registrar.
+# La misma persona no se registra dos veces, y un teléfono que ya es de otro cliente exige confirmar que es otra persona.
+# La lista de clientes tiene un buscador por nombre, teléfono, cédula o RNC que filtra mientras se escribe.
+# Se pueden editar los datos; las facturas emitidas conservan el nombre con el que se generaron.
+# Solo el administrador da de baja o reactiva; un cliente dado de baja deja de ofrecerse al facturar.
+# El lavador no entra a la lista de clientes.
+# Cada registro y cada cambio quedan en la bitácora.
+
+h3. Trazabilidad
+RF-214, RF-215, RF-216, RN-62, CL-74, CL-75 (versión 27 de los requerimientos)","High","clientes","115"
+"117","Story","HU-105 Elegir o agregar un cliente sin perder la factura","*Como* cajero, administrador o lavador, *quiero* elegir al cliente de una lista y registrarlo si no está, *para* poner su nombre en la factura sin volver a escribir lo que ya llevaba.
+
+h3. Criterios de aceptación
+# El cliente se elige de una lista desplegable que empieza en «Cliente general» y filtra por nombre o teléfono mientras se escribe.
+# «Agregar cliente» lleva al registro con el nombre que ya se había escrito.
+# Al registrarlo, «Volver a la factura» muestra la factura como estaba, con el cliente nuevo elegido.
+# Se puede volver sin registrar: la factura también se conserva, y «Empezar de nuevo» la vacía.
+# Una factura ya generada, o la de otra persona, no reaparece.
+# El lavador ve solo los últimos cuatro dígitos del teléfono de los clientes.
+# Si el cliente elegido se dio de baja entre tanto, la factura no se genera y se pide elegir otro.
+
+h3. Trazabilidad
+RF-32, RF-217, RF-218, RF-219, RN-20, RN-62, RN-63, CL-76, CL-77 (versión 27 de los requerimientos)","High","clientes","115"
+"118","Story","HU-106 Agregar productos a una factura generada","*Como* cajero o administrador, *quiero* agregar productos a una factura que ya se generó, *para* cobrar lo que el cliente consumió después y darle un solo recibo.
+
+h3. Criterios de aceptación
+# En el detalle de una factura generada, el cajero y el administrador ven Agregar productos. Los productos se cobran con su propio método de pago y su devuelta.
+# Se genera otra factura unida a la primera, que no cambia. El detalle y la lista muestran la unión, con un enlace a la otra.
+# Las dos se imprimen en un recibo único, en 58 mm, por Bluetooth o en carta, con los dos números y el total general. También se pueden imprimir por separado.
+# El cliente y el ITBIS son los de la primera factura.
+# El lavador no puede agregar productos ni ve los que se agregaron a su factura.
+# No se agrega a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado, y se dice por qué.
+# Cancelar una deja válida la otra.
+# Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
+
+h3. Trazabilidad
+RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versión 28 de los requerimientos)","High","facturacion","30"

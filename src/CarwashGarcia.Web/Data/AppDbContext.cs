@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<MovimientoInventario> Movimientos => Set<MovimientoInventario>();
     public DbSet<AvisoCosto> AvisosCosto => Set<AvisoCosto>();
     public DbSet<AperturaCaja> Aperturas => Set<AperturaCaja>();
+    public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Factura> Facturas => Set<Factura>();
     public DbSet<FacturaLavada> FacturaLavadas => Set<FacturaLavada>();
     public DbSet<FacturaProducto> FacturaProductos => Set<FacturaProducto>();
@@ -88,6 +89,8 @@ public class AppDbContext : DbContext
                     if ((EstadoAjuste)e.Property("Estado").OriginalValue! == EstadoAjuste.Anulado)
                         throw new InvalidOperationException("Un descuento o reintegro anulado no cambia de estado.");
                     break;
+                case Cliente when e.State == EntityState.Deleted:
+                    throw new InvalidOperationException("Los clientes no se borran: se dan de baja.");
                 case Factura when e.State == EntityState.Deleted:
                     throw new InvalidOperationException("Las facturas generadas no se pueden eliminar.");
                 case Factura f:
@@ -251,8 +254,21 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.Estado).IsUnique().HasFilter("\"Estado\" = 'Abierta'");
         });
 
+        b.Entity<Cliente>(e =>
+        {
+            e.ToTable("Clientes");
+            e.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Telefono).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Documento).HasMaxLength(11);
+            e.Property(x => x.RegistradoPor).HasMaxLength(50).IsRequired();
+            e.HasIndex(x => x.Telefono); // no es único: dos personas pueden compartir teléfono (CL-75)
+            e.HasIndex(x => x.Documento).IsUnique(); // SQL Server añade solo el filtro de los que no tienen
+        });
+
         b.Entity<Factura>(e =>
         {
+            e.HasOne<Cliente>().WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaOrigenId).OnDelete(DeleteBehavior.Restrict); // HU-106
             e.Property(x => x.Cliente).HasMaxLength(100).IsRequired();
             e.Property(x => x.CajeroUsuario).HasMaxLength(50).IsRequired();
             e.Property(x => x.CajeroNombre).HasMaxLength(100).IsRequired();

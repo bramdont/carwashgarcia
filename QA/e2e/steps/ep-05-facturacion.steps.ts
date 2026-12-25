@@ -1,7 +1,7 @@
 // Pasos de EP-05 · Facturación (HU-26 a HU-36). Los pasos genéricos viven en ./comunes.steps.ts
 import { expect, type Page, type Locator } from '@playwright/test';
 import { Given, When, Then, sql } from './fixtures';
-import { agregarLavada, agregarProducto, generar, credenciales, desactivar } from './comunes.steps';
+import { agregarLavada, agregarProducto, elegirCliente, generar, credenciales, desactivar } from './comunes.steps';
 import { sesion, cancelar, solicitarCancelacion, comoAdmin } from './ayudas-caja-cierre';
 import { correrPruebasDotnet, pasaLaPrueba } from './ayudas-dotnet';
 
@@ -23,9 +23,6 @@ Then(/^"Fecha y hora" muestra la fecha y hora actuales con el formato dd\/MM\/yy
   expect(Math.min(resto, 36e5 - resto)).toBeLessThan(60e3);
 });
 Then(/^el detalle de la factura generada muestra el cliente "([^"]+)"$/, async ({ page }, c: string) => expect(dd(page, 'Cliente')).toHaveText(c));
-When(/^escribo un nombre de 101 caracteres en "Cliente"$/, async ({ page }) => rellenar(page, 'Cliente (opcional)', 101).catch(async () => { const c = page.locator('#Cliente'); await c.click(); await c.pressSequentially('a'.repeat(101)); }));
-Then(/^el campo "Cliente" conserva solo los primeros 100 caracteres$/, async ({ page }) => expect(page.locator('#Cliente')).toHaveValue('a'.repeat(100)));
-Then(/^el detalle de la factura generada muestra el cliente de 100 caracteres$/, async ({ page }) => expect(dd(page, 'Cliente')).toHaveText('a'.repeat(100)));
 
 // ---------- HU-27: lavadas ----------
 When(/^agrego (\d+) lavadas "([^"]+)" × "([^"]+)" con el lavador "([^"]+)"$/, async ({ page, ctx }, n: string, l: string, v: string, lav: string) => {
@@ -204,7 +201,7 @@ const fechaISO = (v: string) => {
 };
 Given(/^existe la factura "([^"]+)"(?: para el cliente "([^"]+)")? cancelada por el administrador$/, async ({ admin, ctx }, a: string, cliente?: string) => {
   const producto = ctx.datos.producto; if (!producto) throw new Error('No hay producto para facturar: declare «existe el producto …» antes.');
-  await admin.goto('/Facturar'); if (cliente) await admin.getByLabel('Cliente').fill(cliente);
+  await admin.goto('/Facturar'); if (cliente) await elegirCliente(admin, cliente);
   await agregarProducto(admin, producto, '1'); const f = await generar(admin); ctx.alias.set(a, f);
   await cancelar(admin, f.id, 'Prueba automática');
   await expect(admin.getByRole('status').filter({ hasText: 'Factura cancelada.' })).toBeVisible();
@@ -245,7 +242,7 @@ Given(/^los datos del negocio tienen el logo "([^"]+)", la dirección "([^"]+)" 
 Given(/^"([^"]+)" generó la factura "([^"]+)" para el cliente "([^"]+)" con ITBIS, la lavada "([^"]+)" × "([^"]+)" del lavador "([^"]+)", pagada con "([^"]+)" y referencia "([^"]+)"$/,
   async ({ browser, baseURL, ctx }, u: string, a: string, cliente: string, l: string, v: string, lav: string, metodo: string, ref: string) => {
     const k = credenciales(ctx, u, 'Clave-QA-2026'); const p = await sesion(browser, baseURL, k.u, k.c);
-    await p.goto('/Facturar'); await p.getByLabel('Cliente').fill(cliente); await agregarLavada(p, l, v, nombreLavador(ctx, lav));
+    await p.goto('/Facturar'); await elegirCliente(p, cliente); await agregarLavada(p, l, v, nombreLavador(ctx, lav));
     await p.getByLabel(/Aplicar ITBIS/).check(); await p.getByLabel('Método de pago').selectOption({ label: metodo }); await p.getByLabel('Referencia').fill(ref);
     ctx.alias.set(a, await generar(p)); await p.context().close();
   });
@@ -445,3 +442,69 @@ When(/^en otra ventana el administrador cambia el precio de "([^"]+)" a "([^"]+)
 });
 When(/^abro "Facturar" con el reloj del navegador controlado$/, async ({ page }) => { await page.clock.install(); await page.goto('/Facturar'); });
 When(/^pasan 2 minutos y la sesión vence$/, async ({ page }) => { await page.context().clearCookies(); await page.clock.fastForward('02:00'); });
+
+// ---------- HU-106: agregar productos a una factura generada ----------
+const de = (ctx: any, a: string) => ctx.alias.get(a)!.id as string;
+const n8 = (ctx: any, a: string) => num8(ctx.alias.get(a)!.numero);
+const unidas = (p: Page) => p.locator('#facturas-unidas');
+const enlaceAgregar = (p: Page) => p.getByRole('link', { name: 'Agregar productos' });
+Given(/^a la factura "([^"]+)" se le agregó (\d+) unidad(?:es)? del producto "([^"]+)" en la factura "([^"]+)"$/, async ({ admin, ctx }, a: string, n: string, p: string, nueva: string) => {
+  await admin.goto(`/Facturar?AgregarA=${de(ctx, a)}`); await agregarProducto(admin, p, n); ctx.alias.set(nueva, await generar(admin));
+});
+Then(/^la pantalla indica que se agrega a la factura "([^"]+)" y no ofrece lavadas ni cambiar el cliente$/, async ({ page, ctx }, a: string) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agregar productos');
+  await expect(page.getByText(`Agregando a la factura ${n8(ctx, a)}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Agregar lavada' })).toHaveCount(0);
+  await expect(page.locator('#ClienteId')).toHaveCount(0);
+  await expect(page.getByLabel(/Aplicar ITBIS/)).toBeDisabled();
+});
+Then(/^las facturas "([^"]+)" y "([^"]+)" figuran unidas con un total de "([^"]+)"$/, async ({ page, ctx }, a: string, b: string, total: string) => {
+  // Cada una enlaza a la otra, en su detalle y en la lista.
+  for (const [esta, otra] of [[a, b], [b, a]]) {
+    await page.goto(`/Facturas/Detalle/${de(ctx, esta)}`);
+    await expect(unidas(page).getByRole('link', { name: n8(ctx, otra) })).toHaveAttribute('href', `/Facturas/Detalle/${de(ctx, otra)}`);
+    await expect(unidas(page)).toContainText(`Total de las vigentes${total}`);
+    await page.goto(`/Facturas?Numero=${+n8(ctx, esta)}`);
+    await expect(page.getByRole('link', { name: n8(ctx, otra) })).toHaveAttribute('href', `/Facturas/Detalle/${de(ctx, otra)}`);
+  }
+});
+When(/^abro el recibo único de "([^"]+)" en formato "([^"]+)"$/, async ({ page, ctx }, a: string, f: string) => {
+  await page.goto(`/Facturas/Detalle/${de(ctx, a)}`);
+  const destino = await page.getByRole('link', { name: 'Imprimir recibo único' }).getAttribute('href'); // se abre en otra pestaña: aquí se sigue en la misma
+  await page.goto(destino!);
+  if (f === 'carta') await page.getByRole('link', { name: 'Carta', exact: true }).click();
+  await expect(page.getByRole('link', { name: `Solo la ${n8(ctx, a)}` })).toBeVisible();
+});
+Then(/^el recibo lleva los números de "([^"]+)" y "([^"]+)", el total "([^"]+)" y estos datos:$/, async ({ page, ctx }, a: string, b: string, total: string, tabla: { raw(): string[][] }) => {
+  const t = await hoja(page);
+  expect(t).toContain(`${n8(ctx, a)} y ${n8(ctx, b)}`);
+  expect(t).toContain(`TOTAL ${total}`);
+  for (const [dato] of tabla.raw()) expect(t).toContain(dato);
+});
+Then(/^no se ofrece agregar productos( ni figuran facturas unidas)?$/, async ({ page }, tampoco?: string) => {
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Factura'); await expect(enlaceAgregar(page)).toHaveCount(0);
+  if (tampoco) await expect(unidas(page)).toHaveCount(0);
+});
+Then(/^la dirección para agregar productos a "([^"]+)" me da "Acceso denegado"$/, async ({ page, ctx }, a: string) => {
+  await page.goto(`/Facturar?AgregarA=${de(ctx, a)}`); await expect(page).toHaveURL(/AccesoDenegado/);
+});
+When(/^abro la dirección para agregar productos a "([^"]+)"$/, async ({ page, ctx }, a: string) => { await page.goto(`/Facturar?AgregarA=${de(ctx, a)}`); });
+Then(/^la casilla "Cancelar también la factura unida" aparece sin marcar$/, async ({ page }) =>
+  expect(page.getByRole('checkbox', { name: /Cancelar también la factura unida/ })).not.toBeChecked());
+Then(/^la factura "([^"]+)" ya no ofrece el recibo único$/, async ({ page, ctx }, a: string) => {
+  await page.goto(`/Facturas/Detalle/${de(ctx, a)}`);
+  await expect(unidas(page)).toContainText('Cancelada');
+  await expect(page.getByRole('link', { name: 'Imprimir recibo único' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Imprimir (58 mm)' })).toBeVisible();
+});
+Then(/^las facturas "([^"]+)" y "([^"]+)" quedan canceladas con el motivo "([^"]+)"$/, async ({ page, ctx }, a: string, b: string, motivo: string) => {
+  for (const x of [a, b]) { await page.goto(`/Facturas/Detalle/${de(ctx, x)}`); await expect(dd(page, 'Estado')).toHaveText('Cancelada'); await expect(dd(page, 'Motivo')).toHaveText(motivo); }
+});
+When(/^el administrador pulsa "([^"]+)" en la solicitud de "([^"]+)" con el motivo "([^"]+)"$/, async ({ admin, ctx }, boton: string, a: string, motivo: string) => {
+  await admin.goto(`/Facturas/Detalle/${de(ctx, a)}`);
+  await expect(admin.getByRole('checkbox', { name: /Cancelar también la factura unida/ })).toBeChecked(); // como la pidió el cajero
+  await admin.getByLabel(/^Motivo/).fill(motivo); await admin.getByRole('button', { name: boton }).click();
+  await expect(admin.getByRole('status').first()).toContainText('Solicitud');
+});
+Then(/^el error dice que la factura unida "([^"]+)" tiene lavadas pagadas$/, async ({ page, ctx }, a: string) =>
+  expect(page.locator('.cg-alert-error')).toContainText(`La factura unida ${n8(ctx, a)} tiene lavadas que ya se pagaron al lavador`));

@@ -1,0 +1,109 @@
+@page
+@inject ClienteService Clientes
+@{ ViewData["Title"] = "Clientes"; }
+@functions {
+    public List<Cliente> Lista { get; private set; } = [];
+    [BindProperty(SupportsGet = true)] public bool Bajas { get; set; }
+    /// <summary>Lo escrito en el buscador. La lista la filtra wwwroot/js/buscador.js; aquí solo se conserva al marcar la casilla.</summary>
+    [BindProperty(SupportsGet = true)] public string? Buscar { get; set; }
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    public async Task OnGetAsync() => Lista = await Clientes.ListarAsync(Bajas);
+
+    /// <summary>Baja y reactivación: solo el administrador; el servicio lo vuelve a verificar.</summary>
+    public async Task<IActionResult> OnPostEstadoAsync(int id, bool activo)
+    {
+        var r = await Clientes.CambiarEstadoAsync(id, activo, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            await OnGetAsync();
+            return Page();
+        }
+        TempData["Mensaje"] = activo ? "Cliente reactivado." : "Cliente dado de baja. Ya no aparecerá para facturar; sus facturas no cambian.";
+        return RedirectToPage(new { Bajas });
+    }
+}
+
+<div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Clientes</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Los clientes registrados se pueden elegir al facturar. Para una venta al contado no hace falta: se factura a «Cliente general».</p>
+    </div>
+    <a asp-page="Crear" class="cg-btn-primary shrink-0"><span class="material-symbols-outlined text-[18px]">person_add</span> Nuevo cliente</a>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<form method="get" class="mt-space-md flex flex-col gap-space-sm sm:flex-row sm:items-end sm:gap-space-lg">
+    <div class="sm:w-96">
+        <label for="Buscar" class="cg-label">Buscar cliente</label>
+        <input type="search" id="Buscar" name="Buscar" value="@Buscar" data-buscador="#clientes" data-uno="cliente" data-varios="clientes" placeholder="Nombre, teléfono, cédula o RNC" maxlength="100" class="cg-input" autocomplete="off" />
+    </div>
+    <label class="flex items-center gap-space-xs font-body-md text-body-md sm:pb-2">
+        <input type="checkbox" name="Bajas" value="true" checked="@Bajas" onchange="this.form.submit()" class="h-4 w-4 accent-primary-container" />
+        Mostrar también los dados de baja
+    </label>
+</form>
+<p data-buscador-aviso aria-live="polite" class="mt-space-sm min-h-5 font-body-md text-body-md text-on-surface-variant"></p>
+
+<div id="clientes">
+<div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[720px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-sm">Cliente</th>
+                <th class="px-space-sm">Teléfono</th>
+                <th class="px-space-sm">Cédula o RNC</th>
+                <th class="px-space-sm">Estado</th>
+                <th class="px-space-sm text-right">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Lista)
+            {
+                @* El teléfono y el documento se encuentran con guiones o sin ellos. *@
+                <tr data-buscar="@c.Nombre @c.Telefono @c.Telefono.Replace("-", "") @Contacto.Documento(c.Documento) @c.Documento" class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container @(c.Activo ? "" : "opacity-70")">
+                    <td class="px-space-sm font-body-md text-body-md font-medium">@c.Nombre</td>
+                    <td class="whitespace-nowrap px-space-sm font-data-tabular text-data-tabular">@c.Telefono</td>
+                    <td class="whitespace-nowrap px-space-sm font-data-tabular text-data-tabular">@(c.Documento is null ? "—" : Contacto.Documento(c.Documento))</td>
+                    <td class="px-space-sm">
+                        @if (c.Activo)
+                        {
+                            <span class="cg-badge border border-success/30 bg-success/10 text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>Activo</span>
+                        }
+                        else
+                        {
+                            <span class="cg-badge border border-outline-variant bg-surface-container-high text-on-surface-variant">Dado de baja</span>
+                        }
+                    </td>
+                    <td class="px-space-sm">
+                        <div class="flex flex-wrap items-center justify-end gap-space-xs">
+                            <a asp-page="Editar" asp-route-id="@c.Id" class="cg-btn-secondary !px-3 !py-1.5" aria-label="Editar a @c.Nombre">Editar</a>
+                            @if (EsAdmin)
+                            {
+                                <form method="post" asp-page-handler="Estado" asp-route-id="@c.Id" asp-route-activo="@(!c.Activo)" asp-route-bajas="@Bajas">
+                                    <button type="submit" class="@(c.Activo ? "cg-btn-danger" : "cg-btn-secondary") !px-3 !py-1.5" aria-label="@(c.Activo ? "Dar de baja a" : "Reactivar a") @c.Nombre">@(c.Activo ? "Dar de baja" : "Reactivar")</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (Lista.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="px-space-sm py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline">contacts</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Aún no hay clientes registrados.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/buscador.js" asp-append-version="true"></script>
+}

@@ -1,11 +1,13 @@
 # Pendiente de cargar en Jira y QAlity
 
-> Actualizado: 2026-12-24. Última carga en Jira: 2026-11-29 (commit `bf53347`). Bramdont pidió juntar todo aquí y cargarlo en una sola tanda.
+> Actualizado: 2026-12-25. Última carga en Jira: 2026-11-29 (commit `bf53347`). Bramdont pidió juntar todo aquí y cargarlo en una sola tanda.
 > Al terminar la carga, borre lo que ya esté hecho o el archivo completo.
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (15)
+## 1. Historias nuevas (18) y una épica nueva
+
+Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clientes`): Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -24,10 +26,13 @@ Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/H
 | HU-101 Armar la factura sin recargar la página | EP-05 · SCRUM-208 | Alta | 5 | versión 25 |
 | HU-102 Pagar a un lavador con dinero de la caja | EP-09 · SCRUM-240 | Alta | 8 | versión 26 |
 | HU-103 Ver en el dashboard lo pagado a los lavadores | EP-13 · SCRUM-699 | Media | 2 | versión 26 |
+| HU-104 Registrar y administrar clientes | EP-14 · por crear | Alta | 5 | versión 27 |
+| HU-105 Elegir o agregar un cliente sin perder la factura | EP-14 · por crear | Alta | 8 | versión 27 |
+| HU-106 Agregar productos a una factura generada | EP-05 · SCRUM-208 | Alta | 8 | versión 28 |
 
 Los puntos son una propuesta, sin confirmar.
 
-## 2. Historias que cambiaron (10)
+## 2. Historias que cambiaron (11)
 
 | Historia | Clave | Qué cambiar |
 |---|---|---|
@@ -41,10 +46,11 @@ Los puntos son una propuesta, sin confirmar.
 | HU-76 | SCRUM-700 | El dashboard muestra DSH-01 a DSH-11 (antes DSH-10); la segunda fila incluye «Margen de ganancia» |
 | HU-43 | SCRUM-228 | Criterios 4 y 5: el efectivo esperado resta lo pagado a lavadores con dinero de la caja (HU-102) |
 | HU-57 | SCRUM-244 | Criterio 4: solo el pago con dinero de fuera deja igual el cierre (HU-102) |
+| HU-26 | SCRUM-209 | «Ingresar el cliente» pasa a «elegir el cliente», y el criterio 3 dice que la lista empieza en Cliente general (HU-105) |
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (77)
+## 3. Casos nuevos (99)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -127,8 +133,30 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU102-08 | HU-102 | Los pagos anteriores dicen que su origen no se registró |
 | CP-HU103-01 | HU-103 | La tarjeta Por pagar a lavadores suma lo pagado en el periodo y separa lo que salió de la caja |
 | CP-HU103-02 | HU-103 | Un pago revertido no cuenta como pagado |
+| CP-HU104-01 | HU-104 | Registrar un cliente lo deja en la lista y en la bitácora |
+| CP-HU104-02 | HU-104 | Los datos que faltan o no son válidos se rechazan |
+| CP-HU104-03 | HU-104 | La misma persona no se registra dos veces y un teléfono compartido se confirma |
+| CP-HU104-04 | HU-104 | El buscador encuentra por nombre, teléfono o cédula sin recargar |
+| CP-HU104-05 | HU-104 | Un cliente dado de baja deja de ofrecerse y sus facturas conservan el nombre |
+| CP-HU104-06 | HU-104 | El cajero edita pero no da de baja, y el lavador no ve la lista de clientes |
+| CP-HU105-01 | HU-105 | La lista filtra por nombre o por teléfono mientras se escribe |
+| CP-HU105-02 | HU-105 | Registrar un cliente a mitad de la factura no pierde nada y al volver queda elegido |
+| CP-HU105-03 | HU-105 | Volver sin registrar también conserva la factura |
+| CP-HU105-04 | HU-105 | Una factura ya generada no reaparece al volver a facturar |
+| CP-HU105-05 | HU-105 | El lavador registra al cliente de su factura y ve solo el final del teléfono de los demás |
+| CP-HU105-06 | HU-105 | En el celular la lista y los botones caben sin desplazarse hacia los lados |
+| CP-HU106-01 | HU-106 | El cajero agrega productos a la factura del lavador e imprime un recibo único |
+| CP-HU106-02 | HU-106 | El cliente y el ITBIS son los de la primera factura |
+| CP-HU106-03 | HU-106 | El lavador no puede agregar productos ni ve los que se agregaron |
+| CP-HU106-04 | HU-106 | A una factura cancelada no se le agregan productos |
+| CP-HU106-05 | HU-106 | Cancelar una factura unida deja válida la otra |
+| CP-HU106-06 | HU-106 | Con la casilla se cancelan las dos con el mismo motivo |
+| CP-HU106-07 | HU-106 | El cajero solicita cancelar las dos y el administrador las resuelve juntas |
+| CP-HU106-08 | HU-106 | Con la lavada ya pagada las dos no se cancelan sin marcar el descuento |
+| CP-HU106-09 | HU-106 | El recibo único se imprime completo por Bluetooth |
+| CP-HU106-10 | HU-106 | En el celular la pantalla y las facturas unidas caben sin desplazarse hacia los lados |
 
-## 4. Casos que cambiaron (38)
+## 4. Casos que cambiaron (40)
 
 Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
 
@@ -160,8 +188,8 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU86-02 | SCRUM-783 | Al cambiar de tema se mantienen los textos, los datos y el periodo elegido | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
 | CP-HU86-03 | SCRUM-784 | Superficies y textos usan los tokens del portal de cada modo | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
 | CP-HU87-01 | SCRUM-790 | Con el volumen de referencia el dashboard carga en 3 segundos o menos | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU07-02 | SCRUM-396 | El administrador ve sus opciones y las del cajero, pero no las del lavador | la opción «Facturas» se llama «Lista de facturas» |
-| CP-HU07-03 | SCRUM-397 | El cajero no ve usuarios, pago a lavadores ni bitácora | la opción «Facturas» se llama «Lista de facturas» |
+| CP-HU07-02 | SCRUM-396 | El administrador ve sus opciones y las del cajero, pero no las del lavador | la opción «Facturas» se llama «Lista de facturas» y se agrega «Clientes» |
+| CP-HU07-03 | SCRUM-397 | El cajero no ve usuarios, pago a lavadores ni bitácora | la opción «Facturas» se llama «Lista de facturas» y se agrega «Clientes» |
 | CP-HU33-01 | SCRUM-528 | La lista muestra número, fecha, cliente, total, método de pago y estado | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU33-02 | SCRUM-529 | Búsqueda por número | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU33-03 | SCRUM-530 | Búsqueda por rango de fechas | la opción «Facturas» se llama «Lista de facturas» |
@@ -172,6 +200,8 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU86-08 | SCRUM-789 | Sin preferencia guardada se usa el modo por defecto del portal | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU43-05 ★ | SCRUM-578 | El resumen no incluye ni descuenta los pagos a lavadores hechos con dinero de fuera | ahora los pagos con dinero de la caja sí se descuentan |
 | CP-HU57-04 ★ | SCRUM-636 | El pago con dinero de fuera de la caja no afecta el cierre | ahora los pagos con dinero de la caja sí se descuentan |
+| CP-HU26-03 ★ | SCRUM-494 | El cliente es opcional y sin elegirlo se guarda como "Cliente general" | el cliente se elige de una lista |
+| CP-HU26-04 ★ | SCRUM-495 | Lo escrito que no es un cliente registrado no pasa a la factura | antes probaba el límite de 100 caracteres, que ahora está en el registro de clientes |
 
 ## 5. Por redactar antes de cargar
 
@@ -181,7 +211,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102 y HU-103, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104, HU-105 y HU-106, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
-3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23 y 2026-12-24.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 512).
+3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23, 2026-12-24 y 2026-12-25.
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 534).
