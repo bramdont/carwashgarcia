@@ -48,7 +48,7 @@ Given(/^el portal está en modo (claro|oscuro)$/, async ({ page }, modo: string)
 });
 
 // ---------- Facturas (HU-76, HU-77, HU-79) ----------
-Given(/^existen estas facturas de hoy:$/, async ({}, tabla: DataTable) => {
+Given(/^existen estas facturas de hoy:$/, async ({ page }, tabla: DataTable) => {
   D.soloLocal();
   for (const f of tabla.hashes()) {
     const estado = D.estadoFactura(f['estado']);
@@ -67,6 +67,8 @@ Given(/^existen estas facturas de hoy:$/, async ({}, tabla: DataTable) => {
       D.factura({ fecha: D.fechaLocal(0, '10:00'), estado, lavadas });
     }
   }
+  // El inicio de sesión de los antecedentes ya abrió el dashboard: sin recargar, los gráficos no tendrían estas facturas.
+  if (page.url().includes(D.DASHBOARD)) await page.reload();
 });
 Given(/^existe una factura "Generada" de "([\d.]+)" con fecha de (hoy|ayer|hace \d+ días)$/, async ({}, monto: string, cuando: string) => {
   D.soloLocal(); D.factura({ fecha: D.fechaLocal(D.diasAtras(cuando), '10:00'), total: monto });
@@ -1281,6 +1283,8 @@ Then(/^llego a "([^"]+)" (sin periodo|con (?:el periodo de los últimos 7 días|
   const [desde, hasta] = /7 días/.test(periodo) ? [6, 0] : /ayer/.test(periodo) ? [1, 1] : [0, 0];
   await expect(page.getByLabel('Desde', { exact: true })).toHaveValue(isoDia(desde)); await expect(page.getByLabel('Hasta', { exact: true })).toHaveValue(isoDia(hasta));
 });
+Then(/^"Método de pago" tiene seleccionado a "([^"]+)"$/, async ({ page }, metodo: string) =>
+  expect(page.getByLabel('Método de pago', { exact: true }).locator('option:checked')).toHaveText(metodo));
 Then(/^la lista tiene (\d+) facturas?$/, async ({ page }, n: string) => expect(page.getByRole('link', { name: 'Ver', exact: true })).toHaveCount(+n));
 Then(/^veo "(\d+ lavada\(s\)[^"]+)"$/, async ({ page }, t: string) => expect(page.getByText(t)).toBeVisible());
 Then(/^la fila de "([^"]+)" del resumen de lavadas muestra "(\d+)" lavadas? y "([^"]+)"$/, async ({ page }, n: string, cuantas: string, monto: string) => {
