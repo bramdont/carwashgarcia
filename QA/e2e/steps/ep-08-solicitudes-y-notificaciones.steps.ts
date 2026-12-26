@@ -137,6 +137,7 @@ When(/^rechazo una de las solicitudes$/, async ({ page }) => {
   await page.getByRole('button', { name: 'Rechazar solicitud' }).click();
   await expect(page.getByRole('status').filter({ hasText: /rechazada/i })).toBeVisible();
 });
+Then(/^no se muestra el indicador de solicitudes$/, async ({ page }) => expect(page.getByRole('link', { name: INDICADOR })).toHaveCount(0));
 Then(/^el "([^"]+)" no muestra el indicador de solicitudes$/, async ({ page }) => {
   await page.goto('/Portal/Cajero');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
