@@ -1,13 +1,13 @@
 # Pendiente de cargar en Jira y QAlity
 
-> Actualizado: 2026-12-25. Última carga en Jira: 2026-11-29 (commit `bf53347`). Bramdont pidió juntar todo aquí y cargarlo en una sola tanda.
+> Actualizado: 2026-12-26. Última carga en Jira: 2026-11-29 (commit `bf53347`). Bramdont pidió juntar todo aquí y cargarlo en una sola tanda.
 > Al terminar la carga, borre lo que ya esté hecho o el archivo completo.
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (23) y una épica nueva
+## 1. Historias nuevas (26) y una épica nueva
 
-Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clientes`): Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.
+Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clientes`): Registro de clientes, facturas a crédito, cobros y seguimiento de lo que se debe.
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -34,6 +34,9 @@ Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clien
 | HU-109 Revertir un cobro | EP-14 · por crear | Alta | 5 | versión 29 |
 | HU-110 Pasar a crédito una factura marcada al contado por error | EP-14 · por crear | Alta | 3 | versión 29 |
 | HU-111 Ver el crédito y lo cobrado en el Dashboard | EP-14 · por crear | Alta | 5 | versión 29 |
+| HU-112 Ver las deudas por antigüedad | EP-14 · por crear | Alta | 5 | versión 30 |
+| HU-113 Imprimir el estado de cuenta de un cliente | EP-14 · por crear | Alta | 5 | versión 30 |
+| HU-114 Dar por incobrable una deuda | EP-14 · por crear | Alta | 8 | versión 30 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -55,7 +58,7 @@ Los puntos son una propuesta, sin confirmar.
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (125)
+## 3. Casos nuevos (141)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -186,6 +189,22 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU111-01 | HU-111 | El Dashboard separa lo vendido, lo que se debe y lo cobrado |
 | CP-HU111-02 | HU-111 | Desde el Dashboard se llega a las facturas a crédito y a quienes deben |
 | CP-HU111-03 | HU-111 | Lo vencido se resalta |
+| CP-HU112-01 | HU-112 | Cada deuda está en el tramo de sus días de atraso |
+| CP-HU112-02 | HU-112 | Los tramos suman el total por cobrar |
+| CP-HU112-03 | HU-112 | El filtro separa lo que está en el tramo de todo lo que debe el cliente |
+| CP-HU113-01 | HU-113 | El estado de cuenta lleva el saldo línea por línea y termina en lo que debe |
+| CP-HU113-02 | HU-113 | Con fechas, lo anterior se resume en un saldo |
+| CP-HU113-03 | HU-113 | La fecha de inicio no puede ser posterior a la final |
+| CP-HU113-04 | HU-113 | Un cobro revertido no sale en el estado de cuenta |
+| CP-HU113-05 | HU-113 | El estado de cuenta sale completo por la impresora Bluetooth |
+| CP-HU114-01 | HU-114 | La deuda sale de lo que se debe y queda en la lista de incobrables |
+| CP-HU114-02 | HU-114 | El motivo es obligatorio |
+| CP-HU114-03 | HU-114 | El cajero ve las deudas incobrables pero no las marca |
+| CP-HU114-04 | HU-114 | Si el cliente viene a pagar, la deuda se vuelve a poner por cobrar |
+| CP-HU114-05 | HU-114 | El Dashboard muestra la pérdida sin cambiar las ventas |
+| CP-HU114-06 | HU-114 | Antes de darle más crédito se avisa que dejó una deuda sin pagar |
+| CP-HU114-07 | HU-114 | Un cobro de una deuda incobrable no se revierte |
+| CP-HU114-08 | HU-114 | Si alguien cobra mientras tanto, la deuda no se da por incobrable |
 
 ## 4. Casos que cambiaron (41)
 
@@ -243,7 +262,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104 a HU-111, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104 a HU-114, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23, 2026-12-24 y 2026-12-25.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 560).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 576).

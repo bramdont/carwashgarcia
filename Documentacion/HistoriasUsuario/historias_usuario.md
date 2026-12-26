@@ -19,8 +19,8 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| EP-14 Clientes y cuentas por cobrar | 7 |
-| **Total** | **94** |
+| EP-14 Clientes y cuentas por cobrar | 10 |
+| **Total** | **97** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -1361,7 +1361,7 @@ Pantalla única de indicadores y gráficos en el Panel de administración. Las h
 
 ## EP-14 Clientes y cuentas por cobrar
 
-Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.
+Registro de clientes, facturas a crédito, cobros y seguimiento de lo que se debe.
 
 
 ### HU-104 Registrar y administrar clientes
@@ -1474,3 +1474,46 @@ Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se 
 2. Una tarjeta nueva, «Por cobrar a clientes», muestra lo que deben, cuántos clientes son, lo vencido y lo cobrado en el periodo.
 3. La gráfica por método de pago agrega «A crédito», y su suma sigue siendo igual a las ventas netas.
 4. Al pulsar la tarjeta se abre Cuentas por cobrar, y al pulsar «A crédito» en la gráfica, las facturas a crédito.
+
+
+### HU-112 Ver las deudas por antigüedad
+
+**Como** cajero o administrador, **quiero** ver cuánto se debe según los días de atraso, **para** saber a quién llamar primero.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-242, RF-243, RN-74 (versión 30 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Cuentas por cobrar reparte lo que se debe en cinco tramos: sin vencer, 1 a 30, 31 a 60, 61 a 90 y más de 90 días de atraso. Los tramos suman el total por cobrar.
+2. Al elegir un tramo se ven solo los clientes con deudas en él, con lo que deben en ese tramo y en total.
+3. Cada deuda vencida dice cuántos días de atraso tiene. El día en que vence todavía está al día.
+
+
+### HU-113 Imprimir el estado de cuenta de un cliente
+
+**Como** cajero o administrador, **quiero** imprimir todo lo que un cliente ha comprado a crédito y ha pagado, **para** aclarar con el cliente cuánto debe y por qué.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-244, RF-245, RN-75 (versión 30 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Muestra las facturas a crédito y los pagos en orden, con el saldo después de cada uno, y termina en lo que el cliente debe.
+2. Se puede pedir entre dos fechas; lo anterior se resume en un saldo. Un rango de fechas al revés se rechaza.
+3. Se imprime en 58 mm, también por Bluetooth, y en carta.
+4. No incluye facturas canceladas ni cobros revertidos.
+
+
+### HU-114 Dar por incobrable una deuda
+
+**Como** administrador, **quiero** apartar una deuda que ya no espero cobrar, **para** que lo que se debe sea real y la pérdida quede a la vista.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-246 a RF-250, RN-73, CL-86 a CL-89 (versión 30 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. El administrador da por incobrable lo que falta por pagar de una factura, con un motivo obligatorio. Si alguien cobró mientras tanto, se avisa y no se registra.
+2. La deuda sale de Cuentas por cobrar y queda en la lista de incobrables. El Dashboard la muestra como pérdida del periodo; las ventas, el margen y la caja no cambian.
+3. Si el cliente viene a pagar, el administrador la vuelve a poner por cobrar y se cobra como cualquier otra.
+4. El cajero ve la lista de incobrables, pero no puede marcar ni desmarcar una deuda.
+5. Al darle crédito a un cliente que dejó una deuda incobrable se avisa cuánto dejó sin pagar.
+6. Un cobro de una factura incobrable no se revierte hasta volver a ponerla por cobrar.

@@ -27,6 +27,7 @@
         .total td { font-weight: 700; font-size: 16px; }
         .pie { margin-top: 6px; font-size: 11px; text-align: center; }
         .cancelada { margin: 6px 0; padding: 4px; border: 2px solid @(Termico ? "#000" : "#b91c1c"); color: @(Termico ? "#000" : "#b91c1c"); font-weight: 700; text-align: center; }
+        @(Termico ? "" : "@media screen and (max-width: 640px) { .hoja { padding: 5mm; overflow-x: auto; } td + td, th + th { padding-left: 8px; } }")
         @@page { size: @(Termico ? "58mm auto" : "letter"); margin: @(Termico ? "0" : "12mm"); }
         @@media print { body { background: #fff; color: @(Termico ? "#000" : "#111"); } .barra { display: none; } .hoja { margin: 0; width: auto; padding: @(Termico ? "2mm 4mm" : "0"); } }
     </style>

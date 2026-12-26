@@ -212,6 +212,7 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
         <div class="flex flex-wrap items-center gap-space-sm">
             <h2 class="font-headline-sm text-headline-sm">A crédito</h2>
             @if (deuda.Pagada) { <span class="cg-badge border border-success/30 bg-success/10 text-success">Pagada</span> }
+            else if (deuda.EsIncobrable) { <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Incobrable</span> }
             else if (vencida) { <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Vencida</span> }
             else if (deuda.Saldo > 0) { <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Por cobrar</span> }
             @if (deuda.Cobrable && (EsAdmin || EsCajero)) { <a asp-page="/Cuentas/Cliente" asp-route-id="@deuda.ClienteId" asp-route-factura="@Factura.Id" class="cg-btn-primary sm:ml-auto"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span> Cobrar</a> }
@@ -222,6 +223,7 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
             <div><dt class="cg-label">Pendiente</dt><dd class="font-data-tabular text-data-tabular font-semibold" data-saldo>@Dinero.Formato(deuda.Saldo)</dd></div>
             <div><dt class="cg-label">Vence el</dt><dd class="font-data-tabular text-data-tabular">@deuda.Vencimiento.ToString("dd/MM/yyyy")</dd></div>
         </dl>
+        @if (deuda.EsIncobrable) { <p class="mt-space-sm font-body-md text-body-md text-error">Se dieron por incobrables @Dinero.Formato(deuda.Incobrable).@if (EsAdmin || EsCajero) { <text> <a asp-page="/Cuentas/Incobrable" asp-route-id="@Factura.Id" class="underline">Ver por qué</a></text> }</p> }
         @if (deuda.PasadaDespues) { <p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">Se generó al contado y después se pasó a crédito.</p> }
         @if (CobrosDeEsta.Count > 0)
         {

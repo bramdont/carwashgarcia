@@ -867,7 +867,7 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-73, RF-122, RF-207 a RF-212, RN-29, RN-32, RN-60, RN-61, CL-71, CL-72, CL-73 (versión 26 de los requerimientos)","High","pago-lavadores","62"
-"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.","","clientes",""
+"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes, facturas a crédito, cobros y seguimiento de lo que se debe.","","clientes",""
 "116","Story","HU-104 Registrar y administrar clientes","*Como* cajero o administrador, *quiero* registrar a los clientes con su nombre y su teléfono, *para* elegirlos al facturar y no confundir a dos personas con el mismo nombre.
 
 h3. Criterios de aceptación
@@ -966,3 +966,34 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-238, RF-239, RN-70 (versión 29 de los requerimientos)","High","clientes","115"
+"124","Story","HU-112 Ver las deudas por antigüedad","*Como* cajero o administrador, *quiero* ver cuánto se debe según los días de atraso, *para* saber a quién llamar primero.
+
+h3. Criterios de aceptación
+# Cuentas por cobrar reparte lo que se debe en cinco tramos: sin vencer, 1 a 30, 31 a 60, 61 a 90 y más de 90 días de atraso. Los tramos suman el total por cobrar.
+# Al elegir un tramo se ven solo los clientes con deudas en él, con lo que deben en ese tramo y en total.
+# Cada deuda vencida dice cuántos días de atraso tiene. El día en que vence todavía está al día.
+
+h3. Trazabilidad
+RF-242, RF-243, RN-74 (versión 30 de los requerimientos)","High","clientes","115"
+"125","Story","HU-113 Imprimir el estado de cuenta de un cliente","*Como* cajero o administrador, *quiero* imprimir todo lo que un cliente ha comprado a crédito y ha pagado, *para* aclarar con el cliente cuánto debe y por qué.
+
+h3. Criterios de aceptación
+# Muestra las facturas a crédito y los pagos en orden, con el saldo después de cada uno, y termina en lo que el cliente debe.
+# Se puede pedir entre dos fechas; lo anterior se resume en un saldo. Un rango de fechas al revés se rechaza.
+# Se imprime en 58 mm, también por Bluetooth, y en carta.
+# No incluye facturas canceladas ni cobros revertidos.
+
+h3. Trazabilidad
+RF-244, RF-245, RN-75 (versión 30 de los requerimientos)","High","clientes","115"
+"126","Story","HU-114 Dar por incobrable una deuda","*Como* administrador, *quiero* apartar una deuda que ya no espero cobrar, *para* que lo que se debe sea real y la pérdida quede a la vista.
+
+h3. Criterios de aceptación
+# El administrador da por incobrable lo que falta por pagar de una factura, con un motivo obligatorio. Si alguien cobró mientras tanto, se avisa y no se registra.
+# La deuda sale de Cuentas por cobrar y queda en la lista de incobrables. El Dashboard la muestra como pérdida del periodo; las ventas, el margen y la caja no cambian.
+# Si el cliente viene a pagar, el administrador la vuelve a poner por cobrar y se cobra como cualquier otra.
+# El cajero ve la lista de incobrables, pero no puede marcar ni desmarcar una deuda.
+# Al darle crédito a un cliente que dejó una deuda incobrable se avisa cuánto dejó sin pagar.
+# Un cobro de una factura incobrable no se revierte hasta volver a ponerla por cobrar.
+
+h3. Trazabilidad
+RF-246 a RF-250, RN-73, CL-86 a CL-89 (versión 30 de los requerimientos)","High","clientes","115"

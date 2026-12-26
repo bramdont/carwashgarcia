@@ -17,6 +17,8 @@
     /// <summary>Lo que debía en la pantalla: si otro cobró entretanto, no se registra nada (CL-82).</summary>
     [BindProperty] public string? DebeVisto { get; set; }
 
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
     private async Task<bool> Cargar(int id)
     {
         Cuenta = await Cobros.CuentaDeAsync(id);
@@ -48,6 +50,7 @@
 @{
     var c = Cuenta!.Cliente;
     var pendientes = Cuenta.Pendientes;
+    var columnas = EsAdmin ? 8 : 7;
     var cobrable = pendientes.Where(d => d.Cobrable).Sum(d => d.Saldo);
 }
 
@@ -73,6 +76,7 @@
                     <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
                         <th class="px-space-md">Pagar</th><th class="px-space-md">Factura</th><th class="px-space-md">Fecha</th><th class="px-space-md">Vence</th>
                         <th class="px-space-md text-right">Total</th><th class="px-space-md text-right">Cobrado</th><th class="px-space-md text-right">Pendiente</th>
+                        @if (EsAdmin) { <th class="px-space-md"></th> }
                     </tr>
                 </thead>
                 <tbody>
@@ -82,15 +86,16 @@
                             <td class="px-space-md"><input type="checkbox" name="Facturas" value="@d.FacturaId" checked="@(d.Cobrable && Facturas.Contains(d.FacturaId))" disabled="@(!d.Cobrable || !CajaAbierta)" data-saldo="@d.Saldo.ToString("F2", CultureInfo.InvariantCulture)" aria-label="Pagar la factura @d.NumeroFormato" class="h-5 w-5 accent-primary-container" /></td>
                             <td class="px-space-md font-data-tabular text-data-tabular"><a asp-page="/Facturas/Detalle" asp-route-id="@d.FacturaId" class="text-primary underline">@d.NumeroFormato</a>@if (!d.Cobrable) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary">Cancelación solicitada</span> }</td>
                             <td class="px-space-md font-data-tabular text-data-tabular">@d.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy")</td>
-                            <td class="px-space-md font-data-tabular text-data-tabular">@d.Vencimiento.ToString("dd/MM/yyyy")@if (d.Vencida(Hoy)) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Vencida</span> }</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">@d.Vencimiento.ToString("dd/MM/yyyy")@if (d.Vencida(Hoy)) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Vencida · @d.Atraso(Hoy) @(d.Atraso(Hoy) == 1 ? "día" : "días")</span> }</td>
                             <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(d.Monto)</td>
                             <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(d.Cobrado)</td>
                             <td class="px-space-md text-right font-data-tabular text-data-tabular font-semibold">@Dinero.Formato(d.Saldo)</td>
+                            @if (EsAdmin) { <td class="px-space-md text-right">@if (d.Cobrable) { <a asp-page="Incobrable" asp-route-id="@d.FacturaId" class="font-body-md text-body-md text-primary underline" aria-label="Dar por incobrable la factura @d.NumeroFormato">Incobrable</a> }</td> }
                         </tr>
                     }
                     @if (pendientes.Count == 0)
                     {
-                        <tr><td colspan="7" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">Este cliente no debe nada.</td></tr>
+                        <tr><td colspan="@columnas" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">Este cliente no debe nada.</td></tr>
                     }
                 </tbody>
             </table>
@@ -131,6 +136,31 @@
         </section>
     }
 </form>
+
+@if (Cuenta.Incobrables.Count > 0)
+{
+    <h2 class="mt-space-lg font-headline-sm text-headline-sm">Dadas por incobrables</h2>
+    <ul class="mt-space-sm flex flex-wrap gap-space-sm" data-incobrables>
+        @foreach (var d in Cuenta.Incobrables)
+        {
+            <li class="cg-badge border border-error/30 bg-error-container/30 text-error"><a asp-page="Incobrable" asp-route-id="@d.FacturaId" class="font-data-tabular underline">@d.NumeroFormato</a>&nbsp;· @Dinero.Formato(d.Incobrable)</li>
+        }
+    </ul>
+}
+
+@if (Cuenta.Deudas.Count > 0)
+{
+    @* HU-113: sin fechas sale completo. *@
+    <section class="cg-card mt-space-lg">
+        <h2 class="font-headline-sm text-headline-sm">Estado de cuenta</h2>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Todo lo que se facturó a crédito y lo que ha pagado, para imprimirlo o mostrárselo al cliente. Sin fechas sale completo.</p>
+        <form method="get" asp-page="Estado" asp-route-id="@c.Id" target="_blank" class="mt-space-md flex flex-wrap items-end gap-space-md">
+            <div><label for="desde" class="cg-label">Desde</label><input id="desde" name="desde" type="date" max="@Hoy.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular sm:w-44" /></div>
+            <div><label for="hasta" class="cg-label">Hasta</label><input id="hasta" name="hasta" type="date" max="@Hoy.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular sm:w-44" /></div>
+            <button type="submit" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span> Ver estado de cuenta</button>
+        </form>
+    </section>
+}
 
 @if (Cuenta.Cobros.Count > 0)
 {

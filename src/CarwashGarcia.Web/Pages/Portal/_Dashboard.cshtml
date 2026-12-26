@@ -143,7 +143,7 @@
         @{ Encabezado("request_page", "Por cobrar a clientes", "AHORA"); }
         <p data-valor class="cg-kpi-valor">@M(d.PorCobrar.Total)</p>
         <p class="cg-kpi-meta"><b>@d.PorCobrar.Clientes</b> @Plural(d.PorCobrar.Clientes, "cliente", "clientes") · <span class="@(d.PorCobrar.Vencido > 0 ? "cg-kpi-alerta" : "")">Vencido <b>@M(d.PorCobrar.Vencido)</b></span></p>
-        <p class="cg-kpi-meta" data-cobrado>Cobrado en el periodo <b>@M(d.Cobrado)</b></p>
+        <p class="cg-kpi-meta" data-cobrado>Cobrado en el periodo <b>@M(d.Cobrado)</b>@if (d.Perdido > 0) { <text> · <span data-perdido class="cg-kpi-alerta">Incobrable <b>@M(d.Perdido)</b></span></text> }</p>
     </a>
 
     @* ---------- DSH-04 Por pagar a lavadores (HU-80) ---------- *@
@@ -260,6 +260,10 @@
                 <canvas data-grafico="margen-ganancia" data-datos="@Json(datosMargen)" data-destinos="@Json(dias.Select(x => Facturas(x.Dia, x.Dia)))" role="img"
                         aria-label="Margen de ganancia: @dias.Count días, ganancia del periodo @M(total.Monto), margen @Margen(total.Margen)"></canvas>
             </div>
+            @if (d.Perdido > 0)
+            {
+                <p class="cg-dash-nota" data-sin-perdido>No descuenta <a asp-page="/Cuentas/Incobrables" title="Ver las deudas incobrables" class="underline">deudas incobrables</a> por <b>@M(d.Perdido)</b>.</p>
+            }
             @if (total.SinCosto > 0)
             {
                 <p class="cg-dash-nota" data-sin-costo><b>@M(total.SinCosto)</b> en <a asp-page="/Almacen/Index" title="Completar los costos en el Almacén" class="underline">productos sin costo</a>, no incluidos.</p>

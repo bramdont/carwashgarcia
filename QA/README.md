@@ -117,7 +117,7 @@ Los pasos Gherkin viven en `e2e/steps/` y se agrupan **por épica**, igual que `
 | `ep-11-auditoria.steps.ts` | EP-11 (solo lectura) |
 | `ayudas-dashboard.ts` | Funciones (sin pasos) de EP-13: negocio vacío, siembra por SQL de facturas, cajas, cierres, solicitudes y productos, localizadores del dashboard |
 | `ep-13-dashboard-del-administrador.steps.ts` | EP-13 (HU-76 a HU-81; HU-82 a HU-88 se agregan con sus historias) |
-| `ep-14-clientes.steps.ts` | EP-14 (clientes, facturas a crédito, cobros y su resumen en el dashboard) |
+| `ep-14-clientes.steps.ts` | EP-14 (clientes, facturas a crédito, cobros, antigüedad de las deudas, estado de cuenta e incobrables) |
 
 Reglas: (1) un paso nuevo va al archivo `ep-NN-*.steps.ts` de la épica de su historia; si no existe, se crea con ese nombre; (2) si un paso lo necesitan dos épicas, pasa a `comunes.steps.ts`; (3) las funciones de apoyo compartidas entre épicas se exportan desde un módulo de ayudas, nunca se copian.
 
