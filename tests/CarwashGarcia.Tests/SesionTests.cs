@@ -65,4 +65,58 @@ public class SesionTests : IDisposable
         Assert.Single(cajero, "/Facturas/Index");
         Assert.DoesNotContain(Menu.Para(Rol.Administrador), i => i.Texto == "Mis facturas");
     }
+
+    private static List<string> Titulos(Rol rol) => Menu.GruposPara(rol).Select(g => g.Titulo).ToList();
+    private static List<string> Textos(Rol rol, string grupo) => Menu.GruposPara(rol).Single(g => g.Titulo == grupo).Items.Select(i => i.Texto).ToList();
+
+    [Fact] // HU-116 CA-1, CA-2, CA-4 y CA-6: grupos por tarea del administrador, Inicio arriba con la bandeja
+    public void El_menu_del_administrador_se_agrupa_por_tarea()
+    {
+        Assert.Equal(["", "Ventas", "Caja", "Lavadores", "Inventario", "Configuración"], Titulos(Rol.Administrador));
+        Assert.Equal(["Inicio", "Bandeja de solicitudes"], Textos(Rol.Administrador, ""));
+        Assert.Equal(["Facturar", "Facturas", "Clientes", "Por cobrar"], Textos(Rol.Administrador, "Ventas"));
+        Assert.Equal(["Caja", "Cierre de caja", "Mis cierres", "Panel del cajero"], Textos(Rol.Administrador, "Caja"));
+        Assert.Equal(["Lavadas por lavador", "Pago a lavadores", "Historial de pagos"], Textos(Rol.Administrador, "Lavadores"));
+        Assert.Equal(["Almacén"], Textos(Rol.Administrador, "Inventario"));
+        Assert.Equal(["Tarifas y pagos", "Tipos de lavado", "Tipos de vehículo", "Datos del negocio", "Usuarios y roles", "Bitácora de auditoría"],
+            Textos(Rol.Administrador, "Configuración"));
+        Assert.Equal("/Portal/Administrador", Menu.GruposPara(Rol.Administrador)[0].Items[0].Pagina);
+    }
+
+    [Fact] // HU-116 CA-3: solo Configuración va plegada
+    public void Solo_configuracion_va_plegada()
+    {
+        Assert.Equal(["Configuración"], Menu.GruposPara(Rol.Administrador).Where(g => g.Plegado).Select(g => g.Titulo));
+    }
+
+    [Fact] // HU-116 CA-5: el cajero ve Inicio, Ventas y Caja; Almacén y Tarifas siguen en su panel, no en el menú
+    public void El_cajero_ve_inicio_ventas_y_caja_y_conserva_sus_permisos()
+    {
+        Assert.Equal(["", "Ventas", "Caja"], Titulos(Rol.Cajero));
+        Assert.Equal(["Inicio"], Textos(Rol.Cajero, ""));
+        Assert.Equal("/Portal/Cajero", Menu.GruposPara(Rol.Cajero)[0].Items[0].Pagina);
+        Assert.Equal(["Caja", "Cierre de caja", "Mis cierres"], Textos(Rol.Cajero, "Caja"));
+        Assert.Equal(8, Menu.GruposPara(Rol.Cajero).Sum(g => g.Items.Count));
+
+        var paginas = Menu.Para(Rol.Cajero).Select(i => i.Pagina).ToList();
+        Assert.Contains("/Almacen/Index", paginas);      // RN-05: los sigue usando desde las tarjetas de su panel
+        Assert.Contains("/Catalogos/Tarifas", paginas);
+    }
+
+    [Fact] // HU-116 CA-5: el lavador ve Inicio, Facturar y Mis facturas
+    public void El_lavador_ve_inicio_facturar_y_sus_facturas()
+    {
+        Assert.Equal(["", "Ventas"], Titulos(Rol.Lavador));
+        Assert.Equal(["Inicio"], Textos(Rol.Lavador, ""));
+        Assert.Equal(["Facturar", "Mis facturas"], Textos(Rol.Lavador, "Ventas"));
+    }
+
+    [Theory] // HU-116 CA-7: la barra inferior del celular solo tiene las opciones del rol
+    [InlineData(Rol.Administrador, new[] { "Facturar", "Facturas", "Caja" })]
+    [InlineData(Rol.Cajero, new[] { "Facturar", "Facturas", "Caja" })]
+    [InlineData(Rol.Lavador, new[] { "Facturar", "Mis facturas" })]
+    public void La_barra_inferior_depende_del_rol(Rol rol, string[] esperado)
+    {
+        Assert.Equal(esperado, Menu.BarraInferior(rol).Select(i => i.Texto));
+    }
 }

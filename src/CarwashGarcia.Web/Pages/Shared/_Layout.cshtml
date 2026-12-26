@@ -15,6 +15,16 @@
     // Iniciales para el avatar del encabezado (solo presentación).
     var iniciales = string.Concat((User.GetNombre() ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
     var hayOpcionExacta = Menu.Para(rol).Any(i => string.Equals(paginaActual, i.Pagina, StringComparison.OrdinalIgnoreCase) && (i.Tipo is null || i.Tipo == tipoActual));
+    // Una opción "/Carpeta/Index" también queda activa en las demás pantallas de su carpeta (Crear, Editar...).
+    // Salvo que otra opción del menú sea exactamente esta pantalla (p. ej. Solicitudes dentro de la carpeta de Facturas).
+    bool Activo(MenuItem item)
+    {
+        var enCarpeta = !hayOpcionExacta && item.Pagina.EndsWith("/Index", StringComparison.OrdinalIgnoreCase)
+            && paginaActual?.StartsWith(item.Pagina[..^"Index".Length], StringComparison.OrdinalIgnoreCase) == true;
+        return (string.Equals(paginaActual, item.Pagina, StringComparison.OrdinalIgnoreCase) || enCarpeta) && (item.Tipo is null || item.Tipo == tipoActual);
+    }
+    var grupos = Menu.GruposPara(rol);
+    var barra = Menu.BarraInferior(rol).ToList();
 }
 <!DOCTYPE html>
 <html class="dark" lang="es">
@@ -84,27 +94,49 @@
                             <span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-white/70">Menú</span>
                         </div>
                     </div>
-                    <button id="menu-cerrar" type="button" aria-label="Cerrar menú" class="inline-flex h-9 w-9 lg:hidden items-center justify-center rounded-md text-white/75 transition-colors hover:bg-white/10 hover:text-white">
+                    <button id="menu-cerrar" type="button" aria-label="Cerrar menú" class="inline-flex h-9 w-9 md:hidden items-center justify-center rounded-md text-white/75 transition-colors hover:bg-white/10 hover:text-white">
                         <span class="material-symbols-outlined">close</span>
                     </button>
                 </div>
-                <nav class="flex flex-col gap-0.5 px-space-sm pt-space-sm">
-                    @foreach (var item in Menu.Para(rol))
+                @* HU-116: opciones agrupadas por tarea. Arriba Inicio (y la bandeja del administrador), sin título; luego un grupo por
+                   tarea con su título. Configuración va plegada salvo que la pantalla actual sea suya. *@
+                <nav class="flex flex-col gap-0.5 px-space-sm pb-space-md pt-space-sm" aria-label="Opciones">
+                    @foreach (var grupo in grupos)
                     {
-                        // Una opción "/Carpeta/Index" también queda activa en las demás pantallas de su carpeta (Crear, Editar...).
-                        // Salvo que otra opción del menú sea exactamente esta pantalla (p. ej. Solicitudes dentro de la carpeta de Facturas).
-                        var enCarpeta = !hayOpcionExacta && item.Pagina.EndsWith("/Index", StringComparison.OrdinalIgnoreCase)
-                            && paginaActual?.StartsWith(item.Pagina[..^"Index".Length], StringComparison.OrdinalIgnoreCase) == true;
-                        var activo = (string.Equals(paginaActual, item.Pagina, StringComparison.OrdinalIgnoreCase) || enCarpeta) && (item.Tipo is null || item.Tipo == tipoActual);
-                        <a asp-page="@item.Pagina" asp-route-tipo="@item.Tipo"
-                           class="relative flex items-center gap-space-sm rounded-md px-space-md py-2.5 transition-all @(activo ? "bg-white/15 font-semibold text-white before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-[#5fd3f3]" : "text-white/80 hover:bg-white/10 hover:text-white")">
-                            <span class="material-symbols-outlined @(activo ? "text-white" : "text-white/70")">@item.Icono</span>
-                            <span class="font-body-md text-body-md">@item.Texto</span>
-                            @if (item.Pagina == "/Solicitudes/Index" && pendientesBandeja > 0)
+                        if (grupo.Titulo == "")
+                        {
+                            foreach (var item in grupo.Items)
                             {
-                                <span id="contador-bandeja" class="ml-auto min-w-[1.5rem] rounded-full bg-tertiary-container px-2 py-0.5 text-center font-label-sm text-label-sm font-bold text-on-tertiary-container" title="Solicitudes y cierres pendientes">@pendientesBandeja</span>
+                                var contador = item.Pagina == "/Solicitudes/Index" ? pendientesBandeja : 0;
+                                <partial name="_OpcionMenu" model="new OpcionMenu(item, Activo(item), contador)" />
                             }
-                        </a>
+                        }
+                        else if (grupo.Plegado)
+                        {
+                            <details class="cg-grupo-menu group mt-space-sm" data-grupo="@grupo.Titulo" open="@grupo.Items.Any(Activo)">
+                                <summary class="flex cursor-pointer list-none items-center gap-space-sm rounded-md px-space-md py-2.5 text-white/80 transition-all hover:bg-white/10 hover:text-white [&::-webkit-details-marker]:hidden">
+                                    <span class="material-symbols-outlined text-white/70" aria-hidden="true">settings</span>
+                                    <span class="font-body-md text-body-md">@grupo.Titulo</span>
+                                    <span class="material-symbols-outlined ml-auto text-white/70 transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+                                </summary>
+                                <div class="mt-0.5 flex flex-col gap-0.5 pl-space-sm">
+                                    @foreach (var item in grupo.Items)
+                                    {
+                                        <partial name="_OpcionMenu" model="new OpcionMenu(item, Activo(item), 0)" />
+                                    }
+                                </div>
+                            </details>
+                        }
+                        else
+                        {
+                            <div class="cg-grupo-menu mt-space-sm flex flex-col gap-0.5" role="group" aria-labelledby="grupo-@grupo.Titulo.ToLowerInvariant()" data-grupo="@grupo.Titulo">
+                                <span id="grupo-@grupo.Titulo.ToLowerInvariant()" class="px-space-md pb-1 pt-space-xs font-label-sm text-label-sm font-semibold uppercase tracking-[0.14em] text-white/70">@grupo.Titulo</span>
+                                @foreach (var item in grupo.Items)
+                                {
+                                    <partial name="_OpcionMenu" model="new OpcionMenu(item, Activo(item), 0)" />
+                                }
+                            </div>
+                        }
                     }
                 </nav>
             </div>
@@ -117,21 +149,45 @@
         <main class="mx-auto w-full @(ViewData["AnchoCompleto"] is true ? "max-w-[1760px]" : "max-w-7xl") px-margin-mobile pb-space-2xl pt-24 md:px-margin">
             @RenderBody()
         </main>
+        @* Espacio para que la barra inferior del celular no tape el final de la página (HU-116 CA-7). *@
+        <div class="h-20 md:hidden" aria-hidden="true"></div>
     </div>
 
+    @* HU-116: barra fija al pie, solo en el celular, con lo que se usa a cada rato y el botón del menú completo. *@
+    <nav id="barra-inferior" aria-label="Accesos rápidos" class="cg-barra-inferior fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant/70 bg-surface/95 backdrop-blur-xl md:hidden">
+        <div class="mx-auto flex max-w-xl items-stretch justify-around gap-1 px-space-xs pt-1">
+            @foreach (var item in barra)
+            {
+                var activo = Activo(item);
+                <a asp-page="@item.Pagina" aria-current="@(activo ? "page" : null)"
+                   class="flex min-h-[3.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 transition-colors @(activo ? "bg-primary/10 font-semibold text-primary" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")">
+                    <span class="material-symbols-outlined" aria-hidden="true">@item.Icono</span>
+                    <span class="font-label-sm text-label-sm">@item.Texto</span>
+                </a>
+            }
+            <button id="barra-menu" type="button" aria-controls="menu-lateral" aria-expanded="false"
+                    class="flex min-h-[3.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">
+                <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+                <span class="font-label-sm text-label-sm">Menú</span>
+            </button>
+        </div>
+    </nav>
+
     <script>
-        // Menú lateral. En PC (desde 1024 px) queda fijo a la izquierda: el botón ☰ lo oculta o lo vuelve a mostrar, y la
+        // Menú lateral. En tableta y PC (desde 768 px, HU-116) queda fijo a la izquierda: el botón ☰ lo oculta o lo vuelve a mostrar, y la
         // elección se guarda (localStorage «menu»); usar el resto de la pantalla no lo cierra. En pantallas pequeñas es un
-        // panel que se abre encima y se cierra con la X, el fondo o Escape.
+        // panel que se abre encima y se cierra con la X, el fondo o Escape; ahí también lo abre «Menú» en la barra inferior.
         (function () {
             var raiz = document.documentElement, menu = document.getElementById('menu-lateral'), boton = document.getElementById('menu-abrir');
-            var pc = window.matchMedia('(min-width: 1024px)');
+            var botonBarra = document.getElementById('barra-menu');
+            var pc = window.matchMedia('(min-width: 768px)');
             function visible() { return pc.matches ? !raiz.classList.contains('menu-oculto') : raiz.classList.contains('menu-abierto'); }
             function actualizar() {
                 var v = visible(), texto = v ? 'Ocultar menú' : 'Abrir menú';
                 boton.setAttribute('aria-expanded', v);
                 boton.setAttribute('aria-label', texto);
                 boton.setAttribute('title', texto);
+                if (botonBarra) botonBarra.setAttribute('aria-expanded', v);
                 if (pc.matches) menu.removeAttribute('aria-modal'); else menu.setAttribute('aria-modal', 'true');
             }
             function cambiar(mostrar) {
@@ -144,6 +200,7 @@
                 actualizar();
             }
             boton.addEventListener('click', function () { cambiar(!visible()); });
+            if (botonBarra) botonBarra.addEventListener('click', function () { cambiar(!visible()); });
             document.getElementById('menu-cerrar').addEventListener('click', function () { cambiar(false); });
             document.getElementById('menu-cerrar-fondo').addEventListener('click', function () { cambiar(false); });
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pc.matches) cambiar(false); });

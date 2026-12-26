@@ -1,0 +1,11 @@
+@model OpcionMenu
+@* Una opción del menú lateral (HU-07, HU-116). El contador solo lo usa la Bandeja de solicitudes del administrador (HU-52). *@
+<a asp-page="@Model.Item.Pagina" asp-route-tipo="@Model.Item.Tipo" aria-current="@(Model.Activo ? "page" : null)"
+   class="relative flex items-center gap-space-sm rounded-md px-space-md py-2.5 transition-all @(Model.Activo ? "bg-white/15 font-semibold text-white before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-[#5fd3f3]" : "text-white/80 hover:bg-white/10 hover:text-white")">
+    <span class="material-symbols-outlined @(Model.Activo ? "text-white" : "text-white/70")" aria-hidden="true">@Model.Item.Icono</span>
+    <span class="font-body-md text-body-md">@Model.Item.Texto</span>
+    @if (Model.Contador > 0)
+    {
+        <span id="contador-bandeja" class="ml-auto min-w-[1.5rem] rounded-full bg-tertiary-container px-2 py-0.5 text-center font-label-sm text-label-sm font-bold text-on-tertiary-container" title="Solicitudes y cierres pendientes">@Model.Contador</span>
+    }
+</a>

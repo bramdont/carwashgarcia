@@ -143,12 +143,13 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: po
 .cg-lateral { background: var(--cg-lateral); border-right: 1px solid var(--cg-lateral-borde); scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
 .cg-publico { background-image: var(--cg-fondo-publico); background-attachment: fixed; }
 
-/* Menú lateral (Pages/Shared/_Layout.cshtml). En pantallas pequeñas es un panel que se abre encima (clase .menu-abierto
-   en <html>). Desde 1024 px queda fijo a la izquierda y el contenido se corre; .menu-oculto (elección guardada) lo quita. */
+/* Menú lateral (Pages/Shared/_Layout.cshtml). En el celular es un panel que se abre encima (clase .menu-abierto en <html>)
+   y abajo queda la barra de accesos rápidos. Desde 768 px (tableta y PC, HU-116) queda fijo a la izquierda y el contenido
+   se corre; .menu-oculto (elección guardada) lo quita. */
 .cg-menu { display: none; position: fixed; inset: 0; z-index: 50; }
 html.menu-abierto .cg-menu { display: block; }
 .cg-menu .cg-menu-panel { position: absolute; left: 0; top: 0; height: 100%; width: 18rem; max-width: 85vw; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.35); }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .cg-menu { display: block; right: auto; width: 18rem; z-index: 45; }
   .cg-menu .cg-menu-fondo { display: none; }
   .cg-menu .cg-menu-panel { position: relative; width: 100%; max-width: none; box-shadow: none; }
@@ -157,6 +158,8 @@ html.menu-abierto .cg-menu { display: block; }
   html:not(.menu-oculto) .cg-marca-encabezado { display: none; }
   html:not(.menu-oculto) .cg-con-menu { padding-left: 18rem; }
 }
+/* Barra inferior del celular: deja libre la zona del gesto de inicio en los teléfonos que la tienen. */
+.cg-barra-inferior { padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
 
 /* Lo oculto con el atributo hidden no se ve aunque su clase le ponga un display (.cg-badge, .cg-error, flex…). */
 [hidden] { display: none !important; }
