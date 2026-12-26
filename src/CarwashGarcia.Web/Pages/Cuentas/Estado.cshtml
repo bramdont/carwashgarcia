@@ -1,0 +1,142 @@
+@page "{id:int}"
+@inject CobroService Cobros
+@inject CatalogoService Catalogo
+@{ Layout = null; }
+@functions {
+    /// <summary>El estado de cuenta de un cliente para imprimirlo (HU-113).</summary>
+    public EstadoCuenta? Datos { get; private set; }
+    public DatosNegocio Negocio { get; private set; } = new();
+    [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
+    [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
+    /// <summary>"termico" (58 mm) o "carta", como en las facturas.</summary>
+    [BindProperty(SupportsGet = true)] public string? Formato { get; set; }
+    public bool Termico => !string.Equals(Formato, "carta", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        if (Desde is { } d && Hasta is { } h && d > h)
+        {
+            TempData["Atencion"] = Periodo.RangoInvalido;
+            return RedirectToPage("Cliente", new { id });
+        }
+        Datos = await Cobros.EstadoDeCuentaAsync(id, Desde, Hasta);
+        if (Datos is null) return NotFound();
+        Negocio = await Catalogo.ObtenerNegocioAsync();
+        return Page();
+    }
+
+    static string Dia(DateOnly d) => d.ToString("dd/MM/yyyy");
+    static string Dia(DateTime d) => d.ToLocalTime().ToString("dd/MM/yyyy");
+    /// <summary>Lo que baja la deuda lleva el signo menos.</summary>
+    static string Signo(decimal m) => (m < 0 ? "−" : "") + Dinero.Formato(Math.Abs(m));
+}
+@{
+    var e = Datos!;
+    var c = e.Cliente;
+    var hoy = e.Hoy;
+    var pendientes = e.Cuenta.Pendientes;
+    var incobrable = e.Cuenta.Incobrables.Sum(d => d.Incobrable);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estado de cuenta de @c.Nombre · Carwash García</title>
+    <partial name="_EstilosRecibo" model="Termico" />
+</head>
+<body>
+    <div class="barra">
+        <button type="button" onclick="window.print()">Imprimir</button>
+        @if (Termico)
+        {
+            <button type="button" id="imprimir-bt" hidden>Imprimir por Bluetooth</button>
+            <button type="button" id="otra-impresora" hidden>Elegir otra impresora</button>
+        }
+        <a asp-page="Estado" asp-route-id="@c.Id" asp-route-formato="termico" asp-route-desde="@Desde?.ToString("yyyy-MM-dd")" asp-route-hasta="@Hasta?.ToString("yyyy-MM-dd")" class="@(Termico ? "activo" : "")">Térmico 58 mm</a>
+        <a asp-page="Estado" asp-route-id="@c.Id" asp-route-formato="carta" asp-route-desde="@Desde?.ToString("yyyy-MM-dd")" asp-route-hasta="@Hasta?.ToString("yyyy-MM-dd")" class="@(Termico ? "" : "activo")">Carta</a>
+        <a asp-page="Cliente" asp-route-id="@c.Id">Volver</a>
+        @if (Termico) { <p id="estado-bt" role="status" hidden></p> }
+    </div>
+
+    @* En 58 mm son bloques planos, uno tras otro: wwwroot/js/impresora.js los recorre así para imprimir por Bluetooth. *@
+    <div class="hoja" data-enviado="Estado de cuenta enviado a la impresora.">
+        <div class="centro">
+            @if (Negocio.Logo is { Length: > 0 }) { <img class="logo" src="/negocio/logo" alt="Logo" /> }
+            <h1>Carwash García</h1>
+            <div>Estado de cuenta</div>
+            @if (!string.IsNullOrWhiteSpace(Negocio.Direccion)) { <div>@Negocio.Direccion</div> }
+            @if (!string.IsNullOrWhiteSpace(Negocio.Telefono)) { <div>Tel.: @Negocio.Telefono</div> }
+            @if (!string.IsNullOrWhiteSpace(Negocio.Rnc)) { <div>RNC: @Negocio.Rnc</div> }
+        </div>
+        <div class="linea"></div>
+        <table>
+            <tr><td>Cliente</td><td class="der">@c.Nombre</td></tr>
+            <tr><td>Teléfono</td><td class="der">@c.Telefono</td></tr>
+            @if (Desde is { } d1) { <tr><td>Desde</td><td class="der">@Dia(d1)</td></tr> }
+            <tr><td>Hasta</td><td class="der">@Dia(e.Hasta)</td></tr>
+        </table>
+        <div class="linea"></div>
+        @if (Termico)
+        {
+            <div class="encabezado fila"><span>Movimientos</span><span>Saldo</span></div>
+            @if (Desde is not null) { <div class="item"><div>Saldo anterior</div><div class="fila"><span></span><span>@Dinero.Formato(e.SaldoAnterior)</span></div></div> }
+            @foreach (var m in e.Movimientos)
+            {
+                <div class="item"><div>@Dia(m.FechaUtc) @m.Concepto</div><div class="fila"><span>@Signo(m.Monto)</span><span>@Dinero.Formato(m.Saldo)</span></div></div>
+            }
+            @if (pendientes.Count > 0)
+            {
+                <div class="linea"></div>
+                <div class="encabezado fila"><span>Por pagar</span><span>Pendiente</span></div>
+                @foreach (var p in pendientes)
+                {
+                    <div class="item"><div>Factura @p.NumeroFormato</div><div class="fila"><span>@(p.Vencida(hoy) ? "Venció" : "Vence") @Dia(p.Vencimiento)</span><span>@Dinero.Formato(p.Saldo)</span></div></div>
+                }
+            }
+        }
+        else
+        {
+            <table>
+                <thead><tr><th>Fecha</th><th>Movimiento</th><th class="mon">Monto</th><th class="mon">Saldo</th></tr></thead>
+                <tbody>
+                    @if (Desde is not null) { <tr><td></td><td>Saldo anterior</td><td></td><td class="mon">@Dinero.Formato(e.SaldoAnterior)</td></tr> }
+                    @foreach (var m in e.Movimientos)
+                    {
+                        <tr><td>@Dia(m.FechaUtc)</td><td>@m.Concepto</td><td class="mon">@Signo(m.Monto)</td><td class="mon">@Dinero.Formato(m.Saldo)</td></tr>
+                    }
+                </tbody>
+            </table>
+            @if (pendientes.Count > 0)
+            {
+                <div class="linea"></div>
+                <table>
+                    <thead><tr><th>Por pagar</th><th>Vence</th><th class="mon">Total</th><th class="mon">Pagado</th><th class="mon">Pendiente</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in pendientes)
+                        {
+                            <tr><td>Factura @p.NumeroFormato</td><td>@Dia(p.Vencimiento)@(p.Vencida(hoy) ? " (vencida)" : "")</td><td class="mon">@Dinero.Formato(p.Monto)</td><td class="mon">@Dinero.Formato(p.Cobrado)</td><td class="mon">@Dinero.Formato(p.Saldo)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+        @if (e.Movimientos.Count == 0) { <div>Sin movimientos en estas fechas.</div> }
+        <div class="linea"></div>
+        <table>
+            <tr class="total"><td>DEBE</td><td class="mon">@Dinero.Formato(e.Cuenta.Debe)</td></tr>
+        </table>
+        <table>
+            <tr><td>Vencido</td><td class="mon">@Dinero.Formato(e.Cuenta.Vencido(hoy))</td></tr>
+            @if (incobrable > 0) { <tr><td>Sin pagar, incobrable</td><td class="mon">@Dinero.Formato(incobrable)</td></tr> }
+        </table>
+        <div class="linea"></div>
+        <div class="pie">
+            <div>Lo que debe es al @Dia(hoy).</div>
+            <div>Montos en pesos dominicanos (RD$).</div>
+            <div><strong>Este documento no es un comprobante fiscal.</strong></div>
+        </div>
+    </div>
+    @if (Termico) { <script src="~/js/impresora.js" asp-append-version="true"></script> }
+</body>
+</html>

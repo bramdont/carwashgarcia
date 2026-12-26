@@ -1,0 +1,47 @@
+@page
+@inject CobroService Cobros
+@{ ViewData["Title"] = "Deudas incobrables"; }
+@functions {
+    public List<IncobrableVista> Lista { get; private set; } = [];
+    public async Task OnGetAsync() => Lista = await Cobros.IncobrablesAsync();
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Cuentas por cobrar</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Deudas incobrables</h1>
+<p class="mt-space-xs max-w-3xl font-body-md text-body-md text-on-surface-variant">Lo que ya no se espera cobrar. Es una pérdida del día en que se marcó y no está en el total por cobrar. Si el cliente viene a pagar, el administrador la vuelve a poner por cobrar.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<dl class="cg-card mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-3">
+    <div><dt class="cg-label">Total incobrable</dt><dd class="font-headline-sm text-headline-sm font-data-tabular" data-total="incobrable">@Dinero.Formato(Lista.Sum(i => i.Datos.Monto))</dd></div>
+    <div><dt class="cg-label">Facturas</dt><dd class="font-headline-sm text-headline-sm font-data-tabular">@Lista.Count</dd></div>
+</dl>
+
+<div class="mt-space-lg cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[820px] text-left" data-lista>
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-sm">Factura</th><th class="px-space-sm">Cliente</th><th class="px-space-sm">Motivo</th><th class="px-space-sm">Marcada por</th>
+                <th class="px-space-sm">Fecha</th><th class="px-space-sm text-right">Perdido</th><th class="px-space-sm"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Lista)
+            {
+                <tr class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-sm font-data-tabular text-data-tabular font-medium">@i.NumeroFormato</td>
+                    <td class="px-space-sm font-body-md text-body-md"><a asp-page="Cliente" asp-route-id="@i.ClienteId" class="text-primary underline">@i.Cliente</a></td>
+                    <td class="px-space-sm font-body-md text-body-md">@i.Datos.Motivo</td>
+                    <td class="px-space-sm font-body-md text-body-md">@i.Datos.UsuarioNombre</td>
+                    <td class="px-space-sm font-data-tabular text-data-tabular">@i.Datos.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                    <td class="px-space-sm text-right font-data-tabular text-data-tabular font-semibold">@Dinero.Formato(i.Datos.Monto)</td>
+                    <td class="px-space-sm text-right"><a asp-page="Incobrable" asp-route-id="@i.FacturaId" class="cg-btn-secondary !px-3 !py-1.5" aria-label="Ver la deuda de la factura @i.NumeroFormato">Ver</a></td>
+                </tr>
+            }
+            @if (Lista.Count == 0)
+            {
+                <tr><td colspan="7" class="px-space-md py-space-xl text-center font-body-md text-body-md text-on-surface-variant">Ninguna deuda se ha dado por incobrable.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

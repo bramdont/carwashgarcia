@@ -1,8 +1,8 @@
-@EP-03 @SCRUM-197 @HU-97
+@EP-03 @SCRUM-197 @HU-97 @SCRUM-819
 Feature: HU-97 Cambiar el nombre de un producto, un tipo de lavado o un tipo de vehículo
   Como administrador, quiero corregir o cambiar los nombres del almacén y de los servicios,
   para mantener el catálogo claro sin crear registros nuevos.
-  Épica SCRUM-197 (EP-03) · Historia pendiente de crear en Jira · Requerimientos v23 (RF-199, RF-200, CL-65)
+  Historia SCRUM-819 · Épica SCRUM-197 (EP-03) · Requerimientos v23 (RF-199, RF-200, CL-65)
   Los permisos ya se cubren en CP-HU20-02 (productos), CP-HU09-03 y CP-HU10-03 (tipos).
 
   @CP-HU97-01 @CA-1 @CA-3 @positivo @automatizable @regression

@@ -1,8 +1,8 @@
-@EP-14 @HU-111
+@EP-14 @SCRUM-810 @HU-111 @SCRUM-833
 Feature: HU-111 Ver el crédito y lo cobrado en el Dashboard
   Como administrador, quiero ver cuánto se vende a crédito, cuánto deben los clientes y cuánto han pagado,
   para no confundir lo vendido con el dinero recibido.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v29 (RF-238, RF-239, RN-70)
+  Historia SCRUM-833 · Épica SCRUM-810 (EP-14) · Requerimientos v29 (RF-238, RF-239, RN-70)
 
   Background:
     Given la base de datos está recién creada

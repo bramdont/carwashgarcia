@@ -1,8 +1,8 @@
-@EP-05 @SCRUM-208 @HU-101
+@EP-05 @SCRUM-208 @HU-101 @SCRUM-823
 Feature: HU-101 Armar la factura sin recargar la página
   Como cajero, administrador o lavador, quiero agregar y quitar lavadas y productos sin que la página se recargue,
   para facturar más rápido y que solo se guarde al generar la factura.
-  Épica SCRUM-208 (EP-05) · Historia pendiente de crear en Jira · Requerimientos v25 (RF-205, RF-206, RN-59, CL-69, CL-70)
+  Historia SCRUM-823 · Épica SCRUM-208 (EP-05) · Requerimientos v25 (RF-205, RF-206, RN-59, CL-69, CL-70)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

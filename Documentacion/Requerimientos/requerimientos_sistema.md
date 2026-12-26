@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 29** (2026-12-25).
+> **Versión 31** (2026-12-26).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -20,6 +20,8 @@
 > 16. Ampliación de la versión 27: registro de clientes, primera etapa de las facturas a crédito (se cita como **V27**), pedida y aprobada el 2026-12-25.
 > 17. Ampliación de la versión 28: agregar productos a una factura generada y recibo único (se cita como **V28**), pedida y aprobada el 2026-12-25.
 > 18. Ampliación de la versión 29: facturas a crédito, cobros y módulo Cuentas por cobrar (se cita como **V29**), segunda etapa del plan aprobado el 2026-12-25.
+> 19. Ampliación de la versión 30: seguimiento de las cuentas por cobrar (se cita como **V30**), tercera y última etapa del plan aprobado el 2026-12-25. El 2026-12-26 se confirmó que se empieza desde cero, sin pasar al sistema deudas anteriores.
+> 20. Ampliación de la versión 31: devuelta de los pagos en efectivo (se cita como **V31**), pedida el 2026-12-23 y publicada ese día; aquí se documenta.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -61,6 +63,8 @@
 | 27 | 2026-12-25 | **Registro de clientes** (HU-104 y HU-105), primera de las tres etapas de las facturas a crédito: los clientes se registran con nombre y teléfono, y al facturar se eligen de una lista con buscador que empieza en Cliente general. Si no está, se registra sin perder la factura que se estaba armando. El crédito y los cobros llegan en la segunda etapa; el seguimiento de lo vencido, en la tercera. Nuevos: sección 5.13, RF-214 a RF-219, RN-62, RN-63, CL-74 a CL-77 y la entidad Cliente; se ajustan RF-32, RN-20 y CL-07. |
 | 28 | 2026-12-25 | **Agregar productos a una factura generada** (HU-106): cuando el cliente consume algo después de que el lavador facturó la lavada, el cajero o el administrador agrega los productos desde esa factura. Se genera otra factura unida a la primera, que no cambia, y las dos se imprimen en un recibo único. Se cancelan por separado o, con una casilla, juntas. Nuevos: RF-220 a RF-223, RN-64 a RN-66, CL-78 a CL-80; se ajustan PR-03, PR-04 y las entidades Factura y Solicitud. |
 | 29 | 2026-12-25 | **Facturas a crédito y cobros** (HU-107 a HU-111), segunda de las tres etapas: al facturar se marca **A crédito**, con un cliente registrado, una fecha de vencimiento y un abono opcional. El módulo **Cuentas por cobrar** muestra quién debe y registra lo que paga, con recibo. El efectivo cobrado entra a la caja del turno abierto, y el cierre y el dashboard separan lo vendido a crédito de lo cobrado. Una factura que se marcó al contado por error se puede pasar a crédito mientras su turno siga abierto. El seguimiento de lo vencido, los estados de cuenta y las deudas incobrables quedan para la tercera etapa. Nuevos: sección 5.14, RF-224 a RF-241, RN-67 a RN-72, CL-81 a CL-85, el elemento DSH-12 y las entidades CuentaPorCobrar, Cobro, CobroDetalle y AvisoCredito; se ajustan PR-03, PR-04, PR-05, RF-122, RF-145, RF-149, RF-154 y las entidades CierreCaja y MovimientoCaja. |
+| 30 | 2026-12-26 | **Seguimiento de las cuentas por cobrar** (HU-112 a HU-114), última de las tres etapas: **Cuentas por cobrar** reparte lo que se debe según los días de atraso; cada cliente tiene un **estado de cuenta** que se imprime en 58 mm o en carta; y el administrador puede dar una deuda por **incobrable**, con un motivo, para apartarla de lo que se debe y mostrarla como pérdida. No se cargan deudas anteriores al sistema: se empieza desde cero. Nuevos: RF-242 a RF-250, RN-73 a RN-75, CL-86 a CL-89 y la entidad DeudaIncobrable; se ajustan RF-228, RF-238 y los elementos DSH-11 y DSH-12. |
+| 31 | 2026-12-26 | **Devuelta de un pago en efectivo** (HU-115): documenta lo que está en producción desde el 2026-12-23. Al facturar en efectivo se puede anotar con cuánto paga el cliente; el sistema calcula la devuelta y la factura la muestra. Nuevos: RF-251 a RF-253, RN-76 y CL-90. No cambia el sistema. |
 
 ---
 
@@ -91,12 +95,12 @@ Portal web para administrar el carwash García. Permite:
 | Portal del lavador | Consulta del historial propio de lavadas y pagos. Factura lavadas y consulta sus propias facturas (V16). |
 | Auditoría | Bitácora de cambios sensibles. |
 | Clientes | Registro de clientes con nombre y teléfono, para elegirlos al facturar (V27). |
-| Cuentas por cobrar | Facturas a crédito, cobros con recibo y reversión de cobros (V29). |
+| Cuentas por cobrar | Facturas a crédito, cobros con recibo y reversión de cobros (V29); antigüedad de la deuda, estado de cuenta y deudas incobrables (V30). |
 | Dashboard | Pantalla única de indicadores y gráficos clave de ventas, caja, lavadores, inventario y aprobaciones pendientes, en el panel de administración (exclusivo del administrador, V13). |
 | Reportes | Reportes detallados con filtros y exportación a PDF y Excel (exclusivo del administrador, V13). |
 
 ### 1.3 Fuera del alcance
-- Seguimiento de las cuentas por cobrar (antigüedad de la deuda, estado de cuenta impreso, deudas incobrables y deudas anteriores al sistema): aprobado el 2026-12-25 para la tercera etapa.
+- Deudas anteriores al sistema: el control del crédito empieza desde cero, y lo anotado en el cuaderno no se carga (V30).
 - Límite de crédito, intereses y recargos por mora: el sistema muestra lo que el cliente ya debe, pero no impide darle más crédito (V29).
 - Otros gastos pagados con dinero de la caja (luz, compras, alquiler): el cierre solo descuenta los pagos a lavadores (V26).
 - Descuentos, cortesías y precios especiales: las tarifas son fijas, sin excepciones por ahora (P-24).
@@ -170,7 +174,10 @@ Cada usuario tiene **un único rol** (P-25).
 | **Factura a crédito** | Factura que el cliente paga después, en todo o en parte. Es venta del día en que se genera, pero su dinero cuenta en la caja cuando se cobra (V29). |
 | **Abono inicial** | Parte de una factura a crédito que el cliente paga al generarla. Es el primer cobro de esa deuda (V29). |
 | **Cobro** | Dinero que paga un cliente por una o varias facturas a crédito. No es una venta (V29). |
-| **Saldo de una factura** | Su total menos los cobros vigentes. Siempre se calcula, no se guarda (RN-69). |
+| **Saldo de una factura** | Su total menos los cobros vigentes y menos lo dado por incobrable (V30). Siempre se calcula, no se guarda (RN-69). |
+| **Días de atraso** | Días que han pasado desde el vencimiento de una factura a crédito. El día en que vence todavía no tiene atraso (V30). |
+| **Estado de cuenta** | Hoja con todo lo que un cliente compró a crédito y lo que ha pagado, con el saldo después de cada movimiento (V30). |
+| **Deuda incobrable** | Lo que falta por pagar de una factura y que el administrador ya no espera cobrar. Sale de lo que se debe y se muestra como pérdida (V30). |
 
 ---
 
@@ -204,7 +211,7 @@ Cada usuario tiene **un único rol** (P-25).
    El sistema obtiene el precio de la tarifa de la combinación. Puede agregar varias lavadas.
 5. **Si hay productos**, el cajero los agrega con su cantidad. Si no hay existencias suficientes, el sistema muestra un aviso pero permite continuar.
 6. El cajero activa o desactiva el checkbox de **ITBIS**. Si está activo, el sistema calcula el 18% de cada ítem no exento, lo redondea a 2 decimales y agrega la suma al final de la factura.
-7. El cajero elige el método de pago (por defecto **Efectivo**). Si es Tarjeta o Transferencia, puede registrar la referencia de la transacción; el lavador debe registrarla (V16).
+7. El cajero elige el método de pago (por defecto **Efectivo**). Con Efectivo puede anotar con cuánto paga el cliente y ver la devuelta (V31). Si es Tarjeta o Transferencia, puede registrar la referencia de la transacción; el lavador debe registrarla (V16).
 8. El cajero selecciona **Generar factura**. El sistema:
    a. asigna el siguiente número consecutivo (≥ 8 dígitos);
    b. registra un movimiento de salida por cada producto y descuenta las existencias;
@@ -388,6 +395,9 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-45 | Con el checkbox inactivo, el total de la factura debe ser la suma de precios base. | Sistema | Alta | §2-Facturación |
 | RF-46 | El cajero debe elegir un único método de pago por factura: Efectivo (por defecto), Tarjeta o Transferencia. | Cajero | Alta | §2-Facturación |
 | RF-111 | Si el método es Tarjeta o Transferencia, el cajero debe poder registrar una referencia de la transacción (opcional, S-29). | Cajero | Media | M-17 |
+| RF-251 | Si el método es Efectivo, el formulario debe ofrecer el campo opcional **Paga con** y mostrar al escribir, sin recargar, la devuelta, cuánto falta o que no hay devuelta. Con Tarjeta, Transferencia o a crédito no aparece. | Cajero, Administrador, Lavador | Alta | V31 |
+| RF-252 | Al generar la factura, el aviso debe repetir lo recibido y la devuelta, calculados por el sistema con el total de la factura. | Sistema | Media | V31 |
+| RF-253 | Si lo recibido cubre el total, la factura debe guardarlo y mostrar «Recibido» y «Devuelta» en su detalle y en la impresión de 58 mm y carta, también al reimprimir. | Sistema | Alta | V31 |
 | RF-47 | Al seleccionar **Generar factura**, el sistema debe asignar el siguiente número consecutivo de al menos 8 dígitos. | Sistema | Alta | §2-Facturación |
 | RF-48 | Al generar la factura, el sistema debe descontar del almacén las cantidades vendidas, aunque las existencias queden negativas. | Sistema | Alta | §2-Facturación, P-02 (S-22) |
 | RF-49 | Al generar la factura, el sistema debe asociar cada lavada a su lavador como pendiente de pago. | Sistema | Alta | §2-Facturación |
@@ -533,8 +543,8 @@ Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas cancel
 | DSH-08 | Ventas por método de pago | ¿Cómo se cobró: efectivo, tarjeta, transferencia o a crédito? | Factura: método de pago, total, fecha, estado | Periodo | Gráfico de dona con monto y porcentaje por método; la suma es igual a DSH-01 | Ambos (REP-01) | Alta |
 | DSH-09 | Lavadas por lavador | ¿Cuántas lavadas hizo cada lavador? | Lavada: lavador, valor de pago congelado; Factura: fecha, estado; Usuario: nombre, estado | Periodo | Barras horizontales ordenadas de mayor a menor | Ambos (REP-06) | Alta |
 | DSH-10 | Últimos cierres de caja | ¿Cuadraron los últimos cierres y en qué estado están? | CierreCaja: fecha, cajero, total general, diferencia, estado; AperturaCaja: fecha | Ninguno (Ahora) | Tabla compacta con los 5 cierres más recientes | Ambos (REP-05) | Alta |
-| DSH-11 | Margen de ganancia | ¿Cuánto se ganó con lo vendido y qué parte de lo vendido es ganancia? | Factura: fecha, estado; Lavada: precio base, valor de pago congelado; LineaProducto: cantidad, precio base unitario, costo congelado | Periodo (con **Hoy**, las barras muestran los últimos 7 días) | Cifra en RD$ y margen en %, con barras apiladas por día: lavadas y productos | Dashboard | Alta |
-| DSH-12 | Por cobrar a clientes | ¿Cuánto deben los clientes y cuánto está vencido? | CuentaPorCobrar: monto, vencimiento; Cobro: monto, fecha, estado; Factura: estado | Ninguno (Ahora); lo cobrado depende del periodo | Tarjeta de indicador: total por cobrar, clientes que deben, vencido y cobrado en el periodo | Dashboard | Alta |
+| DSH-11 | Margen de ganancia | ¿Cuánto se ganó con lo vendido y qué parte de lo vendido es ganancia? | Factura: fecha, estado; Lavada: precio base, valor de pago congelado; LineaProducto: cantidad, precio base unitario, costo congelado | Periodo (con **Hoy**, las barras muestran los últimos 7 días) | Cifra en RD$ y margen en %, con barras apiladas por día: lavadas y productos; al pie, las deudas dadas por incobrables, que no se descuentan (V30) | Dashboard | Alta |
+| DSH-12 | Por cobrar a clientes | ¿Cuánto deben los clientes y cuánto está vencido? | CuentaPorCobrar: monto, vencimiento; Cobro: monto, fecha, estado; Factura: estado; DeudaIncobrable: monto, fecha (V30) | Ninguno (Ahora); lo cobrado y lo incobrable dependen del periodo | Tarjeta de indicador: total por cobrar, clientes que deben, vencido, cobrado en el periodo e incobrable, si lo hubo | Dashboard | Alta |
 
 **Requerimientos del dashboard**
 
@@ -562,6 +572,7 @@ Todos los montos están en RD$ (RN-47) y las ventas excluyen las facturas cancel
 | RF-194 | Al pulsar una tarjeta o el título de una gráfica, el dashboard debe abrir la página con el detalle de esa cifra: DSH-01, DSH-07, DSH-08 y DSH-11 → Lista de facturas; DSH-02 y DSH-09 → Lavadas por lavador; DSH-03 → Cierre de caja, o Caja si no hay una abierta; DSH-04 → Pago a lavadores; DSH-10 → Cierre de caja. Las que dependen del periodo deben abrir con el mismo periodo. | Administrador | Alta | V22 |
 | RF-195 | Al pulsar una barra, un segmento o una fila debe abrirse su propio detalle: el día en DSH-07 y DSH-11, el método de pago en DSH-08, el lavador en DSH-09 y el cierre en DSH-10. | Administrador | Alta | V22 |
 | RF-238 | El dashboard debe separar lo vendido de lo cobrado: DSH-01 dice cuánto de lo vendido fue a crédito; DSH-08 agrega **A crédito** cuando lo hubo, y la suma sigue siendo igual a DSH-01; y DSH-12 muestra lo que deben los clientes, cuántos son, cuánto está vencido y lo cobrado en el periodo. Al pulsar DSH-12 se abre **Cuentas por cobrar**. | Administrador | Alta | V29 |
+| RF-249 | El dashboard debe mostrar en DSH-12 lo dado por incobrable en el periodo, y DSH-11 debe avisar que el margen no lo descuenta, con un enlace a la lista de incobrables. Si no hubo, no aparece nada. | Administrador | Alta | V30 |
 
 ### 5.12 Módulo de reportes y exportación
 
@@ -621,7 +632,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RF-225 | Una factura a crédito puede llevar un **abono inicial** opcional, con su método de pago. La pantalla debe decir cuánto queda debiendo antes de generarla. | Administrador, Cajero, Lavador | Alta | V29 |
 | RF-226 | La fecha de vencimiento debe proponerse a 30 días (parámetro `Credito.Dias`) y poder cambiarse, desde hoy hasta un año. | Administrador, Cajero, Lavador | Alta | V29 |
 | RF-227 | El detalle y la factura impresa deben decir que es a crédito, lo abonado, lo pendiente y cuándo vence. | Sistema | Alta | V29 |
-| RF-228 | Al elegir a un cliente para darle crédito, debe verse lo que ya debe y cuánto está vencido. No impide darle más. | Administrador, Cajero, Lavador | Alta | V29 |
+| RF-228 | Al elegir a un cliente para darle crédito, debe verse lo que ya debe y cuánto está vencido. No impide darle más. Si dejó deudas incobrables, también se avisa (RF-250). | Administrador, Cajero, Lavador | Alta | V29 |
 | RF-229 | Si el crédito lo da un lavador, el administrador debe recibir un aviso en la campana y en la bandeja, con la factura, el cliente, el monto y el lavador, que se marca como visto. | Sistema | Alta | V29 |
 | RF-230 | La opción **Cuentas por cobrar** debe mostrar los clientes que deben, primero los que vencen antes, con sus facturas pendientes, lo vencido y lo que deben, el total del negocio y un buscador. | Administrador, Cajero | Alta | V29 |
 | RF-231 | Desde la cuenta de un cliente se debe poder registrar un cobro por todo lo que debe o por una parte, en efectivo, tarjeta o transferencia, a una factura, a varias o a todas. | Administrador, Cajero | Alta | V29 |
@@ -634,6 +645,14 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RF-239 | La Lista de facturas debe poder filtrarse por **A crédito** y decir cuánto debe cada una. | Administrador, Cajero | Media | V29 |
 | RF-240 | En **Pago a lavadores**, una lavada cuya factura todavía se debe lleva la marca **Factura sin cobrar**. Se puede pagar igual. | Administrador | Media | V29 |
 | RF-241 | El cajero y el administrador deben poder pasar a crédito una factura marcada al contado por error, indicando el cliente y el vencimiento. | Administrador, Cajero | Alta | V29 |
+| RF-242 | **Cuentas por cobrar** debe repartir lo que se debe según los días de atraso: sin vencer, 1 a 30, 31 a 60, 61 a 90 y más de 90, con cuántos clientes, cuántas facturas y cuánto suma cada tramo. Los tramos suman el total por cobrar. | Administrador, Cajero | Alta | V30 |
+| RF-243 | Al elegir un tramo se deben ver solo los clientes con deudas en él, con lo que deben en ese tramo y en total. Cada deuda vencida dice cuántos días de atraso tiene. | Administrador, Cajero | Alta | V30 |
+| RF-244 | Cada cliente debe tener un estado de cuenta con sus facturas a crédito y sus pagos, en orden, y el saldo después de cada uno. Se puede pedir entre dos fechas; lo anterior se resume en un saldo. | Administrador, Cajero | Alta | V30 |
+| RF-245 | El estado de cuenta se debe poder imprimir en 58 mm (también por Bluetooth) y en carta, con las facturas pendientes, lo que debe y lo vencido. | Administrador, Cajero | Alta | V30 |
+| RF-246 | El administrador debe poder dar por incobrable lo que falta por pagar de una factura, con un motivo obligatorio. | Administrador | Alta | V30 |
+| RF-247 | El administrador debe poder volver a poner por cobrar una deuda incobrable. | Administrador | Alta | V30 |
+| RF-248 | Debe haber una lista de las deudas incobrables con el cliente, la factura, el monto, el motivo, quién la marcó y cuándo. | Administrador, Cajero | Alta | V30 |
+| RF-250 | Al elegir, para darle crédito, a un cliente que dejó deudas incobrables, se debe avisar cuánto dejó sin pagar. No impide darle más. | Administrador, Cajero, Lavador | Alta | V30 |
 
 ---
 
@@ -669,7 +688,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-26 | La caja se abre con un fondo inicial de efectivo antes de facturar. Solo hay una apertura sin cierre enviado; la siguiente se hace al enviar el cierre, aunque sea el mismo día. | P-09, P-33, V17 |
 | RN-27 | Cada turno tiene un solo cierre para todo el negocio, y un día puede tener varios turnos. Lo hace el cajero y lo aprueba el administrador, uno por uno y en orden. | §2-Cierre, P-08, P-39, V17 |
 | RN-28 | El cierre abarca todas las facturas no canceladas de su apertura de caja, aunque sean de varios días. | P-07, P-33 |
-| RN-29 | El cierre muestra total general, total por método de pago, conteo físico de efectivo y diferencia contra el efectivo esperado (fondo inicial + ventas en efectivo − pagado a lavadores con dinero de la caja, V26). Una diferencia distinta de cero requiere un comentario en texto libre. | §2-Cierre, P-09, P-35 |
+| RN-29 | El cierre muestra total general, total por método de pago, conteo físico de efectivo y diferencia contra el efectivo esperado (fondo inicial + ventas en efectivo + cobros de deudas en efectivo, V29 − pagado a lavadores con dinero de la caja, V26). Una diferencia distinta de cero requiere un comentario en texto libre. | §2-Cierre, P-09, P-35 |
 | RN-30 | Un cierre pendiente se puede corregir en todos los datos que ingresa el cajero; sus facturas no se pueden cancelar. Un cierre rechazado libera sus facturas y se puede rehacer el mismo día. Un cierre aprobado es definitivo. | P-06, P-32, P-34 |
 | RN-31 | Las facturas emitidas después de enviar el cierre pertenecen a la apertura siguiente. | §2-Cierre, P-33 |
 | RN-45 | No se puede enviar un cierre mientras haya solicitudes de cancelación pendientes. | P-30 |
@@ -713,6 +732,10 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RN-70 | Una factura a crédito es venta del día en que se genera y cuenta completa en las ventas netas y en el margen. Un cobro no es una venta: es dinero que entra el día en que se paga, y solo el efectivo entra en el cuadre. | V29 |
 | RN-71 | Un cobro no se edita ni se borra: solo se revierte, una vez. Mientras esté vigente, su factura no se puede cancelar, ni sola ni junto con las unidas. | V29 |
 | RN-72 | Una factura solo pasa de contado a crédito mientras esté vigente y su turno de caja siga abierto, y queda en la bitácora. | V29 |
+| RN-73 | Dar una deuda por incobrable no cambia la factura, las ventas, el margen ni la caja. Es una pérdida del día en que se marca, y se muestra aparte. Solo el administrador la marca o la vuelve a poner por cobrar, y ambas acciones quedan en la bitácora. | V30 |
+| RN-74 | El atraso se cuenta desde el día siguiente al vencimiento: el día en que vence, la deuda todavía está al día. | V30 |
+| RN-75 | El estado de cuenta no incluye las facturas canceladas, los cobros revertidos ni las deudas que se volvieron a poner por cobrar. Su saldo final es lo que el cliente debe. | V30 |
+| RN-76 | Anotar con cuánto paga el cliente es opcional y nunca impide facturar. No cambia el total de la factura ni el efectivo esperado de la caja. | V31 |
 
 ---
 
@@ -817,6 +840,7 @@ erDiagram
 | **Cobro** (V29) | número, cliente, apertura, monto, método de pago, referencia, si es abono inicial, usuario, fecha, estado (vigente / revertido), quién, cuándo y por qué se revirtió | Solo puede pasar de vigente a revertido (RN-71). |
 | **CobroDetalle** (V29) | cobro, factura, monto | Cómo se repartió el cobro entre las facturas. |
 | **AvisoCredito** (V29) | factura, cliente, monto, lavador, fecha y hora, visto por, visto el | Se crea cuando un lavador da crédito. No se borra; solo se marca como visto. |
+| **DeudaIncobrable** (V30) | cuenta por cobrar, monto, motivo, usuario, fecha, vigente, quién y cuándo la volvió a poner por cobrar | Una vigente por factura. No se borra; solo deja de estar vigente (RN-73). |
 | **Bitacora** | id, fecha y hora, usuario, acción, entidad, id de entidad, valor anterior, valor nuevo | Solo inserción. |
 
 ### 8.1 Cambios al modelo para el dashboard y los reportes (v13)
@@ -920,6 +944,11 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-83 | Se revierte un cobro en efectivo cuando su turno ya se cerró. | Ese cierre no cambia. Se pregunta si el dinero devuelto sale de la caja abierta. | RF-236, RN-71 |
 | CL-84 | La factura a crédito tiene una cancelación solicitada. | Sigue contando como deuda, pero no se cobra hasta que se resuelva la solicitud. | RF-231 |
 | CL-85 | Se da de baja a un cliente que todavía debe. | Se avisa cuánto debe; no se le puede dar más crédito, y su deuda se sigue cobrando. | RF-216, RF-230 |
+| CL-86 | Se intenta revertir un cobro de una factura dada por incobrable. | No se permite: primero hay que volver a ponerla por cobrar. | RF-236, RF-247 |
+| CL-87 | Alguien cobra mientras el administrador da la deuda por incobrable. | Se avisa que la deuda cambió y no se registra nada hasta revisar el saldo. | RF-246 |
+| CL-88 | El cliente viene a pagar una deuda incobrable. | El administrador la vuelve a poner por cobrar, deja de contar como pérdida y se cobra como cualquier otra. | RF-247 |
+| CL-89 | Se cancela una factura cuya deuda se dio por incobrable. | Deja de contar como pérdida: una factura cancelada no debe nada. | RF-248, RN-73 |
+| CL-90 | Lo anotado en «Paga con» no cubre el total o no es un monto válido. | Se avisa en pantalla; la factura se genera igual, sin «Recibido» ni «Devuelta». | RF-253, RN-76 |
 
 ---
 

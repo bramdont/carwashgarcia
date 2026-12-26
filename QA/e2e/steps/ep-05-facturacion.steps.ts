@@ -508,3 +508,29 @@ When(/^el administrador pulsa "([^"]+)" en la solicitud de "([^"]+)" con el moti
 });
 Then(/^el error dice que la factura unida "([^"]+)" tiene lavadas pagadas$/, async ({ page, ctx }, a: string) =>
   expect(page.locator('.cg-alert-error')).toContainText(`La factura unida ${n8(ctx, a)} tiene lavadas que ya se pagaron al lavador`));
+
+// ---------- HU-115: devuelta de un pago en efectivo ----------
+When(/^anoto que el cliente paga con "([^"]*)"$/, async ({ page }, monto: string) => page.locator('#PagaCon').fill(monto));
+Then(/^la devuelta dice "([^"]+)"$/, async ({ page }, t: string) => {
+  await expect.poll(async () => (await page.locator('#devuelta-resultado').locator('span, strong').allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim()).toBe(t);
+});
+Then(/^"Paga con" (se muestra|no se muestra)$/, async ({ page }, visible: string) => expect(page.locator('#PagaCon')).toBeVisible({ visible: visible === 'se muestra' }));
+Then(/^veo el aviso de la devuelta "([^"]+)"$/, async ({ page }, t: string) => {
+  await expect(page).toHaveURL(/\/Facturas\/Detalle\/\d+/);
+  await expect(page.getByRole('status').filter({ hasText: t })).toBeVisible();
+});
+const facturaAbierta = (url: string) => url.match(/\/Facturas\/Detalle\/(\d+)/)![1];
+Then(/^el detalle y la impresión en 58 mm y en carta muestran "Recibido" "([^"]+)" y "Devuelta" "([^"]+)"$/, async ({ page }, recibido: string, devuelta: string) => {
+  await expect(dd(page, 'Recibido')).toHaveText(recibido); await expect(dd(page, 'Devuelta')).toHaveText(devuelta);
+  const id = facturaAbierta(page.url());
+  for (const formato of ['termico', 'carta']) {
+    await page.goto(`/Facturas/Imprimir/${id}?formato=${formato}`);
+    for (const [nombre, monto] of [['Recibido', recibido], ['Devuelta', devuelta]])
+      await expect(page.getByRole('row', { name: new RegExp(`^${nombre}\\b`) }), `${nombre} en ${formato}`).toContainText(monto);
+  }
+});
+Then(/^ni el detalle ni la impresión muestran "Devuelta"$/, async ({ page }) => {
+  await expect(page.locator('main dt', { hasText: 'Devuelta' })).toHaveCount(0);
+  await page.goto(`/Facturas/Imprimir/${facturaAbierta(page.url())}`);
+  expect(await hoja(page)).not.toContain('Devuelta');
+});

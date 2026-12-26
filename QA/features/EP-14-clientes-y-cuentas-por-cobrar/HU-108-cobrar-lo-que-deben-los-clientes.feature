@@ -1,8 +1,8 @@
-@EP-14 @HU-108
+@EP-14 @SCRUM-810 @HU-108 @SCRUM-830
 Feature: HU-108 Cobrar lo que deben los clientes
   Como cajero o administrador, quiero ver quién debe y registrar lo que paga,
   para que cada pago baje su deuda y quede en la caja del turno.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v29 (RF-230 a RF-235, RF-237, RN-69 a RN-71, CL-82, CL-84, CL-85)
+  Historia SCRUM-830 · Épica SCRUM-810 (EP-14) · Requerimientos v29 (RF-230 a RF-235, RF-237, RN-69 a RN-71, CL-82, CL-84, CL-85)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

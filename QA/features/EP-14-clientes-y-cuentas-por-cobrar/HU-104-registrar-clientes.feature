@@ -1,8 +1,8 @@
-@EP-14 @HU-104
+@EP-14 @SCRUM-810 @HU-104 @SCRUM-826
 Feature: HU-104 Registrar y administrar clientes
   Como cajero o administrador, quiero registrar a los clientes con su nombre y su teléfono,
   para elegirlos al facturar y no confundir a dos personas con el mismo nombre.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v27 (RF-214 a RF-216, RN-62, CL-74, CL-75)
+  Historia SCRUM-826 · Épica SCRUM-810 (EP-14) · Requerimientos v27 (RF-214 a RF-216, RN-62, CL-74, CL-75)
 
   @CP-HU104-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU104-01 Registrar un cliente lo deja en la lista y en la bitácora
