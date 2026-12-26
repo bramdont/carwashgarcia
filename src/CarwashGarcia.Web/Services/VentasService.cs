@@ -4,16 +4,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarwashGarcia.Web.Services;
 
-/// <summary>Totales por método de pago de un conjunto de facturas no canceladas (RF-69, RF-70).</summary>
-public record TotalesVentas(int Facturas, decimal Efectivo, decimal Tarjeta, decimal Transferencia)
+/// <summary>
+/// Totales de un conjunto de facturas no canceladas: al contado por método de pago (RF-69, RF-70) y a crédito (RN-70). Lo vendido a
+/// crédito es venta del día en que se facturó, aunque se cobre después; los cobros no son ventas y van aparte (<see cref="CobroService"/>).
+/// </summary>
+public record TotalesVentas(int Facturas, decimal Efectivo, decimal Tarjeta, decimal Transferencia, decimal Credito = 0.00m)
 {
     public static readonly TotalesVentas Vacio = new(0, 0.00m, 0.00m, 0.00m);
-    /// <summary>Ventas netas: la suma de los tres métodos, igual a la suma del total de las facturas.</summary>
-    public decimal Total => Efectivo + Tarjeta + Transferencia;
+    public decimal Contado => Efectivo + Tarjeta + Transferencia;
+    /// <summary>Ventas netas: al contado y a crédito, igual a la suma del total de las facturas.</summary>
+    public decimal Total => Contado + Credito;
 }
 
-/// <summary>Lo que cobró una persona (cajero, administrador o lavador) en una apertura de caja (RF-177).</summary>
-public record VentasPersona(string Usuario, string Nombre, TotalesVentas Totales);
+/// <summary>Lo que facturó y cobró una persona (cajero, administrador o lavador) en una apertura de caja (RF-177, RF-237).</summary>
+public record VentasPersona(string Usuario, string Nombre, TotalesVentas Totales, TotalesCobros Cobros);
 
 /// <summary>Ventas de un día local: lavadas (precio base + ITBIS) y productos (precio base unitario × cantidad + ITBIS).</summary>
 public record VentasDia(DateOnly Dia, decimal Lavadas, decimal Productos)
@@ -80,9 +84,13 @@ public class VentasService(AppDbContext db)
     public async Task<List<VentasPersona>> PorPersonaDeAperturaAsync(int aperturaId)
     {
         var filas = await NoCanceladas(db.Facturas.AsNoTracking()).Where(f => f.AperturaId == aperturaId).OrderBy(f => f.Id)
-            .Select(f => new { f.CajeroUsuario, f.CajeroNombre, f.MetodoPago, f.Total }).ToListAsync();
-        return filas.GroupBy(f => f.CajeroUsuario)
-            .Select(g => new VentasPersona(g.Key, g.Last().CajeroNombre, Sumar(g.Select(f => (f.MetodoPago, f.Total)).ToList())))
+            .Select(f => new { f.CajeroUsuario, f.CajeroNombre, f.MetodoPago, f.Total, ACredito = db.CuentasPorCobrar.Any(c => c.FacturaId == f.Id) }).ToListAsync();
+        var cobros = await CobroService.DelTurnoAsync(db, aperturaId);
+        return filas.Select(f => (Usuario: f.CajeroUsuario, Nombre: f.CajeroNombre)).Concat(cobros.Select(c => (Usuario: c.Usuario, Nombre: c.UsuarioNombre)))
+            .GroupBy(p => p.Usuario)
+            .Select(g => new VentasPersona(g.Key, g.Last().Nombre,
+                Sumar(filas.Where(f => f.CajeroUsuario == g.Key).Select(f => (f.MetodoPago, f.ACredito, f.Total)).ToList()),
+                CobroService.Totales(cobros.Where(c => c.Usuario == g.Key).ToList())))
             .OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p.Usuario, StringComparer.Ordinal).ToList();
     }
 
@@ -145,16 +153,17 @@ public class VentasService(AppDbContext db)
     /// <summary>El día calendario local (hora de República Dominicana en el servidor) de una fecha guardada en UTC.</summary>
     public static DateOnly DiaLocal(DateTime fechaUtc) => DateOnly.FromDateTime(DateTime.SpecifyKind(fechaUtc, DateTimeKind.Utc).ToLocalTime());
 
-    private static async Task<TotalesVentas> TotalesAsync(IQueryable<Factura> facturas)
+    private async Task<TotalesVentas> TotalesAsync(IQueryable<Factura> facturas)
     {
         // Se suma en memoria: SQLite no suma decimales en la base.
-        var filas = await facturas.Select(f => new { f.MetodoPago, f.Total }).ToListAsync();
-        return Sumar(filas.Select(f => (f.MetodoPago, f.Total)).ToList());
+        var filas = await facturas.Select(f => new { f.MetodoPago, f.Total, ACredito = db.CuentasPorCobrar.Any(c => c.FacturaId == f.Id) }).ToListAsync();
+        return Sumar(filas.Select(f => (f.MetodoPago, f.ACredito, f.Total)).ToList());
     }
 
-    private static TotalesVentas Sumar(List<(MetodoPago Metodo, decimal Total)> filas)
+    private static TotalesVentas Sumar(List<(MetodoPago Metodo, bool ACredito, decimal Total)> filas)
     {
-        decimal Suma(MetodoPago m) => Dinero.DosDecimales(filas.Where(f => f.Metodo == m).Sum(f => f.Total));
-        return new TotalesVentas(filas.Count, Suma(MetodoPago.Efectivo), Suma(MetodoPago.Tarjeta), Suma(MetodoPago.Transferencia));
+        decimal Suma(MetodoPago m) => Dinero.DosDecimales(filas.Where(f => f.Metodo == m && !f.ACredito).Sum(f => f.Total));
+        return new TotalesVentas(filas.Count, Suma(MetodoPago.Efectivo), Suma(MetodoPago.Tarjeta), Suma(MetodoPago.Transferencia),
+            Dinero.DosDecimales(filas.Where(f => f.ACredito).Sum(f => f.Total)));
     }
 }

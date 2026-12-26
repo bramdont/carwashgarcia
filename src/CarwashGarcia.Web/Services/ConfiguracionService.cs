@@ -13,6 +13,8 @@ public class ConfiguracionService(AppDbContext db)
     public const string SesionLavadorMinutos = "Sesion.Lavador.Minutos";
     /// <summary>Si los lavadores ven montos en su portal (RF-95, HU-66). Global; por omisión, no.</summary>
     public const string LavadoresVenMontos = "Lavador.VerMontos";
+    /// <summary>Días de plazo que se proponen al facturar a crédito (RF-226).</summary>
+    public const string CreditoDias = "Credito.Dias";
 
     /// <summary>Valores iniciales; solo los usa el seeder cuando la clave no existe.</summary>
     public static readonly IReadOnlyDictionary<string, string> ValoresIniciales = new Dictionary<string, string>
@@ -22,6 +24,7 @@ public class ConfiguracionService(AppDbContext db)
         [SesionAdministradorMinutos] = "30",
         [SesionLavadorMinutos] = "15",
         [LavadoresVenMontos] = "false",
+        [CreditoDias] = "30",
     };
 
     public async Task<int> ObtenerEnteroAsync(string clave)

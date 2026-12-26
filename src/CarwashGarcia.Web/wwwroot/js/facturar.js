@@ -96,7 +96,7 @@
             caja.querySelector('ul').replaceChildren.apply(caja.querySelector('ul'), avisos.map(function (t) { var li = document.createElement('li'); li.textContent = t; return li; }));
             caja.hidden = avisos.length === 0;
         }
-        devuelta();
+        aCredito();
     }
 
     // ---------- Agregar y quitar ----------
@@ -234,7 +234,7 @@
             texto.className = c === null ? 'font-body-sm text-body-sm text-on-surface-variant' : 'font-headline-sm text-headline-sm ' + color;
             monto.className = 'font-headline-sm text-headline-sm ' + color;
         }
-        $('devuelta').hidden = metodo.value !== 'Efectivo';
+        $('devuelta').hidden = !!(credito && credito.checked) || metodo.value !== 'Efectivo';
         if (pagaCon.value.trim() === '') return mostrar('', null, '');
         var c = centavos(pagaCon.value), total = Math.round(parseFloat(form.elements.TotalVisto.value) * 100);
         if (c === null) return mostrar('Escriba un monto válido, por ejemplo 1000.', null, '');
@@ -242,6 +242,40 @@
         var d = c - total;
         if (d < 0) mostrar('Faltan', -d, 'text-error'); else if (d === 0) mostrar('Sin devuelta', null, ''); else mostrar('Devuelta', d, 'text-success');
     }
+
+    // ---------- A crédito (HU-107): el método de pago es el del abono y, sin abono, no se pide ----------
+    // Al agregar productos a una factura de «Cliente general» la casilla no existe: solo se cobran al contado.
+    var credito = $('ACredito'), abono = $('Abono'), general = $('ClienteId');
+    function aCredito() {
+        if (credito) {
+            var si = credito.checked, total = Math.round(parseFloat(form.elements.TotalVisto.value) * 100);
+            $('credito').hidden = $('queda').hidden = !si;
+            $('campos-metodo').hidden = si && abono.value.trim() === '';
+            $('etiqueta-metodo').textContent = si ? 'Método de pago del abono' : 'Método de pago';
+            $('t-queda').textContent = moneda(Math.max(0, total - (centavos(abono.value) || 0)));
+            if (general) {
+                $('falta-cliente').hidden = general.value !== '';
+                $('cliente-exigido').textContent = si ? '(obligatorio a crédito)' : '(opcional)';
+            }
+        }
+        devuelta();
+    }
+    function deudaDelCliente() { // lo que ya debe, antes de darle más crédito
+        var id = general.value, salida = $('deuda-cliente');
+        salida.textContent = '';
+        aCredito();
+        if (!id || !credito.checked) return;
+        fetch('/Facturar?handler=Debe&cliente=' + encodeURIComponent(id), { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok && !r.redirected ? r.json() : null; })
+            .then(function (d) { if (d && general.value === id) salida.textContent = d.texto; })
+            .catch(function () { /* sin conexión: es solo informativo */ });
+    }
+    if (credito) {
+        credito.addEventListener('change', general ? deudaDelCliente : aCredito);
+        abono.addEventListener('input', aCredito);
+        if (general) general.addEventListener('change', deudaDelCliente);
+    }
+
     pagaCon.addEventListener('input', devuelta);
     metodo.addEventListener('change', devuelta);
 
@@ -249,7 +283,7 @@
     // Lo escrito se guarda en esta pestaña del navegador, nunca en la base, y se borra al recuperarlo o al generar la factura. Los
     // precios no se recuperan: al volver, la página ya trae los del momento.
     var GUARDADA = 'cg.factura', HORAS = 12, cliente = $('ClienteId');
-    var SUELTOS = ['NuevoLavadoId', 'NuevoVehiculoId', 'NuevaPlaca', 'NuevoMonto', 'NuevoPago', 'NuevoLavadorId', 'NuevoProductoId', 'NuevaCantidad', 'Metodo', 'Referencia', 'PagaCon'];
+    var SUELTOS = ['NuevoLavadoId', 'NuevoVehiculoId', 'NuevaPlaca', 'NuevoMonto', 'NuevoPago', 'NuevoLavadorId', 'NuevoProductoId', 'NuevaCantidad', 'Metodo', 'Referencia', 'PagaCon', 'Vence', 'Abono'];
     function olvidar() { try { sessionStorage.removeItem(GUARDADA); } catch (e) { /* sin almacenamiento no hay nada que borrar */ } }
     function lineas(cuerpo, campos) {
         return filas(cuerpo).map(function (fila) {
@@ -259,7 +293,7 @@
         });
     }
     function guardar() {
-        var g = { usuario: datos.usuario, cuando: Date.now(), cliente: cliente.value, buscado: cliente.dataset.buscado || '', itbis: itbis.checked,
+        var g = { usuario: datos.usuario, cuando: Date.now(), cliente: cliente.value, buscado: cliente.dataset.buscado || '', itbis: itbis.checked, credito: credito.checked,
             lavadas: lineas(filasLavada, CAMPOS_LAVADA), productos: lineas(filasProducto, CAMPOS_PRODUCTO), sueltos: {} };
         SUELTOS.forEach(function (id) { if ($(id)) g.sueltos[id] = $(id).value; });
         try { sessionStorage.setItem(GUARDADA, JSON.stringify(g)); return true; } catch (e) { return false; }
@@ -283,11 +317,12 @@
             if (c.tagName === 'SELECT' && c.selectedIndex < 0) c.value = antes; // esa opción ya no existe
         });
         itbis.checked = g.itbis;
+        credito.checked = !!g.credito;
         if (!elegido) {
             cliente.value = g.cliente;
             if (cliente.selectedIndex < 0) cliente.selectedIndex = 0;
             cliente.dispatchEvent(new Event('change'));
-        }
+        } else deudaDelCliente();
         calcular();
         if (g.lavadas.length || g.productos.length) $('recuperada').hidden = false;
     }
@@ -303,5 +338,5 @@
     itbis.addEventListener('change', calcular);
     if (filasLavada) filasLavada.addEventListener('change', function (e) { revisarLavada(e.target.closest('tr')); });
     if (filasProducto) filasProducto.addEventListener('input', function (e) { revisarProducto(e.target.closest('tr')); calcular(); });
-    window.addEventListener('pageshow', function () { if (filaNueva) personalizado(); devuelta(); }); // también al volver atrás
+    window.addEventListener('pageshow', function () { if (filaNueva) personalizado(); aCredito(); }); // también al volver atrás
 })();

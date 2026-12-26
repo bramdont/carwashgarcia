@@ -35,6 +35,8 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     public const string SinPermisoSolicitar = "Su rol no puede solicitar cancelaciones.";
     public const string MotivoObligatorio = "El motivo de la cancelación es obligatorio.";
     public const string LavadasPagadas = "Esta factura tiene lavadas que ya se pagaron al lavador. Para cancelarla marque «Cancelar y descontar del pago siguiente»: el valor de esas lavadas se restará del próximo pago del lavador.";
+    public static string ConCobros(DeudaFactura d, bool unida) =>
+        $"{(unida ? "La factura unida" : "La factura")} {d.NumeroFormato} es a crédito y tiene {Dinero.Formato(d.Cobrado)} cobrados: el administrador debe revertir esos cobros antes de cancelarla.";
     public const int MaxMotivo = 300;
     private const int MaxIntentos = 5;
 
@@ -76,6 +78,7 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
         if (await BloqueoDeCierreAsync(f.AperturaId) is { } bloqueo) return r.Error("General", bloqueo); // CL-09
         List<Factura> facturas = [f, .. incluirUnidas ? await UnidasVigentesAsync(f) : []];
         if (facturas.Find(x => x.Estado == EstadoFactura.CancelacionSolicitada) is { } solicitada) return r.Error("General", UnidaConSolicitud(solicitada));
+        if (await CobrosVigentesAsync(facturas, f) is { } cobros) return r.Error("General", cobros);
         foreach (var x in facturas)
             if (!descontarPagadas && (await LavadasPagadasAsync(x.Id)).Count > 0) return r.Error("General", LavadasPagadasDe(x, f)); // CL-11
 
@@ -139,6 +142,7 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
 
         if (await BloqueoDeCierreAsync(f.AperturaId) is { } bloqueo) return r.Error("General", bloqueo); // la solicitud queda pendiente
         List<Factura> facturas = [f, .. juntas ? await UnidasVigentesAsync(f) : []];
+        if (await CobrosVigentesAsync(facturas, f) is { } cobros) return r.Error("General", cobros); // la solicitud queda pendiente
         var solicitudes = await SolicitudesPendientesDeAsync(facturas);
         var descontar = descontarPagadas ?? s.DescontarPagadas;
         foreach (var x in facturas)
@@ -177,6 +181,7 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
         if (await BloqueoDeCierreAsync(f.AperturaId) is { } bloqueo) return r.Error("General", bloqueo);
         List<Factura> facturas = [f, .. incluirUnidas ? await UnidasVigentesAsync(f) : []];
         if (facturas.Find(x => x.Estado == EstadoFactura.CancelacionSolicitada) is { } solicitada) return r.Error("General", UnidaConSolicitud(solicitada));
+        if (await CobrosVigentesAsync(facturas, f) is { } cobros) return r.Error("General", cobros);
 
         var ahora = clock.GetUtcNow().UtcDateTime;
         foreach (var x in facturas)
@@ -245,6 +250,16 @@ public class CancelacionService(AppDbContext db, TimeProvider clock)
     {
         var ids = facturas.Select(f => f.Id).ToList();
         return db.SolicitudesCancelacion.Where(s => ids.Contains(s.FacturaId) && s.Estado == EstadoSolicitud.Pendiente).ToListAsync();
+    }
+
+    /// <summary>
+    /// Una factura a crédito con cobros vigentes no se cancela: el dinero del cliente quedaría sin factura (RN-71). Se comprueba con el
+    /// bloqueo tomado (BloqueoDeCierreAsync), así que un cobro simultáneo ya terminó o va a encontrarla cancelada.
+    /// </summary>
+    private async Task<string?> CobrosVigentesAsync(List<Factura> facturas, Factura elegida)
+    {
+        var deudas = await CobroService.DeFacturasAsync(db, facturas.Select(x => x.Id).ToList());
+        return deudas.Values.OrderBy(d => d.FacturaId != elegida.Id).FirstOrDefault(d => d.Cobrado > 0) is { } d ? ConCobros(d, d.FacturaId != elegida.Id) : null;
     }
 
     private static string LavadasPagadasDe(Factura f, Factura elegida) =>

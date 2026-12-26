@@ -1,6 +1,8 @@
 @page "{id:int}"
 @inject FacturaService Facturas
 @inject CancelacionService Cancelaciones
+@inject CobroService Cobros
+@inject TimeProvider Reloj
 @{ ViewData["Title"] = "Detalle de factura"; }
 @functions {
     public Factura? Factura { get; private set; }
@@ -15,6 +17,14 @@
     public string? PagadasDeLaUnida { get; private set; }
     List<Factura> UnidasVigentes => Grupo.Where(f => f.Id != Factura!.Id && f.Estado != EstadoFactura.Cancelada).ToList();
     int VigentesDelGrupo => Grupo.Count(f => f.Estado != EstadoFactura.Cancelada);
+
+    /// <summary>Las deudas de esta factura y de las unidas a ella que son a crédito (HU-107).</summary>
+    public Dictionary<int, DeudaFactura> Deudas { get; private set; } = [];
+    DeudaFactura? Deuda => Deudas.GetValueOrDefault(Factura!.Id);
+    public List<CobroVista> CobrosDeEsta { get; private set; } = [];
+    /// <summary>Se marcó al contado y todavía se puede pasar a crédito (HU-110).</summary>
+    public bool PuedePasarACredito { get; private set; }
+    string Pago(Factura f) => Deudas.TryGetValue(f.Id, out var d) ? d.Texto : f.MetodoPago.ToString();
 
     [BindProperty] public string? Motivo { get; set; }
     /// <summary>Casilla «Cancelar también la factura unida».</summary>
@@ -39,6 +49,12 @@
             && await Cancelaciones.LavadasPagadasAsync(primera) is { Count: > 0 } deLaUnida)
             (Pagadas, PagadasDeLaUnida) = (deLaUnida, original.NumeroFormato);
         AdmiteProductos = (EsAdmin || EsCajero) && await Facturas.ParaAgregarProductosAsync(id, User.GetRol()) is { Primera: not null, Problema: null };
+        Deudas = await Cobros.DeFacturasAsync(Grupo.Select(f => f.Id).Append(id).Distinct().ToList());
+        if (EsAdmin || EsCajero)
+        {
+            if (Deuda is not null) CobrosDeEsta = await Cobros.DeUnaFacturaAsync(id);
+            PuedePasarACredito = await Cobros.ImpedimentoCreditoAsync(Factura) is null;
+        }
         return true;
     }
 
@@ -88,6 +104,7 @@
     </div>
     <div class="flex flex-wrap gap-space-xs">
         @if (AdmiteProductos) { <a asp-page="/Facturar/Index" asp-route-AgregarA="@Factura.Id" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]">add_shopping_cart</span> Agregar productos</a> }
+        @if (PuedePasarACredito) { <a asp-page="Credito" asp-route-id="@Factura.Id" class="cg-btn-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">request_page</span> Pasar a crédito</a> }
         @if (VigentesDelGrupo > 1)
         {
             <a asp-page="Imprimir" asp-route-id="@Factura.Id" asp-route-formato="termico" asp-route-junto="true" target="_blank" rel="noopener" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]">print</span> Imprimir recibo único</a>
@@ -114,7 +131,7 @@
                     <span class="font-body-md text-body-md">
                         @if (g.Id == Factura.Id) { <strong class="font-data-tabular">@g.NumeroFormato</strong> <span class="text-on-surface-variant">(esta)</span> }
                         else { <a asp-page="Detalle" asp-route-id="@g.Id" class="font-data-tabular text-primary underline">@g.NumeroFormato</a> }
-                        · @(g.FacturaOrigenId is null ? "Primera factura" : "Productos agregados") · @g.MetodoPago@(g.Estado == EstadoFactura.Generada ? "" : " · " + Estado(g.Estado))
+                        · @(g.FacturaOrigenId is null ? "Primera factura" : "Productos agregados") · @Pago(g)@(g.Estado == EstadoFactura.Generada ? "" : " · " + Estado(g.Estado))
                     </span>
                     <span class="font-data-tabular text-data-tabular @(g.Estado == EstadoFactura.Cancelada ? "text-on-surface-variant line-through" : "")">@Dinero.Formato(g.Total)</span>
                 </li>
@@ -188,11 +205,44 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
     </section>
 }
 
+@if (Deuda is { } deuda)
+{
+    var vencida = deuda.Vencida(Periodo.Hoy(Reloj));
+    <section id="credito" class="cg-card mt-space-lg">
+        <div class="flex flex-wrap items-center gap-space-sm">
+            <h2 class="font-headline-sm text-headline-sm">A crédito</h2>
+            @if (deuda.Pagada) { <span class="cg-badge border border-success/30 bg-success/10 text-success">Pagada</span> }
+            else if (vencida) { <span class="cg-badge border border-error/30 bg-error-container/30 text-error">Vencida</span> }
+            else if (deuda.Saldo > 0) { <span class="cg-badge border border-tertiary/30 bg-tertiary/10 text-tertiary">Por cobrar</span> }
+            @if (deuda.Cobrable && (EsAdmin || EsCajero)) { <a asp-page="/Cuentas/Cliente" asp-route-id="@deuda.ClienteId" asp-route-factura="@Factura.Id" class="cg-btn-primary sm:ml-auto"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span> Cobrar</a> }
+        </div>
+        <dl class="mt-space-md grid grid-cols-2 gap-space-md sm:grid-cols-4">
+            <div><dt class="cg-label">Debe</dt><dd class="font-body-md text-body-md">@deuda.Cliente</dd></div>
+            <div><dt class="cg-label">Cobrado</dt><dd class="font-data-tabular text-data-tabular" data-cobrado>@Dinero.Formato(deuda.Cobrado)</dd></div>
+            <div><dt class="cg-label">Pendiente</dt><dd class="font-data-tabular text-data-tabular font-semibold" data-saldo>@Dinero.Formato(deuda.Saldo)</dd></div>
+            <div><dt class="cg-label">Vence el</dt><dd class="font-data-tabular text-data-tabular">@deuda.Vencimiento.ToString("dd/MM/yyyy")</dd></div>
+        </dl>
+        @if (deuda.PasadaDespues) { <p class="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">Se generó al contado y después se pasó a crédito.</p> }
+        @if (CobrosDeEsta.Count > 0)
+        {
+            <ul class="mt-space-sm flex flex-col">
+                @foreach (var x in CobrosDeEsta)
+                {
+                    <li class="flex flex-wrap items-baseline justify-between gap-x-space-md gap-y-1 border-t border-outline-variant/30 py-space-xs">
+                        <span class="font-body-md text-body-md"><a asp-page="/Cuentas/Cobro" asp-route-id="@x.Cobro.Id" class="text-primary underline">Cobro n.º @x.Cobro.NumeroFormato</a> · @x.Cobro.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · @x.Cobro.Metodo@(x.Cobro.AbonoInicial ? " · abono inicial" : "")@(x.Cobro.Estado == EstadoCobro.Revertido ? " · revertido" : "")</span>
+                        <span class="font-data-tabular text-data-tabular @(x.Cobro.Estado == EstadoCobro.Revertido ? "text-on-surface-variant line-through" : "")">@Dinero.Formato(x.Aplicado.First(a => a.FacturaId == Factura.Id).Monto)</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
 <div class="cg-card relative mt-space-lg overflow-hidden !p-space-lg">
     <dl class="grid grid-cols-1 gap-space-md sm:grid-cols-4">
         <div><dt class="cg-label">Cliente</dt><dd class="font-body-md text-body-md">@Factura.Cliente</dd></div>
         <div><dt class="cg-label">Estado</dt><dd class="font-body-md text-body-md">@Estado(Factura.Estado)</dd></div>
-        <div><dt class="cg-label">Método de pago</dt><dd class="font-body-md text-body-md">@Factura.MetodoPago</dd></div>
+        <div><dt class="cg-label">Método de pago</dt><dd class="font-body-md text-body-md">@Pago(Factura)</dd></div>
         <div><dt class="cg-label">Referencia</dt><dd class="font-data-tabular text-data-tabular">@(Factura.ReferenciaPago ?? "—")</dd></div>
     </dl>
 
@@ -233,7 +283,7 @@ else if (Factura!.Estado == EstadoFactura.Generada && (EsAdmin || EsCajero))
         <div class="flex justify-between"><dt>Subtotal</dt><dd>@Dinero.Formato(Factura.Subtotal)</dd></div>
         <div class="flex justify-between"><dt>ITBIS @(Factura.AplicaItbis ? "(18 %)" : "(no aplicado)")</dt><dd>@Dinero.Formato(Factura.Itbis)</dd></div>
         <div class="flex justify-between border-t border-outline-variant/60 pt-space-xs font-headline-sm text-headline-sm"><dt>Total</dt><dd>@Dinero.Formato(Factura.Total)</dd></div>
-        @if (Factura.MontoRecibido is { } recibido)
+        @if (Deuda is null && Factura.MontoRecibido is { } recibido)
         {
             <div class="flex justify-between"><dt>Recibido</dt><dd>@Dinero.Formato(recibido)</dd></div>
             <div class="flex justify-between"><dt>Devuelta</dt><dd>@Dinero.Formato(Factura.Devuelta!.Value)</dd></div>

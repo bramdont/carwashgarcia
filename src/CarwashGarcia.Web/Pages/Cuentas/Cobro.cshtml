@@ -1,0 +1,93 @@
+@page "{id:int}"
+@inject CobroService Cobros
+@{ ViewData["Title"] = "Cobro"; }
+@functions {
+    public ReciboCobro? Recibo { get; private set; }
+    [BindProperty] public string? Motivo { get; set; }
+    /// <summary>Solo si el turno del cobro ya se cerró: si el efectivo que se devuelve sale de la caja abierta (CL-83).</summary>
+    [BindProperty] public bool? SaleDeLaCaja { get; set; }
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Recibo = await Cobros.ReciboAsync(id);
+        return Recibo is null ? NotFound() : Page();
+    }
+
+    public async Task<IActionResult> OnPostRevertirAsync(int id)
+    {
+        var r = await Cobros.RevertirAsync(id, Motivo, User.GetUsuario(), User.GetRol(), SaleDeLaCaja);
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return await OnGetAsync(id);
+        }
+        TempData["Mensaje"] = "Cobro revertido: sus facturas vuelven a deber ese monto.";
+        return RedirectToPage(new { id });
+    }
+}
+@{
+    var c = Recibo!.Cobro.Cobro;
+    var revertido = c.Estado == EstadoCobro.Revertido;
+    var preguntaCaja = c.Metodo == MetodoPago.Efectivo && !Recibo.TurnoAbierto;
+}
+
+<a asp-page="Cliente" asp-route-id="@c.ClienteId" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Cuenta de @c.Cliente</a>
+<div class="mt-space-sm flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">Cobro n.º @c.NumeroFormato</h1>
+        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">@c.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · recibido por @c.UsuarioNombre · @Recibo.Turno.Etiqueta</p>
+    </div>
+    <div class="flex flex-wrap gap-space-xs">
+        <a asp-page="Recibo" asp-route-id="@c.Id" asp-route-formato="termico" target="_blank" rel="noopener" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span> Imprimir recibo</a>
+    </div>
+</div>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+@if (revertido)
+{
+    <section class="mt-space-lg rounded-lg border border-error/30 bg-error-container/20 px-space-md py-space-md">
+        <p class="font-label-lg text-label-lg text-error">Cobro revertido</p>
+        <p class="mt-space-xs font-body-md text-body-md">Por <span class="font-data-tabular">@c.RevertidoPor</span> el @c.FechaReversionUtc?.ToLocalTime().ToString("dd/MM/yyyy HH:mm"): @c.MotivoReversion</p>
+    </section>
+}
+
+<div class="cg-card mt-space-lg">
+    <dl class="grid grid-cols-2 gap-space-md sm:grid-cols-4">
+        <div><dt class="cg-label">Cliente</dt><dd class="font-body-md text-body-md">@c.Cliente</dd></div>
+        <div><dt class="cg-label">Monto</dt><dd class="font-data-tabular text-data-tabular font-semibold" data-monto>@Dinero.Formato(c.Monto)</dd></div>
+        <div><dt class="cg-label">Método de pago</dt><dd class="font-body-md text-body-md">@c.Metodo@(c.AbonoInicial ? " · abono inicial" : "")</dd></div>
+        <div><dt class="cg-label">Referencia</dt><dd class="font-data-tabular text-data-tabular">@(c.Referencia ?? "—")</dd></div>
+    </dl>
+    <h2 class="cg-label mt-space-lg">Se aplicó a</h2>
+    <ul class="flex flex-col" data-aplicado>
+        @foreach (var a in Recibo.Cobro.Aplicado)
+        {
+            <li class="flex justify-between border-t border-outline-variant/30 py-space-xs font-data-tabular text-data-tabular"><a asp-page="/Facturas/Detalle" asp-route-id="@a.FacturaId" class="text-primary underline">@a.NumeroFormato</a><span>@Dinero.Formato(a.Monto)</span></li>
+        }
+    </ul>
+    <p class="mt-space-sm flex justify-between font-label-lg text-label-lg"><span>El cliente debe ahora</span><span class="font-data-tabular" data-debe>@Dinero.Formato(Recibo.DebeAhora)</span></p>
+</div>
+
+@if (EsAdmin && !revertido)
+{
+    <section class="cg-card mt-space-lg">
+        <form method="post" class="flex flex-col gap-space-sm" novalidate>
+            <div>
+                <label for="Motivo" class="cg-label">Revertir este cobro <span class="font-normal text-outline">(motivo obligatorio)</span></label>
+                <textarea id="Motivo" name="Motivo" rows="2" maxlength="@CobroService.MaxMotivo" class="cg-input">@Motivo</textarea>
+            </div>
+            @if (preguntaCaja)
+            {
+                <fieldset class="flex flex-col gap-1 font-body-md text-body-md">
+                    <legend class="cg-label">El turno de este cobro ya se cerró. ¿El dinero que se devuelve sale de la caja abierta?</legend>
+                    <label class="flex items-center gap-space-xs"><input type="radio" name="SaleDeLaCaja" value="true" checked="@(SaleDeLaCaja == true)" class="h-4 w-4 accent-primary-container" /> Sí, sale de la caja abierta</label>
+                    <label class="flex items-center gap-space-xs"><input type="radio" name="SaleDeLaCaja" value="false" checked="@(SaleDeLaCaja == false)" class="h-4 w-4 accent-primary-container" /> No, la caja no se toca</label>
+                </fieldset>
+            }
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Sus facturas vuelven a deber este monto.@(c.Metodo == MetodoPago.Efectivo && Recibo.TurnoAbierto ? " El efectivo se resta de la caja de este turno." : "") No se puede deshacer.</p>
+            <div><button type="submit" asp-page-handler="Revertir" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">undo</span> Revertir cobro</button></div>
+        </form>
+    </section>
+}

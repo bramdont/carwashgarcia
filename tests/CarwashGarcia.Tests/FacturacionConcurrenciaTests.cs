@@ -25,6 +25,7 @@ public abstract class EscenariosConcurrencia : IDisposable
         using var db = Contexto();
         crearEsquema(db);
         DbSeeder.SembrarCatalogosAsync(db).GetAwaiter().GetResult();
+        db.Configuraciones.Add(new Configuracion { Clave = ConfiguracionService.CreditoDias, Valor = "30" });
 
         var lavador = new Usuario { Nombre = "Luis Lavador", NombreUsuario = "lavador1", Rol = Rol.Lavador };
         lavador.PasswordHash = new PasswordHasher<Usuario>().HashPassword(lavador, "Secreta123");
@@ -389,6 +390,101 @@ public abstract class EscenariosConcurrencia : IDisposable
         Assert.Equal(EstadoPago.Revertido, (await verif.PagosLavador.AsNoTracking().SingleAsync()).Estado);
     }
 
+    private async Task<(int Cliente, int Factura)> FacturaACreditoAsync(decimal precio = 100m)
+    {
+        await using var db = Contexto();
+        var cliente = Prueba.Cliente(db, "Juan Pérez");
+        var b = new BorradorFactura(cliente, false, MetodoPago.Efectivo, null, [], [new ProductoFila { ProductoId = _productoId, Cantidad = (int)(precio / 100m) }], Credito: new CreditoPedido());
+        var (r, id) = await new FacturaService(db, _reloj).GenerarAsync(b, "cajero1", "Cajero", Rol.Cajero);
+        Assert.True(r.Ok, string.Join(" | ", r.Errores.Values));
+        return (cliente, id!.Value);
+    }
+
+    /// <summary>Seis personas cobran a la vez RD$40 de una deuda de RD$100 (HU-108): entran dos cobros y nunca se cobra de más.</summary>
+    protected async Task DosCobrosDeLaMismaDeudaAsync()
+    {
+        var (cliente, factura) = await FacturaACreditoAsync();
+        var arranque = new TaskCompletionSource();
+        var tareas = Enumerable.Range(0, 6).Select(i => Task.Run(async () =>
+        {
+            await arranque.Task;
+            await using var db = Contexto();
+            return (await new CobroService(db, _reloj).RegistrarAsync(cliente, "40", MetodoPago.Efectivo, null, [], $"cajero{i}", "Cajero", Rol.Cajero)).Resultado;
+        })).ToList();
+        arranque.SetResult();
+        var rs = await Task.WhenAll(tareas);
+
+        Assert.Equal(2, rs.Count(r => r.Ok));
+        Assert.All(rs.Where(r => !r.Ok), r => Assert.Contains("RD$20.00", r.Errores["Monto"]));
+        await using var verif = Contexto();
+        Assert.Equal(20m, (await new CobroService(verif, _reloj).DeFacturaAsync(factura))!.Saldo);
+        Assert.Equal(2, await verif.MovimientosCaja.CountAsync(m => m.Concepto == ConceptoMovimientoCaja.Cobro));
+    }
+
+    /// <summary>Se cobra una factura mientras el administrador la cancela (RN-71): gana una de las dos cosas, nunca las dos.</summary>
+    protected async Task CobrarMientrasSeCancelaAsync()
+    {
+        for (var vez = 0; vez < 8; vez++)
+        {
+            var (cliente, factura) = await FacturaACreditoAsync();
+            var arranque = new TaskCompletionSource();
+            var cobra = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return (await new CobroService(db, _reloj).RegistrarAsync(cliente, "100", MetodoPago.Efectivo, null, [], "cajero1", "Cajero", Rol.Cajero)).Resultado;
+            });
+            var cancela = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return await new CancelacionService(db, _reloj).CancelarDirectamenteAsync(factura, "Prueba", "admin1", Rol.Administrador);
+            });
+            arranque.SetResult();
+            await Task.WhenAll(cobra, cancela);
+            Assert.NotEqual(cobra.Result.Ok, cancela.Result.Ok);
+            await using var verif = Contexto();
+            var deuda = (await new CobroService(verif, _reloj).DeFacturaAsync(factura))!;
+            Assert.Equal(cancela.Result.Ok, deuda.Estado == EstadoFactura.Cancelada);
+            Assert.Equal(cobra.Result.Ok ? 100m : 0m, deuda.Cobrado);
+        }
+    }
+
+    /// <summary>Se cobra mientras el cajero envía el cierre: o el cobro está en ese cierre o se rechaza porque ya no hay caja.</summary>
+    protected async Task CobrarMientrasSeCierraAsync()
+    {
+        for (var turno = 0; turno < 8; turno++)
+        {
+            _reloj.Avanzar(TimeSpan.FromMinutes(1));
+            var (cliente, _) = await FacturaACreditoAsync();
+            int aperturaId;
+            await using (var db = Contexto()) aperturaId = (await new CajaService(db, _reloj).VigenteAsync())!.Id;
+            var arranque = new TaskCompletionSource();
+            var cobra = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return (await new CobroService(db, _reloj).RegistrarAsync(cliente, "100", MetodoPago.Efectivo, null, [], "cajero1", "Cajero", Rol.Cajero)).Resultado;
+            });
+            var cierra = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return await new CierreService(db, _reloj).EnviarAsync(aperturaId, "0", "Prueba", "cajero1", Rol.Cajero);
+            });
+            arranque.SetResult();
+            await Task.WhenAll(cobra, cierra);
+            Assert.True(cierra.Result.Ok, string.Join(" | ", cierra.Result.Errores.Values));
+            if (!cobra.Result.Ok) Assert.Equal(CobroService.SinCaja, cobra.Result.Errores["General"]);
+
+            await using var verif = Contexto();
+            var cierre = await verif.Cierres.AsNoTracking().SingleAsync(c => c.AperturaId == aperturaId);
+            Assert.Equal(cobra.Result.Ok ? 100m : 0m, cierre.CobrosEfectivo);
+            Assert.Equal(cierre.FondoInicial + cierre.TotalEfectivo + cierre.CobrosEfectivo, cierre.EfectivoEsperado);
+            Assert.True((await new CajaService(verif, _reloj).AbrirAsync("0", "cajero1", Rol.Cajero)).Ok);
+        }
+    }
+
     /// <summary>Dos pagos a la vez con dinero de la caja y efectivo para uno solo: la caja paga uno y nunca queda en negativo (HU-102).</summary>
     protected async Task DosPagosConEfectivoParaUnoAsync()
     {
@@ -548,6 +644,15 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
     public Task Agregar_productos_mientras_se_cancela_junto_no_los_deja_cobrados_aparte() => AgregarMientrasSeCancelanJuntasAsync();
 
     [Fact]
+    public Task Dos_cobros_a_la_vez_de_la_misma_deuda_no_cobran_de_mas() => DosCobrosDeLaMismaDeudaAsync();
+
+    [Fact]
+    public Task Cobrar_mientras_se_cancela_la_factura_no_deja_dinero_sin_factura() => CobrarMientrasSeCancelaAsync();
+
+    [Fact]
+    public Task Cobrar_mientras_se_cierra_no_deja_cobros_sin_contar() => CobrarMientrasSeCierraAsync();
+
+    [Fact]
     public Task Dos_pagos_con_efectivo_para_uno_solo_sacan_dinero_de_la_caja_una_vez() => DosPagosConEfectivoParaUnoAsync();
 
     [Fact]
@@ -608,6 +713,15 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Agregar_productos_mientras_se_cancela_junto_no_los_deja_cobrados_aparte() => AgregarMientrasSeCancelanJuntasAsync();
+
+    [SqlServerFact]
+    public Task Dos_cobros_a_la_vez_de_la_misma_deuda_no_cobran_de_mas() => DosCobrosDeLaMismaDeudaAsync();
+
+    [SqlServerFact]
+    public Task Cobrar_mientras_se_cancela_la_factura_no_deja_dinero_sin_factura() => CobrarMientrasSeCancelaAsync();
+
+    [SqlServerFact]
+    public Task Cobrar_mientras_se_cierra_no_deja_cobros_sin_contar() => CobrarMientrasSeCierraAsync();
 
     [SqlServerFact]
     public Task Dos_pagos_con_efectivo_para_uno_solo_sacan_dinero_de_la_caja_una_vez() => DosPagosConEfectivoParaUnoAsync();

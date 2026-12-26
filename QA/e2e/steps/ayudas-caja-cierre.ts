@@ -86,7 +86,7 @@ export async function cancelar(p: Page, id: string, motivo: string) {
 }
 
 // ---------- Cierre ----------
-export const total = (p: Page, k: 'efectivo' | 'tarjeta' | 'transferencia' | 'general' | 'esperado' | 'pagado') => p.locator(`[data-total="${k}"]`);
+export const total = (p: Page, k: 'efectivo' | 'tarjeta' | 'transferencia' | 'general' | 'esperado' | 'pagado' | 'credito' | 'cobros') => p.locator(`[data-total="${k}"]`);
 export async function esperado(p: Page) { await p.goto('/Cierre'); return num(await total(p, 'esperado').innerText()); }
 export async function enviarCierre(p: Page, conteo: string, comentario = 'Prueba automática') {
   await p.goto('/Cierre');

@@ -5,7 +5,11 @@
     [BindProperty(SupportsGet = true)] public string? Numero { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? Desde { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? Hasta { get; set; }
-    [BindProperty(SupportsGet = true)] public MetodoPago? Metodo { get; set; }
+    /// <summary>Un método de pago o <see cref="Credito"/>, para ver solo las facturas a crédito (RF-239).</summary>
+    [BindProperty(SupportsGet = true)] public string? Metodo { get; set; }
+    const string Credito = "Credito";
+    bool ACredito => Metodo == Credito;
+    MetodoPago? PorMetodo => Enum.TryParse<MetodoPago>(Metodo, out var m) && Enum.IsDefined(m) ? m : null;
     public List<FacturaResumen> Filas { get; private set; } = [];
     public bool Truncado { get; private set; }
     /// <summary>El lavador ve aquí solo las facturas que hizo él (RF-176).</summary>
@@ -28,7 +32,7 @@
             ModelState.AddModelError("", "La fecha inicial no puede ser posterior a la final.");
             return;
         }
-        Filas = await Facturas.ListarVisiblesAsync(User.GetUsuario(), User.GetRol(), numero, Desde, Hasta, Metodo);
+        Filas = await Facturas.ListarVisiblesAsync(User.GetUsuario(), User.GetRol(), numero, Desde, Hasta, PorMetodo, ACredito);
         Truncado = Filas.Count > FacturaService.MaxFacturasListadas;
         if (Truncado) Filas.RemoveAt(Filas.Count - 1);
     }
@@ -68,7 +72,8 @@
         <label for="Metodo" class="cg-label">Método de pago</label>
         <select id="Metodo" name="Metodo" class="cg-input">
             <option value="">Todos</option>
-            @foreach (var m in Enum.GetValues<MetodoPago>()) { <option value="@m" selected="@(m == Metodo)">@m</option> }
+            @foreach (var m in Enum.GetValues<MetodoPago>()) { <option value="@m" selected="@(m == PorMetodo)">@m</option> }
+            <option value="@Credito" selected="@ACredito">A crédito</option>
         </select>
     </div>
     <div class="flex flex-wrap gap-space-xs">
@@ -102,7 +107,12 @@
                     <td class="px-space-md font-data-tabular text-data-tabular">@f.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="px-space-md font-body-md text-body-md">@f.Cliente</td>
                     <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(f.Total)</td>
-                    <td class="px-space-md font-body-md text-body-md">@f.Metodo</td>
+                    <td class="px-space-md font-body-md text-body-md">@if (f.Credito is { } deuda)
+                        {
+                            <span>@deuda.Texto</span>
+                            if (deuda.Saldo > 0) { <span class="block font-body-sm text-body-sm text-tertiary">Debe @Dinero.Formato(deuda.Saldo)</span> }
+                        }
+                        else { @f.Metodo }</td>
                     <td class="px-space-md"><span class="cg-badge border @clase">@texto</span></td>
                     <td class="px-space-md text-right">
                         <a asp-page="Detalle" asp-route-id="@f.Id" class="cg-btn-secondary !px-3 !py-1.5">Ver</a>
