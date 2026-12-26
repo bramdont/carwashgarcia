@@ -1,5 +1,6 @@
 @page
 @inject ClienteService Clientes
+@inject CobroService Cobros
 @{ ViewData["Title"] = "Clientes"; }
 @functions {
     public List<Cliente> Lista { get; private set; } = [];
@@ -21,6 +22,8 @@
             return Page();
         }
         TempData["Mensaje"] = activo ? "Cliente reactivado." : "Cliente dado de baja. Ya no aparecerá para facturar; sus facturas no cambian.";
+        // La baja también sirve para no darle más crédito a quien debe: su deuda se sigue cobrando igual (CL-85).
+        if (!activo && await Cobros.DeClienteAsync(id) is { Total: > 0 } d) TempData["Atencion"] = $"Todavía debe {Dinero.Formato(d.Total)}: su deuda sigue en Cuentas por cobrar.";
         return RedirectToPage(new { Bajas });
     }
 }

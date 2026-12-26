@@ -1,0 +1,86 @@
+@page "{id:int}"
+@inject CobroService Cobros
+@inject CatalogoService Catalogo
+@{ Layout = null; }
+@functions {
+    public ReciboCobro? Recibo { get; private set; }
+    public DatosNegocio Negocio { get; private set; } = new();
+    /// <summary>"termico" (58 mm) o "carta", como en las facturas.</summary>
+    [BindProperty(SupportsGet = true)] public string? Formato { get; set; }
+    public bool Termico => !string.Equals(Formato, "carta", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Recibo = await Cobros.ReciboAsync(id);
+        if (Recibo is null) return NotFound();
+        Negocio = await Catalogo.ObtenerNegocioAsync();
+        return Page();
+    }
+}
+@{ var c = Recibo!.Cobro.Cobro; }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recibo de pago @c.NumeroFormato · Carwash García</title>
+    <partial name="_EstilosRecibo" model="Termico" />
+</head>
+<body>
+    <div class="barra">
+        <button type="button" onclick="window.print()">Imprimir</button>
+        @if (Termico)
+        {
+            <button type="button" id="imprimir-bt" hidden>Imprimir por Bluetooth</button>
+            <button type="button" id="otra-impresora" hidden>Elegir otra impresora</button>
+        }
+        <a asp-page="Recibo" asp-route-id="@c.Id" asp-route-formato="termico" class="@(Termico ? "activo" : "")">Térmico 58 mm</a>
+        <a asp-page="Recibo" asp-route-id="@c.Id" asp-route-formato="carta" class="@(Termico ? "" : "activo")">Carta</a>
+        <a asp-page="Cobro" asp-route-id="@c.Id">Volver</a>
+        @if (Termico) { <p id="estado-bt" role="status" hidden></p> }
+    </div>
+
+    @* Bloques planos, uno tras otro: wwwroot/js/impresora.js los recorre así para imprimir por Bluetooth. *@
+    <div class="hoja">
+        <div class="centro">
+            @if (Negocio.Logo is { Length: > 0 }) { <img class="logo" src="/negocio/logo" alt="Logo" /> }
+            <h1>Carwash García</h1>
+            <div>Recibo de pago</div>
+            @if (!string.IsNullOrWhiteSpace(Negocio.Direccion)) { <div>@Negocio.Direccion</div> }
+            @if (!string.IsNullOrWhiteSpace(Negocio.Telefono)) { <div>Tel.: @Negocio.Telefono</div> }
+            @if (!string.IsNullOrWhiteSpace(Negocio.Rnc)) { <div>RNC: @Negocio.Rnc</div> }
+        </div>
+        <div class="linea"></div>
+        <table>
+            <tr><td>Recibo n.º</td><td class="der"><strong>@c.NumeroFormato</strong></td></tr>
+            <tr><td>Fecha</td><td class="der">@c.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
+            <tr><td>Cliente</td><td class="der">@c.Cliente</td></tr>
+            <tr><td>Recibido por</td><td class="der">@c.UsuarioNombre</td></tr>
+        </table>
+        @if (c.Estado == EstadoCobro.Revertido) { <div class="cancelada">COBRO REVERTIDO</div> }
+        <div class="linea"></div>
+        <table>
+            @foreach (var a in Recibo.Cobro.Aplicado)
+            {
+                <tr><td>Factura @a.NumeroFormato</td><td class="mon">@Dinero.Formato(a.Monto)</td></tr>
+            }
+        </table>
+        <div class="linea"></div>
+        <table>
+            <tr class="total"><td>PAGADO</td><td class="mon">@Dinero.Formato(c.Monto)</td></tr>
+        </table>
+        <table>
+            <tr><td>Método de pago</td><td class="der">@c.Metodo</td></tr>
+            @if (c.Referencia is not null) { <tr><td>Referencia</td><td class="der">@c.Referencia</td></tr> }
+            <tr><td>Debe a la fecha</td><td class="mon">@Dinero.Formato(Recibo.DebeAhora)</td></tr>
+        </table>
+        <div class="linea"></div>
+        <div class="pie">
+            <div>Montos en pesos dominicanos (RD$).</div>
+            <div><strong>Este documento no es un comprobante fiscal.</strong></div>
+            <div>¡Gracias por su pago!</div>
+        </div>
+    </div>
+    @if (Termico) { <script src="~/js/impresora.js" asp-append-version="true"></script> }
+</body>
+</html>

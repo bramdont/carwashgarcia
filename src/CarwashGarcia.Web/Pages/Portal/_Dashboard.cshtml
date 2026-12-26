@@ -1,7 +1,7 @@
 @model DatosDashboard
 @*
     Dashboard del administrador (EP-13). Distribución de la maqueta oficial Documentacion/Requerimientos/maquetas/fuente/dashboard_maqueta.html:
-    fila de 6 tarjetas (DSH-01 a DSH-06), fila con Ventas diarias, Margen de ganancia (HU-92, no está en la maqueta) y Ventas por método
+    fila de 7 tarjetas (DSH-01 a DSH-06 y DSH-12, Por cobrar a clientes, que no está en la maqueta), fila con Ventas diarias, Margen de ganancia (HU-92, no está en la maqueta) y Ventas por método
     de pago, y fila con Últimos cierres y Lavadas por lavador. Es la misma en modo claro y oscuro; solo cambian los colores (tokens de wwwroot/css/tema.css).
     Este contenido se vuelve a pedir al cambiar el periodo o pulsar Actualizar (handler «Panel»), sin recargar la página.
 *@
@@ -17,9 +17,9 @@
     // Adónde lleva cada tarjeta (HU-95): la página que explica su cifra, con el mismo periodo del dashboard. Los días, segmentos y barras
     // de los gráficos llevan a lo suyo con data-destinos; el clic lo resuelve wwwroot/js/dashboard.js.
     string Iso(DateOnly x) => x.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-    string Facturas(DateOnly desde, DateOnly hasta, MetodoPago? metodo = null) => Url.Page("/Facturas/Index", new { Desde = Iso(desde), Hasta = Iso(hasta), Metodo = metodo })!;
+    string Facturas(DateOnly desde, DateOnly hasta, string? metodo = null) => Url.Page("/Facturas/Index", new { Desde = Iso(desde), Hasta = Iso(hasta), Metodo = metodo })!;
     string Lavadas(int? lavador = null) => Url.Page("/Lavadores/Index", new { LavadorId = lavador, Desde = Iso(d.Periodo.Desde), Hasta = Iso(d.Periodo.Hasta) })!;
-    string FacturasPorMetodo(MetodoPago metodo) => Facturas(d.Periodo.Desde, d.Periodo.Hasta, metodo);
+    string FacturasPorMetodo(MetodoPago? metodo) => Facturas(d.Periodo.Desde, d.Periodo.Hasta, metodo?.ToString() ?? "Credito");
     string facturasDelPeriodo = Facturas(d.Periodo.Desde, d.Periodo.Hasta);
     string destinoCaja = Url.Page(d.Caja is null ? "/Caja/Index" : "/Cierre/Index")!;
     string destinoCierres = Url.Page("/Cierre/Index")!, destinoLavadas = Lavadas();
@@ -101,6 +101,7 @@
         @{ Encabezado("receipt_long", "Ventas netas", etiquetaPeriodo); }
         <p data-valor class="cg-kpi-valor">@M(d.Ventas.VentasNetas)</p>
         <p class="cg-kpi-meta"><b>@d.Ventas.Facturas</b> @Plural(d.Ventas.Facturas, "factura", "facturas") · @(d.Ventas.Facturas == 0 ? sinDatos : "sin canceladas")</p>
+        @if (d.Ventas.Totales.Credito > 0) { <p class="cg-kpi-meta" data-credito>A crédito <b>@M(d.Ventas.Totales.Credito)</b></p> }
     </a>
 
     @* ---------- DSH-02 Lavadas realizadas (HU-79) ---------- *@
@@ -135,6 +136,14 @@
             <p data-valor class="cg-kpi-valor">Caja sin abrir</p>
             <p class="cg-kpi-meta">No hay una apertura de caja abierta.</p>
         }
+    </a>
+
+    @* ---------- DSH-12 Por cobrar a clientes (HU-111): lo que deben ahora las facturas a crédito ---------- *@
+    <a asp-page="/Cuentas/Index" data-dsh="DSH-12" title="Abrir Cuentas por cobrar" class="cg-card cg-kpi cg-kpi-enlace">
+        @{ Encabezado("request_page", "Por cobrar a clientes", "AHORA"); }
+        <p data-valor class="cg-kpi-valor">@M(d.PorCobrar.Total)</p>
+        <p class="cg-kpi-meta"><b>@d.PorCobrar.Clientes</b> @Plural(d.PorCobrar.Clientes, "cliente", "clientes") · <span class="@(d.PorCobrar.Vencido > 0 ? "cg-kpi-alerta" : "")">Vencido <b>@M(d.PorCobrar.Vencido)</b></span></p>
+        <p class="cg-kpi-meta" data-cobrado>Cobrado en el periodo <b>@M(d.Cobrado)</b></p>
     </a>
 
     @* ---------- DSH-04 Por pagar a lavadores (HU-80) ---------- *@
@@ -270,7 +279,7 @@
 
     @* ---------- DSH-08 Ventas por método de pago (HU-83): dona con el total al centro y leyenda con monto y % ---------- *@
     <section data-dsh="DSH-08" aria-label="DSH-08 Ventas por método de pago" class="cg-card cg-dash-grafico cg-c-metodo" data-destino="@facturasDelPeriodo">
-        @{ EncabezadoGrafico("DSH-08", "Ventas por método de pago", "Efectivo, tarjeta y transferencia", etiquetaPeriodo, facturasDelPeriodo, "Ver las facturas del periodo"); }
+        @{ EncabezadoGrafico("DSH-08", "Ventas por método de pago", g?.PorMetodo.Count > 3 ? "Efectivo, tarjeta, transferencia y a crédito" : "Efectivo, tarjeta y transferencia", etiquetaPeriodo, facturasDelPeriodo, "Ver las facturas del periodo"); }
         @if (g is null) { Pendiente(); }
         else
         {
@@ -286,9 +295,9 @@
                     @for (var i = 0; i < g.PorMetodo.Count; i++)
                     {
                         var x = g.PorMetodo[i];
-                        <li data-metodo="@x.Metodo" data-destino="@FacturasPorMetodo(x.Metodo)">
+                        <li data-metodo="@(x.Metodo?.ToString() ?? "Credito")" data-destino="@FacturasPorMetodo(x.Metodo)">
                             <i class="cg-serie-@(i + 1)" aria-hidden="true"></i>
-                            <a href="@FacturasPorMetodo(x.Metodo)" title="Ver las facturas del periodo pagadas con @x.Nombre.ToLowerInvariant()" class="cg-metodo-nombre">@x.Nombre</a>
+                            <a href="@FacturasPorMetodo(x.Metodo)" title="Ver las facturas del periodo @(x.Metodo is null ? "a crédito" : "pagadas con " + x.Nombre.ToLowerInvariant())" class="cg-metodo-nombre">@x.Nombre</a>
                             <span class="cg-metodo-valor"><b data-monto>@M(x.Monto)</b> · <span data-porcentaje>@Pct(x.Porcentaje)</span></span>
                         </li>
                     }

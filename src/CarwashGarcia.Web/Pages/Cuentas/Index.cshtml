@@ -1,0 +1,76 @@
+@page
+@inject CobroService Cobros
+@inject TimeProvider Reloj
+@{ ViewData["Title"] = "Cuentas por cobrar"; }
+@functions {
+    public List<Deudor> Lista { get; private set; } = [];
+    public DateOnly Hoy { get; private set; }
+
+    public async Task OnGetAsync()
+    {
+        Lista = await Cobros.DeudoresAsync();
+        Hoy = Periodo.Hoy(Reloj);
+    }
+}
+
+<h1 class="font-headline-lg text-headline-lg tracking-tight">Cuentas por cobrar</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Los clientes que deben facturas a crédito, primero los que vencen antes. Entre en un cliente para ver sus facturas y registrar lo que paga.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<dl class="cg-card mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-3">
+    <div><dt class="cg-label">Total por cobrar</dt><dd class="font-headline-sm text-headline-sm font-data-tabular" data-total="por-cobrar">@Dinero.Formato(Lista.Sum(d => d.Debe))</dd></div>
+    <div><dt class="cg-label">Vencido</dt><dd class="font-headline-sm text-headline-sm font-data-tabular @(Lista.Any(d => d.Vencido > 0) ? "text-error" : "")" data-total="vencido">@Dinero.Formato(Lista.Sum(d => d.Vencido))</dd></div>
+    <div><dt class="cg-label">Clientes que deben</dt><dd class="font-headline-sm text-headline-sm font-data-tabular" data-total="clientes">@Lista.Count</dd></div>
+</dl>
+
+<div class="mt-space-md sm:w-96">
+    <label for="Buscar" class="cg-label">Buscar cliente</label>
+    <input type="search" id="Buscar" data-buscador="#deudores" data-uno="cliente" data-varios="clientes" placeholder="Nombre, teléfono, cédula o RNC" maxlength="100" class="cg-input" autocomplete="off" />
+</div>
+<p data-buscador-aviso aria-live="polite" class="mt-space-sm min-h-5 font-body-md text-body-md text-on-surface-variant"></p>
+
+<div id="deudores">
+<div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+    <table class="w-full min-w-[780px] text-left">
+        <thead class="bg-surface-container text-on-surface-variant">
+            <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                <th class="px-space-sm">Cliente</th>
+                <th class="px-space-sm">Teléfono</th>
+                <th class="px-space-sm text-right">Facturas</th>
+                <th class="px-space-sm">Próximo vencimiento</th>
+                <th class="px-space-sm text-right">Vencido</th>
+                <th class="px-space-sm text-right">Debe</th>
+                <th class="px-space-sm"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Lista)
+            {
+                <tr data-buscar="@d.Nombre @d.Telefono @d.Telefono.Replace("-", "") @Contacto.Documento(d.Documento) @d.Documento" class="h-14 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                    <td class="px-space-sm font-body-md text-body-md font-medium">@d.Nombre</td>
+                    <td class="whitespace-nowrap px-space-sm font-data-tabular text-data-tabular">@d.Telefono</td>
+                    <td class="px-space-sm text-right font-data-tabular text-data-tabular">@d.Facturas</td>
+                    <td class="whitespace-nowrap px-space-sm font-data-tabular text-data-tabular">@d.ProximoVencimiento.ToString("dd/MM/yyyy") @if (d.ProximoVencimiento < Hoy) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Vencida</span> }</td>
+                    <td class="px-space-sm text-right font-data-tabular text-data-tabular @(d.Vencido > 0 ? "text-error" : "")">@Dinero.Formato(d.Vencido)</td>
+                    <td class="px-space-sm text-right font-data-tabular text-data-tabular font-semibold">@Dinero.Formato(d.Debe)</td>
+                    <td class="px-space-sm text-right"><a asp-page="Cliente" asp-route-id="@d.ClienteId" class="cg-btn-primary !px-3 !py-1.5" aria-label="Ver y cobrar a @d.Nombre">Ver y cobrar</a></td>
+                </tr>
+            }
+            @if (Lista.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="px-space-sm py-space-xl text-center">
+                        <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">request_page</span>
+                        <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Ningún cliente debe nada.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/buscador.js" asp-append-version="true"></script>
+}

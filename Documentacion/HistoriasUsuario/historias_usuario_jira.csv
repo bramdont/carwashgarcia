@@ -867,7 +867,7 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-73, RF-122, RF-207 a RF-212, RN-29, RN-32, RN-60, RN-61, CL-71, CL-72, CL-73 (versión 26 de los requerimientos)","High","pago-lavadores","62"
-"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.","","clientes",""
+"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.","","clientes",""
 "116","Story","HU-104 Registrar y administrar clientes","*Como* cajero o administrador, *quiero* registrar a los clientes con su nombre y su teléfono, *para* elegirlos al facturar y no confundir a dos personas con el mismo nombre.
 
 h3. Criterios de aceptación
@@ -909,3 +909,60 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versión 28 de los requerimientos)","High","facturacion","30"
+"119","Story","HU-107 Facturar a crédito","*Como* quien factura, *quiero* indicar que el cliente pagará después, *para* entregar el servicio sin que esa venta cuente como dinero recibido.
+
+h3. Criterios de aceptación
+# Junto a «Aplicar ITBIS» hay una casilla «A crédito (se paga después)», sin marcar por defecto. Con ella la factura queda debiendo su total y no entra dinero a la caja.
+# A crédito es obligatorio elegir un cliente registrado; al contado, «Cliente general» sigue siendo válido.
+# El vencimiento se propone a 30 días y se puede cambiar.
+# Se puede recibir un abono inicial con su método de pago; solo el efectivo entra en el cuadre. Un abono que cubre el total se rechaza.
+# Al elegir al cliente se ve lo que ya debe.
+# El lavador puede dar crédito y recibir el abono. El administrador recibe un aviso, y la lavada figura como «Factura sin cobrar» en Pago a lavadores.
+# El detalle y la factura impresa dicen que es a crédito, lo abonado, lo pendiente y cuándo vence.
+
+h3. Trazabilidad
+RF-224 a RF-229, RF-240, RN-67 a RN-70, CL-81 (versión 29 de los requerimientos)","High","clientes","115"
+"120","Story","HU-108 Cobrar lo que deben los clientes","*Como* cajero o administrador, *quiero* ver quién debe y registrar lo que paga, *para* que cada pago baje su deuda y quede en la caja del turno.
+
+h3. Criterios de aceptación
+# Cuentas por cobrar muestra quién debe, cuánto y qué está vencido, con un buscador.
+# Se cobra todo o una parte. Si no se elige una factura, el pago va primero a la más antigua.
+# Se puede elegir una o varias facturas.
+# No se cobra más de lo que se debe ni un monto que no sea válido.
+# Si otra persona cobró mientras tanto, se avisa y no se registra dos veces.
+# Cada cobro tiene un recibo imprimible con lo pagado y lo que falta.
+# Hace falta una caja abierta. El cierre muestra aparte lo vendido a crédito y lo cobrado, y el efectivo cobrado entra en el cuadre.
+# Una factura con cobros no se puede cancelar hasta revertirlos.
+# Dar de baja a un cliente que debe avisa del monto, y su deuda se sigue cobrando.
+
+h3. Trazabilidad
+RF-230 a RF-235, RF-237, RF-239, RN-68 a RN-71, CL-82, CL-84, CL-85 (versión 29 de los requerimientos)","High","clientes","115"
+"121","Story","HU-109 Revertir un cobro","*Como* administrador, *quiero* revertir un cobro que se registró mal, *para* que la factura vuelva a deber ese monto y la caja cuadre.
+
+h3. Criterios de aceptación
+# El administrador revierte un cobro con un motivo obligatorio, y las facturas vuelven a deber ese monto.
+# Si el turno del cobro sigue abierto, el efectivo sale de esa caja.
+# El cajero no puede revertir cobros.
+# Si el turno ya se cerró, ese cierre no cambia y se pregunta si el dinero sale de la caja abierta.
+
+h3. Trazabilidad
+RF-236, RN-68, RN-71, CL-83 (versión 29 de los requerimientos)","High","clientes","115"
+"122","Story","HU-110 Pasar a crédito una factura marcada al contado por error","*Como* cajero o administrador, *quiero* pasar a crédito una factura que no se cobró, *para* corregir el error sin cancelarla.
+
+h3. Criterios de aceptación
+# Se indica el cliente que queda debiendo y el vencimiento. La factura no cambia.
+# Su total deja de contar como dinero recibido en el turno, y el cambio queda en la bitácora.
+# Solo se puede mientras el turno de la factura siga abierto. El lavador no puede hacerlo.
+
+h3. Trazabilidad
+RF-241, RN-67, RN-72 (versión 29 de los requerimientos)","High","clientes","115"
+"123","Story","HU-111 Ver el crédito y lo cobrado en el Dashboard","*Como* administrador, *quiero* ver cuánto se vende a crédito, cuánto deben los clientes y cuánto han pagado, *para* no confundir lo vendido con el dinero recibido.
+
+h3. Criterios de aceptación
+# Ventas netas dice cuánto de lo vendido fue a crédito.
+# Una tarjeta nueva, «Por cobrar a clientes», muestra lo que deben, cuántos clientes son, lo vencido y lo cobrado en el periodo.
+# La gráfica por método de pago agrega «A crédito», y su suma sigue siendo igual a las ventas netas.
+# Al pulsar la tarjeta se abre Cuentas por cobrar, y al pulsar «A crédito» en la gráfica, las facturas a crédito.
+
+h3. Trazabilidad
+RF-238, RF-239, RN-70 (versión 29 de los requerimientos)","High","clientes","115"

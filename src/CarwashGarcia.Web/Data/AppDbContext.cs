@@ -30,6 +30,10 @@ public class AppDbContext : DbContext
     public DbSet<Cancelacion> Cancelaciones => Set<Cancelacion>();
     public DbSet<MovimientoCaja> MovimientosCaja => Set<MovimientoCaja>();
     public DbSet<CierreCaja> Cierres => Set<CierreCaja>();
+    public DbSet<CuentaPorCobrar> CuentasPorCobrar => Set<CuentaPorCobrar>();
+    public DbSet<Cobro> Cobros => Set<Cobro>();
+    public DbSet<CobroDetalle> CobroDetalles => Set<CobroDetalle>();
+    public DbSet<AvisoCredito> AvisosCredito => Set<AvisoCredito>();
     public DbSet<PagoLavador> PagosLavador => Set<PagoLavador>();
     public DbSet<PagoLavadorLavada> PagoLavadorLavadas => Set<PagoLavadorLavada>();
     public DbSet<PagoRevertido> PagosRevertidos => Set<PagoRevertido>();
@@ -65,6 +69,19 @@ public class AppDbContext : DbContext
                     throw new InvalidOperationException("Los avisos de cambio de costo no se borran: se marcan como vistos.");
                 case AvisoCosto:
                     SoloCambian(e, nameof(AvisoCosto.VistoPor), nameof(AvisoCosto.VistoUtc));
+                    break;
+                case CuentaPorCobrar or CobroDetalle:
+                    throw new InvalidOperationException("Las deudas y el detalle de sus cobros no se modifican ni se borran.");
+                case Cobro or AvisoCredito when e.State == EntityState.Deleted:
+                    throw new InvalidOperationException("Los cobros y los avisos de crédito no se borran: un cobro se revierte y un aviso se marca como visto.");
+                case AvisoCredito:
+                    SoloCambian(e, nameof(AvisoCredito.VistoPor), nameof(AvisoCredito.VistoUtc));
+                    break;
+                case Cobro c:
+                    // Un cobro registrado solo puede pasar de vigente a revertido (RN-71); su monto y su reparto no cambian.
+                    SoloCambian(e, nameof(Cobro.Estado), nameof(Cobro.RevertidoPor), nameof(Cobro.FechaReversionUtc), nameof(Cobro.MotivoReversion));
+                    if ((EstadoCobro)e.Property(nameof(Cobro.Estado)).OriginalValue! != EstadoCobro.Vigente || c.Estado != EstadoCobro.Revertido)
+                        throw new InvalidOperationException("Un cobro solo puede pasar de vigente a revertido.");
                     break;
                 case PagoRevertido:
                     throw new InvalidOperationException("Los pagos revertidos son un registro histórico: no se modifican ni se borran.");
@@ -216,6 +233,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
             foreach (var p in new[] { nameof(CierreCaja.FondoInicial), nameof(CierreCaja.ConteoFisico), nameof(CierreCaja.TotalGeneral),
                          nameof(CierreCaja.TotalEfectivo), nameof(CierreCaja.TotalTarjeta), nameof(CierreCaja.TotalTransferencia),
+                         nameof(CierreCaja.TotalCredito), nameof(CierreCaja.CobrosEfectivo), nameof(CierreCaja.CobrosTarjeta), nameof(CierreCaja.CobrosTransferencia),
                          nameof(CierreCaja.PagadoLavadores), nameof(CierreCaja.EfectivoEsperado), nameof(CierreCaja.Diferencia) })
                 e.Property(p).HasPrecision(18, 2);
             // Si el cajero corrige a la vez que el administrador resuelve, uno solo gana.
@@ -240,6 +258,9 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.AperturaId);
             // Un pago sale de la caja una sola vez y vuelve como máximo una.
             e.HasIndex(x => new { x.PagoId, x.Concepto }).IsUnique();
+            // Un cobro entra una sola vez y sale como máximo una.
+            e.HasIndex(x => new { x.CobroId, x.Concepto }).IsUnique();
+            e.HasOne<Cobro>().WithMany().HasForeignKey(x => x.CobroId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PagoLavador>().WithMany().HasForeignKey(x => x.PagoId).OnDelete(DeleteBehavior.Restrict);
         });
@@ -333,6 +354,59 @@ public class AppDbContext : DbContext
             e.Property(x => x.SolicitadaPor).HasMaxLength(50);
             e.Property(x => x.AutorizadaPor).HasMaxLength(50).IsRequired();
             e.HasIndex(x => x.FacturaId).IsUnique(); // una factura se cancela una sola vez
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ---------- EP-14 Crédito y cobros ----------
+        b.Entity<CuentaPorCobrar>(e =>
+        {
+            e.ToTable("CuentasPorCobrar");
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            e.HasIndex(x => x.FacturaId).IsUnique(); // una factura tiene como máximo una deuda
+            e.HasIndex(x => x.ClienteId);
+            e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Cliente>().WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Cobro>(e =>
+        {
+            e.ToTable("Cobros");
+            e.Property(x => x.Cliente).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Metodo).HasConversion<string>().HasMaxLength(15);
+            e.Property(x => x.Referencia).HasMaxLength(50);
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            e.Property(x => x.UsuarioNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.RevertidoPor).HasMaxLength(50);
+            e.Property(x => x.MotivoReversion).HasMaxLength(300);
+            // Si dos administradores revierten el mismo cobro a la vez, uno solo gana.
+            e.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15).IsConcurrencyToken();
+            e.HasIndex(x => x.ClienteId);
+            e.HasIndex(x => x.AperturaId);
+            e.HasIndex(x => x.FechaUtc);
+            e.HasOne<Cliente>().WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AperturaCaja>().WithMany().HasForeignKey(x => x.AperturaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Detalles).WithOne().HasForeignKey(x => x.CobroId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<CobroDetalle>(e =>
+        {
+            e.ToTable("CobroDetalles");
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.HasIndex(x => new { x.CobroId, x.CuentaId }).IsUnique();
+            e.HasOne<CuentaPorCobrar>().WithMany().HasForeignKey(x => x.CuentaId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<AvisoCredito>(e =>
+        {
+            e.ToTable("AvisosCredito");
+            e.Property(x => x.Cliente).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            e.Property(x => x.UsuarioNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.VistoPor).HasMaxLength(50);
+            e.HasIndex(x => x.VistoUtc); // se cuenta en cada pantalla del administrador
             e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
         });
 

@@ -1,0 +1,197 @@
+@page "{id:int}"
+@using System.Globalization
+@inject CobroService Cobros
+@inject CajaService Caja
+@inject TimeProvider Reloj
+@{ ViewData["Title"] = "Cuenta de " + Cuenta!.Cliente.Nombre; }
+@functions {
+    public CuentaCliente? Cuenta { get; private set; }
+    public bool CajaAbierta { get; private set; }
+    public DateOnly Hoy { get; private set; }
+
+    [BindProperty] public string? Monto { get; set; }
+    [BindProperty] public MetodoPago Metodo { get; set; } = MetodoPago.Efectivo;
+    [BindProperty] public string? Referencia { get; set; }
+    /// <summary>Las facturas que el cliente quiere pagar; ninguna marcada es «de la más antigua a la más reciente».</summary>
+    [BindProperty] public List<int> Facturas { get; set; } = [];
+    /// <summary>Lo que debía en la pantalla: si otro cobró entretanto, no se registra nada (CL-82).</summary>
+    [BindProperty] public string? DebeVisto { get; set; }
+
+    private async Task<bool> Cargar(int id)
+    {
+        Cuenta = await Cobros.CuentaDeAsync(id);
+        CajaAbierta = await Caja.VigenteAsync() is not null;
+        Hoy = Periodo.Hoy(Reloj);
+        return Cuenta is not null;
+    }
+
+    /// <param name="factura">Desde el detalle de una factura llega con ella marcada.</param>
+    public async Task<IActionResult> OnGetAsync(int id, int? factura)
+    {
+        if (factura is { } f) Facturas = [f];
+        return await Cargar(id) ? Page() : NotFound();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        decimal? visto = decimal.TryParse(DebeVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) ? v : null;
+        var (r, cobro) = await Cobros.RegistrarAsync(id, Monto, Metodo, Referencia, Facturas, User.GetUsuario(), User.GetNombre(), User.GetRol(), visto);
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return await Cargar(id) ? Page() : NotFound();
+        }
+        TempData["Mensaje"] = $"Cobro n.º {cobro!.Value:D6} registrado." + (Metodo == MetodoPago.Efectivo ? " El efectivo entró a la caja del turno abierto." : "");
+        return RedirectToPage("Cobro", new { id = cobro });
+    }
+}
+@{
+    var c = Cuenta!.Cliente;
+    var pendientes = Cuenta.Pendientes;
+    var cobrable = pendientes.Where(d => d.Cobrable).Sum(d => d.Saldo);
+}
+
+<a asp-page="Index" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Cuentas por cobrar</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">@c.Nombre</h1>
+<p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Tel. <span class="font-data-tabular">@c.Telefono</span>@(c.Documento is null ? "" : " · " + Contacto.Documento(c.Documento))@(c.Activo ? "" : " · dado de baja")</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<dl class="cg-card mt-space-lg grid grid-cols-1 gap-space-md sm:grid-cols-3">
+    <div><dt class="cg-label">Debe</dt><dd class="font-headline-sm text-headline-sm font-data-tabular" data-total="debe">@Dinero.Formato(Cuenta.Debe)</dd></div>
+    <div><dt class="cg-label">Vencido</dt><dd class="font-headline-sm text-headline-sm font-data-tabular @(Cuenta.Vencido(Hoy) > 0 ? "text-error" : "")" data-total="vencido">@Dinero.Formato(Cuenta.Vencido(Hoy))</dd></div>
+    <div><dt class="cg-label">Facturas pendientes</dt><dd class="font-headline-sm text-headline-sm font-data-tabular">@pendientes.Count</dd></div>
+</dl>
+
+<form method="post" id="cobro" novalidate autocomplete="off" class="mt-space-lg flex flex-col gap-space-lg">
+    <input type="hidden" name="DebeVisto" value="@Cuenta.Debe.ToString("F2", CultureInfo.InvariantCulture)" />
+    <section>
+        <h2 class="font-headline-sm text-headline-sm">Facturas pendientes</h2>
+        <div class="mt-space-sm cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+            <table class="w-full min-w-[780px] text-left" data-pendientes>
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Pagar</th><th class="px-space-md">Factura</th><th class="px-space-md">Fecha</th><th class="px-space-md">Vence</th>
+                        <th class="px-space-md text-right">Total</th><th class="px-space-md text-right">Cobrado</th><th class="px-space-md text-right">Pendiente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in pendientes)
+                    {
+                        <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                            <td class="px-space-md"><input type="checkbox" name="Facturas" value="@d.FacturaId" checked="@(d.Cobrable && Facturas.Contains(d.FacturaId))" disabled="@(!d.Cobrable || !CajaAbierta)" data-saldo="@d.Saldo.ToString("F2", CultureInfo.InvariantCulture)" aria-label="Pagar la factura @d.NumeroFormato" class="h-5 w-5 accent-primary-container" /></td>
+                            <td class="px-space-md font-data-tabular text-data-tabular"><a asp-page="/Facturas/Detalle" asp-route-id="@d.FacturaId" class="text-primary underline">@d.NumeroFormato</a>@if (!d.Cobrable) { <span class="cg-badge ml-1 border border-tertiary/30 bg-tertiary/10 text-tertiary">Cancelación solicitada</span> }</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">@d.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td class="px-space-md font-data-tabular text-data-tabular">@d.Vencimiento.ToString("dd/MM/yyyy")@if (d.Vencida(Hoy)) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Vencida</span> }</td>
+                            <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(d.Monto)</td>
+                            <td class="px-space-md text-right font-data-tabular text-data-tabular">@Dinero.Formato(d.Cobrado)</td>
+                            <td class="px-space-md text-right font-data-tabular text-data-tabular font-semibold">@Dinero.Formato(d.Saldo)</td>
+                        </tr>
+                    }
+                    @if (pendientes.Count == 0)
+                    {
+                        <tr><td colspan="7" class="px-space-md py-space-lg text-center font-body-md text-body-md text-on-surface-variant">Este cliente no debe nada.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @if (cobrable > 0 && !CajaAbierta)
+    {
+        <div class="cg-card">
+            <p class="font-body-md text-body-md">@CobroService.SinCaja</p>
+            <a asp-page="/Caja/Index" class="cg-btn-primary mt-space-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_open</span> Abrir caja</a>
+        </div>
+    }
+    else if (cobrable > 0)
+    {
+        <section class="cg-card">
+            <h2 class="font-headline-sm text-headline-sm">Registrar un cobro</h2>
+            <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant">Puede pagar todo o una parte. El pago va a las facturas marcadas o, si no marca ninguna, a todas; siempre primero a la más antigua.</p>
+            <div class="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-3">
+                <div>
+                    <label for="Monto" class="cg-label">Monto que paga (RD$) *</label>
+                    <input id="Monto" name="Monto" value="@Monto" inputmode="decimal" maxlength="15" placeholder="0.00" class="cg-input font-data-tabular" autocomplete="off" />
+                    <button type="button" id="pagar-todo" hidden data-todo="@cobrable.ToString("F2", CultureInfo.InvariantCulture)" class="mt-1 font-body-md text-body-md text-primary underline"></button>
+                    <noscript><p class="mt-1 font-body-md text-body-md">Debe @Dinero.Formato(cobrable).</p></noscript>
+                </div>
+                <div>
+                    <label for="Metodo" class="cg-label">Método de pago</label>
+                    <select id="Metodo" name="Metodo" class="cg-input">
+                        @foreach (var m in Enum.GetValues<MetodoPago>()) { <option value="@m" selected="@(m == Metodo)">@m</option> }
+                    </select>
+                </div>
+                <div>
+                    <label for="Referencia" class="cg-label">Referencia <span class="text-outline">(opcional, solo tarjeta o transferencia)</span></label>
+                    <input id="Referencia" name="Referencia" value="@Referencia" maxlength="50" class="cg-input font-data-tabular" placeholder="Aprobación o últimos dígitos" autocomplete="off" />
+                </div>
+            </div>
+            <div class="mt-space-md flex justify-end"><button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span> Registrar cobro</button></div>
+        </section>
+    }
+</form>
+
+@if (Cuenta.Cobros.Count > 0)
+{
+    <h2 class="mt-space-lg font-headline-sm text-headline-sm">Cobros</h2>
+    <div class="mt-space-sm cg-tabla rounded-lg border border-outline-variant/60 bg-surface-container-low">
+        <table class="w-full min-w-[780px] text-left" data-cobros>
+            <thead class="bg-surface-container text-on-surface-variant">
+                <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="px-space-md">Cobro</th><th class="px-space-md">Fecha</th><th class="px-space-md">Facturas</th><th class="px-space-md">Método</th>
+                    <th class="px-space-md">Cobrado por</th><th class="px-space-md text-right">Monto</th><th class="px-space-md"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Cuenta.Cobros)
+                {
+                    var revertido = x.Cobro.Estado == EstadoCobro.Revertido;
+                    <tr class="h-12 border-b border-outline-variant/30 last:border-0 hover:bg-surface-container">
+                        <td class="px-space-md font-data-tabular text-data-tabular font-medium">@x.Cobro.NumeroFormato@if (revertido) { <span class="cg-badge ml-1 border border-error/30 bg-error-container/30 text-error">Revertido</span> }</td>
+                        <td class="px-space-md font-data-tabular text-data-tabular">@x.Cobro.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-space-md font-data-tabular text-data-tabular">@string.Join(", ", x.Aplicado.Select(a => a.NumeroFormato))</td>
+                        <td class="px-space-md font-body-md text-body-md">@x.Cobro.Metodo@(x.Cobro.AbonoInicial ? " · abono inicial" : "")</td>
+                        <td class="px-space-md font-body-md text-body-md">@x.Cobro.UsuarioNombre</td>
+                        <td class="px-space-md text-right font-data-tabular text-data-tabular font-semibold @(revertido ? "text-on-surface-variant line-through" : "")">@Dinero.Formato(x.Cobro.Monto)</td>
+                        <td class="px-space-md text-right"><a asp-page="Cobro" asp-route-id="@x.Cobro.Id" class="cg-btn-secondary !px-3 !py-1.5" aria-label="Ver el cobro @x.Cobro.NumeroFormato">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Cuenta.Pagadas.Count > 0)
+{
+    <h2 class="mt-space-lg font-headline-sm text-headline-sm">Facturas a crédito ya pagadas</h2>
+    <ul class="mt-space-sm flex flex-wrap gap-space-sm" data-pagadas>
+        @foreach (var d in Enumerable.Reverse(Cuenta.Pagadas))
+        {
+            <li class="cg-badge border border-success/30 bg-success/10 text-success"><a asp-page="/Facturas/Detalle" asp-route-id="@d.FacturaId" class="font-data-tabular underline">@d.NumeroFormato</a>&nbsp;· @Dinero.Formato(d.Monto)</li>
+        }
+    </ul>
+}
+
+@section Scripts {
+<script>
+    // «Todo: RD$…» escribe lo que deben las facturas marcadas o, sin ninguna, todas. El servidor vuelve a calcular la deuda.
+    (function () {
+        var boton = document.getElementById('pagar-todo'), monto = document.getElementById('Monto');
+        if (!boton) return;
+        var casillas = Array.from(document.querySelectorAll('[name="Facturas"]'));
+        function debe() {
+            var marcadas = casillas.filter(function (c) { return c.checked; });
+            return marcadas.length ? marcadas.reduce(function (s, c) { return s + Math.round(parseFloat(c.dataset.saldo) * 100); }, 0) / 100 : parseFloat(boton.dataset.todo);
+        }
+        function mostrar() {
+            boton.textContent = 'Pagar todo: RD$' + debe().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            boton.hidden = false;
+        }
+        casillas.forEach(function (c) { c.addEventListener('change', mostrar); });
+        boton.addEventListener('click', function () { monto.value = debe().toFixed(2); monto.focus(); });
+        window.addEventListener('pageshow', mostrar);
+        mostrar();
+    })();
+</script>
+}

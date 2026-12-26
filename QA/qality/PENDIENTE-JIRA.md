@@ -5,9 +5,9 @@
 
 Proyecto **SCRUM**. El texto completo de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`; aquí solo va qué hay que cargar.
 
-## 1. Historias nuevas (18) y una épica nueva
+## 1. Historias nuevas (23) y una épica nueva
 
-Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clientes`): Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.
+Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clientes`): Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.
 
 | Historia | Épica | Prioridad | Puntos | Requerimientos |
 |---|---|---|---|---|
@@ -29,6 +29,11 @@ Crear primero la épica **EP-14 Clientes y cuentas por cobrar** (etiqueta `clien
 | HU-104 Registrar y administrar clientes | EP-14 · por crear | Alta | 5 | versión 27 |
 | HU-105 Elegir o agregar un cliente sin perder la factura | EP-14 · por crear | Alta | 8 | versión 27 |
 | HU-106 Agregar productos a una factura generada | EP-05 · SCRUM-208 | Alta | 8 | versión 28 |
+| HU-107 Facturar a crédito | EP-14 · por crear | Alta | 8 | versión 29 |
+| HU-108 Cobrar lo que deben los clientes | EP-14 · por crear | Alta | 13 | versión 29 |
+| HU-109 Revertir un cobro | EP-14 · por crear | Alta | 5 | versión 29 |
+| HU-110 Pasar a crédito una factura marcada al contado por error | EP-14 · por crear | Alta | 3 | versión 29 |
+| HU-111 Ver el crédito y lo cobrado en el Dashboard | EP-14 · por crear | Alta | 5 | versión 29 |
 
 Los puntos son una propuesta, sin confirmar.
 
@@ -43,14 +48,14 @@ Los puntos son una propuesta, sin confirmar.
 | HU-47 | SCRUM-232 | Criterio 3: los cierres de varios turnos se pueden aprobar el mismo día |
 | HU-50 | SCRUM-235 | Criterio 3 nuevo: los turnos de hoy no cuentan como días anteriores; aviso si un cierre se rechazó |
 | HU-51 | SCRUM-237 | Criterio 4 nuevo: cambios de costo de compra al final de la bandeja |
-| HU-76 | SCRUM-700 | El dashboard muestra DSH-01 a DSH-11 (antes DSH-10); la segunda fila incluye «Margen de ganancia» |
-| HU-43 | SCRUM-228 | Criterios 4 y 5: el efectivo esperado resta lo pagado a lavadores con dinero de la caja (HU-102) |
+| HU-76 | SCRUM-700 | El dashboard muestra DSH-01 a DSH-12 (antes DSH-10); la primera fila incluye «Por cobrar a clientes» (HU-111) y la segunda, «Margen de ganancia» |
+| HU-43 | SCRUM-228 | Criterios 4 y 5: el efectivo esperado resta lo pagado a lavadores con dinero de la caja (HU-102) y suma los cobros de deudas en efectivo (HU-108) |
 | HU-57 | SCRUM-244 | Criterio 4: solo el pago con dinero de fuera deja igual el cierre (HU-102) |
 | HU-26 | SCRUM-209 | «Ingresar el cliente» pasa a «elegir el cliente», y el criterio 3 dice que la lista empieza en Cliente general (HU-105) |
 
 Revisar además si la descripción de HU-03 (SCRUM-182), HU-07 (SCRUM-186) y HU-34 (SCRUM-217) sigue siendo correcta ahora que el lavador factura.
 
-## 3. Casos nuevos (99)
+## 3. Casos nuevos (125)
 
 Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 
@@ -155,8 +160,34 @@ Se crean como «QAlity Test» dentro de la épica y se vinculan a su historia.
 | CP-HU106-08 | HU-106 | Con la lavada ya pagada las dos no se cancelan sin marcar el descuento |
 | CP-HU106-09 | HU-106 | El recibo único se imprime completo por Bluetooth |
 | CP-HU106-10 | HU-106 | En el celular la pantalla y las facturas unidas caben sin desplazarse hacia los lados |
+| CP-HU107-01 | HU-107 | A crédito la factura queda debiendo todo y no entra dinero a la caja |
+| CP-HU107-02 | HU-107 | A crédito obliga a elegir un cliente registrado y al contado no |
+| CP-HU107-03 | HU-107 | El abono inicial reduce la deuda y solo el efectivo entra en el cuadre |
+| CP-HU107-04 | HU-107 | Un abono que no vale no genera la factura |
+| CP-HU107-05 | HU-107 | Antes de dar crédito se ve lo que el cliente ya debe |
+| CP-HU107-06 | HU-107 | El lavador puede dar crédito y el administrador recibe el aviso |
+| CP-HU107-07 | HU-107 | La factura impresa dice que es a crédito, lo abonado y lo pendiente |
+| CP-HU108-01 | HU-108 | Un pago general salda primero la factura más antigua |
+| CP-HU108-02 | HU-108 | Se elige qué factura se paga |
+| CP-HU108-03 | HU-108 | Nunca se cobra más de lo que se debe ni un monto inválido |
+| CP-HU108-04 | HU-108 | Si la deuda cambió mientras se cobraba, no se cobra dos veces |
+| CP-HU108-05 | HU-108 | El recibo del cobro se imprime con lo que falta por pagar |
+| CP-HU108-06 | HU-108 | El cierre muestra aparte lo vendido a crédito y lo cobrado |
+| CP-HU108-07 | HU-108 | Una factura con cobros no se cancela hasta revertirlos |
+| CP-HU108-08 | HU-108 | Dar de baja a un cliente que debe avisa y no borra su deuda |
+| CP-HU108-09 | HU-108 | Las cuentas vencidas salen marcadas |
+| CP-HU109-01 | HU-109 | Al revertir, la deuda vuelve y el efectivo sale de la caja del turno |
+| CP-HU109-02 | HU-109 | El motivo es obligatorio |
+| CP-HU109-03 | HU-109 | El cajero cobra pero no revierte |
+| CP-HU109-04 | HU-109 | Si el turno del cobro ya se cerró, se pregunta de dónde sale el dinero |
+| CP-HU110-01 | HU-110 | La factura pasa a crédito y deja de contar como efectivo |
+| CP-HU110-02 | HU-110 | Hay que decir quién queda debiendo |
+| CP-HU110-03 | HU-110 | Con el turno cerrado ya no se puede |
+| CP-HU111-01 | HU-111 | El Dashboard separa lo vendido, lo que se debe y lo cobrado |
+| CP-HU111-02 | HU-111 | Desde el Dashboard se llega a las facturas a crédito y a quienes deben |
+| CP-HU111-03 | HU-111 | Lo vencido se resalta |
 
-## 4. Casos que cambiaron (40)
+## 4. Casos que cambiaron (41)
 
 Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia el título.
 
@@ -179,17 +210,18 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 | CP-HU29-04 | SCRUM-512 | Con el checkbox inactivo el total es la suma de los precios base | se quita el paso «Actualizar totales»: el total ya cambia solo |
 | CP-HU34-01 | SCRUM-532 | La factura impresa incluye todos los datos, los montos en RD$ y la leyenda fiscal | «Atendió» en lugar de «Cajero» |
 | CP-HU47-03 ★ | SCRUM-595 | Los cierres de varios turnos se aprueban el mismo día | antes era un caso negativo: un cierre por día |
-| CP-HU76-01 | SCRUM-713 | La página de inicio del administrador muestra el dashboard con la distribución de la maqueta | la segunda fila tiene ahora DSH-07, DSH-11 y DSH-08 |
-| CP-HU76-02 | SCRUM-714 | Con el área visible de referencia el dashboard cabe sin desplazamiento | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU76-08 | SCRUM-720 | Solo el administrador puede abrir el dashboard | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU76-11 | SCRUM-723 | Al cambiar de tema la distribución del dashboard no cambia | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU76-12 | SCRUM-798 | Con un área visible menor el dashboard se adapta sin desplazamiento horizontal ni textos cortados | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU80-03 | SCRUM-745 | Sin apertura abierta Caja actual indica Caja sin abrir | «DSH-04 a DSH-10» pasa a «DSH-04 a DSH-11» |
-| CP-HU86-02 | SCRUM-783 | Al cambiar de tema se mantienen los textos, los datos y el periodo elegido | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU86-03 | SCRUM-784 | Superficies y textos usan los tokens del portal de cada modo | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU87-01 | SCRUM-790 | Con el volumen de referencia el dashboard carga en 3 segundos o menos | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-11» |
-| CP-HU07-02 | SCRUM-396 | El administrador ve sus opciones y las del cajero, pero no las del lavador | la opción «Facturas» se llama «Lista de facturas» y se agrega «Clientes» |
-| CP-HU07-03 | SCRUM-397 | El cajero no ve usuarios, pago a lavadores ni bitácora | la opción «Facturas» se llama «Lista de facturas» y se agrega «Clientes» |
+| CP-HU76-01 | SCRUM-713 | La página de inicio del administrador muestra el dashboard con la distribución de la maqueta | la primera fila tiene ahora DSH-12 después de DSH-03, y la segunda, DSH-07, DSH-11 y DSH-08 |
+| CP-HU76-02 | SCRUM-714 | Con el área visible de referencia el dashboard cabe sin desplazamiento | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU76-05 | SCRUM-717 | Los elementos de periodo llevan la etiqueta del periodo y los de estado actual la etiqueta AHORA | DSH-12 también lleva la etiqueta AHORA |
+| CP-HU76-08 | SCRUM-720 | Solo el administrador puede abrir el dashboard | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU76-11 | SCRUM-723 | Al cambiar de tema la distribución del dashboard no cambia | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU76-12 | SCRUM-798 | Con un área visible menor el dashboard se adapta sin desplazamiento horizontal ni textos cortados | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU80-03 | SCRUM-745 | Sin apertura abierta Caja actual indica Caja sin abrir | «DSH-04 a DSH-10» pasa a «DSH-04 a DSH-12» |
+| CP-HU86-02 | SCRUM-783 | Al cambiar de tema se mantienen los textos, los datos y el periodo elegido | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU86-03 | SCRUM-784 | Superficies y textos usan los tokens del portal de cada modo | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU87-01 | SCRUM-790 | Con el volumen de referencia el dashboard carga en 3 segundos o menos | «DSH-01 a DSH-10» pasa a «DSH-01 a DSH-12» |
+| CP-HU07-02 | SCRUM-396 | El administrador ve sus opciones y las del cajero, pero no las del lavador | la opción «Facturas» se llama «Lista de facturas» y se agregan «Clientes» y «Cuentas por cobrar» |
+| CP-HU07-03 | SCRUM-397 | El cajero no ve usuarios, pago a lavadores ni bitácora | la opción «Facturas» se llama «Lista de facturas» y se agregan «Clientes» y «Cuentas por cobrar» |
 | CP-HU33-01 | SCRUM-528 | La lista muestra número, fecha, cliente, total, método de pago y estado | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU33-02 | SCRUM-529 | Búsqueda por número | la opción «Facturas» se llama «Lista de facturas» |
 | CP-HU33-03 | SCRUM-530 | Búsqueda por rango de fechas | la opción «Facturas» se llama «Lista de facturas» |
@@ -211,7 +243,7 @@ Hay que reemplazar el Gherkin en Jira. En los marcados con ★ también cambia e
 
 ## 6. Después de crear las historias
 
-1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104, HU-105 y HU-106, y cambiar su nota «pendiente de crear en Jira».
+1. Poner la clave `@SCRUM-…` en la cuarta etiqueta de los `.feature` de HU-89, HU-90, HU-91, HU-92, HU-93, HU-94, HU-95, HU-96, HU-97, HU-98, HU-99, HU-100, HU-101, HU-102, HU-103, HU-104 a HU-111, y cambiar su nota «pendiente de crear en Jira».
 2. Regenerar `casos.json` y `payloads.jsonl` (`validar.mjs` y `payloads.mjs`) y agregar los casos a `carga.tsv`.
 3. Agregar los casos nuevos a los ciclos de su épica y registrar los resultados de las corridas locales del 2026-12-23, 2026-12-24 y 2026-12-25.
-4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 534).
+4. Corregir la cantidad de casos en `QA/README.md` (dice 343; hoy son 560).

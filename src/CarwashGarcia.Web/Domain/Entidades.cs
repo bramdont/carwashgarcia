@@ -174,13 +174,20 @@ public class CierreCaja
     public decimal ConteoFisico { get; set; }
     public string? Comentario { get; set; }
     // Totales que calcula el sistema al enviar; no se editan a mano (S-41)
+    /// <summary>Ventas netas del turno: al contado, por los tres métodos, y a crédito.</summary>
     public decimal TotalGeneral { get; set; }
     public decimal TotalEfectivo { get; set; }
     public decimal TotalTarjeta { get; set; }
     public decimal TotalTransferencia { get; set; }
+    /// <summary>Vendido a crédito (HU-107): es venta del turno, pero su dinero no entró. 0 en los cierres anteriores.</summary>
+    public decimal TotalCredito { get; set; }
+    /// <summary>Cobros de deudas en efectivo, menos los revertidos: sí entran en el efectivo esperado (RN-70).</summary>
+    public decimal CobrosEfectivo { get; set; }
+    public decimal CobrosTarjeta { get; set; }
+    public decimal CobrosTransferencia { get; set; }
     /// <summary>Lo pagado a lavadores con dinero de la caja, menos lo que volvió por pagos revertidos (RN-60). 0 en los cierres anteriores a la HU-102.</summary>
     public decimal PagadoLavadores { get; set; }
-    /// <summary>Fondo inicial + ventas en efectivo − pagado a lavadores (RF-122, RF-209).</summary>
+    /// <summary>Fondo inicial + ventas en efectivo + cobros en efectivo − pagado a lavadores (RF-122, RF-209, RN-70).</summary>
     public decimal EfectivoEsperado { get; set; }
     /// <summary>Conteo físico − efectivo esperado: positiva = sobrante, negativa = faltante.</summary>
     public decimal Diferencia { get; set; }
@@ -199,12 +206,16 @@ public enum ConceptoMovimientoCaja
 {
     PagoLavador,
     /// <summary>El dinero de un pago revertido que volvió a la caja.</summary>
-    ReversionPago
+    ReversionPago,
+    /// <summary>Efectivo que un cliente pagó de una deuda, incluido el abono inicial (HU-108).</summary>
+    Cobro,
+    /// <summary>El efectivo de un cobro revertido que salió de la caja.</summary>
+    ReversionCobro
 }
 
 /// <summary>
-/// Efectivo que sale o entra de una caja abierta sin ser una venta (HU-102, RF-208): hoy, los pagos a lavadores y el dinero que
-/// vuelve al revertirlos. Es de solo inserción: no se edita ni se borra, y se guarda en la misma transacción que lo origina.
+/// Efectivo que sale o entra de una caja abierta sin ser una venta (HU-102, RF-208): los pagos a lavadores, los cobros de deudas
+/// (HU-108) y el dinero que se mueve al revertirlos. Es de solo inserción: no se edita ni se borra, y se guarda en la misma transacción que lo origina.
 /// </summary>
 public class MovimientoCaja
 {
@@ -215,7 +226,8 @@ public class MovimientoCaja
     /// <summary>Siempre positivo; el signo lo da <see cref="Tipo"/>.</summary>
     public decimal Monto { get; set; }
     public int? PagoId { get; set; }
-    /// <summary>A quién se le pagó, con el nombre de ese momento.</summary>
+    public int? CobroId { get; set; }
+    /// <summary>A quién se le pagó o quién pagó, con el nombre de ese momento.</summary>
     public string Detalle { get; set; } = "";
     public string Usuario { get; set; } = "";
     public DateTime FechaUtc { get; set; }
@@ -282,6 +294,7 @@ public class Factura
     public string CajeroUsuario { get; set; } = "";
     public string CajeroNombre { get; set; } = "";
     public bool AplicaItbis { get; set; }
+    /// <summary>Cómo se pagó. En una factura a crédito es solo el método propuesto: su dinero está en los cobros (HU-107).</summary>
     public MetodoPago MetodoPago { get; set; }
     /// <summary>Número de aprobación o últimos dígitos, solo con tarjeta o transferencia.</summary>
     public string? ReferenciaPago { get; set; }
@@ -374,6 +387,83 @@ public class Cancelacion
     public string? SolicitadaPor { get; set; }
     public string AutorizadaPor { get; set; } = "";
     public DateTime FechaUtc { get; set; }
+}
+
+// ---------- Crédito y cobros (EP-14) ----------
+
+/// <summary>
+/// Lo que un cliente quedó debiendo por una factura a crédito (HU-107). La factura no cambia: que exista este registro es lo que la hace
+/// «a crédito». El saldo no se guarda; siempre es el monto menos los cobros vigentes (RN-69). No se modifica ni se borra: si la factura
+/// se cancela, la deuda deja de contar.
+/// </summary>
+public class CuentaPorCobrar
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    /// <summary>Quien debe. Puede no ser el cliente escrito en la factura si se facturó a «Cliente general» y después se pasó a crédito.</summary>
+    public int ClienteId { get; set; }
+    /// <summary>El total de la factura; el abono inicial es el primer cobro.</summary>
+    public decimal Monto { get; set; }
+    public DateOnly Vencimiento { get; set; }
+    /// <summary>La factura se generó al contado y se pasó a crédito después (HU-110).</summary>
+    public bool PasadaDespues { get; set; }
+    public string Usuario { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+}
+
+public enum EstadoCobro { Vigente, Revertido }
+
+/// <summary>
+/// Dinero que un cliente paga de lo que debe (HU-108). Pertenece al turno de caja en que se recibió. Solo puede pasar de vigente a
+/// revertido, y lo hace el administrador (HU-109).
+/// </summary>
+public class Cobro
+{
+    public int Id { get; set; }
+    public int ClienteId { get; set; }
+    /// <summary>Nombre del cliente al momento del cobro.</summary>
+    public string Cliente { get; set; } = "";
+    public decimal Monto { get; set; }
+    public MetodoPago Metodo { get; set; }
+    public string? Referencia { get; set; }
+    public int AperturaId { get; set; }
+    /// <summary>Se recibió al generar la factura.</summary>
+    public bool AbonoInicial { get; set; }
+    public string Usuario { get; set; } = "";
+    public string UsuarioNombre { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    public EstadoCobro Estado { get; set; } = EstadoCobro.Vigente;
+    public string? RevertidoPor { get; set; }
+    public DateTime? FechaReversionUtc { get; set; }
+    public string? MotivoReversion { get; set; }
+    public List<CobroDetalle> Detalles { get; set; } = [];
+
+    public string NumeroFormato => Id.ToString("D6");
+}
+
+/// <summary>Qué parte de un cobro se aplicó a cada deuda.</summary>
+public class CobroDetalle
+{
+    public int Id { get; set; }
+    public int CobroId { get; set; }
+    public int CuentaId { get; set; }
+    public decimal Monto { get; set; }
+}
+
+/// <summary>Aviso al administrador de que un lavador facturó a crédito (RF-229). Como <see cref="AvisoCosto"/>, solo se marca como visto.</summary>
+public class AvisoCredito
+{
+    public int Id { get; set; }
+    public int FacturaId { get; set; }
+    public int FacturaNumero { get; set; }
+    public string Cliente { get; set; } = "";
+    /// <summary>Lo que quedó debiendo: el total de la factura menos el abono inicial.</summary>
+    public decimal Monto { get; set; }
+    public string Usuario { get; set; } = "";
+    public string UsuarioNombre { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    public string? VistoPor { get; set; }
+    public DateTime? VistoUtc { get; set; }
 }
 
 /// <summary>Contador que da los números consecutivos de factura. Se incrementa dentro de la transacción de facturar.</summary>

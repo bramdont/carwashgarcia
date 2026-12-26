@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarwashGarcia.Web.Services;
 
-/// <summary>Un método de pago en DSH-08: su monto en el periodo y su porcentaje con 1 decimal (HU-83).</summary>
-public record VentaPorMetodo(MetodoPago Metodo, string Nombre, decimal Monto, decimal Porcentaje);
+/// <summary>Un método de pago en DSH-08, o «A crédito» si <paramref name="Metodo"/> es null: su monto en el periodo y su porcentaje con 1 decimal (HU-83, HU-111).</summary>
+public record VentaPorMetodo(MetodoPago? Metodo, string Nombre, decimal Monto, decimal Porcentaje);
 
 /// <summary>Un lavador en DSH-09: lavadas del periodo y valor de pago generado con ellas (HU-84).</summary>
 public record LavadasDeLavador(int LavadorId, string Nombre, bool Activo, int Lavadas, decimal ValorPago);
@@ -46,7 +46,7 @@ public static class DashboardGraficos
         var ganancias = await ventas.GananciaPorDiaAsync(barras);
         var delPeriodo = Ganancia.Sumar(ganancias.Where(g => g.Dia >= rango.Desde && g.Dia <= rango.Hasta).Select(g => g.Ganancia).ToList());
         var t = resumen.Totales;
-        return new GraficosDashboard(diarias, PorMetodo(t.Efectivo, t.Tarjeta, t.Transferencia),
+        return new GraficosDashboard(diarias, PorMetodo(t.Efectivo, t.Tarjeta, t.Transferencia, t.Credito),
             await PorLavadorAsync(db, ventas, rango), await CierresAsync(db, clock),
             new MargenDeGanancia(delPeriodo, ganancias));
     }
@@ -55,12 +55,14 @@ public static class DashboardGraficos
     /// DSH-08: los tres métodos, siempre en el orden Efectivo, Tarjeta, Transferencia, con su porcentaje por el método del resto
     /// mayor a 1 decimal (HU-83 CA-3, v15): cada porcentaje se trunca a 1 decimal y las décimas que faltan para 100.0% van, de una
     /// en una, a los de mayor resto; si empatan, al de mayor monto y luego en el orden de los métodos. Sin ventas, todos en 0.0%.
+    /// «A crédito» aparece al final solo si hubo ventas a crédito en el periodo (RF-238).
     /// </summary>
-    public static List<VentaPorMetodo> PorMetodo(decimal efectivo, decimal tarjeta, decimal transferencia)
+    public static List<VentaPorMetodo> PorMetodo(decimal efectivo, decimal tarjeta, decimal transferencia, decimal credito = 0m)
     {
-        decimal[] montos = [efectivo, tarjeta, transferencia];
-        var porcentajes = PorcentajesRestoMayor(montos);
-        return Metodos.Select((m, i) => new VentaPorMetodo(m.Metodo, m.Nombre, Dinero.DosDecimales(montos[i]), porcentajes[i])).ToList();
+        List<(MetodoPago? Metodo, string Nombre, decimal Monto)> partes = [.. Metodos.Zip([efectivo, tarjeta, transferencia], (m, monto) => ((MetodoPago?)m.Metodo, m.Nombre, monto))];
+        if (credito > 0) partes.Add((null, "A crédito", credito));
+        var porcentajes = PorcentajesRestoMayor(partes.Select(p => p.Monto).ToList());
+        return partes.Select((p, i) => new VentaPorMetodo(p.Metodo, p.Nombre, Dinero.DosDecimales(p.Monto), porcentajes[i])).ToList();
     }
 
     /// <summary>Porcentajes con 1 decimal que suman exactamente 100.0 (o todos 0.0 si el total es 0), por el resto mayor.</summary>
