@@ -40,7 +40,6 @@ Given(/^hay 1 solicitud de cancelación y 1 cierre pendientes$/, async ({ admin,
   const f = await facturaMonto(admin, admin, 100); await solicitarCancelacion(browser, baseURL, ctx, cajero_().u, f.id);
 });
 When(/^el administrador abre su panel$/, async ({ page }) => { await comoAdmin(page); await page.goto('/Portal/Administrador'); });
-Then(/^el indicador muestra 2 solicitudes pendientes$/, async ({ page }) => expect(page.getByText(/2 solicitudes esperan su decisión en la bandeja/)).toBeVisible());
 
 // ---- HU-53 · Mis solicitudes y cierres (vista del cajero: /MisSolicitudes) ----
 Given(/^el cajero tiene una (solicitud de cancelación|cierre de caja) en estado "([^"]+)"$/, async ({ admin, browser, baseURL, ctx }, elemento: string, estado: string) => {
@@ -138,7 +137,6 @@ When(/^rechazo una de las solicitudes$/, async ({ page }) => {
   await page.getByRole('button', { name: 'Rechazar solicitud' }).click();
   await expect(page.getByRole('status').filter({ hasText: /rechazada/i })).toBeVisible();
 });
-Then(/^no se muestra el indicador de solicitudes$/, async ({ page }) => expect(page.getByRole('link', { name: INDICADOR })).toHaveCount(0));
 Then(/^el "([^"]+)" no muestra el indicador de solicitudes$/, async ({ page }) => {
   await page.goto('/Portal/Cajero');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -128,7 +128,7 @@ public class IntegracionCreditoTests : IClassFixture<AppFactory>
         Assert.DoesNotContain("Cuentas por cobrar", detalle); // ni en su menú
         Assert.Contains("queda debiendo RD$1,000.00", detalle);
         Assert.DoesNotContain("/Cuentas/", detalle);
-        foreach (var url in new[] { "/Cuentas", $"/Cuentas/Cliente/{_cliente}", "/Cuentas/Cobro/1", "/Cuentas/Recibo/1", $"/Facturas/Credito/{id}" })
+        foreach (var url in new[] { "/Cuentas", $"/Cuentas/Cliente/{_cliente}", "/Cuentas/Cobro/1", "/Cuentas/Recibo/1", "/Cuentas/Incobrables", $"/Cuentas/Incobrable/{id}", $"/Cuentas/Estado/{_cliente}", $"/Facturas/Credito/{id}" })
             Assert.StartsWith("/AccesoDenegado", (await luis.GetAsync(url)).Ruta());
 
         var admin = await Sesion(Rol.Administrador);
@@ -157,6 +157,59 @@ public class IntegracionCreditoTests : IClassFixture<AppFactory>
         Assert.Contains("Se generó al contado y después se pasó a crédito", detalle);
         Assert.Contains($"<td class=\"der\">{_nombre}</td>", await cajero.TextoAsync($"/Facturas/Imprimir/{id}")); // el recibo nombra a quien debe
         Assert.Contains("data-total=\"credito\"", await cajero.TextoAsync("/Cierre"));
+    }
+
+    [Fact] // HU-112 a HU-114
+    public async Task Antiguedad_estado_de_cuenta_e_incobrable_de_principio_a_fin()
+    {
+        var (cajero, admin) = (await Sesion(Rol.Cajero), await Sesion(Rol.Administrador));
+        var id = await Credito(cajero, "300");
+        var cuenta = $"/Cuentas/Cliente/{_cliente}";
+        var lista = await cajero.TextoAsync("/Cuentas?atraso=al-dia");
+        Assert.Contains("data-antiguedad", lista);
+        Assert.Contains("En este tramo", lista);
+        Assert.Contains(_nombre, lista);
+        Assert.DoesNotContain(_nombre, await cajero.TextoAsync("/Cuentas?atraso=mas-90"));
+        Assert.Contains(_nombre, await cajero.TextoAsync("/Cuentas?atraso=nada"));
+
+        foreach (var formato in new[] { "termico", "carta" })
+        {
+            var hoja = await cajero.TextoAsync($"/Cuentas/Estado/{_cliente}?formato={formato}");
+            foreach (var t in new[] { "Estado de cuenta", _nombre, "Abono n.º", "−RD$300.00", "RD$700.00", "DEBE" }) Assert.Contains(t, hoja);
+            Assert.Equal(formato == "termico", hoja.Contains("impresora.js"));
+        }
+        var conFechas = (await cajero.TextoAsync($"/Cuentas/Estado/{_cliente}?desde=2025-01-01&formato=carta")).Replace("&amp;", "&");
+        Assert.Contains("Saldo anterior", conFechas);
+        // Cambiar de papel no pierde las fechas ni el formato.
+        foreach (var formato in new[] { "termico", "carta" }) Assert.Contains($"?formato={formato}&desde=2025-01-01\"", conFechas);
+        Assert.Equal(cuenta, (await cajero.GetAsync($"/Cuentas/Estado/{_cliente}?desde=2026-02-01&hasta=2026-01-01")).Ruta());
+        Assert.Contains(Periodo.RangoInvalido, await cajero.TextoAsync(cuenta));
+        Assert.Equal(HttpStatusCode.NotFound, (await cajero.GetAsync("/Cuentas/Estado/99999")).StatusCode);
+
+        var url = $"/Cuentas/Incobrable/{id}";
+        Assert.DoesNotContain(url, await cajero.TextoAsync(cuenta));
+        Assert.Contains(CobroService.SoloAdministradorIncobrable, await cajero.TextoAsync(url));
+        Assert.Contains(CobroService.SoloAdministradorIncobrable, await (await Http.PostAsync(cajero, cuenta, url, ("Motivo", "x"))).Content.TextoAsync());
+        Assert.Contains(url, await admin.TextoAsync(cuenta));
+        Assert.Contains(CobroService.MotivoIncobrable, await (await Http.PostAsync(admin, url, url, ("DebeVisto", "700.00"))).Content.TextoAsync());
+        Assert.Equal(cuenta, (await Http.PostAsync(admin, url, url, ("Motivo", "Se mudó"), ("DebeVisto", "700.00"))).Ruta());
+
+        Assert.Contains("Dadas por incobrables", await cajero.TextoAsync(cuenta));
+        var perdidas = await cajero.TextoAsync("/Cuentas/Incobrables");
+        Assert.Contains("Se mudó", perdidas);
+        Assert.Contains(_nombre, perdidas);
+        Assert.Contains("Incobrable", await cajero.TextoAsync($"/Facturas/Detalle/{id}"));
+        Assert.Contains("Perdido RD$700.00", await cajero.TextoAsync("/Facturas?Metodo=Credito"));
+        Assert.Contains("Sin pagar", await cajero.TextoAsync($"/Facturas/Imprimir/{id}"));
+        Assert.Contains("RD$700.00 sin pagar", await cajero.TextoAsync($"/Facturar?handler=Debe&cliente={_cliente}"));
+        Assert.Contains("Sin pagar, incobrable", await cajero.TextoAsync($"/Cuentas/Estado/{_cliente}"));
+        var panel = await admin.TextoAsync("/Portal/Administrador");
+        Assert.Contains("data-perdido", panel);
+        Assert.Contains("data-sin-perdido", panel);
+
+        Assert.Equal(cuenta, (await Http.PostAsync(admin, url, url + "?handler=Volver")).Ruta());
+        Assert.DoesNotContain("Dadas por incobrables", await admin.TextoAsync(cuenta));
+        Assert.StartsWith("/Cuentas/Cobro/", (await Http.PostAsync(cajero, cuenta, cuenta, ("Monto", "700"), ("Metodo", "Efectivo"))).Ruta());
     }
 
     [Fact] // CL-85

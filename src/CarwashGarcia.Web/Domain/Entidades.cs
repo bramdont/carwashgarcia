@@ -411,6 +411,26 @@ public class CuentaPorCobrar
     public DateTime FechaUtc { get; set; }
 }
 
+/// <summary>
+/// Lo que faltaba por cobrar de una factura a crédito y se dio por perdido (HU-114). La factura, las ventas y la caja no cambian: la deuda
+/// deja de contar como por cobrar y se muestra como pérdida del día en que se marcó (RN-73). Si el cliente aparece a pagar, se vuelve a
+/// poner por cobrar y esta fila queda como historial.
+/// </summary>
+public class DeudaIncobrable
+{
+    public int Id { get; set; }
+    public int CuentaId { get; set; }
+    /// <summary>El saldo de la factura al marcarla.</summary>
+    public decimal Monto { get; set; }
+    public string Motivo { get; set; } = "";
+    public string Usuario { get; set; } = "";
+    public string UsuarioNombre { get; set; } = "";
+    public DateTime FechaUtc { get; set; }
+    public bool Vigente { get; set; } = true;
+    public string? ReactivadaPor { get; set; }
+    public DateTime? FechaReactivacionUtc { get; set; }
+}
+
 public enum EstadoCobro { Vigente, Revertido }
 
 /// <summary>

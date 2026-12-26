@@ -1,8 +1,8 @@
-@EP-05 @SCRUM-208 @HU-106
+@EP-05 @SCRUM-208 @HU-106 @SCRUM-828
 Feature: HU-106 Agregar productos a una factura generada
   Como cajero o administrador, quiero agregar productos a una factura que ya se generó,
   para cobrar lo que el cliente consumió después y darle un solo recibo.
-  Épica SCRUM-208 (EP-05) · Historia pendiente de crear en Jira · Requerimientos v28 (RF-220 a RF-223, RN-64 a RN-66, CL-78 a CL-80)
+  Historia SCRUM-828 · Épica SCRUM-208 (EP-05) · Requerimientos v28 (RF-220 a RF-223, RN-64 a RN-66, CL-78 a CL-80)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

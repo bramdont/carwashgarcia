@@ -65,9 +65,14 @@
     /// <summary>Lo que debe un cliente registrado, para verlo antes de darle más crédito (RF-228).</summary>
     public async Task<IActionResult> OnGetDebeAsync(int cliente) => new JsonResult(new { texto = await TextoDeudaAsync(cliente) });
 
-    private async Task<string> TextoDeudaAsync(int cliente) => await Cobros.DeClienteAsync(cliente) is { Total: > 0 } d
-        ? $"Este cliente ya debe {Moneda(d.Total)} en {d.Facturas} {(d.Facturas == 1 ? "factura" : "facturas")}{(d.Vencido > 0 ? $", {Moneda(d.Vencido)} vencido" : "")}."
-        : "Este cliente no debe nada.";
+    private async Task<string> TextoDeudaAsync(int cliente)
+    {
+        var d = await Cobros.DeClienteAsync(cliente);
+        var incobrable = d.Incobrable > 0 ? $" Atención: dejó {Moneda(d.Incobrable)} sin pagar, dados por incobrables." : ""; // RF-250
+        return (d.Total > 0
+            ? $"Este cliente ya debe {Moneda(d.Total)} en {d.Facturas} {(d.Facturas == 1 ? "factura" : "facturas")}{(d.Vencido > 0 ? $", {Moneda(d.Vencido)} vencido" : "")}."
+            : incobrable == "" ? "Este cliente no debe nada." : "Este cliente no tiene facturas por cobrar.") + incobrable;
+    }
     public string DeudaDelCliente { get; private set; } = "";
 
     bool PideMonto => TiposLavado.Any(t => t.Id == NuevoLavadoId && t.MontoAlFacturar);

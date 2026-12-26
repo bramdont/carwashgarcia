@@ -421,6 +421,35 @@ public abstract class EscenariosConcurrencia : IDisposable
         Assert.Equal(2, await verif.MovimientosCaja.CountAsync(m => m.Concepto == ConceptoMovimientoCaja.Cobro));
     }
 
+    /// <summary>Se cobra una factura mientras el administrador la da por incobrable (CL-87): gana una de las dos cosas, nunca las dos.</summary>
+    protected async Task CobrarMientrasSeDaPorIncobrableAsync()
+    {
+        for (var vez = 0; vez < 8; vez++)
+        {
+            var (cliente, factura) = await FacturaACreditoAsync();
+            var arranque = new TaskCompletionSource();
+            var cobra = Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return (await new CobroService(db, _reloj).RegistrarAsync(cliente, "40", MetodoPago.Efectivo, null, [factura], "cajero1", "Cajero", Rol.Cajero)).Resultado;
+            });
+            var pierden = Enumerable.Range(0, 2).Select(i => Task.Run(async () =>
+            {
+                await arranque.Task;
+                await using var db = Contexto();
+                return await new CobroService(db, _reloj).MarcarIncobrableAsync(factura, "Prueba", $"admin{i}", "Admin", Rol.Administrador, 100m);
+            })).ToList();
+            arranque.SetResult();
+            await Task.WhenAll([cobra, .. pierden]);
+            var perdidas = pierden.Count(x => x.Result.Ok);
+            Assert.Equal(cobra.Result.Ok ? 0 : 1, perdidas);
+            await using var verif = Contexto();
+            var deuda = (await new CobroService(verif, _reloj).DeFacturaAsync(factura))!;
+            Assert.Equal(cobra.Result.Ok ? (40m, 0m, 60m) : (0m, 100m, 0m), (deuda.Cobrado, deuda.Incobrable, deuda.Saldo));
+        }
+    }
+
     /// <summary>Se cobra una factura mientras el administrador la cancela (RN-71): gana una de las dos cosas, nunca las dos.</summary>
     protected async Task CobrarMientrasSeCancelaAsync()
     {
@@ -650,6 +679,9 @@ public sealed class FacturacionConcurrenciaTests : EscenariosConcurrencia
     public Task Cobrar_mientras_se_cancela_la_factura_no_deja_dinero_sin_factura() => CobrarMientrasSeCancelaAsync();
 
     [Fact]
+    public Task Cobrar_mientras_se_da_por_incobrable_no_pierde_lo_cobrado() => CobrarMientrasSeDaPorIncobrableAsync();
+
+    [Fact]
     public Task Cobrar_mientras_se_cierra_no_deja_cobros_sin_contar() => CobrarMientrasSeCierraAsync();
 
     [Fact]
@@ -719,6 +751,9 @@ public sealed class FacturacionConcurrenciaSqlServerTests : EscenariosConcurrenc
 
     [SqlServerFact]
     public Task Cobrar_mientras_se_cancela_la_factura_no_deja_dinero_sin_factura() => CobrarMientrasSeCancelaAsync();
+
+    [SqlServerFact]
+    public Task Cobrar_mientras_se_da_por_incobrable_no_pierde_lo_cobrado() => CobrarMientrasSeDaPorIncobrableAsync();
 
     [SqlServerFact]
     public Task Cobrar_mientras_se_cierra_no_deja_cobros_sin_contar() => CobrarMientrasSeCierraAsync();

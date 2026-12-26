@@ -50,6 +50,7 @@
         {
             <tr><td>Pago</td><td class="der">A crédito</td></tr>
             @if (deuda.Cobrado > 0) { <tr><td>Abonado</td><td class="mon">@Dinero.Formato(deuda.Cobrado)</td></tr> }
+            @if (deuda.EsIncobrable) { <tr><td>Sin pagar</td><td class="mon">@Dinero.Formato(deuda.Incobrable)</td></tr> }
             @if (deuda.Pagada) { <tr><td>Estado</td><td class="der">Pagada</td></tr> }
             else if (deuda.Saldo > 0)
             {

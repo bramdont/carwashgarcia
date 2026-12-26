@@ -1,8 +1,8 @@
-@EP-14 @HU-110
+@EP-14 @SCRUM-810 @HU-110 @SCRUM-832
 Feature: HU-110 Pasar a crédito una factura marcada al contado por error
   Como cajero o administrador, quiero pasar a crédito una factura que no se cobró,
   para corregir el error sin cancelarla mientras el turno siga abierto.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v29 (RF-241, RN-72)
+  Historia SCRUM-832 · Épica SCRUM-810 (EP-14) · Requerimientos v29 (RF-241, RN-72)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

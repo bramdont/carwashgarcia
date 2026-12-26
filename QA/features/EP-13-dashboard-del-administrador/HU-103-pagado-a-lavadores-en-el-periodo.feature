@@ -1,8 +1,8 @@
-@EP-13 @SCRUM-699 @HU-103
+@EP-13 @SCRUM-699 @HU-103 @SCRUM-825
 Feature: HU-103 Ver en el dashboard lo pagado a los lavadores
   Como administrador, quiero ver cuánto se pagó a los lavadores en el periodo y cuánto salió de la caja,
   para seguir esos pagos sin abrir el historial.
-  Épica SCRUM-699 (EP-13) · Historia pendiente de crear en Jira · Requerimientos v26 (RF-213)
+  Historia SCRUM-825 · Épica SCRUM-699 (EP-13) · Requerimientos v26 (RF-213)
 
   Background:
     Given inicié sesión como administrador

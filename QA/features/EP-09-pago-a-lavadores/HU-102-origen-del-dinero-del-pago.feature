@@ -1,8 +1,8 @@
-@EP-09 @SCRUM-240 @HU-102
+@EP-09 @SCRUM-240 @HU-102 @SCRUM-824
 Feature: HU-102 Pagar a un lavador con dinero de la caja
   Como administrador, quiero indicar si el pago a un lavador sale de la caja abierta o de fuera de ella,
   para que el cierre del turno cuadre y se sepa de dónde salió cada pago.
-  Épica SCRUM-240 (EP-09) · Historia pendiente de crear en Jira · Requerimientos v26 (RF-207 a RF-212, RN-60, RN-61, CL-71 a CL-73)
+  Historia SCRUM-824 · Épica SCRUM-240 (EP-09) · Requerimientos v26 (RF-207 a RF-212, RN-60, RN-61, CL-71 a CL-73)
 
   Background:
     Given inicié sesión como administrador

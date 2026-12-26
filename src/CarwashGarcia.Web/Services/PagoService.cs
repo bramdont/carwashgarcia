@@ -470,7 +470,7 @@ public class PagoService(AppDbContext db, TimeProvider clock)
         var descuentos = await DescuentosAsync(db.DescuentosPendientes.Where(d => d.LavadorId == lavador.Id && d.Estado == EstadoAjuste.Pendiente));
         var reintegros = await ReintegrosAsync(db.ReintegrosPendientes.Where(x => x.LavadorId == lavador.Id && x.Estado == EstadoAjuste.Pendiente));
         var creditos = await CobroService.DeFacturasAsync(db, lavadas.Select(l => l.FacturaId).Distinct().ToList());
-        lavadas = lavadas.Select(l => l with { SinCobrar = creditos.GetValueOrDefault(l.FacturaId) is { Saldo: > 0 } }).ToList();
+        lavadas = lavadas.Select(l => l with { SinCobrar = creditos.GetValueOrDefault(l.FacturaId) is { } c && (c.Saldo > 0 || c.EsIncobrable) }).ToList();
         return new CalculoPago(lavador, periodo, lavadas, descuentos, reintegros);
     }
 

@@ -13,6 +13,7 @@
     var boton = document.getElementById('imprimir-bt'), otra = document.getElementById('otra-impresora'), estado = document.getElementById('estado-bt');
     var hoja = document.querySelector('.hoja');
     if (!boton || !hoja) return;
+    var enviado = hoja.dataset.enviado;                                     // el aviso de los recibos y estados de cuenta; sin él, es una factura
     if (!('serial' in navigator)) {
         if (/Android/.test(navigator.userAgent)) avisar('Para imprimir por Bluetooth sin otra aplicación, abra esta página en Chrome actualizado.');
         return;
@@ -140,7 +141,7 @@
     function motivo(error) {
         if (error.name === 'NotFoundError') return 'No se eligió ninguna impresora. Si no aparece en la lista, enciéndala, active el Bluetooth, vincúlela en los ajustes del celular e intente de nuevo.';
         if (error.name === 'SecurityError' || error.name === 'NotAllowedError') return 'Chrome no tiene permiso para usar el Bluetooth. Permítalo e intente de nuevo.';
-        return 'No se pudo imprimir. Revise que la impresora esté encendida, cerca y con papel, y que otra aplicación no la esté usando. La factura está guardada: puede intentarlo de nuevo.';
+        return 'No se pudo imprimir. Revise que la impresora esté encendida, cerca y con papel, y que otra aplicación no la esté usando. ' + (enviado ? 'Puede intentarlo de nuevo.' : 'La factura está guardada: puede intentarlo de nuevo.');
     }
     async function imprimir(cambiar) {
         boton.disabled = otra.disabled = true;
@@ -151,7 +152,7 @@
             avisar('Imprimiendo…');
             await Promise.all(Array.from(hoja.querySelectorAll('img')).map(function (i) { return i.decode().catch(function () { }); }));
             await enviar(puerto, ordenes(dibujar()));
-            avisar('Factura enviada a la impresora.');
+            avisar(enviado || 'Factura enviada a la impresora.');
         } catch (error) { console.warn('Impresión Bluetooth:', error); avisar(motivo(error)); }
         boton.disabled = otra.disabled = false;
         await recordar();
