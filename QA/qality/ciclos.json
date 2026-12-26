@@ -62,10 +62,16 @@
       "CP-HU08-03",
       "CP-HU08-04",
       "CP-HU08-05",
-      "CP-HU08-06"
+      "CP-HU08-06",
+      "CP-HU93-01",
+      "CP-HU93-02",
+      "CP-HU93-03",
+      "CP-HU93-04",
+      "CP-HU93-05",
+      "CP-HU93-06"
     ],
     "totales": {
-      "automatizable": 52,
+      "automatizable": 58,
       "pendiente-ui": 2,
       "manual": 1
     }
@@ -118,10 +124,16 @@
       "CP-HU16-03",
       "CP-HU16-04",
       "CP-HU16-05",
-      "CP-HU16-06"
+      "CP-HU16-06",
+      "CP-HU96-01",
+      "CP-HU96-02",
+      "CP-HU96-03",
+      "CP-HU99-01",
+      "CP-HU99-02",
+      "CP-HU99-03"
     ],
     "totales": {
-      "automatizable": 40
+      "automatizable": 46
     }
   },
   {
@@ -167,10 +179,25 @@
       "CP-HU23-01",
       "CP-HU23-02",
       "CP-HU23-03",
-      "CP-HU23-04"
+      "CP-HU23-04",
+      "CP-HU91-01",
+      "CP-HU91-02",
+      "CP-HU91-03",
+      "CP-HU91-04",
+      "CP-HU91-05",
+      "CP-HU91-06",
+      "CP-HU91-07",
+      "CP-HU97-01",
+      "CP-HU97-02",
+      "CP-HU97-03",
+      "CP-HU98-01",
+      "CP-HU98-02",
+      "CP-HU98-03",
+      "CP-HU98-04",
+      "CP-HU98-05"
     ],
     "totales": {
-      "automatizable": 35
+      "automatizable": 50
     }
   },
   {
@@ -190,10 +217,11 @@
       "CP-HU24-06",
       "CP-HU25-01",
       "CP-HU25-02",
-      "CP-HU25-03"
+      "CP-HU25-03",
+      "CP-HU25-04"
     ],
     "totales": {
-      "automatizable": 8,
+      "automatizable": 9,
       "pendiente-ui": 1
     }
   },
@@ -206,6 +234,28 @@
     "jql": "project = SCRUM AND issuetype = \"QAlity Test\" AND labels = ciclo-EP-05",
     "etiquetaPlaywright": "@EP-05 and @automatizable",
     "casos": [
+      "CP-HU100-01",
+      "CP-HU100-02",
+      "CP-HU100-03",
+      "CP-HU101-01",
+      "CP-HU101-02",
+      "CP-HU101-03",
+      "CP-HU101-04",
+      "CP-HU101-05",
+      "CP-HU106-01",
+      "CP-HU106-02",
+      "CP-HU106-03",
+      "CP-HU106-04",
+      "CP-HU106-05",
+      "CP-HU106-06",
+      "CP-HU106-07",
+      "CP-HU106-08",
+      "CP-HU106-09",
+      "CP-HU106-10",
+      "CP-HU115-01",
+      "CP-HU115-02",
+      "CP-HU115-03",
+      "CP-HU115-04",
       "CP-HU26-01",
       "CP-HU26-02",
       "CP-HU26-03",
@@ -255,11 +305,22 @@
       "CP-HU36-01",
       "CP-HU36-02",
       "CP-HU36-03",
-      "CP-HU36-04"
+      "CP-HU36-04",
+      "CP-HU89-01",
+      "CP-HU89-02",
+      "CP-HU89-03",
+      "CP-HU89-04",
+      "CP-HU89-05",
+      "CP-HU94-01",
+      "CP-HU94-02",
+      "CP-HU94-03",
+      "CP-HU94-04",
+      "CP-HU94-05",
+      "CP-HU94-06"
     ],
     "totales": {
-      "automatizable": 48,
-      "manual": 2
+      "automatizable": 80,
+      "manual": 3
     }
   },
   {
@@ -352,10 +413,16 @@
       "CP-HU49-03",
       "CP-HU50-01",
       "CP-HU50-02",
-      "CP-HU50-03"
+      "CP-HU50-03",
+      "CP-HU90-01",
+      "CP-HU90-02",
+      "CP-HU90-03",
+      "CP-HU90-04",
+      "CP-HU90-05"
     ],
     "totales": {
-      "pendiente-ui": 35
+      "pendiente-ui": 35,
+      "automatizable": 5
     }
   },
   {
@@ -380,8 +447,8 @@
       "CP-HU53-03"
     ],
     "totales": {
-      "automatizable": 4,
-      "pendiente-ui": 7
+      "automatizable": 5,
+      "pendiente-ui": 6
     }
   },
   {
@@ -393,6 +460,14 @@
     "jql": "project = SCRUM AND issuetype = \"QAlity Test\" AND labels = ciclo-EP-09",
     "etiquetaPlaywright": "@EP-09 and @automatizable",
     "casos": [
+      "CP-HU102-01",
+      "CP-HU102-02",
+      "CP-HU102-03",
+      "CP-HU102-04",
+      "CP-HU102-05",
+      "CP-HU102-06",
+      "CP-HU102-07",
+      "CP-HU102-08",
       "CP-HU54-01",
       "CP-HU54-02",
       "CP-HU54-03",
@@ -424,6 +499,7 @@
       "CP-HU60-04"
     ],
     "totales": {
+      "automatizable": 8,
       "pendiente-ui": 28,
       "manual": 1
     }
@@ -530,6 +606,8 @@
     "jql": "project = SCRUM AND issuetype = \"QAlity Test\" AND labels = ciclo-EP-13",
     "etiquetaPlaywright": "@EP-13 and @automatizable",
     "casos": [
+      "CP-HU103-01",
+      "CP-HU103-02",
       "CP-HU76-01",
       "CP-HU76-02",
       "CP-HU76-12",
@@ -621,11 +699,95 @@
       "CP-HU88-02",
       "CP-HU88-03",
       "CP-HU88-04",
-      "CP-HU88-05"
+      "CP-HU88-05",
+      "CP-HU92-01",
+      "CP-HU92-02",
+      "CP-HU92-03",
+      "CP-HU92-04",
+      "CP-HU92-05",
+      "CP-HU92-06",
+      "CP-HU92-07",
+      "CP-HU95-01",
+      "CP-HU95-02",
+      "CP-HU95-03",
+      "CP-HU95-04",
+      "CP-HU95-05",
+      "CP-HU95-06",
+      "CP-HU95-07",
+      "CP-HU95-08"
     ],
     "totales": {
+      "automatizable": 17,
       "pendiente-ui": 87,
       "manual": 5
+    }
+  },
+  {
+    "ciclo": "Ciclo EP-14 · Clientes y cuentas por cobrar",
+    "epica": "EP-14",
+    "epicaJira": "SCRUM-810",
+    "estadoEpicaJira": "Por hacer",
+    "cuando": "al desplegar a release la versión que completa la épica (y en cada release posterior como regresión)",
+    "jql": "project = SCRUM AND issuetype = \"QAlity Test\" AND labels = ciclo-EP-14",
+    "etiquetaPlaywright": "@EP-14 and @automatizable",
+    "casos": [
+      "CP-HU104-01",
+      "CP-HU104-02",
+      "CP-HU104-03",
+      "CP-HU104-04",
+      "CP-HU104-05",
+      "CP-HU104-06",
+      "CP-HU105-01",
+      "CP-HU105-02",
+      "CP-HU105-03",
+      "CP-HU105-04",
+      "CP-HU105-05",
+      "CP-HU105-06",
+      "CP-HU107-01",
+      "CP-HU107-02",
+      "CP-HU107-03",
+      "CP-HU107-04",
+      "CP-HU107-05",
+      "CP-HU107-06",
+      "CP-HU107-07",
+      "CP-HU108-01",
+      "CP-HU108-02",
+      "CP-HU108-03",
+      "CP-HU108-04",
+      "CP-HU108-05",
+      "CP-HU108-06",
+      "CP-HU108-07",
+      "CP-HU108-08",
+      "CP-HU108-09",
+      "CP-HU109-01",
+      "CP-HU109-02",
+      "CP-HU109-03",
+      "CP-HU109-04",
+      "CP-HU110-01",
+      "CP-HU110-02",
+      "CP-HU110-03",
+      "CP-HU111-01",
+      "CP-HU111-02",
+      "CP-HU111-03",
+      "CP-HU112-01",
+      "CP-HU112-02",
+      "CP-HU112-03",
+      "CP-HU113-01",
+      "CP-HU113-02",
+      "CP-HU113-03",
+      "CP-HU113-04",
+      "CP-HU113-05",
+      "CP-HU114-01",
+      "CP-HU114-02",
+      "CP-HU114-03",
+      "CP-HU114-04",
+      "CP-HU114-05",
+      "CP-HU114-06",
+      "CP-HU114-07",
+      "CP-HU114-08"
+    ],
+    "totales": {
+      "automatizable": 54
     }
   }
 ]
