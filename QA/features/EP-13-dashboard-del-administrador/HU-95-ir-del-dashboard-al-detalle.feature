@@ -1,8 +1,8 @@
-@EP-13 @SCRUM-699 @HU-95
+@EP-13 @SCRUM-699 @HU-95 @SCRUM-817
 Feature: HU-95 Ir del dashboard a la página que explica cada cifra
   Como administrador, quiero pulsar una tarjeta o una gráfica del dashboard y llegar a la página con su detalle,
   para revisar una cifra sin buscar la opción en el menú ni volver a elegir el periodo.
-  Épica SCRUM-699 (EP-13) · Historia pendiente de crear en Jira · Requerimientos v22 (RF-194 a RF-197, CL-63)
+  Historia SCRUM-817 · Épica SCRUM-699 (EP-13) · Requerimientos v22 (RF-194 a RF-197, CL-63)
   Nota: HU-88 lleva a los reportes de EP-12, que todavía no existen; esta historia lleva a las páginas que ya tiene el portal.
 
   Background:

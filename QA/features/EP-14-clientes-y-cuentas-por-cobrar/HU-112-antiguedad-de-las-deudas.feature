@@ -1,8 +1,8 @@
-@EP-14 @HU-112
+@EP-14 @SCRUM-810 @HU-112 @SCRUM-834
 Feature: HU-112 Ver las deudas por antigüedad
   Como cajero o administrador, quiero ver cuánto se debe según los días de atraso,
   para saber a quién llamar primero.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v30 (RF-242, RF-243, RN-74)
+  Historia SCRUM-834 · Épica SCRUM-810 (EP-14) · Requerimientos v30 (RF-242, RF-243, RN-74)
 
   @CP-HU112-01 @CA-1 @CA-3 @valores-limite @automatizable @precondicion-bd @regression
   Scenario Outline: CP-HU112-01 Cada deuda está en el tramo de sus días de atraso

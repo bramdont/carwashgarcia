@@ -1,8 +1,8 @@
-@EP-14 @HU-114
+@EP-14 @SCRUM-810 @HU-114 @SCRUM-836
 Feature: HU-114 Dar por incobrable una deuda
   Como administrador, quiero apartar una deuda que ya no espero cobrar,
   para que lo que se debe sea real y la pérdida quede a la vista.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v30 (RF-246 a RF-250, RN-73, CL-86 a CL-89)
+  Historia SCRUM-836 · Épica SCRUM-810 (EP-14) · Requerimientos v30 (RF-246 a RF-250, RN-73, CL-86 a CL-89)
 
   @CP-HU114-01 @CA-1 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU114-01 La deuda sale de lo que se debe y queda en la lista de incobrables

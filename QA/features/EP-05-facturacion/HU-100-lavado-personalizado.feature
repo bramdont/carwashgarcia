@@ -1,8 +1,8 @@
-@EP-05 @SCRUM-208 @HU-100
+@EP-05 @SCRUM-208 @HU-100 @SCRUM-822
 Feature: HU-100 Facturar un lavado personalizado con su propio monto
   Como cajero, administrador o lavador, quiero escribir cuánto se cobra por un lavado personalizado y cuánto gana el lavador al facturarlo,
   para cobrar trabajos especiales sin crear una tarifa para cada uno.
-  Épica SCRUM-208 (EP-05) · Historia pendiente de crear en Jira · Requerimientos v24 (RF-203, RF-204, RN-57, CL-68)
+  Historia SCRUM-822 · Épica SCRUM-208 (EP-05) · Requerimientos v24 (RF-203, RF-204, RN-57, CL-68)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

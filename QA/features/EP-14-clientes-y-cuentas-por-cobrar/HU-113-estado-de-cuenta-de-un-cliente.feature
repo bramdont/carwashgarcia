@@ -1,8 +1,8 @@
-@EP-14 @HU-113
+@EP-14 @SCRUM-810 @HU-113 @SCRUM-835
 Feature: HU-113 Imprimir el estado de cuenta de un cliente
   Como cajero o administrador, quiero imprimir todo lo que un cliente ha comprado a crédito y ha pagado,
   para aclarar con el cliente cuánto debe y por qué.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v30 (RF-244, RF-245, RN-75)
+  Historia SCRUM-835 · Épica SCRUM-810 (EP-14) · Requerimientos v30 (RF-244, RF-245, RN-75)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

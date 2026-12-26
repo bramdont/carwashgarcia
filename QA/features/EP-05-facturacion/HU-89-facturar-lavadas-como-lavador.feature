@@ -1,8 +1,8 @@
-@EP-05 @SCRUM-208 @HU-89
+@EP-05 @SCRUM-208 @HU-89 @SCRUM-811
 Feature: HU-89 Facturar lavadas como lavador
   Como lavador, quiero facturar las lavadas que se hacen,
   para cobrarle al cliente sin esperar al cajero.
-  Épica SCRUM-208 (EP-05) · Historia pendiente de crear en Jira · Requerimientos v16 (RF-173 a RF-177, RN-52, CL-54)
+  Historia SCRUM-811 · Épica SCRUM-208 (EP-05) · Requerimientos v16 (RF-173 a RF-177, RN-52, CL-54)
   Nota: CA-4 (caja cerrada) se prueba en CP-HU25-04, porque aquí los antecedentes abren la caja.
 
   Background:

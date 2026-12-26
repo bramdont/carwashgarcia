@@ -9,16 +9,16 @@ Feature: HU-25 Impedir facturar sin caja abierta
     Given la base de datos está recién creada
     And existe el usuario "<usuario>" de nombre "SinCaja HU25" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    Then el panel muestra el aviso "No hay una caja abierta. Abra la caja para poder facturar."
+    Then <panel>
     When abro "Facturar" desde el menú
     Then veo el título "La caja está cerrada" con el texto "No hay una caja abierta. Abra la caja para poder facturar."
     And veo el enlace "Abrir caja" que lleva a la página "Caja"
     And no se muestra el botón "Generar factura"
 
     Examples:
-      | rol           | usuario        |
-      | Cajero        | cajero_hu25_01 |
-      | Administrador | admin_hu25_01  |
+      | rol           | usuario        | panel                                                                                    |
+      | Cajero        | cajero_hu25_01 | el panel muestra el aviso "No hay una caja abierta. Abra la caja para poder facturar."   |
+      | Administrador | admin_hu25_01  | DSH-03 muestra "Caja sin abrir"                                                          |
 
   @CP-HU25-02 @CA-2 @positivo @automatizable @regression
   Scenario: CP-HU25-02 La factura queda asociada a la apertura vigente

@@ -1,6 +1,6 @@
 # QA · Carwash García
 
-Casos de prueba BDD (Gherkin) del proyecto Jira **SCRUM**: 13 épicas, 88 historias, 435 escenarios.
+Casos de prueba BDD (Gherkin) del proyecto Jira **SCRUM**: 14 épicas, 115 historias, 580 escenarios.
 Esta carpeta no modifica el código de la aplicación (`../carwashgarcia`).
 
 ## Estructura
@@ -15,7 +15,7 @@ QA/
     casos/<EP-XX>/HU-XX.tecnico.yaml   Sección técnica de cada caso (no se carga en QAlity)
     ejecutar-con-mcp.md          Cómo ejecutar un ciclo con el MCP de Playwright
   qality/
-    casos.json      Manifiesto de los 343 casos (historia, criterios, etiquetas, estado, Gherkin)
+    casos.json      Manifiesto de los 580 casos (historia, criterios, etiquetas, estado, Gherkin)
     payloads.jsonl  Lo que se carga en Jira/QAlity por caso
     carga.tsv       Caso → clave SCRUM-… y si está vinculado a su historia
     ciclos.json     Un ciclo por épica, con su JQL y sus casos

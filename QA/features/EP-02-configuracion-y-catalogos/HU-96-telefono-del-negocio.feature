@@ -1,8 +1,8 @@
-@EP-02 @SCRUM-188 @HU-96
+@EP-02 @SCRUM-188 @HU-96 @SCRUM-818
 Feature: HU-96 Mostrar el teléfono del negocio en la factura
   Como administrador, quiero registrar el teléfono del negocio,
   para que el cliente lo encuentre en el encabezado de su factura.
-  Épica SCRUM-188 (EP-02) · Historia pendiente de crear en Jira · Requerimientos v22 (RF-198, CL-64)
+  Historia SCRUM-818 · Épica SCRUM-188 (EP-02) · Requerimientos v22 (RF-198, CL-64)
 
   Background:
     Given inicié sesión como administrador

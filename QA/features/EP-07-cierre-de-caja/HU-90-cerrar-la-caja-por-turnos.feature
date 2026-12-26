@@ -1,8 +1,8 @@
-@EP-07 @SCRUM-227 @HU-90
+@EP-07 @SCRUM-227 @HU-90 @SCRUM-812
 Feature: HU-90 Cerrar la caja por turnos
   Como cajero, quiero cerrar la caja al final de cada turno,
   para entregar el efectivo cuadrado aunque el negocio siga abierto.
-  Épica SCRUM-227 (EP-07) · Historia pendiente de crear en Jira · Requerimientos v17 (RF-71, RF-178 a RF-182, RN-53, CL-55, CL-56)
+  Historia SCRUM-812 · Épica SCRUM-227 (EP-07) · Requerimientos v17 (RF-71, RF-178 a RF-182, RN-53, CL-55, CL-56)
   Nota: la aprobación el mismo día se prueba en CP-HU47-03, y facturar mientras se envía el cierre (CL-56), en las pruebas
   automatizadas de concurrencia con SQL Server.
 

@@ -11,7 +11,7 @@
 | EP-02 Configuración y catálogos | 10 |
 | EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
-| EP-05 Facturación | 16 |
+| EP-05 Facturación | 17 |
 | EP-06 Cancelación de facturas | 6 |
 | EP-07 Cierre de caja | 9 |
 | EP-08 Solicitudes y notificaciones | 3 |
@@ -20,7 +20,7 @@
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
 | EP-14 Clientes y cuentas por cobrar | 10 |
-| **Total** | **97** |
+| **Total** | **98** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -125,7 +125,7 @@ Cuentas de usuario, roles únicos (Administrador, Cajero, Lavador), inicio de se
 1. La navegación principal es un menú de hamburguesa.
 2. El administrador ve sus opciones y las del cajero, pero no las del lavador.
 3. El cajero no ve usuarios, pago a lavadores ni bitácora.
-4. El lavador solo ve su propia información.
+4. El lavador ve su propia información, factura lavadas y ve solo las facturas que él generó (HU-89).
 5. Cada operación del servidor valida la autorización por rol, aunque se llame directamente a la URL.
 6. Los permisos de catálogos se implementan con una regla común (RN-05), no caso por caso.
 
@@ -172,7 +172,7 @@ Tipos de lavado, tipos de vehículo, tarifas, valores de pago a lavadores, exenc
 **Criterios de aceptación:**
 
 1. El sistema trae los tipos iniciales Sencillo (por defecto), Profundo, Especial y Personalizado (HU-100).
-2. Solo el administrador crea y modifica tipos de lavado.
+2. Solo el administrador crea, modifica, elimina y restaura tipos de lavado (HU-99).
 3. Al crear un tipo se puede marcar como exento de ITBIS; solo el administrador modifica esa marca después.
 4. Al crear un tipo, el sistema avisa de las combinaciones que quedan sin tarifa o valor de pago.
 5. Los cambios quedan en la bitácora.
@@ -394,7 +394,7 @@ Productos, precios, existencias, movimientos de inventario y control de existenc
 
 **Criterios de aceptación:**
 
-1. El indicador muestra cuántos productos tienen existencias negativas.
+1. El indicador muestra cuántos productos tienen existencias negativas. En el Panel de administración es la tarjeta DSH-06 del dashboard (HU-76).
 2. Al abrirlo se ve la lista de esos productos con su existencia actual.
 3. Disponible para cajero y administrador.
 4. Al registrar la entrada que corrige la existencia, el producto sale de la lista.
@@ -509,8 +509,8 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 2. El tipo de lavado por defecto es Sencillo.
 3. La placa es opcional.
 4. El lavador es obligatorio y solo se listan lavadores activos; si falta, no se puede generar la factura e indica qué lavada está incompleta (CL-04).
-5. El precio se toma de la tarifa de la combinación.
-6. Si la combinación no tiene tarifa o valor de pago, no se puede agregar e indica qué falta (CL-05).
+5. El precio se toma de la tarifa de la combinación, salvo en el lavado Personalizado: su monto y su pago se escriben al facturar (HU-100).
+6. Si la combinación no tiene tarifa o valor de pago, no se puede agregar e indica qué falta (CL-05). El lavado Personalizado no los necesita.
 
 
 ### HU-28 Agregar productos a la factura
@@ -603,7 +603,7 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 **Criterios de aceptación:**
 
-1. La factura incluye logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago.
+1. La factura incluye logo, dirección, teléfono (HU-96) y RNC del negocio, número, fecha y hora, cliente, «Atendido por» con el nombre de quien la hizo (HU-89), ítems, ITBIS, total y método de pago.
 2. Se imprime correctamente en 58 mm y en carta.
 3. Los montos se muestran en RD$.
 4. La factura indica que no es un comprobante fiscal (NCF/e-CF fuera de alcance).
@@ -715,6 +715,19 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 8. Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
 
 
+### HU-115 Calcular la devuelta de un pago en efectivo
+
+**Como** cajero, administrador o lavador, **quiero** anotar con cuánto paga el cliente, **para** saber cuánto devolver y que quede en la factura.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-251, RF-252, RF-253, RN-76, CL-90 (versión 31 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Con el método Efectivo aparece el campo opcional Paga con, que muestra al escribir la devuelta, cuánto falta o que no hay devuelta. Con Tarjeta, Transferencia o a crédito no aparece.
+2. Al generar la factura se avisa lo recibido y la devuelta, y ambos salen en el detalle y en la impresión de 58 mm y carta.
+3. Es opcional: si se deja vacío, no cubre el total o no es un monto válido, la factura se genera igual y no muestra devuelta.
+
+
 ## EP-06 Cancelación de facturas
 
 Solicitud, aprobación y cancelación directa de facturas, con reversión de inventario y descuentos a lavadores.
@@ -814,8 +827,8 @@ Cierre por apertura con totales por método de pago, conteo físico, diferencia,
 
 1. El módulo está separado de Facturación.
 2. Incluye todas las facturas no canceladas de la apertura, aunque abarquen varios días.
-3. Muestra total general y totales de Efectivo, Tarjeta y Transferencia.
-4. Muestra el efectivo esperado = fondo inicial + total en Efectivo − pagado a lavadores con dinero de la caja (HU-102).
+3. Muestra total general y totales de Efectivo, Tarjeta, Transferencia y A crédito (HU-108).
+4. Muestra el efectivo esperado = fondo inicial + total en Efectivo + cobros de deudas en efectivo (HU-108) − pagado a lavadores con dinero de la caja (HU-102).
 5. No incluye ni descuenta los pagos a lavadores hechos con dinero de fuera de la caja.
 6. Es un único cierre para todo el negocio (no por cajero).
 
@@ -962,7 +975,7 @@ Bandeja del administrador para cancelaciones y cierres, indicadores y estado de 
 
 **Criterios de aceptación:**
 
-1. El indicador está visible en la sesión del administrador.
+1. El indicador está visible en la sesión del administrador: es la tarjeta DSH-05 del dashboard (HU-76).
 2. Se actualiza al llegar o resolverse una solicitud.
 
 
