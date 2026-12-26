@@ -1,8 +1,8 @@
-@EP-14 @HU-107
+@EP-14 @SCRUM-810 @HU-107 @SCRUM-829
 Feature: HU-107 Facturar a crédito
   Como quien factura, quiero indicar que el cliente pagará después,
   para entregar el servicio sin que esa venta cuente como dinero recibido.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v29 (RF-224 a RF-229, RF-240, RN-67 a RN-70, CL-81)
+  Historia SCRUM-829 · Épica SCRUM-810 (EP-14) · Requerimientos v29 (RF-224 a RF-229, RF-240, RN-67 a RN-70, CL-81)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

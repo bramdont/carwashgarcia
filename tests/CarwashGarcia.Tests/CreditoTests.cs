@@ -7,7 +7,7 @@ using Xunit;
 namespace CarwashGarcia.Tests;
 
 /// <summary>EP-14, etapa 2 (HU-107 a HU-111): facturar a crédito, cobrar, revertir, y que la caja, el cierre y el dashboard cuadren.</summary>
-public class CreditoTests : IDisposable
+public partial class CreditoTests : IDisposable
 {
     private const int Sencillo = 1, Carro = 2;
     private readonly BaseDatos _bd = new();

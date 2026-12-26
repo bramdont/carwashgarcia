@@ -1,8 +1,8 @@
-@EP-13 @SCRUM-699 @HU-92
+@EP-13 @SCRUM-699 @HU-92 @SCRUM-814
 Feature: HU-92 Gráfico de margen de ganancia
   Como administrador, quiero ver cuánto gana el negocio en el periodo elegido y qué parte de lo vendido es ganancia,
   para saber si los precios, los pagos a lavadores y los costos de compra dejan beneficio.
-  Épica SCRUM-699 (EP-13) · Historia pendiente de crear en Jira · Requerimientos v19 (RF-188 a RF-190, RN-56, CL-58, CL-59)
+  Historia SCRUM-814 · Épica SCRUM-699 (EP-13) · Requerimientos v19 (RF-188 a RF-190, RN-56, CL-58, CL-59)
   Ganancia bruta sin ITBIS: precio de la lavada menos el pago al lavador, y precio del producto menos su costo de compra, los dos
   congelados en la factura. Las facturas se siembran por SQL con el 18 % de ITBIS, para comprobar que no cuenta.
 

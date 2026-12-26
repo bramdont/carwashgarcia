@@ -44,6 +44,8 @@ public record DatosDashboard(PeriodoDashboard Opcion, Periodo Periodo, DateOnly 
     public TotalPorCobrar PorCobrar { get; init; } = new(0, 0, 0, 0);
     /// <summary>Lo cobrado de deudas en el periodo, que acompaña a DSH-12. No es venta: se vendió el día de su factura (RN-70).</summary>
     public decimal Cobrado { get; init; }
+    /// <summary>Lo que se dio por incobrable en el periodo (HU-114).</summary>
+    public decimal Perdido { get; init; }
     /// <summary>Datos de DSH-07 a DSH-11 (HU-82 a HU-85 y HU-92).</summary>
     public GraficosDashboard? Graficos { get; init; }
 }
@@ -85,6 +87,7 @@ public class DashboardService(AppDbContext db, TimeProvider clock)
             Pagado = await PagadoAsync(rango),
             PorCobrar = await cobros.TotalAsync(),
             Cobrado = await cobros.CobradoAsync(rango),
+            Perdido = await cobros.PerdidoAsync(rango),
             Graficos = await DashboardGraficos.CalcularAsync(db, clock, opcion, rango, hoy, resumen),
         });
     }

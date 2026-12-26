@@ -68,7 +68,7 @@ h3. Criterios de aceptación
 # La navegación principal es un menú de hamburguesa.
 # El administrador ve sus opciones y las del cajero, pero no las del lavador.
 # El cajero no ve usuarios, pago a lavadores ni bitácora.
-# El lavador solo ve su propia información.
+# El lavador ve su propia información, factura lavadas y ve solo las facturas que él generó (HU-89).
 # Cada operación del servidor valida la autorización por rol, aunque se llame directamente a la URL.
 # Los permisos de catálogos se implementan con una regla común (RN-05), no caso por caso.
 
@@ -89,7 +89,7 @@ RNF-13, RNF-19, CL-37, CL-38, CL-41","High","usuarios","1"
 
 h3. Criterios de aceptación
 # El sistema trae los tipos iniciales Sencillo (por defecto), Profundo y Especial.
-# Solo el administrador crea y modifica tipos de lavado.
+# Solo el administrador crea, modifica, elimina y restaura tipos de lavado (HU-99).
 # Al crear un tipo se puede marcar como exento de ITBIS; solo el administrador modifica esa marca después.
 # Al crear un tipo, el sistema avisa de las combinaciones que quedan sin tarifa o valor de pago.
 # Los cambios quedan en la bitácora.
@@ -223,7 +223,7 @@ RF-106, RF-107","Medium","almacen","19"
 "26","Story","HU-23 Indicador de productos con existencias negativas","*Como* cajero, *quiero* ver un indicador con la cantidad de productos con existencias negativas y su lista, *para* registrar las entradas que faltan.
 
 h3. Criterios de aceptación
-# El indicador muestra cuántos productos tienen existencias negativas.
+# El indicador muestra cuántos productos tienen existencias negativas. En el Panel de administración es la tarjeta DSH-06 del dashboard (HU-76).
 # Al abrirlo se ve la lista de esos productos con su existencia actual.
 # Disponible para cajero y administrador.
 # Al registrar la entrada que corrige la existencia, el producto sale de la lista.
@@ -267,8 +267,8 @@ h3. Criterios de aceptación
 # El tipo de lavado por defecto es Sencillo.
 # La placa es opcional.
 # El lavador es obligatorio y solo se listan lavadores activos; si falta, no se puede generar la factura e indica qué lavada está incompleta (CL-04).
-# El precio se toma de la tarifa de la combinación.
-# Si la combinación no tiene tarifa o valor de pago, no se puede agregar e indica qué falta (CL-05).
+# El precio se toma de la tarifa de la combinación, salvo en el lavado Personalizado: su monto y su pago se escriben al facturar (HU-100).
+# Si la combinación no tiene tarifa o valor de pago, no se puede agregar e indica qué falta (CL-05). El lavado Personalizado no los necesita.
 
 h3. Trazabilidad
 RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RN-04, RN-08, RN-38, CL-04, CL-05","High","facturacion","30"
@@ -333,7 +333,7 @@ PR-03, PR-04 (necesaria para RF-55 y RF-114)","High","facturacion","30"
 "39","Story","HU-34 Imprimir factura en formato térmico o carta","*Como* cajero, *quiero* imprimir la factura en impresora térmica de 58 mm o en papel carta, *para* entregar el comprobante al cliente.
 
 h3. Criterios de aceptación
-# La factura incluye logo, dirección y RNC del negocio, número, fecha y hora, cliente, cajero, ítems, ITBIS, total y método de pago.
+# La factura incluye logo, dirección, teléfono (HU-96) y RNC del negocio, número, fecha y hora, cliente, «Atendido por» con el nombre de quien la hizo (HU-89), ítems, ITBIS, total y método de pago.
 # Se imprime correctamente en 58 mm y en carta.
 # Los montos se muestran en RD$.
 # La factura indica que no es un comprobante fiscal (NCF/e-CF fuera de alcance).
@@ -419,8 +419,8 @@ RF-58, RF-59, RF-60, RF-61, RF-106, RN-24, RNF-07, RF-132","High","cancelacion",
 h3. Criterios de aceptación
 # El módulo está separado de Facturación.
 # Incluye todas las facturas no canceladas de la apertura, aunque abarquen varios días.
-# Muestra total general y totales de Efectivo, Tarjeta y Transferencia.
-# Muestra el efectivo esperado = fondo inicial + total en Efectivo − pagado a lavadores con dinero de la caja (HU-102).
+# Muestra total general y totales de Efectivo, Tarjeta, Transferencia y A crédito (HU-108).
+# Muestra el efectivo esperado = fondo inicial + total en Efectivo + cobros de deudas en efectivo (HU-108) − pagado a lavadores con dinero de la caja (HU-102).
 # No incluye ni descuenta los pagos a lavadores hechos con dinero de fuera de la caja.
 # Es un único cierre para todo el negocio (no por cajero).
 
@@ -509,7 +509,7 @@ RF-128, RF-141","High","solicitudes","58"
 "60","Story","HU-52 Indicador de solicitudes pendientes","*Como* administrador, *quiero* ver un indicador con la cantidad de solicitudes pendientes, *para* enterarme sin entrar a la bandeja.
 
 h3. Criterios de aceptación
-# El indicador está visible en la sesión del administrador.
+# El indicador está visible en la sesión del administrador: es la tarjeta DSH-05 del dashboard (HU-76).
 # Se actualiza al llegar o resolverse una solicitud.
 
 h3. Trazabilidad
@@ -867,7 +867,7 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-73, RF-122, RF-207 a RF-212, RN-29, RN-32, RN-60, RN-61, CL-71, CL-72, CL-73 (versión 26 de los requerimientos)","High","pago-lavadores","62"
-"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.","","clientes",""
+"115","Epic","EP-14 Clientes y cuentas por cobrar","Registro de clientes, facturas a crédito, cobros y seguimiento de lo que se debe.","","clientes",""
 "116","Story","HU-104 Registrar y administrar clientes","*Como* cajero o administrador, *quiero* registrar a los clientes con su nombre y su teléfono, *para* elegirlos al facturar y no confundir a dos personas con el mismo nombre.
 
 h3. Criterios de aceptación
@@ -966,3 +966,43 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-238, RF-239, RN-70 (versión 29 de los requerimientos)","High","clientes","115"
+"124","Story","HU-112 Ver las deudas por antigüedad","*Como* cajero o administrador, *quiero* ver cuánto se debe según los días de atraso, *para* saber a quién llamar primero.
+
+h3. Criterios de aceptación
+# Cuentas por cobrar reparte lo que se debe en cinco tramos: sin vencer, 1 a 30, 31 a 60, 61 a 90 y más de 90 días de atraso. Los tramos suman el total por cobrar.
+# Al elegir un tramo se ven solo los clientes con deudas en él, con lo que deben en ese tramo y en total.
+# Cada deuda vencida dice cuántos días de atraso tiene. El día en que vence todavía está al día.
+
+h3. Trazabilidad
+RF-242, RF-243, RN-74 (versión 30 de los requerimientos)","High","clientes","115"
+"125","Story","HU-113 Imprimir el estado de cuenta de un cliente","*Como* cajero o administrador, *quiero* imprimir todo lo que un cliente ha comprado a crédito y ha pagado, *para* aclarar con el cliente cuánto debe y por qué.
+
+h3. Criterios de aceptación
+# Muestra las facturas a crédito y los pagos en orden, con el saldo después de cada uno, y termina en lo que el cliente debe.
+# Se puede pedir entre dos fechas; lo anterior se resume en un saldo. Un rango de fechas al revés se rechaza.
+# Se imprime en 58 mm, también por Bluetooth, y en carta.
+# No incluye facturas canceladas ni cobros revertidos.
+
+h3. Trazabilidad
+RF-244, RF-245, RN-75 (versión 30 de los requerimientos)","High","clientes","115"
+"126","Story","HU-114 Dar por incobrable una deuda","*Como* administrador, *quiero* apartar una deuda que ya no espero cobrar, *para* que lo que se debe sea real y la pérdida quede a la vista.
+
+h3. Criterios de aceptación
+# El administrador da por incobrable lo que falta por pagar de una factura, con un motivo obligatorio. Si alguien cobró mientras tanto, se avisa y no se registra.
+# La deuda sale de Cuentas por cobrar y queda en la lista de incobrables. El Dashboard la muestra como pérdida del periodo; las ventas, el margen y la caja no cambian.
+# Si el cliente viene a pagar, el administrador la vuelve a poner por cobrar y se cobra como cualquier otra.
+# El cajero ve la lista de incobrables, pero no puede marcar ni desmarcar una deuda.
+# Al darle crédito a un cliente que dejó una deuda incobrable se avisa cuánto dejó sin pagar.
+# Un cobro de una factura incobrable no se revierte hasta volver a ponerla por cobrar.
+
+h3. Trazabilidad
+RF-246 a RF-250, RN-73, CL-86 a CL-89 (versión 30 de los requerimientos)","High","clientes","115"
+"127","Story","HU-115 Calcular la devuelta de un pago en efectivo","*Como* cajero, administrador o lavador, *quiero* anotar con cuánto paga el cliente, *para* saber cuánto devolver y que quede en la factura.
+
+h3. Criterios de aceptación
+# Con el método Efectivo aparece el campo opcional Paga con, que muestra al escribir la devuelta, cuánto falta o que no hay devuelta. Con Tarjeta, Transferencia o a crédito no aparece.
+# Al generar la factura se avisa lo recibido y la devuelta, y ambos salen en el detalle y en la impresión de 58 mm y carta.
+# Es opcional: si se deja vacío, no cubre el total o no es un monto válido, la factura se genera igual y no muestra devuelta.
+
+h3. Trazabilidad
+RF-251, RF-252, RF-253, RN-76, CL-90 (versión 31 de los requerimientos)","High","facturacion","30"

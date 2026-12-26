@@ -1,8 +1,8 @@
-@EP-01 @SCRUM-179 @HU-93
+@EP-01 @SCRUM-179 @HU-93 @SCRUM-815
 Feature: HU-93 Ver las tablas completas en el celular
   Como usuario del sistema, quiero ver todos los datos de las tablas en el celular sin desplazarme hacia los lados,
   para consultar y trabajar desde cualquier pantalla.
-  Épica SCRUM-179 (EP-01) · Historia pendiente de crear en Jira · Requerimientos v20 (RNF-34, CL-60)
+  Historia SCRUM-815 · Épica SCRUM-179 (EP-01) · Requerimientos v20 (RNF-34, CL-60)
   Si una tabla no cabe en su espacio, cada fila se muestra como una tarjeta con el nombre de cada dato encima de su valor.
 
   @CP-HU93-01 @CA-1 @CA-2 @positivo @automatizable @regression

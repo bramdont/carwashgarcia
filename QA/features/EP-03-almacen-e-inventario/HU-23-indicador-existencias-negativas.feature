@@ -4,14 +4,14 @@ Feature: HU-23 Indicador de productos con existencias negativas
   para registrar las entradas que faltan.
   Historia SCRUM-204 · Épica SCRUM-197 (EP-03) · Estado en Jira: Finalizado
   Nota: el conteo del indicador depende de todos los productos de la base, por eso estos casos
-  se ejecutan con base de datos limpia.
+  se ejecutan con base de datos limpia. En el Panel de administración el indicador es la tarjeta DSH-06 (HU-76 CA-9).
 
   @CP-HU23-01 @CA-1 @valores-limite @bd-limpia @automatizable
   Scenario Outline: CP-HU23-01 El indicador muestra cuántos productos tienen existencias negativas
     Given la base de datos está recién creada
     And existen <negativos> productos con existencias negativas y 2 con existencias positivas
-    And inicié sesión como administrador
-    When abro "Panel de administración" desde el menú
+    And existe el usuario "cajero_hu23_01" de nombre "Indic HU23" con rol "Cajero" y contraseña "Clave-QA-2026"
+    When inicié sesión como "cajero_hu23_01" con contraseña "Clave-QA-2026"
     Then <indicador>
 
     Examples:
@@ -40,12 +40,12 @@ Feature: HU-23 Indicador de productos con existencias negativas
     And existe el producto "Neg HU23" con existencias "-2"
     And existe el usuario "<usuario>" de nombre "Indic HU23" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    Then veo el indicador "1 producto tiene existencias negativas: registre las entradas que faltan." en "<panel>"
+    Then <indicador>
 
     Examples:
-      | rol           | usuario        | panel                   |
-      | Cajero        | cajero_hu23_03 | Panel del cajero        |
-      | Administrador | admin_hu23_03  | Panel de administración |
+      | rol           | usuario        | indicador                                                                                                        |
+      | Cajero        | cajero_hu23_03 | veo el indicador "1 producto tiene existencias negativas: registre las entradas que faltan." en "Panel del cajero" |
+      | Administrador | admin_hu23_03  | DSH-06 muestra "1 producto"                                                                                      |
 
   @CP-HU23-04 @CA-4 @valores-limite @transicion-estados @bd-limpia @automatizable
   Scenario Outline: CP-HU23-04 Al registrar la entrada que corrige la existencia el producto sale de la lista

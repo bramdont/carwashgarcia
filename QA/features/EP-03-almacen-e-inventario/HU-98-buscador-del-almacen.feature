@@ -1,8 +1,8 @@
-@EP-03 @SCRUM-197 @HU-98
+@EP-03 @SCRUM-197 @HU-98 @SCRUM-820
 Feature: HU-98 Buscar productos en el almacén mientras se escribe
   Como cajero o administrador, quiero escribir parte del nombre y ver al momento los productos que coinciden,
   para encontrarlos sin recorrer toda la lista ni esperar a que recargue la página.
-  Épica SCRUM-197 (EP-03) · Historia pendiente de crear en Jira · Requerimientos v23 (RF-201, CL-66)
+  Historia SCRUM-820 · Épica SCRUM-197 (EP-03) · Requerimientos v23 (RF-201, CL-66)
 
   Background:
     Given existe el producto "Jabón Zafiro Negro" con precio "100.00", existencias "10" y exento "no"

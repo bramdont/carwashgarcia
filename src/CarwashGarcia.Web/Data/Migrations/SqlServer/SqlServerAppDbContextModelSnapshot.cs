@@ -681,6 +681,59 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                     b.ToTable("DescuentosPendientes", (string)null);
                 });
 
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.DeudaIncobrable", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CuentaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaReactivacionUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ReactivadaPor")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("UsuarioNombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("Vigente")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "CuentaId" }, "IX_DeudasIncobrables_CuentaId_Vigente")
+                        .IsUnique()
+                        .HasFilter("\"Vigente\" = 1");
+
+                    b.ToTable("DeudasIncobrables", (string)null);
+                });
+
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Factura", b =>
                 {
                     b.Property<int>("Id")
@@ -1558,6 +1611,15 @@ namespace CarwashGarcia.Web.Data.Migrations.SqlServer
                         .WithMany()
                         .HasForeignKey("PagoRevertidoOrigenId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("CarwashGarcia.Web.Domain.DeudaIncobrable", b =>
+                {
+                    b.HasOne("CarwashGarcia.Web.Domain.CuentaPorCobrar", null)
+                        .WithMany()
+                        .HasForeignKey("CuentaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CarwashGarcia.Web.Domain.Factura", b =>

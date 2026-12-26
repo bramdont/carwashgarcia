@@ -1,8 +1,8 @@
-@EP-14 @HU-109
+@EP-14 @SCRUM-810 @HU-109 @SCRUM-831
 Feature: HU-109 Revertir un cobro
   Como administrador, quiero revertir un cobro que se registró mal,
   para que la factura vuelva a deber ese monto y la caja cuadre.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v29 (RF-236, RN-71, CL-83)
+  Historia SCRUM-831 · Épica SCRUM-810 (EP-14) · Requerimientos v29 (RF-236, RN-71, CL-83)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

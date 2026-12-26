@@ -1,8 +1,8 @@
-@EP-05 @SCRUM-208 @HU-94
+@EP-05 @SCRUM-208 @HU-94 @SCRUM-816
 Feature: HU-94 Imprimir la factura directo en la impresora Bluetooth
   Como cajero, quiero imprimir la factura desde el portal directo en la impresora térmica Bluetooth,
   para no depender de otra aplicación ni entregar facturas con su publicidad.
-  Épica SCRUM-208 (EP-05) · Historia pendiente de crear en Jira · Requerimientos v21 (RF-192, RF-193, CL-61, CL-62)
+  Historia SCRUM-816 · Épica SCRUM-208 (EP-05) · Requerimientos v21 (RF-192, RF-193, CL-61, CL-62)
   Nota: la impresora se simula en el navegador; la impresión en papel se valida con el caso manual CP-HU94-06.
 
   Background:

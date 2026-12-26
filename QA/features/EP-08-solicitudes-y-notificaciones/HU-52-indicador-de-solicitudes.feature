@@ -3,7 +3,7 @@ Feature: HU-52 Indicador de solicitudes pendientes
   Como administrador, quiero ver un indicador con la cantidad de solicitudes pendientes,
   para enterarme sin entrar a la bandeja.
   Historia SCRUM-238 · Épica SCRUM-236 (EP-08) · Estado en Jira: Por hacer
-  Nota: hoy el panel del administrador cuenta solo las solicitudes de cancelación; los cierres son @pendiente-ui.
+  Nota: el indicador es la tarjeta DSH-05 del dashboard, que cuenta cancelaciones y cierres (HU-76 CA-9).
 
   Background:
     Given la base de datos está recién creada
@@ -18,10 +18,10 @@ Feature: HU-52 Indicador de solicitudes pendientes
     Then <indicador>
 
     Examples:
-      | pendientes | indicador                                                         |
-      | 0          | no se muestra el indicador de solicitudes                         |
-      | 1          | veo el indicador "1 solicitud de cancelación espera su decisión." |
-      | 2          | veo el indicador "2 solicitudes de cancelación esperan su decisión." |
+      | pendientes | indicador                                                                                         |
+      | 0          | DSH-05 muestra "0 solicitudes" y el desglose "Cancelaciones 0 · Cierres 0 · Atrasados 0"          |
+      | 1          | DSH-05 muestra "1 solicitud" y el desglose "Cancelaciones 1 · Cierres 0 · Atrasados 0"            |
+      | 2          | DSH-05 muestra "2 solicitudes" y el desglose "Cancelaciones 2 · Cierres 0 · Atrasados 0"          |
 
   @CP-HU52-02 @CA-2 @transicion-estados @bd-limpia @automatizable
   Scenario: CP-HU52-02 El indicador se actualiza al llegar o resolverse una solicitud
@@ -29,10 +29,10 @@ Feature: HU-52 Indicador de solicitudes pendientes
     And inicié sesión como administrador
     When "cajero_hu52" solicita la cancelación de otra factura
     And recargo el "Panel de administración"
-    Then veo el indicador "2 solicitudes de cancelación esperan su decisión."
+    Then DSH-05 muestra "2 solicitudes"
     When rechazo una de las solicitudes
     And recargo el "Panel de administración"
-    Then veo el indicador "1 solicitud de cancelación espera su decisión."
+    Then DSH-05 muestra "1 solicitud"
 
   @CP-HU52-03 @CA-1 @negativo @permisos @bd-limpia @automatizable
   Scenario: CP-HU52-03 El cajero no ve el indicador de solicitudes
@@ -40,8 +40,8 @@ Feature: HU-52 Indicador de solicitudes pendientes
     And inicié sesión como "cajero_hu52" con contraseña "Clave-QA-2026"
     Then el "Panel del cajero" no muestra el indicador de solicitudes
 
-  @CP-HU52-04 @CA-1 @CA-2 @pendiente-ui @EP-07
+  @CP-HU52-04 @CA-1 @CA-2 @positivo @bd-limpia @automatizable
   Scenario: CP-HU52-04 El indicador cuenta también los cierres pendientes
     Given hay 1 solicitud de cancelación y 1 cierre pendientes
     When el administrador abre su panel
-    Then el indicador muestra 2 solicitudes pendientes
+    Then DSH-05 muestra "2 solicitudes" y el desglose "Cancelaciones 1 · Cierres 1 · Atrasados 0"

@@ -31,6 +31,7 @@ public class AppDbContext : DbContext
     public DbSet<MovimientoCaja> MovimientosCaja => Set<MovimientoCaja>();
     public DbSet<CierreCaja> Cierres => Set<CierreCaja>();
     public DbSet<CuentaPorCobrar> CuentasPorCobrar => Set<CuentaPorCobrar>();
+    public DbSet<DeudaIncobrable> DeudasIncobrables => Set<DeudaIncobrable>();
     public DbSet<Cobro> Cobros => Set<Cobro>();
     public DbSet<CobroDetalle> CobroDetalles => Set<CobroDetalle>();
     public DbSet<AvisoCredito> AvisosCredito => Set<AvisoCredito>();
@@ -72,6 +73,13 @@ public class AppDbContext : DbContext
                     break;
                 case CuentaPorCobrar or CobroDetalle:
                     throw new InvalidOperationException("Las deudas y el detalle de sus cobros no se modifican ni se borran.");
+                case DeudaIncobrable when e.State == EntityState.Deleted:
+                    throw new InvalidOperationException("Las deudas incobrables no se borran: se vuelven a poner por cobrar.");
+                case DeudaIncobrable:
+                    SoloCambian(e, nameof(DeudaIncobrable.Vigente), nameof(DeudaIncobrable.ReactivadaPor), nameof(DeudaIncobrable.FechaReactivacionUtc));
+                    if (!(bool)e.Property(nameof(DeudaIncobrable.Vigente)).OriginalValue!)
+                        throw new InvalidOperationException("Esa deuda ya se volvió a poner por cobrar.");
+                    break;
                 case Cobro or AvisoCredito when e.State == EntityState.Deleted:
                     throw new InvalidOperationException("Los cobros y los avisos de crédito no se borran: un cobro se revierte y un aviso se marca como visto.");
                 case AvisoCredito:
@@ -367,6 +375,20 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.ClienteId);
             e.HasOne<Factura>().WithMany().HasForeignKey(x => x.FacturaId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Cliente>().WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<DeudaIncobrable>(e =>
+        {
+            e.ToTable("DeudasIncobrables");
+            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Motivo).HasMaxLength(300).IsRequired();
+            e.Property(x => x.Usuario).HasMaxLength(50).IsRequired();
+            e.Property(x => x.UsuarioNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.ReactivadaPor).HasMaxLength(50);
+            e.Property(x => x.Vigente).IsConcurrencyToken();
+            // Una deuda está dada por incobrable una sola vez; las que se volvieron a poner por cobrar se conservan.
+            e.HasIndex(x => x.CuentaId, "IX_DeudasIncobrables_CuentaId_Vigente").IsUnique().HasFilter("\"Vigente\" = 1");
+            e.HasOne<CuentaPorCobrar>().WithMany().HasForeignKey(x => x.CuentaId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Cobro>(e =>

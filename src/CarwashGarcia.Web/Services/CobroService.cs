@@ -11,21 +11,55 @@ public record CreditoPedido(DateOnly? Vence = null, string? Abono = null);
 
 /// <summary>La deuda de una factura a crédito con su saldo, que siempre se calcula: monto − cobros vigentes (RN-69).</summary>
 public record DeudaFactura(int CuentaId, int FacturaId, int FacturaNumero, DateTime FechaUtc, EstadoFactura Estado, int ClienteId, string Cliente,
-    decimal Monto, decimal Cobrado, DateOnly Vencimiento, bool PasadaDespues)
+    decimal Monto, decimal Cobrado, DateOnly Vencimiento, bool PasadaDespues, decimal Incobrable = 0.00m)
 {
     public string NumeroFormato => FacturaNumero.ToString("D8");
-    /// <summary>Lo que falta por cobrar. Una factura cancelada no debe nada.</summary>
-    public decimal Saldo => Estado == EstadoFactura.Cancelada ? 0.00m : Monto - Cobrado;
-    public bool Pagada => Estado != EstadoFactura.Cancelada && Saldo == 0;
+    /// <summary>Lo que falta por cobrar. Una factura cancelada no debe nada, y lo dado por incobrable ya no se espera cobrar (RN-73).</summary>
+    public decimal Saldo => Estado == EstadoFactura.Cancelada ? 0.00m : Monto - Cobrado - Incobrable;
+    public bool EsIncobrable => Estado != EstadoFactura.Cancelada && Incobrable > 0;
+    public bool Pagada => Estado != EstadoFactura.Cancelada && Saldo == 0 && !EsIncobrable;
     /// <summary>Lo que se lee donde una factura al contado muestra su método de pago.</summary>
-    public string Texto => Pagada ? "A crédito · pagada" : "A crédito";
+    public string Texto => Pagada ? "A crédito · pagada" : EsIncobrable ? "A crédito · incobrable" : "A crédito";
     /// <summary>Con la cancelación solicitada se debe, pero no se cobra hasta que se resuelva (CL-84).</summary>
     public bool Cobrable => Estado == EstadoFactura.Generada && Saldo > 0;
-    public bool Vencida(DateOnly hoy) => Saldo > 0 && Vencimiento < hoy;
+    public bool Vencida(DateOnly hoy) => Atraso(hoy) > 0;
+    /// <summary>Días que lleva vencida; el mismo día en que vence todavía está al día (RN-74).</summary>
+    public int Atraso(DateOnly hoy) => Saldo > 0 ? Math.Max(0, hoy.DayNumber - Vencimiento.DayNumber) : 0;
+}
+
+/// <summary>Un grupo de deudas según sus días de atraso (HU-112).</summary>
+public record Tramo(string Clave, string Texto, int Desde, int Hasta)
+{
+    public static readonly Tramo[] Todos =
+    [
+        new("al-dia", "Sin vencer", 0, 0), new("1-30", "1 a 30 días de atraso", 1, 30), new("31-60", "31 a 60 días de atraso", 31, 60),
+        new("61-90", "61 a 90 días de atraso", 61, 90), new("mas-90", "Más de 90 días de atraso", 91, int.MaxValue),
+    ];
+    public static Tramo? De(string? clave) => Todos.FirstOrDefault(t => t.Clave == clave);
+    public bool Incluye(int atraso) => atraso >= Desde && atraso <= Hasta;
+}
+
+/// <summary>Lo que se debe en un tramo. La suma de los tramos es el total por cobrar.</summary>
+public record DeudaDeTramo(Tramo Tramo, decimal Monto, int Facturas, int Clientes);
+
+/// <summary>Una línea del estado de cuenta: lo que sube la deuda es positivo y lo que la baja, negativo.</summary>
+public record MovimientoCuenta(DateTime FechaUtc, string Concepto, decimal Monto, decimal Saldo);
+
+/// <summary>El estado de cuenta de un cliente (HU-113): sus movimientos hasta una fecha y lo que debe hoy.</summary>
+public record EstadoCuenta(Cliente Cliente, DateOnly? Desde, DateOnly Hasta, DateOnly Hoy, decimal SaldoAnterior, List<MovimientoCuenta> Movimientos, CuentaCliente Cuenta)
+{
+    public decimal SaldoFinal => Movimientos.Count > 0 ? Movimientos[^1].Saldo : SaldoAnterior;
+}
+
+/// <summary>Una deuda dada por incobrable, para su lista y su pantalla (HU-114).</summary>
+public record IncobrableVista(DeudaIncobrable Datos, int FacturaId, int FacturaNumero, int ClienteId, string Cliente)
+{
+    public string NumeroFormato => FacturaNumero.ToString("D8");
 }
 
 /// <summary>Un cliente que debe, para la lista de cuentas por cobrar.</summary>
-public record Deudor(int ClienteId, string Nombre, string Telefono, string? Documento, int Facturas, decimal Debe, decimal Vencido, DateOnly ProximoVencimiento);
+public record Deudor(int ClienteId, string Nombre, string Telefono, string? Documento, int Facturas, decimal Debe, decimal Vencido, DateOnly ProximoVencimiento,
+    int Atraso = 0, decimal EnTramo = 0.00m);
 
 /// <summary>Todo lo de un cliente: lo que debe, lo que ya pagó y sus cobros, del más reciente al más antiguo.</summary>
 public record CuentaCliente(Cliente Cliente, List<DeudaFactura> Deudas, List<CobroVista> Cobros)
@@ -33,6 +67,7 @@ public record CuentaCliente(Cliente Cliente, List<DeudaFactura> Deudas, List<Cob
     /// <summary>Con saldo, de la más antigua a la más reciente: el orden en que se cobran.</summary>
     public List<DeudaFactura> Pendientes => Deudas.Where(d => d.Saldo > 0).ToList();
     public List<DeudaFactura> Pagadas => Deudas.Where(d => d.Pagada).ToList();
+    public List<DeudaFactura> Incobrables => Deudas.Where(d => d.EsIncobrable).ToList();
     public decimal Debe => Pendientes.Sum(d => d.Saldo);
     public decimal Vencido(DateOnly hoy) => Pendientes.Where(d => d.Vencida(hoy)).Sum(d => d.Saldo);
 }
@@ -48,8 +83,8 @@ public record CobroVista(Cobro Cobro, List<CobroAplicado> Aplicado);
 /// <summary>El recibo de un cobro, con lo que el cliente debe al momento de verlo o imprimirlo.</summary>
 public record ReciboCobro(CobroVista Cobro, Turno Turno, bool TurnoAbierto, decimal DebeAhora);
 
-/// <summary>El total que deben los clientes, para el dashboard (HU-111).</summary>
-public record TotalPorCobrar(decimal Total, decimal Vencido, int Clientes, int Facturas);
+/// <summary>El total que deben los clientes, para el dashboard (HU-111). Lo incobrable va aparte: ya no está en el total.</summary>
+public record TotalPorCobrar(decimal Total, decimal Vencido, int Clientes, int Facturas, decimal Incobrable = 0.00m);
 
 /// <summary>Cobros de deudas por método de pago.</summary>
 public record TotalesCobros(decimal Efectivo, decimal Tarjeta, decimal Transferencia)
@@ -81,10 +116,18 @@ public class CobroService(AppDbContext db, TimeProvider clock)
     public const string TurnoCerrado = "El turno de caja de esa factura ya se cerró: ya no se puede pasar a crédito.";
     public const string YaEsACredito = "Esa factura ya es a crédito.";
     public const string FacturaNoVigente = "Solo se pasa a crédito una factura vigente, sin cancelación solicitada.";
+    public const string SoloAdministradorIncobrable = "Solo el administrador da una deuda por incobrable o la vuelve a poner por cobrar.";
+    public const string MotivoIncobrable = "Escriba por qué no se va a cobrar.";
+    public const string YaIncobrable = "Esa deuda ya está dada por incobrable.";
+    public const string NoEsIncobrable = "Esa deuda no está dada por incobrable.";
+    public const string NadaQuePerder = "Esa factura no tiene nada pendiente de cobrar.";
+    public const string ConCancelacionSolicitada = "Esa factura tiene una cancelación solicitada: resuélvala primero en la bandeja.";
     public const int MaxDiasPlazo = 365;
     public const int MaxMotivo = 300;
     public const int MaxAvisos = InventarioService.MaxAvisos;
     private const int MaxIntentos = 5;
+
+    public static string ConIncobrable(int numero) => $"La factura {numero:D8} de este cobro está dada por incobrable: vuelva a ponerla por cobrar antes de revertirlo.";
 
     private static bool PuedeCobrar(Rol rol) => rol is Rol.Administrador or Rol.Cajero;
     private DateOnly Hoy => Periodo.Hoy(clock);
@@ -104,8 +147,9 @@ public class CobroService(AppDbContext db, TimeProvider clock)
                               join x in db.Cobros.AsNoTracking() on d.CobroId equals x.Id
                               where x.Estado == EstadoCobro.Vigente && cuentas.Any(c => c.Id == d.CuentaId)
                               select new { d.CuentaId, d.Monto }).ToListAsync()).ToLookup(d => d.CuentaId, d => d.Monto);
+        var incobrable = await db.DeudasIncobrables.AsNoTracking().Where(i => i.Vigente && cuentas.Any(c => c.Id == i.CuentaId)).ToDictionaryAsync(i => i.CuentaId, i => i.Monto);
         return filas.Select(f => new DeudaFactura(f.Id, f.FacturaId, f.Numero, f.FechaUtc, f.Estado, f.ClienteId, f.Cliente,
-            Dinero.DosDecimales(f.Monto), Dinero.DosDecimales(cobrado[f.Id].Sum()), f.Vencimiento, f.PasadaDespues)).ToList();
+            Dinero.DosDecimales(f.Monto), Dinero.DosDecimales(cobrado[f.Id].Sum()), f.Vencimiento, f.PasadaDespues, Dinero.DosDecimales(incobrable.GetValueOrDefault(f.Id)))).ToList();
     }
 
     /// <summary>La deuda de cada factura a crédito entre las indicadas; las que son al contado no aparecen.</summary>
@@ -125,19 +169,32 @@ public class CobroService(AppDbContext db, TimeProvider clock)
     {
         var (hoy, pendientes) = (Hoy, deudas.Where(d => d.Saldo > 0).ToList());
         return new TotalPorCobrar(pendientes.Sum(d => d.Saldo), pendientes.Where(d => d.Vencida(hoy)).Sum(d => d.Saldo),
-            pendientes.Select(d => d.ClienteId).Distinct().Count(), pendientes.Count);
+            pendientes.Select(d => d.ClienteId).Distinct().Count(), pendientes.Count, deudas.Where(d => d.EsIncobrable).Sum(d => d.Incobrable));
     }
 
     // ---------- Consulta (HU-108) ----------
-    /// <summary>Los clientes que deben, primero los de vencimiento más antiguo.</summary>
-    public async Task<List<Deudor>> DeudoresAsync()
+    /// <summary>Lo que se debe según los días de atraso, siempre los cinco tramos (HU-112).</summary>
+    public async Task<List<DeudaDeTramo>> AntiguedadAsync()
+    {
+        var (hoy, deudas) = (Hoy, (await DeudasAsync(db, _ => true)).Where(d => d.Saldo > 0).ToList());
+        return Tramo.Todos.Select(t =>
+        {
+            var suyas = deudas.Where(d => t.Incluye(d.Atraso(hoy))).ToList();
+            return new DeudaDeTramo(t, suyas.Sum(d => d.Saldo), suyas.Count, suyas.Select(d => d.ClienteId).Distinct().Count());
+        }).ToList();
+    }
+
+    /// <summary>Los clientes que deben, primero los de vencimiento más antiguo. Con un tramo, solo los que deben algo con ese atraso.</summary>
+    public async Task<List<Deudor>> DeudoresAsync(Tramo? tramo = null)
     {
         var hoy = Hoy;
-        var porCliente = (await DeudasAsync(db, _ => true)).Where(d => d.Saldo > 0).GroupBy(d => d.ClienteId).ToDictionary(g => g.Key, g => g.ToList());
+        bool EnTramo(DeudaFactura d) => tramo is null || tramo.Incluye(d.Atraso(hoy));
+        var porCliente = (await DeudasAsync(db, _ => true)).Where(d => d.Saldo > 0).GroupBy(d => d.ClienteId).Where(g => g.Any(EnTramo)).ToDictionary(g => g.Key, g => g.ToList());
         var ids = porCliente.Keys.ToList();
         var clientes = await db.Clientes.AsNoTracking().Where(c => ids.Contains(c.Id)).ToListAsync();
         return clientes.Select(c => new Deudor(c.Id, c.Nombre, c.Telefono, c.Documento, porCliente[c.Id].Count, porCliente[c.Id].Sum(d => d.Saldo),
-                porCliente[c.Id].Where(d => d.Vencida(hoy)).Sum(d => d.Saldo), porCliente[c.Id].Min(d => d.Vencimiento)))
+                porCliente[c.Id].Where(d => d.Vencida(hoy)).Sum(d => d.Saldo), porCliente[c.Id].Min(d => d.Vencimiento),
+                porCliente[c.Id].Max(d => d.Atraso(hoy)), porCliente[c.Id].Where(EnTramo).Sum(d => d.Saldo)))
             .OrderBy(d => d.ProximoVencimiento).ThenBy(d => d.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
@@ -146,6 +203,35 @@ public class CobroService(AppDbContext db, TimeProvider clock)
         if (await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.Id == clienteId) is not { } cliente) return null;
         return new CuentaCliente(cliente, await DeudasAsync(db, c => c.ClienteId == clienteId),
             await VistasAsync(db.Cobros.Where(c => c.ClienteId == clienteId)));
+    }
+
+    /// <summary>
+    /// El estado de cuenta de un cliente (HU-113). Los cobros revertidos, las facturas canceladas y las deudas que se volvieron a poner por
+    /// cobrar no salen: así el saldo final siempre es lo que se debe (RN-75). Sin fechas, va desde el principio hasta hoy.
+    /// </summary>
+    public async Task<EstadoCuenta?> EstadoDeCuentaAsync(int clienteId, DateOnly? desde, DateOnly? hasta)
+    {
+        if (await CuentaDeAsync(clienteId) is not { } cuenta) return null;
+        var hoy = Hoy;
+        var fin = hasta is { } h && h < hoy ? h : hoy;
+        var fechas = await db.CuentasPorCobrar.AsNoTracking().Where(c => c.ClienteId == clienteId).ToDictionaryAsync(c => c.Id, c => c.FechaUtc);
+        var perdidas = await IncobrablesAsync(clienteId);
+
+        var lineas = cuenta.Deudas.Where(d => d.Estado != EstadoFactura.Cancelada).Select(d => (Fecha: fechas[d.CuentaId], Orden: 0, Id: d.FacturaNumero, Concepto: $"Factura {d.NumeroFormato}", d.Monto))
+            .Concat(cuenta.Cobros.Where(c => c.Cobro.Estado == EstadoCobro.Vigente).Select(c => (Fecha: c.Cobro.FechaUtc, Orden: 1, c.Cobro.Id, Concepto: $"{(c.Cobro.AbonoInicial ? "Abono" : "Pago")} n.º {c.Cobro.NumeroFormato}", Monto: -Dinero.DosDecimales(c.Cobro.Monto))))
+            .Concat(perdidas.Select(i => (Fecha: i.Datos.FechaUtc, Orden: 2, i.Datos.Id, Concepto: $"Incobrable, factura {i.NumeroFormato}", Monto: -Dinero.DosDecimales(i.Datos.Monto))))
+            .OrderBy(l => l.Fecha).ThenBy(l => l.Orden).ThenBy(l => l.Id);
+
+        var (anterior, saldo, movimientos) = (0.00m, 0.00m, new List<MovimientoCuenta>());
+        foreach (var l in lineas)
+        {
+            var dia = VentasService.DiaLocal(l.Fecha);
+            if (dia > fin) break;
+            saldo += l.Monto;
+            if (desde is { } d && dia < d) anterior = saldo;
+            else movimientos.Add(new MovimientoCuenta(l.Fecha, l.Concepto, l.Monto, saldo));
+        }
+        return new EstadoCuenta(cuenta.Cliente, desde, fin, hoy, anterior, movimientos, cuenta);
     }
 
     /// <summary>Los cobros de una factura, también los revertidos.</summary>
@@ -370,6 +456,14 @@ public class CobroService(AppDbContext db, TimeProvider clock)
         var cobro = await db.Cobros.FirstOrDefaultAsync(c => c.Id == cobroId);
         if (cobro is null) return r.Error("General", "El cobro no existe.");
         if (cobro.Estado == EstadoCobro.Revertido) return r.Error("General", YaRevertido);
+        // Si una de sus facturas ya se dio por incobrable, la deuda quedaría mitad perdida y mitad por cobrar (CL-86).
+        var perdida = await (from d in db.CobroDetalles
+                             where d.CobroId == cobroId && db.DeudasIncobrables.Any(i => i.Vigente && i.CuentaId == d.CuentaId)
+                             join c in db.CuentasPorCobrar on d.CuentaId equals c.Id
+                             join f in db.Facturas on c.FacturaId equals f.Id
+                             orderby f.Numero
+                             select (int?)f.Numero).FirstOrDefaultAsync();
+        if (perdida is { } numero) return r.Error("General", ConIncobrable(numero));
 
         int? salida = null;
         if (cobro.Metodo == MetodoPago.Efectivo)
@@ -397,6 +491,78 @@ public class CobroService(AppDbContext db, TimeProvider clock)
         db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Cobro.Revertir", "Cobro", cobro.Id.ToString(),
             JsonSerializer.Serialize(new { estado = nameof(EstadoCobro.Vigente) }),
             JsonSerializer.Serialize(new { estado = nameof(EstadoCobro.Revertido), cliente = cobro.Cliente, monto = cobro.Monto, metodo = cobro.Metodo.ToString(), motivo = texto, saleDeLaApertura = salida })));
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return r;
+    });
+
+    // ---------- Incobrables (HU-114) ----------
+    /// <summary>Las deudas dadas por incobrables, de la más reciente a la más antigua; de un cliente o de todos.</summary>
+    public async Task<List<IncobrableVista>> IncobrablesAsync(int? clienteId = null)
+    {
+        var filas = await (from i in db.DeudasIncobrables.AsNoTracking()
+                           where i.Vigente
+                           join c in db.CuentasPorCobrar.AsNoTracking() on i.CuentaId equals c.Id
+                           where clienteId == null || c.ClienteId == clienteId
+                           join f in db.Facturas.AsNoTracking() on c.FacturaId equals f.Id
+                           where f.Estado != EstadoFactura.Cancelada
+                           join k in db.Clientes.AsNoTracking() on c.ClienteId equals k.Id
+                           orderby i.Id descending
+                           select new { Datos = i, f.Id, f.Numero, c.ClienteId, k.Nombre }).ToListAsync();
+        return filas.Select(x => new IncobrableVista(x.Datos, x.Id, x.Numero, x.ClienteId, x.Nombre)).ToList();
+    }
+
+    /// <summary>Lo perdido en el periodo, por el día en que se marcó como incobrable (RF-249).</summary>
+    public async Task<decimal> PerdidoAsync(Periodo periodo)
+    {
+        var (desde, hasta) = (periodo.DesdeUtc, periodo.HastaExclusivoUtc);
+        return Dinero.DosDecimales((await IncobrablesAsync()).Where(i => i.Datos.FechaUtc >= desde && i.Datos.FechaUtc < hasta).Sum(i => i.Datos.Monto));
+    }
+
+    /// <summary>
+    /// Da por incobrable lo que falta por pagar de una factura (RN-73). No toca la factura, las ventas ni la caja.
+    /// </summary>
+    /// <param name="debeVisto">Lo que debía la factura en la pantalla: si entretanto alguien cobró, no se marca nada (CL-87).</param>
+    public Task<Resultado> MarcarIncobrableAsync(int facturaId, string? motivo, string actor, string nombreActor, Rol rol, decimal? debeVisto = null) => ConReintentosAsync(async tx =>
+    {
+        var r = new Resultado();
+        if (rol != Rol.Administrador) return r.Error("General", SoloAdministradorIncobrable);
+        var texto = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim();
+        if (texto is null) return r.Error("Motivo", MotivoIncobrable);
+        if (texto.Length > MaxMotivo) return r.Error("Motivo", $"El motivo no puede pasar de {MaxMotivo} caracteres.");
+
+        await FacturaService.EsperarFacturasEnCursoAsync(db);
+        if (await DeFacturaAsync(facturaId) is not { } deuda) return r.Error("General", NadaQuePerder);
+        if (deuda.EsIncobrable) return r.Error("General", YaIncobrable);
+        if (deuda.Estado == EstadoFactura.CancelacionSolicitada) return r.Error("General", ConCancelacionSolicitada);
+        if (deuda.Saldo <= 0) return r.Error("General", NadaQuePerder);
+        if (debeVisto is { } visto && visto != deuda.Saldo) return r.Error("General", DeudaCambio);
+
+        var ahora = clock.GetUtcNow().UtcDateTime;
+        db.DeudasIncobrables.Add(new DeudaIncobrable
+        {
+            CuentaId = deuda.CuentaId, Monto = deuda.Saldo, Motivo = texto, Usuario = actor, UsuarioNombre = string.IsNullOrWhiteSpace(nombreActor) ? actor : nombreActor, FechaUtc = ahora,
+        });
+        db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Deuda.Incobrable", "Factura", facturaId.ToString(),
+            JsonSerializer.Serialize(new { debe = deuda.Saldo }),
+            JsonSerializer.Serialize(new { numero = deuda.NumeroFormato, cliente = deuda.Cliente, incobrable = deuda.Saldo, motivo = texto })));
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return r;
+    });
+
+    /// <summary>Vuelve a poner por cobrar una deuda dada por incobrable, por ejemplo porque el cliente vino a pagar (CL-88).</summary>
+    public Task<Resultado> VolverACobrarAsync(int facturaId, string actor, Rol rol) => ConReintentosAsync(async tx =>
+    {
+        var r = new Resultado();
+        if (rol != Rol.Administrador) return r.Error("General", SoloAdministradorIncobrable);
+        await FacturaService.EsperarFacturasEnCursoAsync(db);
+        var fila = await db.DeudasIncobrables.FirstOrDefaultAsync(i => i.Vigente && db.CuentasPorCobrar.Any(c => c.Id == i.CuentaId && c.FacturaId == facturaId));
+        if (fila is null) return r.Error("General", NoEsIncobrable);
+        var ahora = clock.GetUtcNow().UtcDateTime;
+        (fila.Vigente, fila.ReactivadaPor, fila.FechaReactivacionUtc) = (false, actor, ahora);
+        db.AuditLogs.Add(AuditLog.Nuevo(ahora, actor, "Deuda.VolverACobrar", "Factura", facturaId.ToString(),
+            JsonSerializer.Serialize(new { incobrable = fila.Monto, motivo = fila.Motivo }), JsonSerializer.Serialize(new { debe = fila.Monto })));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return r;

@@ -1,8 +1,8 @@
-@EP-14 @HU-105
+@EP-14 @SCRUM-810 @HU-105 @SCRUM-827
 Feature: HU-105 Elegir o agregar un cliente sin perder la factura
   Como quien factura, quiero elegir al cliente de una lista y registrarlo si no está,
   para poner su nombre en la factura sin volver a escribir lo que ya llevaba.
-  Épica EP-14 (Clientes y cuentas por cobrar) · Épica e historia pendientes de crear en Jira · Requerimientos v27 (RF-217 a RF-219, RN-62, RN-63, CL-76, CL-77)
+  Historia SCRUM-827 · Épica SCRUM-810 (EP-14) · Requerimientos v27 (RF-217 a RF-219, RN-62, RN-63, CL-76, CL-77)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"

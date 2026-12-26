@@ -111,6 +111,7 @@
                         {
                             <span>@deuda.Texto</span>
                             if (deuda.Saldo > 0) { <span class="block font-body-sm text-body-sm text-tertiary">Debe @Dinero.Formato(deuda.Saldo)</span> }
+                            if (deuda.EsIncobrable) { <span class="block font-body-sm text-body-sm text-error">Perdido @Dinero.Formato(deuda.Incobrable)</span> }
                         }
                         else { @f.Metodo }</td>
                     <td class="px-space-md"><span class="cg-badge border @clase">@texto</span></td>

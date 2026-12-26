@@ -1,0 +1,90 @@
+@page "{id:int}"
+@using System.Globalization
+@inject CobroService Cobros
+@{ ViewData["Title"] = "Deuda incobrable"; }
+@functions {
+    /// <summary>La deuda de una factura: para darla por incobrable o, si ya lo está, volver a ponerla por cobrar (HU-114).</summary>
+    public DeudaFactura? Deuda { get; private set; }
+    public IncobrableVista? Marcada { get; private set; }
+    [BindProperty] public string? Motivo { get; set; }
+    /// <summary>Lo que debía en la pantalla: si alguien cobró entretanto, no se marca nada (CL-87).</summary>
+    [BindProperty] public string? DebeVisto { get; set; }
+    bool EsAdmin => User.GetRol() == Rol.Administrador;
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Deuda = await Cobros.DeFacturaAsync(id);
+        if (Deuda is null || Deuda.Estado == EstadoFactura.Cancelada) return NotFound();
+        if (Deuda.EsIncobrable) Marcada = (await Cobros.IncobrablesAsync(Deuda.ClienteId)).First(i => i.FacturaId == id);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        decimal? visto = decimal.TryParse(DebeVisto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) ? v : null;
+        return await Responder(id, await Cobros.MarcarIncobrableAsync(id, Motivo, User.GetUsuario(), User.GetNombre(), User.GetRol(), visto),
+            "La deuda se dio por incobrable: ya no cuenta como por cobrar y sale como pérdida de hoy.");
+    }
+
+    public async Task<IActionResult> OnPostVolverAsync(int id) => await Responder(id, await Cobros.VolverACobrarAsync(id, User.GetUsuario(), User.GetRol()),
+        "La deuda volvió a estar por cobrar: ya puede registrar lo que pague el cliente.");
+
+    private async Task<IActionResult> Responder(int id, Resultado r, string mensaje)
+    {
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return await OnGetAsync(id);
+        }
+        TempData["Mensaje"] = mensaje;
+        return RedirectToPage("Cliente", new { id = (await Cobros.DeFacturaAsync(id))!.ClienteId });
+    }
+}
+@{ var d = Deuda!; }
+
+<a asp-page="Cliente" asp-route-id="@d.ClienteId" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Cuenta de @d.Cliente</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">@(Marcada is null ? "Dar por incobrable la factura " : "Deuda incobrable de la factura ")@d.NumeroFormato</h1>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<dl class="cg-card mt-space-lg grid grid-cols-2 gap-space-md sm:grid-cols-4">
+    <div><dt class="cg-label">Cliente</dt><dd class="font-body-md text-body-md">@d.Cliente</dd></div>
+    <div><dt class="cg-label">Total</dt><dd class="font-data-tabular text-data-tabular">@Dinero.Formato(d.Monto)</dd></div>
+    <div><dt class="cg-label">Cobrado</dt><dd class="font-data-tabular text-data-tabular">@Dinero.Formato(d.Cobrado)</dd></div>
+    <div><dt class="cg-label">@(Marcada is null ? "Pendiente" : "Perdido")</dt><dd class="font-data-tabular text-data-tabular font-semibold" data-monto>@Dinero.Formato(Marcada is null ? d.Saldo : d.Incobrable)</dd></div>
+</dl>
+
+@if (Marcada is { } m)
+{
+    <section class="mt-space-lg rounded-lg border border-error/30 bg-error-container/20 px-space-md py-space-md">
+        <p class="font-label-lg text-label-lg text-error">Dada por incobrable</p>
+        <p class="mt-space-xs font-body-md text-body-md">Por @m.Datos.UsuarioNombre el @m.Datos.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm"): @m.Datos.Motivo</p>
+    </section>
+    @if (EsAdmin)
+    {
+        <form method="post" class="cg-card mt-space-lg flex max-w-3xl flex-col gap-space-md">
+            <p class="font-body-md text-body-md text-on-surface-variant">Si el cliente viene a pagar, vuelva a ponerla por cobrar y registre el cobro como siempre. La pérdida deja de contar.</p>
+            <div class="flex justify-end"><button type="submit" asp-page-handler="Volver" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">undo</span> Volver a ponerla por cobrar</button></div>
+        </form>
+    }
+}
+else if (!d.Cobrable)
+{
+    <p class="cg-card mt-space-lg font-body-md text-body-md">@(d.Saldo > 0 ? CobroService.ConCancelacionSolicitada : CobroService.NadaQuePerder)</p>
+}
+else if (EsAdmin)
+{
+    <form method="post" class="cg-card mt-space-lg flex max-w-3xl flex-col gap-space-md" novalidate>
+        <input type="hidden" name="DebeVisto" value="@d.Saldo.ToString("F2", CultureInfo.InvariantCulture)" />
+        <p class="font-body-md text-body-md text-on-surface-variant">Úselo cuando ya no espere cobrar esta deuda. Los <strong class="font-data-tabular">@Dinero.Formato(d.Saldo)</strong> salen de Cuentas por cobrar y se muestran como pérdida de hoy. La factura, las ventas y la caja no cambian.</p>
+        <div>
+            <label for="Motivo" class="cg-label">Motivo *</label>
+            <textarea id="Motivo" name="Motivo" rows="2" maxlength="@CobroService.MaxMotivo" class="cg-input" placeholder="Por ejemplo: el cliente se mudó y no contesta">@Motivo</textarea>
+        </div>
+        <div class="flex justify-end"><button type="submit" class="cg-btn-danger"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">money_off</span> Dar por incobrable</button></div>
+    </form>
+}
+else
+{
+    <p class="cg-card mt-space-lg font-body-md text-body-md">@CobroService.SoloAdministradorIncobrable</p>
+}

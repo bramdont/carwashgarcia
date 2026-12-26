@@ -1,8 +1,8 @@
-@EP-02 @SCRUM-188 @HU-99
+@EP-02 @SCRUM-188 @HU-99 @SCRUM-821
 Feature: HU-99 Eliminar un tipo de lavado
   Como administrador, quiero eliminar los tipos de lavado que ya no ofrezco,
   para que nadie los elija por error al facturar.
-  Épica SCRUM-188 (EP-02) · Historia pendiente de crear en Jira · Requerimientos v24 (RF-202, RN-58, CL-67)
+  Historia SCRUM-821 · Épica SCRUM-188 (EP-02) · Requerimientos v24 (RF-202, RN-58, CL-67)
   Los permisos ya se cubren en CP-HU09-03: solo el administrador entra a la pantalla.
 
   @CP-HU99-01 @CA-1 @CA-2 @positivo @automatizable @regression

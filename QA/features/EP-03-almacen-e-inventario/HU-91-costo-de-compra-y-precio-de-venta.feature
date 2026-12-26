@@ -1,8 +1,8 @@
-@EP-03 @SCRUM-197 @HU-91
+@EP-03 @SCRUM-197 @HU-91 @SCRUM-813
 Feature: HU-91 Separar el costo de compra del precio de venta
   Como administrador, quiero registrar el costo de compra de un producto aparte de su precio de venta,
   para saber cuánto gano con cada uno sin que el costo aparezca en la factura.
-  Épica SCRUM-197 (EP-03) · Historia pendiente de crear en Jira · Requerimientos v18 (RF-183 a RF-187, RN-54, RN-55, CL-57)
+  Historia SCRUM-813 · Épica SCRUM-197 (EP-03) · Requerimientos v18 (RF-183 a RF-187, RN-54, RN-55, CL-57)
 
   @CP-HU91-01 @CA-1 @positivo @particion-equivalencia @automatizable
   Scenario Outline: CP-HU91-01 El costo es opcional y no aparece en la factura
