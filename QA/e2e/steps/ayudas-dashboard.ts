@@ -9,7 +9,7 @@ import { expect, type Page } from '@playwright/test';
 import { sql, hayBD, test, env, login } from './fixtures';
 import { aUtc, haceDias, m2 } from './ayudas-pagos';
 
-export const HU_DASHBOARD = /^HU-(7[6-9]|8[0-8]|92|95)$/;
+export const HU_DASHBOARD = /^HU-(7[6-9]|8[0-8]|92|95|111)$/;
 export const RAZON_GRAFICOS = 'Depende del contenido de los gráficos y la tabla del dashboard (HU-82 a HU-85: DSH-07 a DSH-10), que todavía no se desarrolla.';
 export const RAZON_RD = 'Depende del formato RD$ sin espacio en el cierre de caja (RNF-30 v15), que todavía no está en la aplicación.';
 const q = (s: string) => s.replace(/'/g, "''");
@@ -28,6 +28,7 @@ export const ddmmaaaa = (dias = 0) => { const [a, m, d] = haceDias(dias).slice(0
 /** Borra los datos del negocio y deja usuarios, catálogos, configuración y bitácora (solo base local). */
 export function limpiarNegocio() {
   sql(`PRAGMA foreign_keys = OFF;
+    DELETE FROM CobroDetalles; DELETE FROM Cobros; DELETE FROM CuentasPorCobrar; DELETE FROM AvisosCredito;
     DELETE FROM PagosRevertidos; DELETE FROM PagoLavadorLavadas; DELETE FROM ReintegrosPendientes; DELETE FROM DescuentosPendientes;
     DELETE FROM MovimientosCaja; DELETE FROM PagosLavador; DELETE FROM Cancelaciones; DELETE FROM SolicitudesCancelacion; DELETE FROM Cierres; DELETE FROM Movimientos;
     DELETE FROM FacturaProductos; DELETE FROM FacturaLavadas; DELETE FROM Facturas; DELETE FROM Aperturas; DELETE FROM Productos;`);
@@ -155,7 +156,7 @@ export const DASHBOARD = '/Portal/Administrador';
 export const tarjeta = (p: Page, id: string) => p.locator(`[data-dsh="${id}"]`);
 export const valor = (p: Page, id: string) => tarjeta(p, id).locator('[data-valor]');
 export const etiqueta = (p: Page, id: string) => tarjeta(p, id).locator('[data-etiqueta]');
-export const TODAS = ['DSH-01', 'DSH-02', 'DSH-03', 'DSH-04', 'DSH-05', 'DSH-06', 'DSH-07', 'DSH-08', 'DSH-09', 'DSH-10', 'DSH-11'];
+export const TODAS = ['DSH-01', 'DSH-02', 'DSH-03', 'DSH-04', 'DSH-05', 'DSH-06', 'DSH-07', 'DSH-08', 'DSH-09', 'DSH-10', 'DSH-11', 'DSH-12'];
 export const PERIODOS: Record<string, string> = { 'Hoy': 'hoy', 'Últimos 7 días': '7d', 'Últimos 30 días': '30d' };
 /** Texto visible normalizado (espacios simples). */
 export const limpio = (s: string) => s.replace(/[\s ]+/g, ' ').trim();

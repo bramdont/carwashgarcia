@@ -1,6 +1,7 @@
 @page "{id:int}"
 @inject FacturaService Facturas
 @inject CatalogoService Catalogo
+@inject CobroService Cobros
 @{ Layout = null; }
 @functions {
     public Factura? Factura { get; private set; }
@@ -15,6 +16,10 @@
     public List<Factura> Hoja { get; private set; } = [];
     /// <summary>Hay otra factura vigente con la que imprimir el recibo único.</summary>
     public bool TieneUnidas { get; private set; }
+    /// <summary>Las deudas de las facturas de la hoja que son a crédito, con su saldo de este momento (HU-107).</summary>
+    public Dictionary<int, DeudaFactura> Deudas { get; private set; } = [];
+    /// <summary>El de la factura o, si se facturó a «Cliente general» y se pasó a crédito, quien quedó debiendo.</summary>
+    string Cliente => Hoja[0].ClienteId is null && Deudas.TryGetValue(Hoja[0].Id, out var d) ? d.Cliente : Hoja[0].Cliente;
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -24,6 +29,7 @@
         TieneUnidas = vigentes.Count > 1;
         Junto = Junto && TieneUnidas; // si solo queda una, se imprime la que se pidió
         Hoja = Junto ? vigentes : [Factura];
+        Deudas = await Cobros.DeFacturasAsync(Hoja.Select(f => f.Id).ToList());
         Negocio = await Catalogo.ObtenerNegocioAsync();
         return Page();
     }
@@ -40,6 +46,18 @@
 
     void Pago(Factura f)
     {
+        if (Deudas.TryGetValue(f.Id, out var deuda))
+        {
+            <tr><td>Pago</td><td class="der">A crédito</td></tr>
+            @if (deuda.Cobrado > 0) { <tr><td>Abonado</td><td class="mon">@Dinero.Formato(deuda.Cobrado)</td></tr> }
+            @if (deuda.Pagada) { <tr><td>Estado</td><td class="der">Pagada</td></tr> }
+            else if (deuda.Saldo > 0)
+            {
+                <tr><td>Pendiente</td><td class="mon">@Dinero.Formato(deuda.Saldo)</td></tr>
+                <tr><td>Vence</td><td class="der">@deuda.Vencimiento.ToString("dd/MM/yyyy")</td></tr>
+            }
+            return;
+        }
         <tr><td>@(Junto ? "Pago" : "Método de pago")</td><td class="der">@f.MetodoPago</td></tr>
         @if (!string.IsNullOrWhiteSpace(f.ReferenciaPago)) { <tr><td>Referencia</td><td class="der">@f.ReferenciaPago</td></tr> }
         @if (f.MontoRecibido is { } recibido)
@@ -103,35 +121,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(Junto ? "Recibo único" : "Factura") @string.Join(" y ", Hoja.Select(f => f.NumeroFormato)) · Carwash García</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #e5e7eb; color: @(Termico ? "#000" : "#111"); font-family: @(Termico ? "Arial, Helvetica, Roboto, sans-serif" : "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"); font-size: 13px; font-weight: @(Termico ? "700" : "400"); line-height: @(Termico ? "1.3" : "normal"); }
-        .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px; background: #0f2336; font-family: system-ui, sans-serif; }
-        .barra a, .barra button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid #2c4a66; background: #16324c; color: #f9fafb; text-decoration: none; cursor: pointer; }
-        .barra button:disabled { opacity: 0.6; cursor: default; }
-        .barra p { flex-basis: 100%; margin: 0; color: #f9fafb; font-size: 14px; text-align: center; }
-        .barra .activo { background: #0e6e9a; border-color: #0e6e9a; }
-        .hoja { background: #fff; margin: 14px auto; padding: @(Termico ? "3mm 4mm" : "16mm"); width: @(Termico ? "58mm" : "210mm"); max-width: 100%;@(Termico ? " overflow-wrap: break-word;" : "") }
-        .centro { text-align: center; }
-        .logo { max-height: @(Termico ? "14mm" : "24mm"); max-width: @(Termico ? "70%" : "60%"); object-fit: contain; }
-        h1 { font-size: @(Termico ? "17px" : "20px"); margin: 3px 0; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 2px 0; vertical-align: top; text-align: left; }
-        th { border-bottom: @(Termico ? "2px" : "1px") dashed #000; font-weight: 700; }
-        .der { text-align: right; white-space: @(Termico ? "normal" : "nowrap"); }
-        .mon { text-align: right; white-space: nowrap; }
-        @(Termico ? "td:first-child { padding-right: 6px; }" : "")
-        .item { padding: 2px 0; }
-        .item + .item { border-top: 1px dotted #000; }
-        .fila { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 4px; }
-        .encabezado { font-weight: 700; border-bottom: 2px dashed #000; padding-bottom: 2px; }
-        .linea { border-top: @(Termico ? "2px" : "1px") dashed #000; margin: 6px 0; }
-        .total td { font-weight: 700; font-size: 16px; }
-        .pie { margin-top: 6px; font-size: 11px; text-align: center; }
-        .cancelada { margin: 6px 0; padding: 4px; border: 2px solid @(Termico ? "#000" : "#b91c1c"); color: @(Termico ? "#000" : "#b91c1c"); font-weight: 700; text-align: center; }
-        @@page { size: @(Termico ? "58mm auto" : "letter"); margin: @(Termico ? "0" : "12mm"); }
-        @@media print { body { background: #fff; color: @(Termico ? "#000" : "#111"); } .barra { display: none; } .hoja { margin: 0; width: auto; padding: @(Termico ? "2mm 4mm" : "0"); } }
-    </style>
+    <partial name="_EstilosRecibo" model="Termico" />
 </head>
 <body>
     <div class="barra">
@@ -164,7 +154,7 @@
         <table>
             <tr><td>@(Junto ? "Facturas" : Termico ? "Factura" : "Factura n.º")</td><td class="der" style="white-space: normal"><strong>@Numeros()</strong></td></tr>
             <tr><td>@(Termico ? "Fecha" : "Fecha y hora")</td><td class="der">@Hoja[^1].FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr>
-            <tr><td>Cliente</td><td class="der">@Hoja[0].Cliente</td></tr>
+            <tr><td>Cliente</td><td class="der">@Cliente</td></tr>
             @if (!Junto) { <tr><td>Atendido por</td><td class="der">@Factura.CajeroNombre</td></tr> }
         </table>
         @if (!Junto) { Estado(Factura); }

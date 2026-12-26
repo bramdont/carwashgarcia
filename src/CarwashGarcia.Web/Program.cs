@@ -30,6 +30,7 @@ builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<LavadorService>();
 builder.Services.AddScoped<SolicitudesService>();
+builder.Services.AddScoped<CobroService>();
 builder.Services.AddScoped<VentasService>();
 builder.Services.AddScoped<DashboardService>();
 
@@ -81,6 +82,9 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizePage("/Clientes/Index", Policies.Cajero);
     o.Conventions.AuthorizePage("/Clientes/Editar", Policies.Cajero);
     o.Conventions.AuthorizePage("/Clientes/Crear", Policies.Facturar);
+    // Cuentas por cobrar (HU-108): cobran el cajero y el administrador; revertir un cobro lo valida el servicio.
+    o.Conventions.AuthorizeFolder("/Cuentas", Policies.Cajero);
+    o.Conventions.AuthorizePage("/Facturas/Credito", Policies.Cajero); // pasar una factura a crédito (HU-110)
     // Cierre de caja (EP-07): lo envía el cajero (o el administrador, que tiene sus permisos); aprobar y rechazar lo valida el servicio.
     o.Conventions.AuthorizeFolder("/Cierre", Policies.Cajero);
     // Bandeja de solicitudes (cancelaciones y cierres pendientes): solo el administrador las resuelve.

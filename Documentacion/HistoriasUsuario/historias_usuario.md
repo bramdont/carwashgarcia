@@ -19,8 +19,8 @@
 | EP-10 Portal del lavador y consultas | 7 |
 | EP-11 Auditoría | 3 |
 | EP-12 Plataforma, seguridad y respaldos | 5 |
-| EP-14 Clientes y cuentas por cobrar | 2 |
-| **Total** | **89** |
+| EP-14 Clientes y cuentas por cobrar | 7 |
+| **Total** | **94** |
 
 
 ## EP-01 Usuarios, roles y acceso
@@ -1361,7 +1361,7 @@ Pantalla única de indicadores y gráficos en el Panel de administración. Las h
 
 ## EP-14 Clientes y cuentas por cobrar
 
-Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y seguimiento de lo que se debe.
+Registro de clientes, facturas a crédito y cobros; el seguimiento de lo que se debe llega en la tercera etapa.
 
 
 ### HU-104 Registrar y administrar clientes
@@ -1397,3 +1397,80 @@ Registro de clientes y, en las etapas siguientes, facturas a crédito, cobros y 
 5. Una factura ya generada, o la de otra persona, no reaparece.
 6. El lavador ve solo los últimos cuatro dígitos del teléfono de los clientes.
 7. Si el cliente elegido se dio de baja entre tanto, la factura no se genera y se pide elegir otro.
+
+
+### HU-107 Facturar a crédito
+
+**Como** quien factura, **quiero** indicar que el cliente pagará después, **para** entregar el servicio sin que esa venta cuente como dinero recibido.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-224 a RF-229, RF-240, RN-67 a RN-70, CL-81 (versión 29 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Junto a «Aplicar ITBIS» hay una casilla «A crédito (se paga después)», sin marcar por defecto. Con ella la factura queda debiendo su total y no entra dinero a la caja.
+2. A crédito es obligatorio elegir un cliente registrado; al contado, «Cliente general» sigue siendo válido.
+3. El vencimiento se propone a 30 días y se puede cambiar.
+4. Se puede recibir un abono inicial con su método de pago; solo el efectivo entra en el cuadre. Un abono que cubre el total se rechaza.
+5. Al elegir al cliente se ve lo que ya debe.
+6. El lavador puede dar crédito y recibir el abono. El administrador recibe un aviso, y la lavada figura como «Factura sin cobrar» en Pago a lavadores.
+7. El detalle y la factura impresa dicen que es a crédito, lo abonado, lo pendiente y cuándo vence.
+
+
+### HU-108 Cobrar lo que deben los clientes
+
+**Como** cajero o administrador, **quiero** ver quién debe y registrar lo que paga, **para** que cada pago baje su deuda y quede en la caja del turno.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-230 a RF-235, RF-237, RF-239, RN-68 a RN-71, CL-82, CL-84, CL-85 (versión 29 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Cuentas por cobrar muestra quién debe, cuánto y qué está vencido, con un buscador.
+2. Se cobra todo o una parte. Si no se elige una factura, el pago va primero a la más antigua.
+3. Se puede elegir una o varias facturas.
+4. No se cobra más de lo que se debe ni un monto que no sea válido.
+5. Si otra persona cobró mientras tanto, se avisa y no se registra dos veces.
+6. Cada cobro tiene un recibo imprimible con lo pagado y lo que falta.
+7. Hace falta una caja abierta. El cierre muestra aparte lo vendido a crédito y lo cobrado, y el efectivo cobrado entra en el cuadre.
+8. Una factura con cobros no se puede cancelar hasta revertirlos.
+9. Dar de baja a un cliente que debe avisa del monto, y su deuda se sigue cobrando.
+
+
+### HU-109 Revertir un cobro
+
+**Como** administrador, **quiero** revertir un cobro que se registró mal, **para** que la factura vuelva a deber ese monto y la caja cuadre.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-236, RN-68, RN-71, CL-83 (versión 29 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. El administrador revierte un cobro con un motivo obligatorio, y las facturas vuelven a deber ese monto.
+2. Si el turno del cobro sigue abierto, el efectivo sale de esa caja.
+3. El cajero no puede revertir cobros.
+4. Si el turno ya se cerró, ese cierre no cambia y se pregunta si el dinero sale de la caja abierta.
+
+
+### HU-110 Pasar a crédito una factura marcada al contado por error
+
+**Como** cajero o administrador, **quiero** pasar a crédito una factura que no se cobró, **para** corregir el error sin cancelarla.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-241, RN-67, RN-72 (versión 29 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Se indica el cliente que queda debiendo y el vencimiento. La factura no cambia.
+2. Su total deja de contar como dinero recibido en el turno, y el cambio queda en la bitácora.
+3. Solo se puede mientras el turno de la factura siga abierto. El lavador no puede hacerlo.
+
+
+### HU-111 Ver el crédito y lo cobrado en el Dashboard
+
+**Como** administrador, **quiero** ver cuánto se vende a crédito, cuánto deben los clientes y cuánto han pagado, **para** no confundir lo vendido con el dinero recibido.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-238, RF-239, RN-70 (versión 29 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. Ventas netas dice cuánto de lo vendido fue a crédito.
+2. Una tarjeta nueva, «Por cobrar a clientes», muestra lo que deben, cuántos clientes son, lo vencido y lo cobrado en el periodo.
+3. La gráfica por método de pago agrega «A crédito», y su suma sigue siendo igual a las ventas netas.
+4. Al pulsar la tarjeta se abre Cuentas por cobrar, y al pulsar «A crédito» en la gráfica, las facturas a crédito.

@@ -13,7 +13,12 @@
         _ when Model.Rechazado => ("Cierre rechazado: rehágalo", "border-error/30 bg-error-container/30 text-error"),
         _ => ("Abierta", "border-success/30 bg-success/10 text-success"),
     };
-    var conPagos = Model.Movimientos.Count > 0;
+    var conPagos = Model.MovimientosLavadores.Count > 0;
+    var cobros = Model.Cobros;
+    var conCobros = Model.MovimientosCobros.Count > 0 || cobros.Total != 0;
+    var conCredito = Model.Credito > 0;
+    var conCreditoPersona = Model.PorPersona.Any(p => p.Totales.Credito > 0);
+    var conCobrosPersona = Model.PorPersona.Any(p => p.Cobros.Total > 0);
     static string Tipo(decimal d) => d == 0 ? "Sin diferencia" : d > 0 ? "Sobrante" : "Faltante";
 }
 
@@ -25,19 +30,52 @@
         <span class="font-body-md text-body-md text-on-surface-variant sm:ml-auto">Abierta el @r.AperturaFechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") por @r.AperturaUsuario · @r.Facturas @(r.Facturas == 1 ? "factura" : "facturas")</span>
     </div>
 
-    <dl class="mt-space-md grid grid-cols-2 gap-space-md @(conPagos ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-5")">
+    <dl class="mt-space-md grid grid-cols-2 gap-space-md @(conPagos || conCredito || conCobros ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-5")">
         <div><dt class="cg-label">Efectivo</dt><dd class="font-data-tabular text-data-tabular" data-total="efectivo">@Dinero.Formato(Model.Efectivo)</dd></div>
         <div><dt class="cg-label">Tarjeta</dt><dd class="font-data-tabular text-data-tabular" data-total="tarjeta">@Dinero.Formato(Model.Tarjeta)</dd></div>
         <div><dt class="cg-label">Transferencia</dt><dd class="font-data-tabular text-data-tabular" data-total="transferencia">@Dinero.Formato(Model.Transferencia)</dd></div>
+        @if (conCredito) { <div><dt class="cg-label">A crédito</dt><dd class="font-data-tabular text-data-tabular" data-total="credito">@Dinero.Formato(Model.Credito)</dd></div> }
         <div><dt class="cg-label">Total general</dt><dd class="font-data-tabular text-data-tabular font-semibold" data-total="general">@Dinero.Formato(Model.TotalGeneral)</dd></div>
         <div><dt class="cg-label">Fondo inicial</dt><dd class="font-data-tabular text-data-tabular">@Dinero.Formato(Model.Fondo)</dd></div>
+        @if (conCobros) { <div><dt class="cg-label">Cobros en efectivo</dt><dd class="font-data-tabular text-data-tabular" data-total="cobros">@Dinero.FormatoDiferencia(cobros.Efectivo)</dd></div> }
         @if (conPagos) { <div><dt class="cg-label">Pagado a lavadores</dt><dd class="font-data-tabular text-data-tabular" data-total="pagado">@(Model.PagadoLavadores > 0 ? "−" : "")@Dinero.Formato(Model.PagadoLavadores)</dd></div> }
     </dl>
     <div class="mt-space-md rounded-lg border border-outline-variant/60 bg-surface px-space-md py-space-sm">
-        <span class="cg-label !mb-0">Efectivo esperado (fondo inicial + efectivo@(conPagos ? " − pagado a lavadores" : ""))</span>
+        <span class="cg-label !mb-0">Efectivo esperado (fondo inicial + efectivo@(conCobros ? " + cobros en efectivo" : "")@(conPagos ? " − pagado a lavadores" : ""))</span>
         <p class="font-headline-sm text-headline-sm font-data-tabular" data-total="esperado">@Dinero.FormatoDiferencia(Model.EfectivoEsperado)</p>
-        <p class="font-body-sm text-body-sm text-on-surface-variant">Las tarjetas y transferencias no entran en el cuadre del efectivo.</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Las tarjetas y transferencias no entran en el cuadre del efectivo.@(conCredito ? " Lo vendido a crédito es venta del turno, pero su dinero entra cuando se cobra." : "")</p>
     </div>
+
+    @if (conCobros)
+    {
+        <h3 class="cg-label mt-space-md">Cobros de deudas recibidos en este turno</h3>
+        <p class="font-body-md text-body-md" data-cobros-turno>Efectivo <span class="font-data-tabular">@Dinero.FormatoDiferencia(cobros.Efectivo)</span> · Tarjeta <span class="font-data-tabular">@Dinero.Formato(cobros.Tarjeta)</span> · Transferencia <span class="font-data-tabular">@Dinero.Formato(cobros.Transferencia)</span></p>
+        @if (Model.MovimientosCobros.Count > 0)
+        {
+        <div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60">
+            <table class="w-full min-w-[640px] text-left" data-movimientos-cobros>
+                <thead class="bg-surface-container text-on-surface-variant">
+                    <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="px-space-md">Fecha</th><th class="px-space-md">Cliente</th><th class="px-space-md">Concepto</th>
+                        <th class="px-space-md">Registrado por</th><th class="px-space-md text-right">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.MovimientosCobros)
+                    {
+                        <tr class="h-10 border-b border-outline-variant/30 last:border-0 font-data-tabular text-data-tabular">
+                            <td class="px-space-md">@m.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="px-space-md font-body-md text-body-md">@m.Detalle</td>
+                            <td class="px-space-md font-body-md text-body-md"><a asp-page="/Cuentas/Cobro" asp-route-id="@m.CobroId" class="text-primary underline">Cobro n.º @m.CobroId?.ToString("D6")</a>@(m.Concepto == ConceptoMovimientoCaja.ReversionCobro ? " revertido: salió de la caja" : "")</td>
+                            <td class="px-space-md">@m.Usuario</td>
+                            <td class="px-space-md text-right font-semibold">@(m.Efecto < 0 ? "−" : "+")@Dinero.Formato(m.Monto)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    }
 
     @if (conPagos)
     {
@@ -51,7 +89,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var m in Model.Movimientos)
+                    @foreach (var m in Model.MovimientosLavadores)
                     {
                         <tr class="h-10 border-b border-outline-variant/30 last:border-0 font-data-tabular text-data-tabular">
                             <td class="px-space-md">@m.FechaUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
@@ -68,13 +106,13 @@
 
     @if (Model.PorPersona.Count > 0)
     {
-        <h3 class="cg-label mt-space-md">Cobrado por persona</h3>
+        <h3 class="cg-label mt-space-md">@(conCreditoPersona ? "Facturado y cobrado por persona" : "Cobrado por persona")</h3>
         <div class="mt-space-xs cg-tabla rounded-lg border border-outline-variant/60">
             <table class="w-full min-w-[640px] text-left" data-por-persona>
                 <thead class="bg-surface-container text-on-surface-variant">
                     <tr class="h-10 border-b border-outline-variant/60 font-label-sm text-label-sm uppercase tracking-wider">
                         <th class="px-space-md">Persona</th><th class="px-space-md text-right">Facturas</th><th class="px-space-md text-right">Efectivo</th>
-                        <th class="px-space-md text-right">Tarjeta</th><th class="px-space-md text-right">Transferencia</th><th class="px-space-md text-right">Total</th>
+                        <th class="px-space-md text-right">Tarjeta</th><th class="px-space-md text-right">Transferencia</th>@if (conCreditoPersona) { <th class="px-space-md text-right">A crédito</th> }<th class="px-space-md text-right">Total</th>@if (conCobrosPersona) { <th class="px-space-md text-right">Cobros de deudas</th> }
                     </tr>
                 </thead>
                 <tbody>
@@ -83,7 +121,7 @@
                         <tr class="h-10 border-b border-outline-variant/30 last:border-0 font-data-tabular text-data-tabular">
                             <td class="px-space-md font-body-md text-body-md">@p.Nombre</td><td class="px-space-md text-right">@p.Totales.Facturas</td>
                             <td class="px-space-md text-right">@Dinero.Formato(p.Totales.Efectivo)</td><td class="px-space-md text-right">@Dinero.Formato(p.Totales.Tarjeta)</td>
-                            <td class="px-space-md text-right">@Dinero.Formato(p.Totales.Transferencia)</td><td class="px-space-md text-right font-semibold">@Dinero.Formato(p.Totales.Total)</td>
+                            <td class="px-space-md text-right">@Dinero.Formato(p.Totales.Transferencia)</td>@if (conCreditoPersona) { <td class="px-space-md text-right">@Dinero.Formato(p.Totales.Credito)</td> }<td class="px-space-md text-right font-semibold">@Dinero.Formato(p.Totales.Total)</td>@if (conCobrosPersona) { <td class="px-space-md text-right">@Dinero.Formato(p.Cobros.Total)</td> }
                         </tr>
                     }
                 </tbody>

@@ -1,0 +1,74 @@
+@page "{id:int}"
+@inject FacturaService Facturas
+@inject CobroService Cobros
+@inject ClienteService Clientes
+@{ ViewData["Title"] = "Pasar a crédito"; }
+@functions {
+    /// <summary>Una factura que se marcó al contado por error y todavía se puede pasar a crédito (HU-110).</summary>
+    public Factura? Factura { get; private set; }
+    public List<ClienteOpcion> ClientesActivos { get; private set; } = [];
+    [BindProperty] public int? ClienteId { get; set; }
+    [BindProperty] public DateOnly? Vence { get; set; }
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        Factura = await Facturas.ObtenerVisibleAsync(id, User.GetUsuario(), User.GetRol());
+        if (Factura is null) return NotFound();
+        if (await Cobros.ImpedimentoCreditoAsync(Factura) is { } impedimento)
+        {
+            TempData["Atencion"] = impedimento;
+            return RedirectToPage("Detalle", new { id });
+        }
+        if (Factura.ClienteId is null) ClientesActivos = await Clientes.OpcionesAsync(User.GetRol());
+        Vence ??= await Cobros.VencimientoPropuestoAsync();
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int id)
+    {
+        var r = await Cobros.PasarACreditoAsync(id, ClienteId, Vence, User.GetUsuario(), User.GetRol());
+        if (!r.Ok)
+        {
+            ModelState.AddErrores(r);
+            return await OnGetAsync(id);
+        }
+        TempData["Mensaje"] = "La factura pasó a crédito: su total ya no cuenta como dinero recibido en este turno.";
+        return RedirectToPage("Detalle", new { id });
+    }
+}
+
+<a asp-page="Detalle" asp-route-id="@Factura!.Id" class="inline-flex items-center gap-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span> Volver a la factura sin cambiarla</a>
+<h1 class="mt-space-sm font-headline-lg text-headline-lg tracking-tight">Pasar a crédito la factura @Factura.NumeroFormato</h1>
+<p class="mt-space-xs max-w-3xl font-body-md text-body-md text-on-surface-variant">Úselo si el cliente no pagó y se marcó al contado por error. La factura no cambia: sus <strong class="font-data-tabular">@Dinero.Formato(Factura.Total)</strong> dejan de contar como dinero recibido en este turno y quedan en Cuentas por cobrar. Solo se puede mientras el turno siga abierto.</p>
+
+<partial name="/Pages/Catalogos/_Mensajes.cshtml" />
+
+<form method="post" class="cg-card mt-space-lg flex max-w-3xl flex-col gap-space-md" novalidate>
+    <div class="flex flex-col gap-space-md sm:flex-row sm:items-start">
+        <div class="min-w-0 sm:flex-1">
+            @if (Factura.ClienteId is null)
+            {
+                <label for="ClienteId" class="cg-label">Cliente que queda debiendo *</label>
+                <select id="ClienteId" name="ClienteId" data-selector class="cg-input">
+                    <option value="">— Seleccione —</option>
+                    @foreach (var x in ClientesActivos) { <option value="@x.Id" selected="@(x.Id == ClienteId)" data-nombre="@x.Nombre" data-detalle="@x.Telefono">@x.Nombre · @x.Telefono</option> }
+                </select>
+                <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">¿No está? <a asp-page="/Clientes/Crear" class="text-primary underline">Regístrelo en Clientes</a> y vuelva a esta factura.</p>
+            }
+            else
+            {
+                <span class="cg-label">Cliente que queda debiendo</span>
+                <p class="font-body-md text-body-md">@Factura.Cliente</p>
+            }
+        </div>
+        <div>
+            <label for="Vence" class="cg-label">Vence el</label>
+            <input id="Vence" name="Vence" type="date" value="@Vence?.ToString("yyyy-MM-dd")" class="cg-input font-data-tabular sm:w-44" />
+        </div>
+    </div>
+    <div class="flex justify-end"><button type="submit" class="cg-btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">request_page</span> Pasar a crédito</button></div>
+</form>
+
+@section Scripts {
+    <script src="~/js/selector.js" asp-append-version="true"></script>
+}

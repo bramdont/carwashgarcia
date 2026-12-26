@@ -244,11 +244,11 @@ public class IntegracionDashboardGraficosTests : IClassFixture<AppFactory>
         Assert.Single(Regex.Matches(html, "data-cambiar-tema")); // el del portal; el dashboard no tiene uno propio
 
         var css = await (await _app.NuevoCliente().GetAsync("/css/dashboard.css")).Content.ReadAsStringAsync();
-        Assert.Contains("html { --cg-s1: #1474B8; --cg-s2: #2BB5AE; --cg-s3: #E0962F; }", css);
-        Assert.Contains("html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; }", css);
+        Assert.Contains("html { --cg-s1: #1474B8; --cg-s2: #2BB5AE; --cg-s3: #E0962F; --cg-s4: #7A5CC4; }", css);
+        Assert.Contains("html.dark { --cg-s1: #3987E5; --cg-s2: #1AA39A; --cg-s3: #C98500; --cg-s4: #9B7FE6; }", css);
         var js = await (await _app.NuevoCliente().GetAsync("/js/graficos.js")).Content.ReadAsStringAsync();
-        Assert.Contains("claro: ['#1474B8', '#2BB5AE', '#E0962F']", js);
-        Assert.Contains("oscuro: ['#3987E5', '#1AA39A', '#C98500']", js);
+        Assert.Contains("claro: ['#1474B8', '#2BB5AE', '#E0962F', '#7A5CC4']", js);
+        Assert.Contains("oscuro: ['#3987E5', '#1AA39A', '#C98500', '#9B7FE6']", js);
         Assert.Contains("attributeFilter: ['class']", js); // se redibuja al cambiar de tema
     }
 
