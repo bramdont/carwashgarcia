@@ -19,7 +19,7 @@ Se leyó de vuelta y se comparó con `payloads.jsonl` y `historias_usuario.md`: 
 
 ## Falta
 
-1. **Ciclos y resultados en QAlity:** agregar los 145 casos nuevos al ciclo de su épica y registrar los resultados de las corridas locales del 2026-12-23 al 2026-12-26.
+1. **Preproducción:** 144 de los 145 casos nuevos quedaron en «Passed» en QAlity el 2026-12-26, solo con evidencia local (219 pruebas sobre la versión de producción, dd52a47; ver `registro-ejecucion-2026-12-26-nuevos.tsv`). Falta ejecutarlos en preproducción. CP-HU94-06 (SCRUM-898) es manual, con la impresora real, y sigue en «Unexecuted».
 2. **Estados en Jira:** las 27 historias y los 145 casos nuevos están en «Por hacer». El equipo los pasa a «Finalizado» solo si pasan en local y en preproducción.
 3. **Puntos de historia**, sin confirmar y sin cargar. Propuesta — 2: HU-96, HU-103; 3: HU-93, HU-97, HU-98, HU-99, HU-110; 5: HU-89, HU-91, HU-92, HU-94, HU-95, HU-100, HU-101, HU-104, HU-109, HU-111, HU-112, HU-113; 8: HU-90, HU-102, HU-105, HU-106, HU-107, HU-114; 13: HU-108. HU-115 no tiene propuesta.
 
