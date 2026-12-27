@@ -721,16 +721,16 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 
 **Como** cajero o administrador, **quiero** agregar productos a una factura que ya se generó, **para** cobrar lo que el cliente consumió después y darle un solo recibo.
 
-**Prioridad:** Alta · **Trazabilidad:** RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versión 28 de los requerimientos)
+**Prioridad:** Alta · **Trazabilidad:** RF-220, RF-221, RF-222, RF-223, RN-64, RN-65, RN-66, CL-78, CL-79, CL-80 (versiones 28 y 33 de los requerimientos)
 
 **Criterios de aceptación:**
 
-1. En el detalle de una factura generada, el cajero y el administrador ven Agregar productos. Los productos se cobran con su propio método de pago y su devuelta.
+1. En el detalle de una factura generada, el cajero y el administrador ven Agregar productos; en la Lista de facturas, Agregar. Los productos se cobran con su propio método de pago y su devuelta.
 2. Se genera otra factura unida a la primera, que no cambia. El detalle y la lista muestran la unión, con un enlace a la otra.
 3. Las dos se imprimen en un recibo único, en 58 mm, por Bluetooth o en carta, con los dos números y el total general. También se pueden imprimir por separado.
 4. El cliente y el ITBIS son los de la primera factura.
 5. El lavador no puede agregar productos ni ve los que se agregaron a su factura.
-6. No se agrega a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado, y se dice por qué.
+6. No se agrega a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado: la lista no lo ofrece y el detalle dice por qué.
 7. Cancelar una deja válida la otra.
 8. Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
 

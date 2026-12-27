@@ -485,6 +485,12 @@ Then(/^no se ofrece agregar productos( ni figuran facturas unidas)?$/, async ({ 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Factura'); await expect(enlaceAgregar(page)).toHaveCount(0);
   if (tampoco) await expect(unidas(page)).toHaveCount(0);
 });
+const agregarEnLista = (p: Page, ctx: any, a: string) => p.getByRole('link', { name: `Agregar productos a la factura ${n8(ctx, a)}` });
+When(/^pulso "Agregar" en la fila de la factura "([^"]+)"$/, async ({ page, ctx }, a: string) => { await agregarEnLista(page, ctx, a).click(); });
+Then(/^la lista no ofrece "Agregar" en la factura "([^"]+)"$/, async ({ page, ctx }, a: string) => {
+  await page.goto(`/Facturas?Numero=${+n8(ctx, a)}`);
+  await expect(page.locator('tbody').getByRole('link', { name: 'Ver', exact: true })).toHaveCount(1); await expect(agregarEnLista(page, ctx, a)).toHaveCount(0);
+});
 Then(/^la dirección para agregar productos a "([^"]+)" me da "Acceso denegado"$/, async ({ page, ctx }, a: string) => {
   await page.goto(`/Facturar?AgregarA=${de(ctx, a)}`); await expect(page).toHaveURL(/AccesoDenegado/);
 });

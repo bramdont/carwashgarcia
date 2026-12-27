@@ -13,6 +13,8 @@
     /// <summary>Todas las facturas de su grupo, incluida esta; vacía si no está unida a otra (HU-106).</summary>
     public List<Factura> Grupo { get; private set; } = [];
     public bool AdmiteProductos { get; private set; }
+    /// <summary>Por qué no se ofrece agregar productos (CL-78). Si esta factura está cancelada no se repite: la página ya lo dice.</summary>
+    public string? SinAgregar { get; private set; }
     /// <summary>Número de la factura unida a la que pertenecen las lavadas de <see cref="Pagadas"/>, si no son de esta.</summary>
     public string? PagadasDeLaUnida { get; private set; }
     List<Factura> UnidasVigentes => Grupo.Where(f => f.Id != Factura!.Id && f.Estado != EstadoFactura.Cancelada).ToList();
@@ -48,7 +50,12 @@
         if (Cancelacion is null && Factura.FacturaOrigenId is { } primera && UnidasVigentes.Find(f => f.Id == primera) is { } original
             && await Cancelaciones.LavadasPagadasAsync(primera) is { Count: > 0 } deLaUnida)
             (Pagadas, PagadasDeLaUnida) = (deLaUnida, original.NumeroFormato);
-        AdmiteProductos = (EsAdmin || EsCajero) && await Facturas.ParaAgregarProductosAsync(id, User.GetRol()) is { Primera: not null, Problema: null };
+        if (EsAdmin || EsCajero)
+        {
+            var (primeraDelGrupo, problema) = await Facturas.ParaAgregarProductosAsync(id, User.GetRol());
+            AdmiteProductos = primeraDelGrupo is not null && problema is null;
+            if (problema is not null && Factura.Estado != EstadoFactura.Cancelada) SinAgregar = PorQueNoSeAgrega(primeraDelGrupo!);
+        }
         Deudas = await Cobros.DeFacturasAsync(Grupo.Select(f => f.Id).Append(id).Distinct().ToList());
         if (EsAdmin || EsCajero)
         {
@@ -85,6 +92,17 @@
         return RedirectToPage(new { id });
     }
 
+    string PorQueNoSeAgrega(Factura primera)
+    {
+        var cual = primera.Id == Factura!.Id ? "esta factura" : $"la primera factura ({primera.NumeroFormato})";
+        return primera.Estado switch
+        {
+            EstadoFactura.Cancelada => $"{cual} está cancelada. Cóbrelos en una factura nueva.",
+            EstadoFactura.CancelacionSolicitada => $"{cual} tiene una cancelación solicitada. Espere a que se resuelva o cóbrelos en una factura nueva.",
+            _ => $"el turno de caja de {cual} ya se cerró. Cóbrelos en una factura nueva.",
+        };
+    }
+
     static string Estado(EstadoFactura e) => e switch
     {
         EstadoFactura.Generada => "Generada",
@@ -116,6 +134,12 @@
         }
     </div>
 </div>
+
+@* Si se llegó aquí por la dirección de agregar, el aviso de abajo ya da el motivo. *@
+@if (SinAgregar is not null && TempData.Peek("Atencion") is null)
+{
+    <p id="sin-agregar" class="mt-space-sm flex items-start gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span> <span>No se pueden agregar productos: @SinAgregar</span></p>
+}
 
 <partial name="/Pages/Catalogos/_Mensajes.cshtml" />
 
