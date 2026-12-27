@@ -1006,3 +1006,19 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-251, RF-252, RF-253, RN-76, CL-90 (versión 31 de los requerimientos)","High","facturacion","30"
+"128","Story","HU-116 Menú agrupado por tareas y barra inferior en el celular","*Como* administrador, cajero o lavador con poca experiencia en celulares y tabletas, *quiero* que el menú agrupe las opciones por tarea y me muestre solo lo que uso, *para* encontrar rápido lo que necesito.
+
+h3. Criterios de aceptación
+# El menú muestra las opciones en grupos con un título: Inicio (arriba, sin título), Ventas (Facturar, Lista de facturas, Clientes, Por cobrar), Caja (Caja, Cierre de caja, Mis cierres), Lavadores (Lavadas por lavador, Pago a lavadores, Historial de pagos), Inventario (Almacén) y Configuración (Tarifas y pagos, Tipos de lavado, Tipos de vehículo, Datos del negocio, Usuarios y roles, Bitácora de auditoría). Un grupo sin opciones para el rol no aparece.
+# Inicio es una sola opción que lleva al panel del rol: Panel de administración, Panel del cajero o Mi información.
+# Configuración está cerrada al entrar y se abre o se cierra con un toque. Si la pantalla actual es de Configuración, aparece abierta.
+# Solo el administrador ve la Bandeja de solicitudes, debajo de Inicio, con el número de pendientes cuando los hay. El administrador conserva el Panel del cajero dentro de Caja.
+# El menú del cajero tiene solo Inicio, Ventas y Caja. Tarifas y pagos y Almacén salen de su menú, pero siguen en las tarjetas de su panel y sus permisos no cambian. El lavador ve Inicio, Facturar y Mis facturas.
+# La consulta de facturas se llama Lista de facturas, para que no se confunda con Facturar. Los nombres cortos son Por cobrar (antes Cuentas por cobrar) y Mis cierres (antes Mis solicitudes y cierres). Los títulos de esas pantallas no cambian.
+# En el celular (menos de 768 px) el menú se abre encima como hoy, y al pie queda fija una barra con Facturar, Lista de facturas, Caja y Menú, que muestra solo las opciones del rol y resalta la pantalla actual. Menú abre el menú completo. La barra no tapa el contenido.
+# En tableta y computadora (768 px o más) el menú queda fijo a la izquierda con los mismos grupos, se puede ocultar con el botón del encabezado y no hay barra inferior.
+# El menú usa los colores, la tipografía y los íconos que ya tiene el portal (tema Agua clara y Noche de agua, Material Symbols), en modo claro y oscuro.
+# La autorización en el servidor no cambia: una pantalla que un rol no ve en el menú sigue respondiendo igual que antes.
+
+h3. Trazabilidad
+RF-07, RF-191, RF-254 a RF-258, RNF-35, CL-91, CL-92 (versión 32 de los requerimientos). Amplía HU-07","High","usuarios","1"

@@ -96,5 +96,5 @@ Feature: HU-108 Cobrar lo que deben los clientes
   Scenario: CP-HU108-09 Las cuentas vencidas salen marcadas
     Given el cliente "Vencido HU108" debe la factura "F-1" de "300.00" que venció ayer
     And inicié sesión como administrador
-    When abro "Cuentas por cobrar" desde el menú
+    When abro "Por cobrar" desde el menú
     Then la fila de "Vencido HU108" dice "Vencido" por "RD$300.00"

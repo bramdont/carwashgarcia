@@ -9,16 +9,16 @@ Feature: HU-17 Consultar disponibilidad de productos
     And existe el producto "Agua HU17" con precio "35.50", existencias "20" y exento "sí"
     And existe el usuario "<usuario>" de nombre "Consulta HU17" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    When abro "Almacén" desde el menú
+    When abro "Almacén" desde <acceso>
     Then veo estas filas de productos:
       | producto  | precio     | existencias | itbis   | estado |
       | Cera HU17 | RD$250.00   | 8           | Gravado | Activo |
       | Agua HU17 | RD$35.50    | 20          | Exento  | Activo |
 
     Examples:
-      | rol           | usuario        |
-      | Cajero        | cajero_hu17_01 |
-      | Administrador | admin_hu17_01  |
+      | rol           | usuario        | acceso   |
+      | Cajero        | cajero_hu17_01 | el panel |
+      | Administrador | admin_hu17_01  | el menú  |
 
   @CP-HU17-02 @CA-2 @positivo @valores-limite @automatizable @regression
   Scenario: CP-HU17-02 Un producto activo puede tener cero existencias y sigue disponible para facturar

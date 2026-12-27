@@ -9,16 +9,16 @@ Feature: HU-13 Registrar valor de pago a lavador de una combinación
     Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
     And existe el usuario "<usuario>" de nombre "Valor HU13" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    When abro "Tarifas y pagos" desde el menú
+    When abro "Tarifas y pagos" desde <acceso>
     And escribo "120.00" en el pago al lavador de "Sencillo × <vehiculo>"
     And pulso "Registrar" en esa celda
     Then veo el mensaje "Valor de pago guardado."
     And el pago al lavador de "Sencillo × <vehiculo>" muestra "RD$120.00"
 
     Examples:
-      | rol           | usuario        | vehiculo        |
-      | Cajero        | cajero_hu13_01 | Valor HU13 C    |
-      | Administrador | admin_hu13_01  | Valor HU13 A    |
+      | rol           | usuario        | vehiculo        | acceso   |
+      | Cajero        | cajero_hu13_01 | Valor HU13 C    | el panel |
+      | Administrador | admin_hu13_01  | Valor HU13 A    | el menú  |
 
   @CP-HU13-02 @CA-2 @positivo @verificacion-bd @automatizable
   Scenario: CP-HU13-02 El valor de pago es el mismo para todos los lavadores
@@ -36,7 +36,7 @@ Feature: HU-13 Registrar valor de pago a lavador de una combinación
     And la combinación "Sencillo" × "Ya HU13" tiene valor de pago "100.00"
     And existe el usuario "cajero_hu13_03" de nombre "Ya HU13" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu13_03" con contraseña "Clave-QA-2026"
-    When abro "Tarifas y pagos" desde el menú
+    When abro "Tarifas y pagos" desde el panel
     Then el pago al lavador de "Sencillo × Ya HU13" se muestra como "RD$100.00" sin campo editable
     When envío directamente al servidor el valor de pago "150.00" para "Sencillo × Ya HU13"
     Then veo el error "Esta combinación ya tiene valor de pago; solo el administrador puede modificarla."

@@ -31,7 +31,7 @@ Feature: HU-112 Ver las deudas por antigüedad
     And el cliente "Suma B HU112" debe la factura "F-2" de "200.00" que venció hace "10" días
     And el cliente "Suma A HU112" debe la factura "F-3" de "150.00" que venció hace "100" días
     And inicié sesión como administrador
-    When abro "Cuentas por cobrar" desde el menú
+    When abro "Por cobrar" desde el menú
     Then la antigüedad muestra:
       | Sin vencer               | 1 | 1 | RD$300.00 |
       | 1 a 30 días de atraso    | 1 | 1 | RD$200.00 |
