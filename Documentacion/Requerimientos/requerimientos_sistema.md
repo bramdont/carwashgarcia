@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 31** (2026-12-26).
+> **Versión 32** (2026-12-26).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -22,6 +22,7 @@
 > 18. Ampliación de la versión 29: facturas a crédito, cobros y módulo Cuentas por cobrar (se cita como **V29**), segunda etapa del plan aprobado el 2026-12-25.
 > 19. Ampliación de la versión 30: seguimiento de las cuentas por cobrar (se cita como **V30**), tercera y última etapa del plan aprobado el 2026-12-25. El 2026-12-26 se confirmó que se empieza desde cero, sin pasar al sistema deudas anteriores.
 > 20. Ampliación de la versión 31: devuelta de los pagos en efectivo (se cita como **V31**), pedida el 2026-12-23 y publicada ese día; aquí se documenta.
+> 21. Ampliación de la versión 32: menú agrupado por tareas y barra inferior en el celular (se cita como **V32**), pedida el 2026-12-26 (SCRUM-983).
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -65,6 +66,7 @@
 | 29 | 2026-12-25 | **Facturas a crédito y cobros** (HU-107 a HU-111), segunda de las tres etapas: al facturar se marca **A crédito**, con un cliente registrado, una fecha de vencimiento y un abono opcional. El módulo **Cuentas por cobrar** muestra quién debe y registra lo que paga, con recibo. El efectivo cobrado entra a la caja del turno abierto, y el cierre y el dashboard separan lo vendido a crédito de lo cobrado. Una factura que se marcó al contado por error se puede pasar a crédito mientras su turno siga abierto. El seguimiento de lo vencido, los estados de cuenta y las deudas incobrables quedan para la tercera etapa. Nuevos: sección 5.14, RF-224 a RF-241, RN-67 a RN-72, CL-81 a CL-85, el elemento DSH-12 y las entidades CuentaPorCobrar, Cobro, CobroDetalle y AvisoCredito; se ajustan PR-03, PR-04, PR-05, RF-122, RF-145, RF-149, RF-154 y las entidades CierreCaja y MovimientoCaja. |
 | 30 | 2026-12-26 | **Seguimiento de las cuentas por cobrar** (HU-112 a HU-114), última de las tres etapas: **Cuentas por cobrar** reparte lo que se debe según los días de atraso; cada cliente tiene un **estado de cuenta** que se imprime en 58 mm o en carta; y el administrador puede dar una deuda por **incobrable**, con un motivo, para apartarla de lo que se debe y mostrarla como pérdida. No se cargan deudas anteriores al sistema: se empieza desde cero. Nuevos: RF-242 a RF-250, RN-73 a RN-75, CL-86 a CL-89 y la entidad DeudaIncobrable; se ajustan RF-228, RF-238 y los elementos DSH-11 y DSH-12. |
 | 31 | 2026-12-26 | **Devuelta de un pago en efectivo** (HU-115): documenta lo que está en producción desde el 2026-12-23. Al facturar en efectivo se puede anotar con cuánto paga el cliente; el sistema calcula la devuelta y la factura la muestra. Nuevos: RF-251 a RF-253, RN-76 y CL-90. No cambia el sistema. |
+| 32 | 2026-12-26 | **Menú agrupado por tareas** (HU-116): el menú junta las opciones en Ventas, Caja, Lavadores, Inventario y Configuración, que viene cerrada; **Inicio** lleva al panel de cada rol. El cajero ve solo Inicio, Ventas y Caja: Almacén y Tarifas y pagos salen de su menú, pero siguen en las tarjetas de su panel y sus permisos no cambian. Nombres cortos en el menú: **Por cobrar** (antes Cuentas por cobrar) y **Mis cierres** (antes Mis solicitudes y cierres); los títulos de las pantallas no cambian. **Lista de facturas** conserva su nombre, para que no se confunda con Facturar. En el celular hay una barra fija al pie con lo más usado. Desde 768 px el menú queda fijo (antes desde 1024 px) y las pantallas se acomodan al espacio que deja. Nuevos: RF-254 a RF-258, RNF-35, CL-91 y CL-92; se ajustan RF-07 y RF-191. |
 
 ---
 
@@ -316,8 +318,13 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-04 | El administrador debe poder eliminar una cuenta con borrado lógico (marcarla inactiva conservando su registro). | Administrador | Alta | §3 |
 | RF-05 | El sistema debe impedir el inicio de sesión de cuentas inactivas. | Sistema | Alta | §3 (S-12) |
 | RF-06 | El módulo de usuarios debe ser accesible solo para el administrador. | Administrador | Alta | §3 |
-| RF-07 | El sistema debe mostrar a cada usuario solo las opciones de su rol. El administrador tiene las opciones de administrador y de cajero, pero no las del lavador. | Sistema | Alta | §3, P-25 |
-| RF-191 | La consulta de facturas debe aparecer en el menú como **Lista de facturas** para el administrador y el cajero, y como **Mis facturas** para el lavador. | Sistema | Media | V20 |
+| RF-07 | El sistema debe mostrar a cada usuario solo las opciones de su rol. El administrador tiene las opciones de administrador y de cajero, pero no las del lavador. Una opción que el rol puede usar puede estar en su panel y no en el menú (RF-257). | Sistema | Alta | §3, P-25, V32 |
+| RF-191 | La consulta de facturas debe aparecer en el menú y en la barra del pie del celular como **Lista de facturas** para el administrador y el cajero, y como **Mis facturas** para el lavador, para que no se confunda con Facturar. El título de la pantalla es el mismo. | Sistema | Media | V20, V32 |
+| RF-254 | El menú debe mostrar las opciones en grupos con título, en este orden: Inicio y Bandeja de solicitudes (arriba, sin título), **Ventas**, **Caja**, **Lavadores**, **Inventario** y **Configuración**. Un grupo sin opciones para el rol no aparece. | Sistema | Alta | V32 |
+| RF-255 | **Inicio** debe ser una sola opción que lleva al panel del rol: Panel de administración, Panel del cajero o Mi información. El administrador conserva el Panel del cajero dentro de Caja. | Sistema | Alta | V32, RN-41 |
+| RF-256 | El grupo **Configuración** debe estar cerrado al entrar y abrirse o cerrarse con un toque. Si la pantalla actual es suya, debe aparecer abierto. | Administrador | Media | V32 |
+| RF-257 | El menú del cajero debe tener solo Inicio, Ventas y Caja. Almacén y Tarifas y pagos deben seguir en las tarjetas de su panel, con los mismos permisos (RN-05). | Cajero | Alta | V32 |
+| RF-258 | En pantallas de menos de 768 px debe haber una barra fija al pie con **Facturar**, **Lista de facturas**, **Caja** y **Menú**, solo con las opciones del rol y la pantalla actual resaltada. **Menú** abre el menú completo. La barra no debe tapar el contenido. | Administrador, Cajero, Lavador | Alta | V32 |
 | RF-08 | El administrador debe poder editar el nombre, el usuario y el rol de una cuenta. | Administrador | Media | P-21 |
 | RF-09 | El administrador debe poder reactivar una cuenta inactiva. | Administrador | Media | P-21 |
 | RF-100 | El administrador debe poder restablecer la contraseña de una cuenta. | Administrador | Alta | P-21 |
@@ -777,6 +784,7 @@ El módulo **Reportes** reúne los reportes detallados del administrador. Cada r
 | RNF-32 | Las librerías de gráficos y de exportación deben funcionar sin conexión a internet, servidas desde el propio servidor (no desde una CDN), para que el sistema siga funcionando en el servidor local y pueda trasladarse a la nube sin cambios (RNF-20). | Portabilidad / operación | RNF-20, V13 (S-53, S-54) |
 | RNF-33 | Las ventas y los totales por método de pago del dashboard, de los reportes y del cierre de caja deben calcularse con un único servicio de cálculo, de modo que para el mismo conjunto de facturas den el mismo resultado. Debe existir una prueba automatizada que lo compruebe. | Integridad / mantenimiento | V13 |
 | RNF-34 | Todas las tablas del portal deben poder leerse completas en cualquier ancho de pantalla desde 320 px, sin desplazamiento horizontal: cuando la tabla no cabe en su espacio, cada fila se muestra como una tarjeta con el nombre de cada dato y su valor, y conserva sus botones. No aplica a la factura impresa. | Usabilidad | V20 |
+| RNF-35 | Desde 768 px de ancho (tableta y computadora) el menú debe quedar fijo a la izquierda, con la opción de ocultarlo, y las pantallas deben acomodarse al espacio que deja, sin desplazamiento horizontal ni botones fuera de la vista. | Usabilidad | V32 |
 
 ---
 
@@ -949,6 +957,8 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-88 | El cliente viene a pagar una deuda incobrable. | El administrador la vuelve a poner por cobrar, deja de contar como pérdida y se cobra como cualquier otra. | RF-247 |
 | CL-89 | Se cancela una factura cuya deuda se dio por incobrable. | Deja de contar como pérdida: una factura cancelada no debe nada. | RF-248, RN-73 |
 | CL-90 | Lo anotado en «Paga con» no cubre el total o no es un monto válido. | Se avisa en pantalla; la factura se genera igual, sin «Recibido» ni «Devuelta». | RF-253, RN-76 |
+| CL-91 | Se abre una pantalla de Configuración por un enlace o por su dirección. | El grupo Configuración aparece abierto y la opción, resaltada. | RF-256 |
+| CL-92 | Se gira la tableta o se cambia el ancho y se cruza el límite de 768 px. | Se cambia entre el menú fijo y la barra del pie sin recargar la página ni perder lo escrito. | RF-258, RNF-35 |
 
 ---
 

@@ -37,9 +37,9 @@ Feature: HU-03 Editar cuenta de usuario
     And inicio sesión en otra ventana como "cajero_hu03_03" con contraseña "Clave-QA-2026"
     Then veo la página "Mi información"
     And el menú muestra exactamente estas opciones:
-      | Mi información |
-      | Facturar       |
-      | Mis facturas   |
+      | Inicio       |
+      | Facturar     |
+      | Mis facturas |
 
   @CP-HU03-04 @CA-4 @positivo @verificacion-bd @automatizable
   Scenario: CP-HU03-04 La edición queda en la bitácora con valor anterior y nuevo

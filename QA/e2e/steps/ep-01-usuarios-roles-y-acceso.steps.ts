@@ -1,7 +1,8 @@
-// Pasos de EP-01 · Usuarios, roles y acceso (HU-01 a HU-08). Los pasos genéricos (crear usuario, iniciar sesión, menú…) viven en ./comunes.steps.ts
+// Pasos de EP-01 · Usuarios, roles y acceso (HU-01 a HU-08, HU-93 y HU-116). Los pasos genéricos (crear usuario, iniciar sesión, menú…) viven en ./comunes.steps.ts
 import { expect, type Page } from '@playwright/test';
 import { Given, When, Then, login, sql, hayBD, nuevoContexto, env } from './fixtures';
 import { crearUsuario } from './ayudas-usuarios';
+import { abrirGrupos, menuPrincipal, mostrarMenu } from './ayudas-caja-cierre';
 
 const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const q = (v: string) => v.replace(/'/g, "''");
@@ -122,7 +123,7 @@ Given(/^el administrador inicial es el único administrador activo$/, async () =
 // ---------- Menú y permisos por rol (HU-07) ----------
 Then(/^el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora$/, async ({ page }) => {
   const menu = page.getByRole('dialog', { name: 'Menú principal' });
-  for (const o of [/Usuarios/, /Pago a lavadores/, /Bit[aá]cora/]) await expect(menu.getByRole('link', { name: o })).toHaveCount(0);
+  for (const o of [/Usuarios/, /Pago a lavadores/, /Bit[aá]cora/]) await expect(menu.getByRole('link', { name: o, includeHidden: true })).toHaveCount(0);
 });
 Then(/^la página "Mi información" muestra el nombre "([^"]+)", el usuario "([^"]+)" y el rol "([^"]+)"$/, async ({ page }, n: string, u: string, r: string) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Mi información' })).toBeVisible();
@@ -231,3 +232,94 @@ Then(/^ninguna de estas pantallas se desplaza hacia los lados ni corta sus tabla
 });
 When(/^pulso "([^"]+)" en la primera tarjeta$/, async ({ page }, b: string) => marcoTabla(page).locator('tbody tr').first().getByRole('link', { name: b }).click());
 Then(/^se abre la pantalla "([^"]+)"$/, async ({ page }, ruta: string) => expect.poll(() => new URL(page.url()).pathname).toBe(ruta));
+
+// ---------- Menú agrupado por tareas y barra inferior del celular (HU-116) ----------
+const barra = (p: Page) => p.getByRole('navigation', { name: 'Accesos rápidos' });
+const grupo = (p: Page, titulo: string) => p.locator(`#menu-lateral details[data-grupo="${titulo}"]`);
+/** Texto de una opción sin el nombre del ícono (el primer renglón, oculto para el lector de pantalla) ni el contador. */
+const nombreOpcion = (t: string) => t.split('\n').map(x => x.trim()).filter(x => x && !/^\d+$/.test(x)).pop()!;
+
+When(/^abro todos los grupos del menú$/, async ({ page }) => { await mostrarMenu(page); await abrirGrupos(page); });
+Then(/^el menú tiene estos grupos con sus opciones:$/, async ({ page }, tabla) => {
+  await mostrarMenu(page); await abrirGrupos(page);
+  // Recorre los enlaces en el orden en que se ven y los junta por el grupo que los contiene.
+  const vistos: { grupo: string; opciones: string[] }[] = [];
+  for (const a of await menuPrincipal(page).getByRole('navigation').getByRole('link').all()) {
+    const g = await a.evaluate(e => e.closest('[data-grupo]')?.getAttribute('data-grupo') ?? '(sin título)');
+    if (vistos.at(-1)?.grupo !== g) vistos.push({ grupo: g, opciones: [] });
+    vistos.at(-1)!.opciones.push(nombreOpcion(await a.innerText()));
+  }
+  expect(vistos).toEqual(tabla.hashes().map((f: Record<string, string>) => ({ grupo: f.grupo, opciones: f.opciones.split(', ') })));
+  for (const v of vistos.filter(x => x.grupo !== '(sin título)')) await expect(menuPrincipal(page).getByText(v.grupo, { exact: true }).first()).toBeVisible();
+});
+Then(/^desde las tarjetas de su panel abre "([^"]+)" y "([^"]+)"$/, async ({ page }, a: string, b: string) => {
+  for (const o of [a, b]) {
+    await page.goto('/Portal/Cajero');
+    await page.getByRole('main').getByRole('link', { name: o }).click();
+    await expect(page.getByRole('heading', { level: 1, name: o })).toBeVisible();
+  }
+});
+Then(/^la opción "([^"]+)" está resaltada en el menú$/, async ({ page }, o: string) => {
+  const actual = menuPrincipal(page).locator('a[aria-current="page"]');
+  await expect(actual).toHaveCount(1); await expect(actual).toBeVisible();
+  expect(nombreOpcion(await actual.innerText())).toBe(o);
+});
+Then(/^el grupo "([^"]+)" está (abierto|cerrado)$/, async ({ page }, g: string, estado: string) => {
+  await expect(grupo(page, g)).toHaveJSProperty('open', estado === 'abierto');
+  const opcion = grupo(page, g).getByRole('link', { includeHidden: true }).first();
+  if (estado === 'abierto') await expect(opcion).toBeVisible(); else await expect(opcion).toBeHidden();
+});
+When(/^toco el grupo "([^"]+)"$/, async ({ page }, g: string) => grupo(page, g).locator('summary').click());
+
+Then(/^la barra inferior muestra "([^"]+)"$/, async ({ page }, lista: string) => {
+  await expect(barra(page)).toBeVisible();
+  expect((await barra(page).locator('a, button').allInnerTexts()).map(nombreOpcion)).toEqual(lista.split(', '));
+});
+When(/^pulso "([^"]+)" en la barra inferior$/, async ({ page }, o: string) => {
+  await barra(page).getByRole(o === 'Menú' ? 'button' : 'link', { name: o, exact: true }).click(); await page.waitForLoadState();
+});
+Then(/^la barra inferior resalta solo "([^"]+)"$/, async ({ page }, o: string) => {
+  await expect(barra(page).locator('[aria-current="page"]')).toHaveCount(1);
+  expect(nombreOpcion(await barra(page).locator('[aria-current="page"]').innerText())).toBe(o);
+});
+When(/^cierro el menú con la X$/, async ({ page }) => menuPrincipal(page).getByRole('button', { name: 'Cerrar menú' }).first().click());
+When(/^bajo hasta el final de la página$/, async ({ page }) => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)));
+Then(/^el contenido termina por encima de la barra inferior$/, async ({ page }) => {
+  // Se mide lo último que se ve dentro de <main>, no su caja: el relleno de abajo no es contenido.
+  await expect.poll(() => page.evaluate(() => {
+    const fin = Math.max(...[...document.querySelectorAll('main *')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => r.bottom));
+    return Math.round(document.querySelector('#barra-inferior')!.getBoundingClientRect().top - fin);
+  })).toBeGreaterThanOrEqual(0);
+});
+Then(/^la barra inferior (se ve|no aparece)$/, async ({ page }, v: string) => { if (v === 'se ve') await expect(barra(page)).toBeVisible(); else await expect(barra(page)).toBeHidden(); });
+Then(/^el menú lateral está (oculto|fijo a la izquierda)$/, async ({ page }, v: string) => {
+  if (v === 'oculto') return expect(menuPrincipal(page)).toBeHidden();
+  await expect(menuPrincipal(page)).toBeVisible();
+  const m = (await page.locator('#menu-lateral aside').boundingBox())!, c = (await page.getByRole('main').boundingBox())!;
+  expect(m.x).toBe(0); expect(c.x).toBeGreaterThanOrEqual(m.x + m.width); // al lado, no encima del contenido
+});
+When(/^oculto el menú con el botón del encabezado$/, async ({ page }) => page.getByRole('banner').getByRole('button', { name: 'Ocultar menú' }).click());
+When(/^uso el modo (claro|oscuro)$/, async ({ page }, modo: string) => { await page.evaluate(m => localStorage.setItem('tema', m), modo); await page.reload(); });
+
+/** Contraste (WCAG) de cada texto de la barra con su fondo, que puede llevar el color de la opción resaltada encima. */
+Then(/^los textos de la barra inferior tienen contraste de 4\.5:1 o más$/, async ({ page }) => {
+  const r = await barra(page).evaluate(raiz => {
+    type C = number[];
+    const leer = (s: string): C => { const n = (s.match(/[\d.]+/g) ?? ['0', '0', '0', '0']).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
+    const sobre = (a: C, b: C): C => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+    const luz = (c: C) => { const [x, y, z] = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+    const fondo = (e: Element | null): C => { if (!e) return [255, 255, 255, 1]; const c = leer(getComputedStyle(e).backgroundColor); return c[3] >= 1 ? c : sobre(c, fondo(e.parentElement)); };
+    return [...raiz.querySelectorAll('span:not(.material-symbols-outlined)')].map(e => {
+      const f = fondo(e), [x, y] = [luz(sobre(leer(getComputedStyle(e).color), f)), luz(f)];
+      return { texto: e.textContent!.trim(), contraste: Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100 };
+    });
+  });
+  expect(r.length).toBe(4); expect(r.filter(x => x.contraste < 4.5)).toEqual([]);
+});
+Then(/^el menú usa el fondo "(rgb\([^)]+\)) a (rgb\([^)]+\))" del tema, la letra Inter y los íconos Material Symbols$/, async ({ page }, desde: string, hasta: string) => {
+  const e = await page.locator('#menu-lateral aside').evaluate(m => ({
+    fondo: getComputedStyle(m).backgroundImage.match(/rgb\([^)]+\)/g),
+    letra: getComputedStyle(m.querySelector('nav a span:not(.material-symbols-outlined)')!).fontFamily, sinIcono: [...m.querySelectorAll('nav a')].filter(a => !a.querySelector('.material-symbols-outlined')).map(a => a.textContent!.trim()),
+  }));
+  expect([e.fondo?.at(0), e.fondo?.at(-1)]).toEqual([desde, hasta]); expect(e.letra).toContain('Inter'); expect(e.sinIcono).toEqual([]);
+});

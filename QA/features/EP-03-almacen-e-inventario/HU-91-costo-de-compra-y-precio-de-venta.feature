@@ -8,7 +8,7 @@ Feature: HU-91 Separar el costo de compra del precio de venta
   Scenario Outline: CP-HU91-01 El costo es opcional y no aparece en la factura
     Given existe el usuario "<usuario>" de nombre "Costo HU91" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    When abro "Almacén" desde el menú
+    When abro "Almacén" desde <acceso>
     And pulso "Nuevo producto"
     And escribo "<producto>" en "Nombre"
     And escribo "<costo>" en "Costo de compra (RD$, sin impuestos)"
@@ -18,9 +18,9 @@ Feature: HU-91 Separar el costo de compra del precio de venta
     Then la fila "<producto>" muestra costo "<costo_mostrado>" y precio "RD$150.00"
 
     Examples:
-      | rol           | usuario        | producto        | costo | costo_mostrado |
-      | Cajero        | cajero_hu91_01 | Con costo HU91  | 90.00 | RD$90.00       |
-      | Administrador | admin_hu91_01  | Sin costo HU91  |       | Sin costo      |
+      | rol           | usuario        | producto        | costo | costo_mostrado | acceso   |
+      | Cajero        | cajero_hu91_01 | Con costo HU91  | 90.00 | RD$90.00       | el panel |
+      | Administrador | admin_hu91_01  | Sin costo HU91  |       | Sin costo      | el menú  |
 
   @CP-HU91-02 @CA-2 @negativo @valores-limite @automatizable
   Scenario Outline: CP-HU91-02 El costo debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales
@@ -82,7 +82,7 @@ Feature: HU-91 Separar el costo de compra del precio de venta
     Then aparece la columna "Ganancia por unidad"
     And la fila "Ganancia HU91" muestra ganancia "RD$60.00 (40.0%)"
     When inicié sesión como "cajero_hu91_06" con contraseña "Clave-QA-2026"
-    And abro "Almacén" desde el menú
+    And abro "Almacén" desde el panel
     Then no aparece la columna "Ganancia por unidad"
 
   @CP-HU91-07 @CA-7 @positivo @automatizable

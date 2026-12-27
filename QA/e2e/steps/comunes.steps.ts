@@ -5,7 +5,7 @@ import { registroUI, idUsuario } from './ayudas-bitacora';
 import { test, Given, When, Then, login, sql, hayBD, env, nuevoContexto, type Ctx } from './fixtures';
 import { usaCuentasReales, reservas } from './cuentas-reales';
 import { crearUsuario } from './ayudas-usuarios';
-import { cerrarCajaRelease, mostrarMenu } from './ayudas-caja-cierre';
+import { abrirGrupos, abrirMenu, cerrarCajaRelease, menuPrincipal, mostrarMenu } from './ayudas-caja-cierre';
 import * as Pagos from './ayudas-pagos';
 import { HU_DASHBOARD, limpiarNegocio, producto as productoSQL } from './ayudas-dashboard';
 import { correrPruebasDotnet } from './ayudas-dotnet';
@@ -49,7 +49,9 @@ export async function registrarCombinacion(admin: Page, campo: 'Tarifa' | 'Valor
   await celda.fill(monto);
   await admin.locator('form').filter({ has: celda }).getByRole('button').click();
 }
+// Se espera a que cargue la página: en preproducción facturar.js tarda ~0.6 s y antes de eso el formulario funciona sin él.
 export async function agregarProducto(p: Page, producto: string, cantidad: string) {
+  await p.waitForLoadState();
   const lista = p.getByLabel('Producto', { exact: true });
   const opcion = lista.getByRole('option').filter({ hasText: new RegExp(`^${producto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} ·`) });
   await lista.selectOption({ label: (await opcion.first().textContent())!.trim() });
@@ -57,6 +59,7 @@ export async function agregarProducto(p: Page, producto: string, cantidad: strin
   await p.getByRole('button', { name: 'Agregar producto' }).click();
 }
 export async function agregarLavada(p: Page, lavado: string, vehiculo: string, lavador?: string) {
+  await p.waitForLoadState();
   await p.getByLabel('Tipo de lavado').selectOption({ label: lavado });
   await p.getByLabel('Tipo de vehículo').selectOption({ label: vehiculo });
   if (lavador) await p.getByLabel('Lavador', { exact: true }).selectOption({ label: lavador });
@@ -243,12 +246,14 @@ When(/^se ejecutan las pruebas del proyecto$/, async ({ ctx }) => {
 When(/^pulso el botón "Abrir menú"$/, async ({ page }) => mostrarMenu(page));
 When(/^abro "([^"]+)" desde el menú$/, async ({ page }, opcion: string) => {
   if (page.url() === 'about:blank') await login(page, env('QA_ADMIN_USUARIO'), env('QA_ADMIN_CONTRASENA'));   // escenarios sin inicio de sesión explícito: administrador
-  await mostrarMenu(page);
-  // Los .feature llaman «Solicitudes de cancelación» a la opción que hoy se llama «Bandeja de solicitudes».
-  const nombre = opcion === 'Solicitudes de cancelación' ? /(Bandeja de solicitudes|Solicitudes de cancelación)(\s*\d+)?$/ : opcion;
-  await page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: typeof nombre === 'string' ? new RegExp(`(^|\\s)${nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) : nombre }).click();
+  await abrirMenu(page, opcion);
 });
-When(/^pulso la opción "([^"]+)"$/, async ({ page }, opcion: string) => page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: opcion }).click());
+// Opciones que el cajero puede usar pero no tiene en el menú, sino en las tarjetas de su panel (HU-116, RF-257): Almacén y Tarifas y pagos.
+When(/^abro "([^"]+)" desde el panel$/, async ({ page }, opcion: string) => {
+  await abrirMenu(page, 'Inicio');
+  await page.getByRole('main').getByRole('link', { name: new RegExp(`(^|\\s)${opcion}$`) }).click();
+});
+When(/^pulso la opción "([^"]+)"$/, async ({ page }, opcion: string) => abrirMenu(page, opcion));
 When(/^pulso la tecla Escape$/, async ({ page }) => page.keyboard.press('Escape'));
 When(/^abro la dirección "([^"]+)"$/, async ({ page, ctx }, ruta: string) => {
   const r = await page.goto(ruta.replace(/<id de ([^>]+)>/g, (_m, a: string) => ctx.alias.get(a)?.id ?? a));
@@ -381,15 +386,16 @@ Then(/^la cabecera muestra el nombre "([^"]+)" y el rol "([^"]+)"$/, async ({ pa
   await expect(page.getByRole('banner').getByText(r, { exact: true })).toBeVisible();
 });
 Then(/^la alerta no indica cuál de los dos datos falló$/, async ({ page }) => expect(page.getByRole('alert')).toHaveText('Usuario o contraseña incorrectos.'));
-// Compartido (EP-01 y EP-13): fija el tamaño del área visible; el menú lateral es fijo desde 1024 px y panel que se cierra con Escape por debajo.
+// Compartido (EP-01 y EP-13): fija el tamaño del área visible; el menú lateral es fijo desde 768 px y panel que se cierra con Escape por debajo.
 Given(/^el área visible del navegador mide (\d+) × (\d+) píxeles con el zoom al 100 %$/, async ({ page }, w: string, h: string) => {
   await page.setViewportSize({ width: +w, height: +h });
 });
-Then(/^se abre el menú principal$/, async ({ page }) => expect(page.getByRole('dialog', { name: 'Menú principal' })).toBeVisible());
-Then(/^el menú principal se cierra$/, async ({ page }) => expect(page.getByRole('dialog', { name: 'Menú principal' })).toBeHidden());
+Then(/^se abre el menú principal$/, async ({ page }) => expect(menuPrincipal(page)).toBeVisible());
+Then(/^el menú principal se cierra$/, async ({ page }) => expect(menuPrincipal(page)).toBeHidden());
 Then(/^el menú muestra exactamente estas opciones:$/, async ({ page }, tabla) => {
-  const menu = page.getByRole('dialog', { name: 'Menú principal' });
+  const menu = menuPrincipal(page);
   if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await abrirGrupos(page);
   // El enlace trae ícono, nombre y, con solicitudes pendientes, una insignia numérica: se descarta la insignia y se toma el nombre.
   const textos = (await menu.getByRole('navigation').getByRole('link').allInnerTexts()).map(t => {
     const l = t.split('\n').map(x => x.trim()).filter(Boolean);
@@ -399,9 +405,9 @@ Then(/^el menú muestra exactamente estas opciones:$/, async ({ page }, tabla) =
   expect(textos).toEqual(tabla.raw().map((f: string[]) => f[0]));
 });
 Then(/^el menú no muestra la opción "([^"]+)"$/, async ({ page }, o: string) => {
-  const menu = page.getByRole('dialog', { name: 'Menú principal' });
+  const menu = menuPrincipal(page);
   if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Abrir menú' }).click();
-  await expect(menu.getByRole('link', { name: o })).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: o, includeHidden: true })).toHaveCount(0); // tampoco dentro de un grupo plegado
 });
 Then(/^la bitácora tiene un registro "([^"]+)"(.*)$/, async ({ ctx, admin }, accion: string, resto: string) => {
   ctx.datos.accionBitacora = accion;

@@ -8,7 +8,7 @@ Feature: HU-18 Registrar producto nuevo
   Scenario Outline: CP-HU18-01 Cajero y administrador registran un producto con precio en RD$ sin impuestos
     Given existe el usuario "<usuario>" de nombre "Registro HU18" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    When abro "Almacén" desde el menú
+    When abro "Almacén" desde <acceso>
     And pulso "Nuevo producto"
     And escribo "<producto>" en "Nombre"
     And escribo "199.99" en "Precio de venta (RD$, sin impuestos)"
@@ -18,9 +18,9 @@ Feature: HU-18 Registrar producto nuevo
     And la fila "<producto>" muestra precio "RD$199.99", existencias "5" y el estado "Activo"
 
     Examples:
-      | rol           | usuario        | producto        |
-      | Cajero        | cajero_hu18_01 | Shampoo HU18 C  |
-      | Administrador | admin_hu18_01  | Shampoo HU18 A  |
+      | rol           | usuario        | producto        | acceso   |
+      | Cajero        | cajero_hu18_01 | Shampoo HU18 C  | el panel |
+      | Administrador | admin_hu18_01  | Shampoo HU18 A  | el menú  |
 
   @CP-HU18-02 @CA-1 @negativo @valores-limite @automatizable
   Scenario Outline: CP-HU18-02 El precio debe ser mayor que cero, de hasta RD$9,999,999.99 y con 2 decimales

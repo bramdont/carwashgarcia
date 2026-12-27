@@ -132,7 +132,7 @@ public class IntegracionSolicitudesTests : IClassFixture<AppFactory>
         var r = await Post(admin, rechazada.Id, "Rechazar", ("solicitudId", SolicitudDe(rechazada).ToString()), ("Motivo", "La factura es válida"));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
 
-        Assert.Contains("Mis solicitudes y cierres", await cajero.TextoAsync("/Portal/Cajero")); // en el menú del cajero
+        Assert.Contains("Mis cierres", await cajero.TextoAsync("/Portal/Cajero")); // en el menú del cajero (nombre corto, HU-116)
         var html = await cajero.TextoAsync("/MisSolicitudes");
 
         Assert.Contains($"Factura {rechazada.NumeroFormato}", html);
@@ -159,6 +159,6 @@ public class IntegracionSolicitudesTests : IClassFixture<AppFactory>
         var r = await lavador.GetAsync("/MisSolicitudes");
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         Assert.StartsWith("/AccesoDenegado", r.Ruta());
-        Assert.DoesNotContain("Mis solicitudes y cierres", await lavador.TextoAsync("/Portal/Lavador"));
+        Assert.DoesNotContain("Mis cierres", await lavador.TextoAsync("/Portal/Lavador"));
     }
 }

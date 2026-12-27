@@ -41,7 +41,7 @@ Feature: HU-21 Dar de baja y reactivar productos
     Given existe el producto "Caj HU21" con precio "60.00", existencias "4" y exento "no"
     And existe el usuario "cajero_hu21_04" de nombre "Caja HU21" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu21_04" con contraseña "Clave-QA-2026"
-    When abro "Almacén" desde el menú
+    When abro "Almacén" desde el panel
     Then la fila "Caj HU21" no ofrece "Dar de baja"
     When envío directamente al servidor la baja del producto "Caj HU21"
     Then veo el error "Solo el administrador puede realizar esta operación."

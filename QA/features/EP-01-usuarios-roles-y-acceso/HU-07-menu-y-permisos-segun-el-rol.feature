@@ -8,7 +8,7 @@ Feature: HU-07 Menú y permisos según el rol
 
   @CP-HU07-01 @CA-1 @positivo @automatizable @regression
   Scenario: CP-HU07-01 La navegación principal es un menú de hamburguesa
-    Given el área visible del navegador mide 800 × 900 píxeles con el zoom al 100 %
+    Given el área visible del navegador mide 700 × 900 píxeles con el zoom al 100 %
     And existe el usuario "cajero_hu07_01" de nombre "Menu HU07" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu07_01" con contraseña "Clave-QA-2026"
     When pulso el botón "Abrir menú"
@@ -21,26 +21,26 @@ Feature: HU-07 Menú y permisos según el rol
     Given inicié sesión como administrador
     When pulso el botón "Abrir menú"
     Then el menú muestra exactamente estas opciones:
-      | Panel de administración    |
-      | Panel del cajero           |
-      | Usuarios y roles           |
-      | Tarifas y pagos            |
-      | Caja                       |
-      | Facturar                   |
-      | Lista de facturas          |
-      | Clientes                   |
-      | Cuentas por cobrar         |
-      | Cierre de caja             |
-      | Mis solicitudes y cierres  |
-      | Bandeja de solicitudes     |
-      | Almacén                    |
-      | Pago a lavadores           |
-      | Historial de pagos         |
-      | Lavadas por lavador        |
-      | Tipos de lavado            |
-      | Tipos de vehículo          |
-      | Datos del negocio          |
-      | Bitácora de auditoría      |
+      | Inicio                 |
+      | Bandeja de solicitudes |
+      | Facturar               |
+      | Lista de facturas      |
+      | Clientes               |
+      | Por cobrar             |
+      | Caja                   |
+      | Cierre de caja         |
+      | Mis cierres            |
+      | Panel del cajero       |
+      | Lavadas por lavador    |
+      | Pago a lavadores       |
+      | Historial de pagos     |
+      | Almacén                |
+      | Tarifas y pagos        |
+      | Tipos de lavado        |
+      | Tipos de vehículo      |
+      | Datos del negocio      |
+      | Usuarios y roles       |
+      | Bitácora de auditoría  |
     And el menú no muestra la opción "Mi información"
 
   @CP-HU07-03 @CA-3 @negativo @automatizable
@@ -49,16 +49,14 @@ Feature: HU-07 Menú y permisos según el rol
     And inicié sesión como "cajero_hu07_03" con contraseña "Clave-QA-2026"
     When pulso el botón "Abrir menú"
     Then el menú muestra exactamente estas opciones:
-      | Panel del cajero |
-      | Tarifas y pagos  |
-      | Caja             |
-      | Facturar         |
+      | Inicio            |
+      | Facturar          |
       | Lista de facturas |
-      | Clientes         |
-      | Cuentas por cobrar |
-      | Cierre de caja   |
-      | Mis solicitudes y cierres |
-      | Almacén          |
+      | Clientes          |
+      | Por cobrar        |
+      | Caja              |
+      | Cierre de caja    |
+      | Mis cierres       |
     And el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora
 
   @CP-HU07-04 @CA-4 @positivo @automatizable @regression
@@ -67,9 +65,9 @@ Feature: HU-07 Menú y permisos según el rol
     And inicié sesión como "lavador_hu07_04" con contraseña "Clave-QA-2026"
     When pulso el botón "Abrir menú"
     Then el menú muestra exactamente estas opciones:
-      | Mi información |
-      | Facturar       |
-      | Mis facturas   |
+      | Inicio       |
+      | Facturar     |
+      | Mis facturas |
     And la página "Mi información" muestra el nombre "Lavi HU07", el usuario "@lavador_hu07_04" y el rol "Lavador"
 
   @CP-HU07-05 @CA-5 @negativo @permisos @tabla-decision @automatizable @regression

@@ -132,6 +132,28 @@ public class IntegracionTests : IClassFixture<AppFactory>
         Assert.DoesNotContain("Usuarios y roles", htmlCajero);
     }
 
+    [Fact] // HU-116 CA-1, CA-3 y CA-7: grupos con título, Configuración plegada y barra inferior con el botón Menú
+    public async Task El_menu_se_agrupa_por_tarea_y_configuracion_se_abre_en_sus_pantallas()
+    {
+        var (admin, _) = await Sesion(Rol.Administrador);
+        var panel = await admin.TextoAsync("/Portal/Administrador");
+        foreach (var grupo in new[] { "Ventas", "Caja", "Lavadores", "Inventario" })
+            Assert.Contains($"data-grupo=\"{grupo}\"", panel);
+        Assert.Contains("<details class=\"cg-grupo-menu group mt-space-sm\" data-grupo=\"Configuración\">", panel);   // cerrada
+        Assert.Contains("id=\"barra-inferior\"", panel);
+        Assert.Contains("id=\"barra-menu\"", panel);
+
+        var usuarios = await admin.TextoAsync("/Usuarios");
+        Assert.Contains("data-grupo=\"Configuración\" open=\"open\"", usuarios);                                      // abierta en su pantalla
+
+        var (cajero, _) = await Sesion(Rol.Cajero);
+        var htmlCajero = await cajero.TextoAsync("/Portal/Cajero");
+        Assert.DoesNotContain("data-grupo=\"Configuración\"", htmlCajero);
+        Assert.DoesNotContain("data-grupo=\"Inventario\"", htmlCajero);
+        Assert.Equal(HttpStatusCode.OK, (await cajero.GetAsync("/Almacen")).StatusCode);                                // sus permisos no cambian
+        Assert.Equal(HttpStatusCode.OK, (await cajero.GetAsync("/Catalogos/Tarifas")).StatusCode);
+    }
+
     // ---------- HU-08 ----------
     [Fact]
     public async Task La_sesion_del_administrador_expira_a_los_30_minutos_de_inactividad()
