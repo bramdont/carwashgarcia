@@ -166,14 +166,15 @@
         numerar(cuerpo, lista);
         calcular();
         avisar('Línea quitada.');
-        $(foco).focus();
+        foco.focus();
     }
 
     var acciones = {
         'agregar-lavada': agregarLavada,
         'agregar-producto': agregarProducto,
-        'quitar-lavada': function (b) { quitar(b, filasLavada, 'Lavadas', 'NuevoLavadoId'); },
-        'quitar-producto': function (b) { quitar(b, filasProducto, 'Productos', 'NuevoProductoId'); },
+        'quitar-lavada': function (b) { quitar(b, filasLavada, 'Lavadas', $('NuevoLavadoId')); },
+        // Al botón y no a la lista: es un campo de texto y en el celular abriría el teclado.
+        'quitar-producto': function (b) { quitar(b, filasProducto, 'Productos', form.querySelector('[data-accion="agregar-producto"]')); },
         'actualizar': calcular // lo que dispara la tecla Enter
     };
     form.addEventListener('submit', function (e) {
@@ -201,10 +202,14 @@
                 var total = $('t-total').textContent, lista = $('NuevoProductoId');
                 datos.combinaciones = d.combinaciones;
                 datos.productos = d.productos;
-                if (lista) Array.from(lista.options).forEach(function (o) {
-                    var p = d.productos[o.value];
-                    if (p) o.textContent = p.opcion; else if (o.value !== '0') o.remove();
-                });
+                if (lista) {
+                    Array.from(lista.options).forEach(function (o) {
+                        var p = d.productos[o.value];
+                        if (p) { o.dataset.nombre = p.nombre; o.dataset.detalle = p.detalle; o.textContent = p.nombre + ' · ' + p.detalle; }
+                        else if (o.value !== '0') o.remove();
+                    });
+                    lista.dispatchEvent(new Event('opciones'));
+                }
                 filas(filasLavada).forEach(revisarLavada);
                 filas(filasProducto).forEach(revisarProducto);
                 calcular();
@@ -316,6 +321,7 @@
             c.value = g.sueltos[id];
             if (c.tagName === 'SELECT' && c.selectedIndex < 0) c.value = antes; // esa opción ya no existe
         });
+        if (filasProducto) $('NuevoProductoId').dispatchEvent(new Event('change')); // para que se vea el elegido
         itbis.checked = g.itbis;
         credito.checked = !!g.credito;
         if (!elegido) {

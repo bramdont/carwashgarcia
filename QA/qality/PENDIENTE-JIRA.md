@@ -60,4 +60,13 @@ En producción desde el 2026-12-27 (f39fde9). En local pasan los tres casos; en 
 | Actualizar SCRUM-828 | Criterios 1 y 6, y la trazabilidad (requerimientos v33) |
 | Crear 3 casos y vincularlos a SCRUM-828 | CP-HU106-11 a CP-HU106-13, automatizados. CP-HU106-12 cierra un turno: en preproducción no aplica |
 
-Al cargar quedarán 595 casos; actualizar el manifiesto y las cifras de `QA/README.md`.
+### HU-117 Buscar el producto al facturar mientras se escribe (2026-12-27)
+
+En local pasan los cinco casos (ocho ejemplos).
+
+| Qué | Detalle |
+|---|---|
+| Crear la historia HU-117 | En EP-05 (SCRUM-208), fila 129 del CSV (requerimientos v34). Sin propuesta de puntos |
+| Crear 5 casos y vincularlos | CP-HU117-01 a CP-HU117-05, automatizados; agregar la etiqueta SCRUM al `.feature` |
+
+Al cargar quedarán 600 casos y 117 historias; actualizar el manifiesto y las cifras de `QA/README.md`.

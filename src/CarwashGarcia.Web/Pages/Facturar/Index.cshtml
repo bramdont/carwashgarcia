@@ -113,7 +113,7 @@
         combinaciones = (await Facturas.CombinacionesAsync()).ToDictionary(c => $"{c.LavadoId}-{c.VehiculoId}",
             c => new { precio = c.Precio, exento = c.Exento, libre = c.Libre, problema = c.Problema }),
         productos = ProductosActivos.ToDictionary(p => p.Id.ToString(),
-            p => new { nombre = p.Nombre, precio = p.Precio, exento = p.ExentoItbis, existencias = p.Existencias, opcion = Opcion(p) }),
+            p => new { nombre = p.Nombre, precio = p.Precio, exento = p.ExentoItbis, existencias = p.Existencias, detalle = DetalleDe(p) }),
         usuario = User.GetId(),
         lavadorPropuesto = EsLavador ? User.GetId().ToString() : "",
         maxCantidad = FacturaService.MaxCantidad,
@@ -127,7 +127,7 @@
     });
 
     static readonly string CantidadInvalida = $"La cantidad debe ser un entero entre 1 y {FacturaService.MaxCantidad:N0}.";
-    static string Opcion(Producto p) => $"{p.Nombre} · {Moneda(p.Precio)} · existencias {p.Existencias}";
+    static string DetalleDe(Producto p) => $"{Moneda(p.Precio)} · existencias {p.Existencias}";
 
     private async Task Cargar()
     {
@@ -394,9 +394,9 @@ else
             <div class="mt-space-md grid grid-cols-1 gap-space-sm sm:grid-cols-4 sm:items-end">
                 <div class="sm:col-span-2">
                     <label for="NuevoProductoId" class="cg-label">Producto</label>
-                    <select id="NuevoProductoId" name="NuevoProductoId" class="cg-input">
+                    <select id="NuevoProductoId" name="NuevoProductoId" data-selector="nombre" data-ninguno="Ningún producto coincide con «{0}»." class="cg-input">
                         <option value="0">— Seleccione —</option>
-                        @foreach (var p in ProductosActivos) { <option value="@p.Id" selected="@(p.Id == NuevoProductoId)">@Opcion(p)</option> }
+                        @foreach (var p in ProductosActivos) { <option value="@p.Id" selected="@(p.Id == NuevoProductoId)" data-nombre="@p.Nombre" data-detalle="@DetalleDe(p)">@p.Nombre · @DetalleDe(p)</option> }
                     </select>
                 </div>
                 <div>
