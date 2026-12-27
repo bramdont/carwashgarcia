@@ -479,7 +479,7 @@ Then(/^el recibo lleva los números de "([^"]+)" y "([^"]+)", el total "([^"]+)"
   const t = await hoja(page);
   expect(t).toContain(`${n8(ctx, a)} y ${n8(ctx, b)}`);
   expect(t).toContain(`TOTAL ${total}`);
-  for (const [dato] of tabla.raw()) expect(t).toContain(dato);
+  for (const [dato] of tabla.raw()) expect(t).toContain(nombreLavador(ctx, dato)); // en release, la cuenta real
 });
 Then(/^no se ofrece agregar productos( ni figuran facturas unidas)?$/, async ({ page }, tampoco?: string) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Factura'); await expect(enlaceAgregar(page)).toHaveCount(0);

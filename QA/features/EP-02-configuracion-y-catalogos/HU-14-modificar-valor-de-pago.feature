@@ -21,7 +21,7 @@ Feature: HU-14 Modificar valor de pago a lavador
     And la combinación "Sencillo" × "Caj HU14" tiene valor de pago "100.00"
     And existe el usuario "cajero_hu14_02" de nombre "Intento HU14" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu14_02" con contraseña "Clave-QA-2026"
-    When abro "Tarifas y pagos" desde el menú
+    When abro "Tarifas y pagos" desde el panel
     Then el pago al lavador de "Sencillo × Caj HU14" se muestra como "RD$100.00" sin campo editable
     When envío directamente al servidor la modificación del valor de pago a "999.00" para "Sencillo × Caj HU14"
     Then veo el error "Solo el administrador puede realizar esta operación."

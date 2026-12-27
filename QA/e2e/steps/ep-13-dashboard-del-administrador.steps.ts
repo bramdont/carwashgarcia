@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { abrirCaja, generar, agregarLavada, registrarCombinacion } from './comunes.steps';
-import { total, mostrarMenu } from './ayudas-caja-cierre';
+import { total, abrirMenu } from './ayudas-caja-cierre';
 import { correrPruebasDotnet, pasaLaPrueba } from './ayudas-dotnet';
 import * as Pagos from './ayudas-pagos';
 import * as D from './ayudas-dashboard';
@@ -1143,16 +1143,14 @@ Then(/^DSH-10 muestra los textos (".+)$/, async ({ page }, lista: string) => {
 });
 When(/^abro "Lista de facturas" desde el menú y luego "Panel de administración"$/, async ({ page }) => {
   for (const o of ['Lista de facturas', 'Panel de administración']) {
-    await mostrarMenu(page);
-    await page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: new RegExp(`(^|\\s)${o}$`) }).click();
+    await abrirMenu(page, o);
     await page.waitForLoadState();
   }
 });
 Then(/^el navegador guarda "([^"]+)" en localStorage con la clave "([^"]+)"$/, async ({ page }, v: string, k: string) => expect(await page.evaluate(c => localStorage.getItem(c), k)).toBe(v));
 Given(/^el navegador no tiene la clave "tema" en localStorage$/, async ({ page }) => { await page.context().addInitScript(() => localStorage.removeItem('tema')); });
 When(/^abro "Lista de facturas" desde el menú y anoto su modo$/, async ({ page, ctx }) => {
-  await mostrarMenu(page);
-  await page.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: /(^|\s)Lista de facturas$/ }).click();
+  await abrirMenu(page, 'Lista de facturas');
   await page.waitForLoadState();
   ctx.datos.modoFacturas = String(await page.evaluate(() => document.documentElement.classList.contains('dark')));
 });

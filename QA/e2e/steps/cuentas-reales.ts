@@ -8,7 +8,7 @@ export type Cuenta = { usuario: string; clave: string; nombre: string; sinClave?
 export const perfilRelease = () => env('QA_PERFIL') === 'release';
 
 // Historias donde la cuenta es el objeto de la prueba (crear, editar, bloquear, bitácora…): siempre se crean cuentas nuevas.
-const HU_SIN_CUENTAS_REALES = new Set(['HU-01', 'HU-02', 'HU-03', 'HU-04', 'HU-05', 'HU-06', 'HU-07', 'HU-08', 'HU-68', 'HU-69', 'HU-70', 'HU-71']);
+const HU_SIN_CUENTAS_REALES = new Set(['HU-01', 'HU-02', 'HU-03', 'HU-04', 'HU-05', 'HU-06', 'HU-07', 'HU-08', 'HU-68', 'HU-69', 'HU-70', 'HU-71', 'HU-93']);
 // Cuentas sintéticas que luego se desactivan o modifican.
 const CUENTA_SINTETICA = /_inac$|^aud_/;
 

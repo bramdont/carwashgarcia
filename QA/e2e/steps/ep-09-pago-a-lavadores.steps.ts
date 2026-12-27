@@ -18,7 +18,7 @@ When(/^el administrador elige el atajo "(\d+) días"$/, async ({ admin, ctx }, n
 
 When(/^el administrador elige el periodo del "(\d{4}-\d{2}-\d{2})" al "(\d{4}-\d{2}-\d{2})"$/, async ({ admin }, desde: string, hasta: string) => {
   await admin.goto('/Pagos');
-  await admin.getByLabel('Lavador').selectOption({ index: 1 });
+  await admin.getByLabel('Lavador', { exact: true }).selectOption({ index: 1 });
   await admin.getByRole('textbox', { name: 'Desde' }).fill(desde);
   await admin.getByRole('textbox', { name: 'Hasta' }).fill(hasta);
   await admin.getByRole('button', { name: 'Calcular pago' }).click(); // solo calcula: no registra ningún pago

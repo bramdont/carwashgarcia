@@ -32,11 +32,21 @@ export async function mostrarMenu(p: Page) {
   await p.waitForLoadState(); // tras un envío de formulario la página nueva puede no haber terminado de cargar
   if (!(await p.getByRole('dialog', { name: 'Menú principal' }).isVisible())) await p.getByRole('button', { name: 'Abrir menú' }).click();
 }
+export const menuPrincipal = (p: Page) => p.getByRole('dialog', { name: 'Menú principal' });
+/** Nombres con los que los .feature llaman a opciones que hoy se llaman distinto en el menú (el título de la pantalla sigue igual). */
+const NOMBRE_EN_MENU: Record<string, string> = { 'Solicitudes de cancelación': 'Bandeja de solicitudes', 'Panel de administración': 'Inicio' };
+/** Abre los grupos plegados del menú (HU-116: Configuración viene cerrada); lo que está dentro no es visible hasta abrirlo. */
+export async function abrirGrupos(p: Page) {
+  const cerrado = menuPrincipal(p).locator('details:not([open]) > summary');
+  while (await cerrado.count()) await cerrado.first().click();
+}
+/** Pulsa una opción del menú por su nombre exacto (la bandeja puede llevar un contador al final), abriendo su grupo si está plegado. */
 export async function abrirMenu(p: Page, opcion: string) {
   await mostrarMenu(p);
-  // Los .feature llaman «Solicitudes de cancelación» a la opción que hoy se llama «Bandeja de solicitudes» (incluye cierres).
-  const nombre = opcion === 'Solicitudes de cancelación' ? /(Bandeja de solicitudes|Solicitudes de cancelación)(\s*\d+)?$/ : opcion;
-  await p.getByRole('dialog', { name: 'Menú principal' }).getByRole('link', { name: nombre }).click();
+  const nombre = new RegExp(`(^|\\s)${esc(NOMBRE_EN_MENU[opcion] ?? opcion)}(\\s*\\d+)?$`);
+  const enlace = menuPrincipal(p).getByRole('link', { name: nombre });
+  if (!(await enlace.count())) await abrirGrupos(p);
+  await enlace.click();
 }
 
 // ---------- Estado de la base local ----------
