@@ -162,7 +162,7 @@
                 <a asp-page="@item.Pagina" aria-current="@(activo ? "page" : null)"
                    class="flex min-h-[3.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 transition-colors @(activo ? "bg-primary/10 font-semibold text-primary" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface")">
                     <span class="material-symbols-outlined" aria-hidden="true">@item.Icono</span>
-                    <span class="font-label-sm text-label-sm">@item.Texto</span>
+                    <span class="text-center font-label-sm text-label-sm">@item.Texto</span>
                 </a>
             }
             <button id="barra-menu" type="button" aria-controls="menu-lateral" aria-expanded="false"

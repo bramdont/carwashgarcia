@@ -65,7 +65,7 @@ public static class Menu
         // La bandeja va arriba y solo para el administrador, que es quien resuelve (HU-52, HU-116 CA-4).
         new("Bandeja de solicitudes", "/Solicitudes/Index", "inbox", [Rol.Administrador]),
         new("Facturar", "/Facturar/Index", "receipt_long", [Rol.Administrador, Rol.Cajero, Rol.Lavador], Grupo: GrupoVentas),
-        new("Facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero], Grupo: GrupoVentas),
+        new("Lista de facturas", "/Facturas/Index", "description", [Rol.Administrador, Rol.Cajero], Grupo: GrupoVentas),
         new("Mis facturas", "/Facturas/Index", "description", [Rol.Lavador], Grupo: GrupoVentas),
         new("Clientes", "/Clientes/Index", "contacts", [Rol.Administrador, Rol.Cajero], Grupo: GrupoVentas),
         new("Por cobrar", "/Cuentas/Index", "request_page", [Rol.Administrador, Rol.Cajero], Grupo: GrupoVentas),

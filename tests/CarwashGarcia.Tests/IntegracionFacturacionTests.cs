@@ -86,7 +86,7 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
             Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Facturas")).StatusCode);
             var menu = await c.TextoAsync(portal);
             Assert.Contains("Facturar", menu);
-            Assert.Contains(">Facturas</span>", menu); // HU-116: nombre corto en el menú
+            Assert.Contains(">Lista de facturas</span>", menu); // RF-191: así no se confunde con «Facturar»
         }
     }
 

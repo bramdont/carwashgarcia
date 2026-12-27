@@ -74,7 +74,7 @@ public class SesionTests : IDisposable
     {
         Assert.Equal(["", "Ventas", "Caja", "Lavadores", "Inventario", "Configuración"], Titulos(Rol.Administrador));
         Assert.Equal(["Inicio", "Bandeja de solicitudes"], Textos(Rol.Administrador, ""));
-        Assert.Equal(["Facturar", "Facturas", "Clientes", "Por cobrar"], Textos(Rol.Administrador, "Ventas"));
+        Assert.Equal(["Facturar", "Lista de facturas", "Clientes", "Por cobrar"], Textos(Rol.Administrador, "Ventas"));
         Assert.Equal(["Caja", "Cierre de caja", "Mis cierres", "Panel del cajero"], Textos(Rol.Administrador, "Caja"));
         Assert.Equal(["Lavadas por lavador", "Pago a lavadores", "Historial de pagos"], Textos(Rol.Administrador, "Lavadores"));
         Assert.Equal(["Almacén"], Textos(Rol.Administrador, "Inventario"));
@@ -112,8 +112,8 @@ public class SesionTests : IDisposable
     }
 
     [Theory] // HU-116 CA-7: la barra inferior del celular solo tiene las opciones del rol
-    [InlineData(Rol.Administrador, new[] { "Facturar", "Facturas", "Caja" })]
-    [InlineData(Rol.Cajero, new[] { "Facturar", "Facturas", "Caja" })]
+    [InlineData(Rol.Administrador, new[] { "Facturar", "Lista de facturas", "Caja" })]
+    [InlineData(Rol.Cajero, new[] { "Facturar", "Lista de facturas", "Caja" })]
     [InlineData(Rol.Lavador, new[] { "Facturar", "Mis facturas" })]
     public void La_barra_inferior_depende_del_rol(Rol rol, string[] esperado)
     {
