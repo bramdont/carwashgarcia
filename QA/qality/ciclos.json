@@ -68,10 +68,22 @@
       "CP-HU93-03",
       "CP-HU93-04",
       "CP-HU93-05",
-      "CP-HU93-06"
+      "CP-HU93-06",
+      "CP-HU116-01",
+      "CP-HU116-02",
+      "CP-HU116-03",
+      "CP-HU116-04",
+      "CP-HU116-05",
+      "CP-HU116-06",
+      "CP-HU116-07",
+      "CP-HU116-08",
+      "CP-HU116-09",
+      "CP-HU116-10",
+      "CP-HU116-11",
+      "CP-HU116-12"
     ],
     "totales": {
-      "automatizable": 58,
+      "automatizable": 70,
       "pendiente-ui": 2,
       "manual": 1
     }

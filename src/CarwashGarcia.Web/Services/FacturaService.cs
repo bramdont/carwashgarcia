@@ -57,6 +57,8 @@ public record FacturaResumen(int Id, int Numero, DateTime FechaUtc, string Clien
 {
     /// <summary>Su deuda si es a crédito, o null si es al contado (HU-107).</summary>
     public DeudaFactura? Credito { get; init; }
+    /// <summary>Se le pueden agregar productos ahora: lo mismo que decide el detalle (RN-64).</summary>
+    public bool AdmiteProductos { get; init; }
     public string NumeroFormato => Numero.ToString("D8");
 }
 
@@ -231,7 +233,7 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         {
             origen = await PrimeraAsync(origenId);
             if (origen is null) return (r.Error("General", "La factura no existe."), null);
-            if (NoAdmiteProductos(origen, apertura.Id) is { } motivo) return (r.Error("General", motivo), null);
+            if (NoAdmiteProductos(origen.Estado, origen.AperturaId, apertura.Id) is { } motivo) return (r.Error("General", motivo), null);
             b = b with { ClienteId = null, AplicaItbis = origen.AplicaItbis };
         }
 
@@ -324,11 +326,11 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         return f?.FacturaOrigenId is { } primera ? await db.Facturas.AsNoTracking().FirstAsync(x => x.Id == primera) : f;
     }
 
-    private static string? NoAdmiteProductos(Factura primera, int? aperturaAbiertaId) => primera.Estado switch
+    private static string? NoAdmiteProductos(EstadoFactura primera, int aperturaId, int? aperturaAbiertaId) => primera switch
     {
         EstadoFactura.Cancelada => CanceladaAlAgregar,
         EstadoFactura.CancelacionSolicitada => SolicitadaAlAgregar,
-        _ => primera.AperturaId == aperturaAbiertaId ? null : TurnoCerradoAlAgregar,
+        _ => aperturaId == aperturaAbiertaId ? null : TurnoCerradoAlAgregar,
     };
 
     /// <summary>
@@ -339,9 +341,11 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
     {
         if (rol is not (Rol.Administrador or Rol.Cajero)) return (null, SoloCajaAgrega);
         if (await PrimeraAsync(id) is not { } f) return (null, "La factura no existe.");
-        var abierta = await db.Aperturas.AsNoTracking().Where(a => a.Estado == EstadoApertura.Abierta).Select(a => (int?)a.Id).FirstOrDefaultAsync();
-        return (f, NoAdmiteProductos(f, abierta));
+        return (f, NoAdmiteProductos(f.Estado, f.AperturaId, await AperturaAbiertaAsync()));
     }
+
+    private Task<int?> AperturaAbiertaAsync() =>
+        db.Aperturas.AsNoTracking().Where(a => a.Estado == EstadoApertura.Abierta).Select(a => (int?)a.Id).FirstOrDefaultAsync();
 
     /// <summary>
     /// Todas las facturas del grupo con sus líneas, de la primera a la última, incluida la indicada y las canceladas; vacía si no está
@@ -498,10 +502,12 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
         if (aCredito) q = q.Where(f => db.CuentasPorCobrar.Any(c => c.FacturaId == f.Id));
         else if (metodo is { } m) q = q.Where(f => f.MetodoPago == m && !db.CuentasPorCobrar.Any(c => c.FacturaId == f.Id));
         var filas = await q.OrderByDescending(f => f.Numero).Take(MaxFacturasListadas + 1)
-            .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado, f.FacturaOrigenId }).ToListAsync();
+            .Select(f => new { f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado, f.FacturaOrigenId, f.AperturaId }).ToListAsync();
 
         // Las facturas unidas (HU-106) son pocas: se leen aparte y se reparten por grupo, sin complicar la consulta de la lista.
         var grupos = Enumerable.Empty<(int Primera, FacturaUnida Factura)>().ToLookup(x => x.Primera, x => x.Factura);
+        // A cuáles se les pueden agregar productos: lo decide la primera factura de cada grupo.
+        var admiten = new HashSet<int>();
         if (conUnidas && filas.Count > 0)
         {
             var primeras = filas.Select(f => f.FacturaOrigenId ?? f.Id).Distinct().ToList();
@@ -509,13 +515,18 @@ public class FacturaService(AppDbContext db, TimeProvider clock)
                 .Select(f => new { Primera = f.FacturaOrigenId!.Value, f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
             var conAgregadas = agregadas.Select(f => f.Primera).Distinct().ToList();
             var originales = conAgregadas.Count == 0 ? [] : await db.Facturas.AsNoTracking().Where(f => conAgregadas.Contains(f.Id))
-                .Select(f => new { Primera = f.Id, f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado }).ToListAsync();
-            grupos = originales.Concat(agregadas).OrderBy(f => f.Numero)
+                .Select(f => new { Primera = f.Id, f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado, f.AperturaId }).ToListAsync();
+            var abierta = await AperturaAbiertaAsync();
+            admiten = filas.Where(f => f.FacturaOrigenId is null).Select(f => (f.Id, f.Estado, f.AperturaId))
+                .Concat(originales.Select(f => (f.Id, f.Estado, f.AperturaId)))
+                .Where(f => NoAdmiteProductos(f.Estado, f.AperturaId, abierta) is null).Select(f => f.Id).ToHashSet();
+            grupos = originales.Select(f => new { f.Primera, f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado }).Concat(agregadas).OrderBy(f => f.Numero)
                 .ToLookup(f => f.Primera, f => new FacturaUnida(f.Id, f.Numero, f.Total, f.MetodoPago, f.Estado, f.Id == f.Primera));
         }
         var creditos = await CobroService.DeFacturasAsync(db, filas.Select(f => f.Id).ToList());
         return filas.Select(f => new FacturaResumen(f.Id, f.Numero, f.FechaUtc, f.Cliente, f.Total, f.MetodoPago, f.Estado,
-            grupos[f.FacturaOrigenId ?? f.Id].Where(u => u.Id != f.Id).ToList()) { Credito = creditos.GetValueOrDefault(f.Id) }).ToList();
+            grupos[f.FacturaOrigenId ?? f.Id].Where(u => u.Id != f.Id).ToList())
+            { Credito = creditos.GetValueOrDefault(f.Id), AdmiteProductos = admiten.Contains(f.FacturaOrigenId ?? f.Id) }).ToList();
     }
 
     /// <summary>
