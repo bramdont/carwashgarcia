@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 33** (2026-12-27).
+> **Versión 34** (2026-12-27).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -24,6 +24,7 @@
 > 20. Ampliación de la versión 31: devuelta de los pagos en efectivo (se cita como **V31**), pedida el 2026-12-23 y publicada ese día; aquí se documenta.
 > 21. Ampliación de la versión 32: menú agrupado por tareas y barra inferior en el celular (se cita como **V32**), pedida el 2026-12-26 (SCRUM-983).
 > 22. Ajuste de la versión 33: agregar productos desde la Lista de facturas y ver por qué no se puede (se cita como **V33**), pedido el 2026-12-27.
+> 23. Ampliación de la versión 34: buscar el producto al facturar mientras se escribe (se cita como **V34**), pedida el 2026-12-27.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -69,6 +70,7 @@
 | 31 | 2026-12-26 | **Devuelta de un pago en efectivo** (HU-115): documenta lo que está en producción desde el 2026-12-23. Al facturar en efectivo se puede anotar con cuánto paga el cliente; el sistema calcula la devuelta y la factura la muestra. Nuevos: RF-251 a RF-253, RN-76 y CL-90. No cambia el sistema. |
 | 32 | 2026-12-26 | **Menú agrupado por tareas** (HU-116): el menú junta las opciones en Ventas, Caja, Lavadores, Inventario y Configuración, que viene cerrada; **Inicio** lleva al panel de cada rol. El cajero ve solo Inicio, Ventas y Caja: Almacén y Tarifas y pagos salen de su menú, pero siguen en las tarjetas de su panel y sus permisos no cambian. Nombres cortos en el menú: **Por cobrar** (antes Cuentas por cobrar) y **Mis cierres** (antes Mis solicitudes y cierres); los títulos de las pantallas no cambian. **Lista de facturas** conserva su nombre, para que no se confunda con Facturar. En el celular hay una barra fija al pie con lo más usado. Desde 768 px el menú queda fijo (antes desde 1024 px) y las pantallas se acomodan al espacio que deja. Nuevos: RF-254 a RF-258, RNF-35, CL-91 y CL-92; se ajustan RF-07 y RF-191. |
 | 33 | 2026-12-27 | **Agregar productos más a la mano** (ajuste de HU-106): la **Lista de facturas** ofrece **Agregar** en cada factura que lo admite, y el detalle dice por qué cuando no se puede. Se ajustan RF-220 y CL-78. |
+| 34 | 2026-12-27 | **Buscar el producto al facturar** (HU-117): la lista de productos de Facturar filtra por nombre mientras se escribe, como ya lo hacía la de clientes, también al agregar productos a una factura generada. Nuevos: RF-259 y CL-93. |
 
 ---
 
@@ -396,6 +398,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-205 | Al facturar, agregar, cambiar o quitar lavadas y productos y aplicar el ITBIS debe actualizar las líneas, los totales y el aviso de existencias sin recargar la página ni guardar nada. | Cajero, Administrador, Lavador | Alta | V25 |
 | RF-206 | Al presionar «Generar factura», el sistema debe validar de nuevo todas las líneas con los datos vigentes; si el total es distinto del que se veía en pantalla, no genera la factura y muestra el total anterior y el nuevo. | Sistema | Alta | V25 |
 | RF-39 | El cajero debe poder agregar productos activos del almacén con su cantidad. | Cajero | Alta | §2-Facturación (S-04) |
+| RF-259 | La lista de productos de Facturar debe abrirse con un toque y filtrar por nombre con cada letra, sin recargar la página, sin distinguir mayúsculas ni acentos y con las palabras en cualquier orden. Cada opción debe mostrar el precio y las existencias, que no cuentan para la búsqueda. Vale también al agregar productos a una factura generada (RF-220). | Cajero, Administrador | Media | V34 |
 | RF-40 | Si la cantidad de un producto supera sus existencias, el sistema debe mostrar una advertencia que pida actualizar la existencia del producto en el almacén, y permitir generar la factura. | Sistema | Alta | §2-Facturación, P-02, S-22 |
 | RF-41 | El sistema debe permitir facturas solo de productos; en ellas no se asigna lavador. | Cajero | Alta | §2-Facturación |
 | RF-42 | El formulario debe tener un checkbox para aplicar ITBIS a la factura. | Cajero | Alta | §2-Facturación |
@@ -961,6 +964,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-90 | Lo anotado en «Paga con» no cubre el total o no es un monto válido. | Se avisa en pantalla; la factura se genera igual, sin «Recibido» ni «Devuelta». | RF-253, RN-76 |
 | CL-91 | Se abre una pantalla de Configuración por un enlace o por su dirección. | El grupo Configuración aparece abierto y la opción, resaltada. | RF-256 |
 | CL-92 | Se gira la tableta o se cambia el ancho y se cruza el límite de 768 px. | Se cambia entre el menú fijo y la barra del pie sin recargar la página ni perder lo escrito. | RF-258, RNF-35 |
+| CL-93 | Se escribe en la lista de productos de Facturar algo que no coincide con ninguno, o se sale sin elegir. | Se dice que ningún producto coincide; al salir vuelve el producto que estaba elegido y lo escrito no se agrega. | RF-259 |
 
 ---
 
