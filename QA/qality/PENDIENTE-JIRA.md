@@ -53,7 +53,7 @@ Las mejoras nuevas que agreguen o cambien historias o casos se anotan debajo de 
 
 ### HU-106 Agregar desde la lista y motivo cuando no se puede (2026-12-27)
 
-En la rama `feature/HU-106-agregar-desde-la-lista` (ecfce78), probado en local y sin publicar.
+En producción desde el 2026-12-27 (f39fde9). En local pasan los tres casos; en preproducción (sha-f43350523d62) pasan CP-HU106-01 y CP-HU106-11, y CP-HU106-13 pasó en sha-349b6be655ec, la versión anterior, que solo se distingue en cómo se acomodan los botones de la lista. CP-HU106-12 no se corrió en preproducción porque cierra la caja abierta; el motivo del turno cerrado se vio ahí en una factura vieja.
 
 | Qué | Detalle |
 |---|---|
