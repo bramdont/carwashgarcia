@@ -20,7 +20,7 @@ Feature: HU-20 Modificar precio y exención de ITBIS de un producto
     Given existe el producto "Caj HU20" con precio "300.00", existencias "5" y exento "no"
     And existe el usuario "cajero_hu20_02" de nombre "Caja HU20" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu20_02" con contraseña "Clave-QA-2026"
-    When abro "Almacén" desde el menú
+    When abro "Almacén" desde el panel
     Then la fila "Caj HU20" no ofrece la acción "Editar"
     When abro directamente la edición del producto "Caj HU20"
     Then veo la página "Acceso denegado"

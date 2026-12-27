@@ -218,6 +218,16 @@ Given(/^existe el producto "([^"]+)" con costo "([^"]*)", precio "([^"]+)" y exi
       sql(`INSERT INTO Productos (Nombre, Precio, Costo, Existencias, ExentoItbis, Activo) VALUES ('${nombre}', ${precio}, ${costo || 'NULL'}, ${e}, 0, 1);`);
     return;
   }
+  // Release: si ya existe de una corrida anterior, el administrador le devuelve su precio y su costo (eso no avisa a nadie).
+  await admin.goto('/Almacen');
+  if (await fila(admin, p).count()) {
+    await fila(admin, p).getByRole('link', { name: 'Editar' }).click();
+    await admin.getByLabel('Precio de venta (RD$, sin impuestos)').fill(precio);
+    await admin.getByLabel('Costo de compra (RD$, sin impuestos)').fill(costo);
+    await admin.getByRole('button', { name: 'Guardar' }).click();
+    await expect(admin.getByRole('status').filter({ hasText: 'Cambios guardados' })).toBeVisible();
+    return;
+  }
   await admin.goto('/Almacen/Crear');
   await admin.getByLabel('Nombre').fill(p);
   if (costo) await admin.getByLabel('Costo de compra (RD$, sin impuestos)').fill(costo);
@@ -262,10 +272,10 @@ Then(/^"([^"]+)" no tiene ningún aviso de cambio de costo$/, async ({ page }, p
   await expect(page.locator('#cambios-costo + div thead th', { hasText: 'Costo anterior' })).toBeVisible();
   await expect(avisosDe(page, p)).toHaveCount(0);
 });
-Then(/^veo el aviso de cambio de costo de "([^"]+)": anterior "([^"]+)", nuevo "([^"]+)", cambiado por "([^"]+)"$/, async ({ page }, p: string, anterior: string, nuevo: string, quien: string) => {
+Then(/^veo el aviso de cambio de costo de "([^"]+)": anterior "([^"]+)", nuevo "([^"]+)", cambiado por "([^"]+)"$/, async ({ page, ctx }, p: string, anterior: string, nuevo: string, quien: string) => {
   const aviso = avisosDe(page, p).filter({ hasText: 'Sin ver' }); // los de corridas anteriores ya están vistos
   await expect(aviso).toHaveCount(1);
-  for (const texto of [anterior, nuevo, quien]) await expect(aviso).toContainText(texto);
+  for (const texto of [anterior, nuevo, ctx.cuentas.get(quien)?.nombre ?? quien]) await expect(aviso).toContainText(texto);
 });
 Then(/^la fila "([^"]+)" muestra ganancia "([^"]+)"$/, async ({ page }, p: string, g: string) => {
   await expect(fila(page, p).locator('[data-campo="ganancia"]')).toHaveText(g);

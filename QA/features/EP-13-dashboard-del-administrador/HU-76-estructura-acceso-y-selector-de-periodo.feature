@@ -166,5 +166,5 @@ Feature: HU-76 Estructura del dashboard, acceso y selector de periodo
     And existe el producto "Neg HU76" con existencias "-2"
     And existe el usuario "cajero_hu76_14" de nombre "Cajero HU76" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu76_14" con contraseña "Clave-QA-2026"
-    When abro "Panel del cajero" desde el menú
+    When abro "Inicio" desde el menú
     Then veo el indicador "1 producto tiene existencias negativas: registre las entradas que faltan." en "Panel del cajero"

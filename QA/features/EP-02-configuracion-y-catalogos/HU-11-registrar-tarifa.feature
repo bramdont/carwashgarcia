@@ -9,23 +9,23 @@ Feature: HU-11 Registrar tarifa de una combinación
     Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
     And existe el usuario "<usuario>" de nombre "Tarifa HU11" con rol "<rol>" y contraseña "Clave-QA-2026"
     And inicié sesión como "<usuario>" con contraseña "Clave-QA-2026"
-    When abro "Tarifas y pagos" desde el menú
+    When abro "Tarifas y pagos" desde <acceso>
     And escribo "450.00" en la tarifa de "Sencillo × <vehiculo>"
     And pulso "Registrar" en esa celda
     Then veo el mensaje "Tarifa guardada."
     And la tarifa de "Sencillo × <vehiculo>" muestra "RD$450.00"
 
     Examples:
-      | rol           | usuario        | vehiculo         |
-      | Cajero        | cajero_hu11_01 | Minibus HU11 C   |
-      | Administrador | admin_hu11_01  | Minibus HU11 A   |
+      | rol           | usuario        | vehiculo         | acceso   |
+      | Cajero        | cajero_hu11_01 | Minibus HU11 C   | el panel |
+      | Administrador | admin_hu11_01  | Minibus HU11 A   | el menú  |
 
   @CP-HU11-02 @CA-2 @valores-limite @particion-equivalencia @automatizable
   Scenario Outline: CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales
     Given existe el tipo de vehículo "<vehiculo>" sin tarifas ni valores de pago
     And existe el usuario "cajero_hu11_02" de nombre "Limite HU11" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu11_02" con contraseña "Clave-QA-2026"
-    When abro "Tarifas y pagos" desde el menú
+    When abro "Tarifas y pagos" desde el panel
     And escribo "<monto>" en la tarifa de "Sencillo × <vehiculo>"
     And pulso "Registrar" en esa celda
     Then <resultado>
@@ -47,7 +47,7 @@ Feature: HU-11 Registrar tarifa de una combinación
     And la combinación "Sencillo" × "Doble HU11" tiene tarifa "300.00"
     And existe el usuario "cajero_hu11_03" de nombre "Doble HU11" con rol "Cajero" y contraseña "Clave-QA-2026"
     And inicié sesión como "cajero_hu11_03" con contraseña "Clave-QA-2026"
-    When abro "Tarifas y pagos" desde el menú
+    When abro "Tarifas y pagos" desde el panel
     Then la tarifa de "Sencillo × Doble HU11" se muestra como "RD$300.00" sin campo editable
     When envío directamente al servidor la tarifa "500.00" para "Sencillo × Doble HU11"
     Then veo el error "Esta combinación ya tiene tarifa; solo el administrador puede modificarla."

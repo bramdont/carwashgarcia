@@ -7,7 +7,7 @@
 
 | Épica | Historias |
 |---|---|
-| EP-01 Usuarios, roles y acceso | 9 |
+| EP-01 Usuarios, roles y acceso | 10 |
 | EP-02 Configuración y catálogos | 10 |
 | EP-03 Almacén e inventario | 9 |
 | EP-04 Apertura de caja | 2 |
@@ -156,6 +156,26 @@ Cuentas de usuario, roles únicos (Administrador, Cajero, Lavador), inicio de se
 2. La tarjeta muestra todos los datos y botones de la fila, y los botones funcionan igual que en la tabla.
 3. Aplica a todas las tablas del portal, desde 320 px de ancho, incluida la de últimos cierres del dashboard.
 4. Si la tabla cabe, se ve como tabla; al girar el celular o cambiar el ancho se acomoda sin recargar la página.
+
+
+### HU-116 Menú agrupado por tareas y barra inferior en el celular
+
+**Como** administrador, cajero o lavador con poca experiencia en celulares y tabletas, **quiero** que el menú agrupe las opciones por tarea y me muestre solo lo que uso, **para** encontrar rápido lo que necesito.
+
+**Prioridad:** Alta · **Trazabilidad:** RF-07, RF-191, RF-254 a RF-258, RNF-35, CL-91, CL-92 (versión 32 de los requerimientos). Amplía HU-07
+
+**Criterios de aceptación:**
+
+1. El menú muestra las opciones en grupos con un título: Inicio (arriba, sin título), Ventas (Facturar, Lista de facturas, Clientes, Por cobrar), Caja (Caja, Cierre de caja, Mis cierres), Lavadores (Lavadas por lavador, Pago a lavadores, Historial de pagos), Inventario (Almacén) y Configuración (Tarifas y pagos, Tipos de lavado, Tipos de vehículo, Datos del negocio, Usuarios y roles, Bitácora de auditoría). Un grupo sin opciones para el rol no aparece.
+2. Inicio es una sola opción que lleva al panel del rol: Panel de administración, Panel del cajero o Mi información.
+3. Configuración está cerrada al entrar y se abre o se cierra con un toque. Si la pantalla actual es de Configuración, aparece abierta.
+4. Solo el administrador ve la Bandeja de solicitudes, debajo de Inicio, con el número de pendientes cuando los hay. El administrador conserva el Panel del cajero dentro de Caja.
+5. El menú del cajero tiene solo Inicio, Ventas y Caja. Tarifas y pagos y Almacén salen de su menú, pero siguen en las tarjetas de su panel y sus permisos no cambian. El lavador ve Inicio, Facturar y Mis facturas.
+6. La consulta de facturas se llama Lista de facturas, para que no se confunda con Facturar. Los nombres cortos son Por cobrar (antes Cuentas por cobrar) y Mis cierres (antes Mis solicitudes y cierres). Los títulos de esas pantallas no cambian.
+7. En el celular (menos de 768 px) el menú se abre encima como hoy, y al pie queda fija una barra con Facturar, Lista de facturas, Caja y Menú, que muestra solo las opciones del rol y resalta la pantalla actual. Menú abre el menú completo. La barra no tapa el contenido.
+8. En tableta y computadora (768 px o más) el menú queda fijo a la izquierda con los mismos grupos, se puede ocultar con el botón del encabezado y no hay barra inferior.
+9. El menú usa los colores, la tipografía y los íconos que ya tiene el portal (tema Agua clara y Noche de agua, Material Symbols), en modo claro y oscuro.
+10. La autorización en el servidor no cambia: una pantalla que un rol no ve en el menú sigue respondiendo igual que antes.
 
 
 ## EP-02 Configuración y catálogos

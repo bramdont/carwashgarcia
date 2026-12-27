@@ -126,11 +126,11 @@ Then(/^el administrador recibe el aviso del crédito de "([^"]+)" por "([^"]+)" 
   await admin.goto('/Caja'); await expect(admin.locator('#campana-avisos')).toHaveAttribute('href', /#creditos$/);
   await admin.locator('#campana-avisos').click();
   const aviso = admin.locator('[data-avisos-credito] tbody tr').filter({ hasText: num8(ctx, a) });
-  await expect(aviso).toContainText(m); await expect(aviso).toContainText(quien); await expect(aviso).toContainText('Sin ver');
+  await expect(aviso).toContainText(m); await expect(aviso).toContainText(ctx.cuentas.get(quien)?.nombre ?? quien); await expect(aviso).toContainText('Sin ver');
   await admin.getByRole('button', { name: 'Marcar créditos como vistos' }).click(); await expect(aviso).toContainText('Visto');
 });
 Then(/^en «Pago a lavadores» la lavada de "([^"]+)" dice "([^"]+)"$/, async ({ admin, ctx }, a: string, t: string) => {
-  await admin.goto('/Pagos'); const lavador = admin.locator('[data-pendientes] tbody tr').filter({ hasText: 'Lavador HU107' });
+  await admin.goto('/Pagos'); const lavador = admin.locator('[data-pendientes] tbody tr').filter({ hasText: ctx.cuentas.get('Lavador HU107')?.nombre ?? 'Lavador HU107' });
   await lavador.getByRole('link').first().click();
   await expect(admin.getByRole('row').filter({ hasText: num8(ctx, a) }).last()).toContainText(t);
 });

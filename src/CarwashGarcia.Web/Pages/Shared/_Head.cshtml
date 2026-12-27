@@ -9,6 +9,8 @@
 <script>try { if (localStorage.getItem('tema') === 'claro') document.documentElement.classList.remove('dark'); } catch (e) { }</script>
 <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
 <script src="https://cdn.tailwindcss.com"></script>
+@* El corte «sm» mide el espacio del contenido, no la ventana: desde 768 px el menú fijo ocupa 288 px (HU-116), así que entre 768 y
+   959 px las pantallas se acomodan como en el celular. Se declaran todos los cortes porque Tailwind los aplica en ese orden. *@
 <script src="~/js/tailwind.config.js" asp-append-version="true"></script>
 <script src="~/js/tema.js" asp-append-version="true" defer></script>
 <style>.validation-summary-valid { display: none; }</style>
