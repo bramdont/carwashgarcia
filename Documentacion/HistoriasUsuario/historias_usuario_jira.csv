@@ -1022,3 +1022,15 @@ h3. Criterios de aceptación
 
 h3. Trazabilidad
 RF-07, RF-191, RF-254 a RF-258, RNF-35, CL-91, CL-92 (versión 32 de los requerimientos). Amplía HU-07","High","usuarios","1"
+"129","Story","HU-117 Buscar el producto al facturar mientras se escribe","*Como* cajero o administrador, *quiero* escribir parte del nombre en la lista de productos de Facturar, *para* encontrar el producto sin recorrer toda la lista ni esperar a que recargue la página.
+
+h3. Criterios de aceptación
+# La lista se abre con un toque y se filtra con cada letra, sin recargar la página, en computadora y en celular.
+# No importan las mayúsculas, los acentos ni el orden de las palabras.
+# Cada producto muestra su precio y sus existencias.
+# Si ninguno coincide se dice, y lo escrito sin elegir no se agrega: vuelve el producto que estaba elegido.
+# Si los precios o las existencias cambian con la página abierta, la lista se actualiza sin perder lo que se está buscando.
+# Funciona igual al agregar productos a una factura generada y al volver de registrar un cliente.
+
+h3. Trazabilidad
+RF-259, CL-93 (versión 34 de los requerimientos)","Medium","facturacion","30"

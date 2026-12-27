@@ -735,6 +735,22 @@ Emisión de facturas con lavadas y productos, ITBIS, método de pago, numeració
 8. Con la casilla Cancelar también la factura unida, sin marcar por defecto, se solicitan, cancelan o rechazan todas juntas con el mismo motivo; si una no se puede, no se cancela ninguna.
 
 
+### HU-117 Buscar el producto al facturar mientras se escribe
+
+**Como** cajero o administrador, **quiero** escribir parte del nombre en la lista de productos de Facturar, **para** encontrar el producto sin recorrer toda la lista ni esperar a que recargue la página.
+
+**Prioridad:** Media · **Trazabilidad:** RF-259, CL-93 (versión 34 de los requerimientos)
+
+**Criterios de aceptación:**
+
+1. La lista se abre con un toque y se filtra con cada letra, sin recargar la página, en computadora y en celular.
+2. No importan las mayúsculas, los acentos ni el orden de las palabras.
+3. Cada producto muestra su precio y sus existencias.
+4. Si ninguno coincide se dice, y lo escrito sin elegir no se agrega: vuelve el producto que estaba elegido.
+5. Si los precios o las existencias cambian con la página abierta, la lista se actualiza sin perder lo que se está buscando.
+6. Funciona igual al agregar productos a una factura generada y al volver de registrar un cliente.
+
+
 ### HU-115 Calcular la devuelta de un pago en efectivo
 
 **Como** cajero, administrador o lavador, **quiero** anotar con cuánto paga el cliente, **para** saber cuánto devolver y que quede en la factura.
