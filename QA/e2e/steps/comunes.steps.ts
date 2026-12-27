@@ -50,11 +50,16 @@ export async function registrarCombinacion(admin: Page, campo: 'Tarifa' | 'Valor
   await admin.locator('form').filter({ has: celda }).getByRole('button').click();
 }
 // Se espera a que cargue la página: en preproducción facturar.js tarda ~0.6 s y antes de eso el formulario funciona sin él.
+// La lista de productos filtra al escribir (HU-117): se usa por id, como la de clientes, porque el <select> queda oculto.
+export const listaProductos = (p: Page) => p.locator('#NuevoProductoId-buscar');
+export const productosVisibles = (p: Page) => p.locator('#NuevoProductoId-opciones').getByRole('option');
+export async function elegirProducto(p: Page, producto: string) {
+  await listaProductos(p).fill(producto);
+  await productosVisibles(p).filter({ has: p.getByText(producto, { exact: true }) }).first().click();
+}
 export async function agregarProducto(p: Page, producto: string, cantidad: string) {
   await p.waitForLoadState();
-  const lista = p.getByLabel('Producto', { exact: true });
-  const opcion = lista.getByRole('option').filter({ hasText: new RegExp(`^${producto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} ·`) });
-  await lista.selectOption({ label: (await opcion.first().textContent())!.trim() });
+  await elegirProducto(p, producto);
   await p.getByLabel('Cantidad', { exact: true }).fill(String(cantidad));
   await p.getByRole('button', { name: 'Agregar producto' }).click();
 }
@@ -277,7 +282,6 @@ const campos: Record<string, (p: Page) => ReturnType<Page['getByLabel']>> = {
   'Nombre *': p => p.getByLabel('Nombre *', { exact: true }),
   'Cantidad': p => p.getByLabel('Cantidad', { exact: true }).or(p.getByLabel('Cantidad *', { exact: true })),
   'Lavador': p => p.getByLabel('Lavador', { exact: true }),
-  'Producto': p => p.getByLabel('Producto', { exact: true }),
 };
 const campo = (p: Page, nombre: string) => (campos[nombre] ?? (q => q.getByLabel(nombre)))(p);
 When(/^escribo "([^"]*)" en "([^"]+)"$/, async ({ page, ctx }, valor: string, nombre: string) => campo(page, nombre).fill(espacios(resolverNumero(ctx, valor))));
@@ -285,6 +289,7 @@ When(/^escribo "([^"]*)" en "([^"]+)" y pulso "([^"]+)"$/, async ({ page }, valo
   await campo(page, nombre).fill(valor); await page.getByRole('button', { name: boton }).click();
 });
 When(/^elijo "([^"]+)" en "([^"]+)"$/, async ({ page }, valor: string, nombre: string) => {
+  if (nombre === 'Producto') return elegirProducto(page, valor);
   // Coincidencia exacta con la etiqueta de la opción o, si no existe, la opción que empieza por el valor (p. ej. "Producto · RD$…").
   const lista = campo(page, nombre);
   const exacta = lista.getByRole('option', { name: valor, exact: true });
@@ -437,7 +442,8 @@ Then(/^el producto "([^"]+)" (?:queda|sigue|vuelve a tener) (?:con )?existencias
 Then(/^el detalle (?:sigue mostrando|muestra) el estado "([^"]+)"$/, async ({ page }, e: string) => expect(page.locator('dt:text-is("Estado") + dd')).toHaveText(e));
 Then(/^no se generó ninguna factura nueva$/, async ({ page }) => expect(page).toHaveURL(/\/Facturar/));
 Then(/^la lista "([^"]+)" (no )?ofrece (?:a )?"([^"]+)"$/, async ({ page }, lista: string, no: string | undefined, valor: string) => {
-  await expect(campo(page, lista).getByRole('option', { name: valor })).toHaveCount(no ? 0 : 1);
+  const opciones = lista === 'Producto' ? page.locator('#NuevoProductoId option').filter({ hasText: valor }) : campo(page, lista).getByRole('option', { name: valor });
+  await expect(opciones).toHaveCount(no ? 0 : 1);
 });
 Then(/^la cuenta "([^"]+)" (no )?puede iniciar sesión con la contraseña "([^"]+)"$/, async ({ browser, baseURL, ctx }, u: string, no: string | undefined, c: string) => {
   ctx.datos.intentoU = u; ctx.datos.intentoC = c;

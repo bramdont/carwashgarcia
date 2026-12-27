@@ -1,7 +1,7 @@
 // Pasos de EP-05 · Facturación (HU-26 a HU-36). Los pasos genéricos viven en ./comunes.steps.ts
 import { expect, type Page, type Locator } from '@playwright/test';
 import { Given, When, Then, sql } from './fixtures';
-import { agregarLavada, agregarProducto, elegirCliente, generar, credenciales, desactivar } from './comunes.steps';
+import { agregarLavada, agregarProducto, listaProductos, productosVisibles, elegirCliente, generar, credenciales, desactivar } from './comunes.steps';
 import { sesion, cancelar, solicitarCancelacion, comoAdmin } from './ayudas-caja-cierre';
 import { correrPruebasDotnet, pasaLaPrueba } from './ayudas-dotnet';
 
@@ -442,6 +442,35 @@ When(/^en otra ventana el administrador cambia el precio de "([^"]+)" a "([^"]+)
 });
 When(/^abro "Facturar" con el reloj del navegador controlado$/, async ({ page }) => { await page.clock.install(); await page.goto('/Facturar'); });
 When(/^pasan 2 minutos y la sesión vence$/, async ({ page }) => { await page.context().clearCookies(); await page.clock.fastForward('02:00'); });
+
+// ---------- HU-117: buscar el producto al facturar ----------
+const productoVisible = (p: Page, n: string) => productosVisibles(p).filter({ has: p.getByText(n, { exact: true }) });
+When(/^tecleo "([^"]+)" en la lista de productos$/, async ({ page }, t: string) => {
+  await listaProductos(page).click(); await listaProductos(page).press('ControlOrMeta+a'); await listaProductos(page).pressSequentially(t);
+});
+When(/^toco la lista de productos$/, async ({ page }) => listaProductos(page).click());
+When(/^toco "([^"]+)" en la lista de productos$/, async ({ page }, n: string) => productoVisible(page, n).click());
+When(/^pulso Enter en la lista de productos$/, async ({ page }) => listaProductos(page).press('Enter'));
+When(/^salgo de la lista de productos$/, async ({ page }) => { await listaProductos(page).press('Tab'); await expect(page.locator('#NuevoProductoId-opciones')).toBeHidden(); });
+Then(/^la lista de productos muestra solo "([^"]+)"$/, async ({ page }, n: string) => { await expect(productosVisibles(page)).toHaveCount(1); await expect(productoVisible(page, n)).toBeVisible(); });
+Then(/^la lista de productos ofrece "([^"]+)" con "([^"]+)"(?: y también "([^"]+)")?$/, async ({ page }, n: string, detalle: string, otro?: string) => {
+  await expect(productoVisible(page, n)).toContainText(detalle); if (otro) await expect(productoVisible(page, otro)).toHaveCount(1);
+});
+Then(/^la lista de productos tiene elegido "([^"]+)"$/, async ({ page }, n: string) => {
+  await expect(listaProductos(page)).toHaveValue(new RegExp(`^${esc(n)} · RD\\$`));
+  // Lo que se ve es lo que se agrega.
+  expect(await page.locator('#NuevoProductoId').evaluate((s: HTMLSelectElement) => s.selectedOptions[0].dataset.nombre)).toBe(n);
+});
+When(/^pasan 2 minutos$/, async ({ page }) => page.clock.fastForward('02:00'));
+When(/^agrego 1 unidad del producto "([^"]+)" y tecleo "([^"]+)" en la lista antes de que lleguen los precios$/, async ({ page }, p: string, t: string) => {
+  // Los precios nuevos se retienen hasta que la búsqueda está a medias.
+  let soltar = () => {}; const espera = new Promise<void>(r => { soltar = r; });
+  await page.route('**/Facturar?handler=Datos', async r => { await espera; await r.continue(); });
+  await agregarProducto(page, p, '1');
+  await listaProductos(page).click(); await listaProductos(page).press('ControlOrMeta+a'); await listaProductos(page).pressSequentially(t);
+  await expect(productosVisibles(page)).toHaveCount(1); await expect(productosVisibles(page)).toContainText('RD$80.00');
+  soltar();
+});
 
 // ---------- HU-106: agregar productos a una factura generada ----------
 const de = (ctx: any, a: string) => ctx.alias.get(a)!.id as string;

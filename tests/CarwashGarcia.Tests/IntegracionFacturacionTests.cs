@@ -599,6 +599,21 @@ public class IntegracionFacturacionTests : IClassFixture<AppFactory>
         Assert.Empty(lavador.GetProperty("productos").EnumerateObject());
     }
 
+    [Fact]
+    public async Task La_lista_de_productos_filtra_por_nombre_y_los_datos_traen_el_mismo_detalle()
+    {
+        var nombre = Unico("Cera ");
+        var id = NuevoProducto(nombre, 5);
+        var c = await Sesion(Rol.Cajero);
+
+        var html = System.Net.WebUtility.HtmlDecode(await c.GetStringAsync("/Facturar"));
+        Assert.Contains("id=\"NuevoProductoId\" name=\"NuevoProductoId\" data-selector=\"nombre\"", html);
+        var datos = System.Text.Json.JsonDocument.Parse(await c.GetStringAsync("/Facturar?handler=Datos")).RootElement;
+        var detalle = datos.GetProperty("productos").GetProperty(id.ToString()).GetProperty("detalle").GetString();
+        Assert.Equal("RD$5.00 · existencias 20", detalle);
+        Assert.Contains($"data-nombre=\"{nombre}\" data-detalle=\"{detalle}\">{nombre} · {detalle}</option>", html); // sin JavaScript se lee completo
+    }
+
     // ---------- HU-99 y HU-100 ----------
     [Fact]
     public async Task El_lavado_personalizado_pide_el_monto_y_lo_cobra()

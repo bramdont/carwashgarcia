@@ -153,7 +153,7 @@ async function estadoProducto(admin: Page, p: string, accion: 'Dar de baja' | 'R
 When(/^el administrador da de baja el producto "([^"]+)"$/, async ({ admin }, p: string) => estadoProducto(admin, p, 'Dar de baja'));
 When(/^el administrador reactiva el producto "([^"]+)"$/, async ({ admin }, p: string) => estadoProducto(admin, p, 'Reactivar'));
 Then(/^la lista "Producto" de Facturar ofrece "([^"]+)"$/, async ({ page }, p: string) => {
-  await page.goto('/Facturar'); await expect(page.getByLabel('Producto', { exact: true }).getByRole('option', { name: new RegExp(`^${esc(p)}`) })).toHaveCount(1);
+  await page.goto('/Facturar'); await expect(page.locator('#NuevoProductoId option').filter({ hasText: new RegExp(`^${esc(p)} ·`) })).toHaveCount(1);
 });
 Then(/^el detalle de la factura "([^"]+)" sigue mostrando "([^"]+)"$/, async ({ admin, ctx }, a: string, p: string) => {
   await admin.goto(`/Facturas/Detalle/${ctx.alias.get(a)!.id}`); await expect(admin.getByText(p).first()).toBeVisible();
