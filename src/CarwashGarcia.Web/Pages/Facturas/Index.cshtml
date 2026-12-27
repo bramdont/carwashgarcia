@@ -116,7 +116,7 @@
                         else { @f.Metodo }</td>
                     <td class="px-space-md"><span class="cg-badge border @clase">@texto</span></td>
                     <td class="px-space-md">
-                        <div class="flex justify-end gap-space-xs">
+                        <div class="cg-botones flex justify-end gap-space-xs">
                             <a asp-page="Detalle" asp-route-id="@f.Id" class="cg-btn-secondary !px-3 !py-1.5">Ver</a>
                             @if (f.AdmiteProductos) { <a asp-page="/Facturar/Index" asp-route-AgregarA="@f.Id" class="cg-btn-secondary !px-3 !py-1.5" aria-label="Agregar productos a la factura @f.NumeroFormato" title="Agregar productos">Agregar</a> }
                             <a asp-page="Imprimir" asp-route-id="@f.Id" asp-route-junto="@(f.Estado != EstadoFactura.Cancelada && f.Unidas.Any(u => u.Estado != EstadoFactura.Cancelada) ? "true" : null)" target="_blank" rel="noopener" class="cg-btn-secondary !px-3 !py-1.5">Imprimir</a>
