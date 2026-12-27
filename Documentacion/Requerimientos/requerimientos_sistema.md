@@ -1,6 +1,6 @@
 # Documento de requerimientos: Sistema Carwash García
 
-> **Versión 32** (2026-12-26).
+> **Versión 33** (2026-12-27).
 > **Fuentes:**
 > 1. [sistema_carwash.md](../Cliente/sistema_carwash.md): descripción original (se cita como §2-Facturación, §3, etc.).
 > 2. Respuestas del cliente a las preguntas del análisis (se citan como **P-xx**; detalle en [observaciones_analisis.md](observaciones_analisis.md)).
@@ -23,6 +23,7 @@
 > 19. Ampliación de la versión 30: seguimiento de las cuentas por cobrar (se cita como **V30**), tercera y última etapa del plan aprobado el 2026-12-25. El 2026-12-26 se confirmó que se empieza desde cero, sin pasar al sistema deudas anteriores.
 > 20. Ampliación de la versión 31: devuelta de los pagos en efectivo (se cita como **V31**), pedida el 2026-12-23 y publicada ese día; aquí se documenta.
 > 21. Ampliación de la versión 32: menú agrupado por tareas y barra inferior en el celular (se cita como **V32**), pedida el 2026-12-26 (SCRUM-983).
+> 22. Ajuste de la versión 33: agregar productos desde la Lista de facturas y ver por qué no se puede (se cita como **V33**), pedido el 2026-12-27.
 >
 > Lo que ninguna fuente dice explícitamente se marca como **Supuesto (S-xx)** y se lista en la sección 10.
 >
@@ -67,6 +68,7 @@
 | 30 | 2026-12-26 | **Seguimiento de las cuentas por cobrar** (HU-112 a HU-114), última de las tres etapas: **Cuentas por cobrar** reparte lo que se debe según los días de atraso; cada cliente tiene un **estado de cuenta** que se imprime en 58 mm o en carta; y el administrador puede dar una deuda por **incobrable**, con un motivo, para apartarla de lo que se debe y mostrarla como pérdida. No se cargan deudas anteriores al sistema: se empieza desde cero. Nuevos: RF-242 a RF-250, RN-73 a RN-75, CL-86 a CL-89 y la entidad DeudaIncobrable; se ajustan RF-228, RF-238 y los elementos DSH-11 y DSH-12. |
 | 31 | 2026-12-26 | **Devuelta de un pago en efectivo** (HU-115): documenta lo que está en producción desde el 2026-12-23. Al facturar en efectivo se puede anotar con cuánto paga el cliente; el sistema calcula la devuelta y la factura la muestra. Nuevos: RF-251 a RF-253, RN-76 y CL-90. No cambia el sistema. |
 | 32 | 2026-12-26 | **Menú agrupado por tareas** (HU-116): el menú junta las opciones en Ventas, Caja, Lavadores, Inventario y Configuración, que viene cerrada; **Inicio** lleva al panel de cada rol. El cajero ve solo Inicio, Ventas y Caja: Almacén y Tarifas y pagos salen de su menú, pero siguen en las tarjetas de su panel y sus permisos no cambian. Nombres cortos en el menú: **Por cobrar** (antes Cuentas por cobrar) y **Mis cierres** (antes Mis solicitudes y cierres); los títulos de las pantallas no cambian. **Lista de facturas** conserva su nombre, para que no se confunda con Facturar. En el celular hay una barra fija al pie con lo más usado. Desde 768 px el menú queda fijo (antes desde 1024 px) y las pantallas se acomodan al espacio que deja. Nuevos: RF-254 a RF-258, RNF-35, CL-91 y CL-92; se ajustan RF-07 y RF-191. |
+| 33 | 2026-12-27 | **Agregar productos más a la mano** (ajuste de HU-106): la **Lista de facturas** ofrece **Agregar** en cada factura que lo admite, y el detalle dice por qué cuando no se puede. Se ajustan RF-220 y CL-78. |
 
 ---
 
@@ -220,7 +222,7 @@ Cada usuario tiene **un único rol** (P-25).
    c. asocia cada lavada a su lavador como pendiente de pago;
    d. congela en la factura el precio base y el ITBIS de cada ítem, y en cada lavada el valor de pago al lavador vigente.
 9. El cajero imprime la factura en formato térmico (58 mm) o carta. Puede reimprimirla después.
-10. Si el cliente consume algo más después, el cajero o el administrador abre la factura y pulsa **Agregar productos** (V28). El sistema genera otra factura solo con los productos, unida a la primera, y permite imprimir las dos en un **recibo único**.
+10. Si el cliente consume algo más después, el cajero o el administrador abre la factura y pulsa **Agregar productos** (V28), o pulsa **Agregar** en la Lista de facturas (V33). El sistema genera otra factura solo con los productos, unida a la primera, y permite imprimir las dos en un **recibo único**.
 11. Si el cliente pagará después, quien factura marca **A crédito** (V29): elige a un cliente registrado, confirma la fecha de vencimiento y, si el cliente paga una parte, escribe el abono inicial y su método de pago.
 
 ### PR-04 Cancelación de factura — §2-Facturación, P-04, P-05, P-06
@@ -421,7 +423,7 @@ Prioridad: **Alta** = indispensable para la primera versión; **Media** = puede 
 | RF-174 | El sistema no debe permitir que el lavador facture productos: no se los muestra y rechaza el envío que los incluya. | Lavador | Alta | V16 |
 | RF-175 | Si el lavador cobra con Tarjeta o Transferencia, el sistema debe exigir la referencia de la transacción. Para el cajero y el administrador sigue siendo opcional (RF-111). | Lavador | Alta | V16 |
 | RF-176 | El lavador debe poder consultar, imprimir y reimprimir solo las facturas que generó él. | Lavador | Alta | V16 |
-| RF-220 | El cajero y el administrador deben poder agregar productos a una factura generada, desde su detalle. El sistema genera otra factura solo con esos productos, unida a la primera, con su propio número, método de pago y devuelta; la primera no cambia. | Cajero, Administrador | Alta | V28 |
+| RF-220 | El cajero y el administrador deben poder agregar productos a una factura generada, desde su detalle o desde la Lista de facturas (V33). Cuando no se puede, el detalle dice por qué. El sistema genera otra factura solo con esos productos, unida a la primera, con su propio número, método de pago y devuelta; la primera no cambia. | Cajero, Administrador | Alta | V28 |
 | RF-221 | Las facturas unidas deben poder imprimirse en un **recibo único**, en 58 mm (también por Bluetooth) y en carta, con los números de todas, las líneas, quién atendió y cómo se pagó cada una, y el total general. Cada factura también se puede imprimir sola. | Cajero, Administrador | Alta | V28 |
 | RF-222 | El detalle y la Lista de facturas deben mostrar con qué facturas está unida cada una, con un enlace a ellas. El lavador sigue viendo e imprimiendo solo la suya, sin indicación de lo que se agregó. | Cajero, Administrador | Alta | V28 |
 | RF-52 | El sistema no debe permitir editar una factura generada. | Sistema | Alta | §2-Facturación |
@@ -944,7 +946,7 @@ Las exportaciones se registran en **Bitacora** con la acción "Exportación", la
 | CL-75 | Dos personas distintas comparten un teléfono. | Se avisa de quién es ese teléfono y se registra solo si se confirma que es otra persona. | RF-215 |
 | CL-76 | El cliente elegido se da de baja antes de generar la factura. | La factura no se genera ni gasta número, y se pide elegir otro cliente. | RF-217 |
 | CL-77 | Se vuelve a Facturar sin registrar al cliente, por el menú o con el botón Atrás del navegador. | La factura aparece como estaba, con la opción **Empezar de nuevo**. Si entre tanto cambió un precio, al generarla se avisa (CL-69). | RF-219, RN-63 |
-| CL-78 | Se intenta agregar productos a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado. | No se agrega y se dice por qué; los productos se cobran en una factura nueva. | RF-220, RN-64 |
+| CL-78 | Se intenta agregar productos a una factura cancelada, con la cancelación solicitada o de un turno ya cerrado. | No se agrega: la lista no lo ofrece y el detalle dice por qué (V33); los productos se cobran en una factura nueva. | RF-220, RN-64 |
 | CL-79 | Se cancela la factura de la lavada y no la de los productos, o al revés. | La otra sigue válida y cobrada, el recibo único deja de ofrecerse y se imprime sola. | RN-66 |
 | CL-80 | Se cancelan juntas y la lavada ya se le pagó al lavador. | No se cancela ninguna hasta marcar **Cancelar y descontar del pago siguiente** (RF-117). | RF-223, RN-66 |
 | CL-81 | El abono inicial cubre todo el total o más. | No se genera: se pide quitar la marca **A crédito** y cobrarla al contado. | RF-225 |

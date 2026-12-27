@@ -1,6 +1,6 @@
 # Pendiente en Jira y QAlity
 
-> Actualizado: 2026-12-26. Todo lo acumulado desde el 2026-11-29 se cargó en Jira el 2026-12-26. Aquí se junta solo lo que falta.
+> Actualizado: 2026-12-27. Todo lo acumulado hasta HU-116 está cargado en Jira y QAlity. Aquí se junta solo lo que falta.
 
 Proyecto **SCRUM**. El texto de cada historia está en `Documentacion/HistoriasUsuario/historias_usuario.md` y el de cada caso en su `.feature`.
 
@@ -27,27 +27,37 @@ El caso manual CP-HU94-06 (SCRUM-898) pasa: Bramdont imprimió en la impresora r
 
 Observación en HU-101 y HU-105: si se pulsa un botón de «Facturar» antes de que cargue `facturar.js` (menos de 1 s, navegador sin caché), el formulario recarga la página; el total puede no reflejar el ITBIS recién marcado o perderse la factura en curso al agregar un cliente. Con la página cargada no ocurre.
 
+## Cargado el 2026-12-27: HU-116 Menú agrupado
+
+En producción desde el 2026-12-27.
+
+| Qué | Claves |
+|---|---|
+| Historia corregida | SCRUM-983: criterios 1, 6 y 7 («Lista de facturas»), trazabilidad (requerimientos v32), prioridad Alta y relación con HU-07 (SCRUM-186) |
+| 12 casos nuevos, vinculados a la historia | CP-HU116-01 a CP-HU116-12: SCRUM-984 a SCRUM-995 (ver `carga.tsv`) |
+| 20 casos corregidos | CP-HU03-03, CP-HU07-01 a 07-04, CP-HU11-01 a 11-03, 13-01, 13-03, 14-02, 17-01, 18-01, 20-02, 21-04, 76-14, 91-01, 91-06, 108-09 y 112-02 |
+
+Se leyó de vuelta y se comparó con `payloads.jsonl` y `historias_usuario.md`: sin diferencias.
+
+Los 12 casos (26 ejemplos) pasan en local (be70d98) y en preproducción (sha-642134a7cb0e). En QAlity están en el ciclo EP-01 como «Passed», y en Jira los 12 y la historia quedan en «Finalizado». Detalle en `registro-ejecucion-2026-12-27-hu116.tsv`.
+
+Observación: en modo claro, las opciones de abajo del menú tienen un contraste de 3.5 a 4.3:1 con el fondo (lo recomendado es 4.5:1). Pasa igual en el menú anterior, con los mismos colores, y el criterio 9 pide conservarlos; no se cambió.
+
 ## Falta
 
-1. **Puntos de historia**, sin confirmar y sin cargar. Propuesta — 2: HU-96, HU-103; 3: HU-93, HU-97, HU-98, HU-99, HU-110; 5: HU-89, HU-91, HU-92, HU-94, HU-95, HU-100, HU-101, HU-104, HU-109, HU-111, HU-112, HU-113; 8: HU-90, HU-102, HU-105, HU-106, HU-107, HU-114; 13: HU-108. HU-115 no tiene propuesta.
+1. **Puntos de historia**, sin confirmar y sin cargar. Propuesta — 2: HU-96, HU-103; 3: HU-93, HU-97, HU-98, HU-99, HU-110; 5: HU-89, HU-91, HU-92, HU-94, HU-95, HU-100, HU-101, HU-104, HU-109, HU-111, HU-112, HU-113; 8: HU-90, HU-102, HU-105, HU-106, HU-107, HU-114; 13: HU-108. HU-115 y HU-116 no tienen propuesta.
 
 ## Desde ahora
 
 Las mejoras nuevas que agreguen o cambien historias o casos se anotan debajo de esta línea hasta la siguiente carga.
 
-### HU-116 Menú agrupado por tareas y barra inferior en el celular (2026-12-26)
+### HU-106 Agregar desde la lista y motivo cuando no se puede (2026-12-27)
 
-La historia ya existe: **SCRUM-983**, en EP-01. Código en la rama `feature/HU-116-menu-agrupado`, sin publicar.
+En la rama `feature/HU-106-agregar-desde-la-lista` (ecfce78), probado en local y sin publicar.
 
 | Qué | Detalle |
 |---|---|
-| Actualizar SCRUM-983 | Agregar a la trazabilidad RF-07, RF-191, RF-254 a RF-258, RNF-35, CL-91 y CL-92 (requerimientos v32). Cambian los criterios 1, 6 y 7: la opción se llama «Lista de facturas» y no «Facturas» (decisión de Bramdont, 2026-12-27) |
-| Crear 12 casos y vincularlos a SCRUM-983 | CP-HU116-01 a CP-HU116-12, todos automatizados |
-| Corregir casos ya cargados | CP-HU76-14 (el cajero abre «Inicio»), CP-HU03-03, CP-HU07-01 a CP-HU07-04 y los de HU-108 y HU-112 que abren «Por cobrar» desde el menú (antes «Cuentas por cobrar») |
-| Corregir casos ya cargados (acceso del cajero) | El cajero abre Almacén y Tarifas y pagos «desde el panel»: CP-HU11-01, 11-02, 11-03, 13-01, 13-03, 14-02, 17-01, 18-01, 20-02, 21-04, 91-01 y 91-06 |
-| Relacionar | HU-116 amplía HU-07 (SCRUM-186) |
-| Puntos de historia | Sin propuesta |
+| Actualizar SCRUM-828 | Criterios 1 y 6, y la trazabilidad (requerimientos v33) |
+| Crear 3 casos y vincularlos a SCRUM-828 | CP-HU106-11 a CP-HU106-13, automatizados. CP-HU106-12 cierra un turno: en preproducción no aplica |
 
-Al cargar: `node QA/tools/validar.mjs` y `payloads.mjs` para regenerar el manifiesto (quedarán 592 casos y 116 historias) y actualizar las cifras de `QA/README.md`.
-
-Observación: en modo claro, las opciones de abajo del menú tienen un contraste de 3.5 a 4.3:1 con el fondo (lo recomendado es 4.5:1). Pasa igual en el menú anterior, con los mismos colores, y el criterio 9 pide conservarlos; no se cambió.
+Al cargar quedarán 595 casos; actualizar el manifiesto y las cifras de `QA/README.md`.

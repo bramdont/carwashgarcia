@@ -2,7 +2,7 @@
 Feature: HU-106 Agregar productos a una factura generada
   Como cajero o administrador, quiero agregar productos a una factura que ya se generó,
   para cobrar lo que el cliente consumió después y darle un solo recibo.
-  Historia SCRUM-828 · Épica SCRUM-208 (EP-05) · Requerimientos v28 (RF-220 a RF-223, RN-64 a RN-66, CL-78 a CL-80)
+  Historia SCRUM-828 · Épica SCRUM-208 (EP-05) · Requerimientos v28 y v33 (RF-220 a RF-223, RN-64 a RN-66, CL-78 a CL-80)
 
   Background:
     Given la caja está abierta con fondo inicial "1000.00"
@@ -171,3 +171,35 @@ Feature: HU-106 Agregar productos a una factura generada
     When genero la factura "F-YOG"
     Then la página no se desplaza hacia los lados
     And las facturas "F-CEL" y "F-YOG" figuran unidas con un total de "RD$590.00"
+
+  @CP-HU106-11 @CA-1 @CA-2 @positivo @automatizable
+  Scenario: CP-HU106-11 Desde la Lista de facturas se agregan productos con un solo botón
+    Given existe el producto "Malta HU106" con precio "60.00", existencias "10" y exento "no"
+    And "lavador_hu106" generó la factura "F-LIS" con la lavada "Sencillo" × "Carro HU106"
+    And inicié sesión como "cajero_hu106" con contraseña "Clave-QA-2026"
+    When abro "Lista de facturas" desde el menú
+    And pulso "Agregar" en la fila de la factura "F-LIS"
+    Then la pantalla indica que se agrega a la factura "F-LIS" y no ofrece lavadas ni cambiar el cliente
+    When agrego 1 unidad del producto "Malta HU106"
+    And genero la factura "F-MAL"
+    Then las facturas "F-LIS" y "F-MAL" figuran unidas con un total de "RD$560.00"
+
+  @CP-HU106-12 @CA-6 @negativo @transicion-estados @automatizable @precondicion-bd
+  Scenario: CP-HU106-12 Con el turno cerrado el detalle dice por qué no se agregan productos
+    Given "lavador_hu106" generó la factura "F-TUR" con la lavada "Sencillo" × "Carro HU106"
+    And inicié sesión como administrador
+    When se cierra ese turno y se abre otro con fondo "1000.00"
+    And abro el detalle de la factura "F-TUR"
+    Then no se ofrece agregar productos
+    And veo el texto "No se pueden agregar productos: el turno de caja de esta factura ya se cerró. Cóbrelos en una factura nueva."
+    And la lista no ofrece "Agregar" en la factura "F-TUR"
+
+  @CP-HU106-13 @CA-6 @negativo @transicion-estados @automatizable
+  Scenario: CP-HU106-13 Con la cancelación solicitada el detalle dice por qué no se agregan productos
+    Given "lavador_hu106" generó la factura "F-PED" con la lavada "Sencillo" × "Carro HU106"
+    And inicié sesión como "cajero_hu106" con contraseña "Clave-QA-2026"
+    When abro el detalle de la factura "F-PED"
+    And pulso "Solicitar cancelación"
+    Then no se ofrece agregar productos
+    And veo el texto "No se pueden agregar productos: esta factura tiene una cancelación solicitada. Espere a que se resuelva o cóbrelos en una factura nueva."
+    And la lista no ofrece "Agregar" en la factura "F-PED"
