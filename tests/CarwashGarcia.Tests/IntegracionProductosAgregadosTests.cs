@@ -126,6 +126,37 @@ public class IntegracionProductosAgregadosTests : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task La_lista_ofrece_agregar_y_el_detalle_dice_por_que_no_se_puede()
+    {
+        const string no = "No se pueden agregar productos: ";
+        var cajero = await Sesion(Rol.Cajero);
+        var admin = await Sesion(Rol.Administrador);
+        var lavada = DelLavador();
+        var productos = await AgregarPorPantalla(cajero, lavada);
+        foreach (var f in new[] { lavada, productos })
+        {
+            Assert.Contains($"href=\"/Facturar?AgregarA={f.Id}\"", await cajero.TextoAsync($"/Facturas?Numero={f.Numero}"));
+            Assert.DoesNotContain(no, await cajero.TextoAsync($"/Facturas/Detalle/{f.Id}"));
+        }
+        Assert.DoesNotContain("AgregarA", await (await Entrar(_luis)).TextoAsync("/Facturas"));
+
+        // Cancelada la primera: en ella no se repite el motivo; en la de los productos se nombra a la primera.
+        await Http.PostAsync(admin, $"/Facturas/Detalle/{lavada.Id}", $"/Facturas/Detalle/{lavada.Id}?handler=Cancelar", ("Motivo", "error"));
+        Assert.DoesNotContain(no, await cajero.TextoAsync($"/Facturas/Detalle/{lavada.Id}"));
+        Assert.Contains($"{no}la primera factura ({lavada.NumeroFormato}) está cancelada. Cóbrelos en una factura nueva.", await cajero.TextoAsync($"/Facturas/Detalle/{productos.Id}"));
+        Assert.DoesNotContain("AgregarA", await cajero.TextoAsync($"/Facturas?Numero={productos.Numero}"));
+
+        // Solicitada la cancelación; quien llega por la dirección de agregar ve un solo aviso, no dos.
+        var pedida = DelLavador();
+        await Http.PostAsync(cajero, $"/Facturas/Detalle/{pedida.Id}", $"/Facturas/Detalle/{pedida.Id}?handler=Solicitar");
+        Assert.Contains($"{no}esta factura tiene una cancelación solicitada.", await cajero.TextoAsync($"/Facturas/Detalle/{pedida.Id}"));
+        var redirigida = await cajero.TextoAsync((await cajero.GetAsync($"/Facturar?AgregarA={pedida.Id}")).Ruta());
+        Assert.Contains(FacturaService.SolicitadaAlAgregar, redirigida);
+        Assert.DoesNotContain(no, redirigida);
+        Assert.DoesNotContain(no, await (await Entrar(_luis)).TextoAsync($"/Facturas/Detalle/{pedida.Id}"));
+    }
+
+    [Fact]
     public async Task Cancelar_una_o_las_dos_desde_el_detalle()
     {
         var admin = await Sesion(Rol.Administrador);

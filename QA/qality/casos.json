@@ -631,7 +631,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given inicié sesión como administrador",
-    "gherkin": "  @CP-HU03-03 @CA-3 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU03-03 Al cambiar el rol la cuenta conserva un único rol y ve solo su menú\n    Given existe el usuario \"cajero_hu03_03\" de nombre \"Rol HU03\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When cambio el rol de la cuenta \"cajero_hu03_03\" a \"Lavador\"\n    And inicio sesión en otra ventana como \"cajero_hu03_03\" con contraseña \"Clave-QA-2026\"\n    Then veo la página \"Mi información\"\n    And el menú muestra exactamente estas opciones:\n      | Mi información |\n      | Facturar       |\n      | Mis facturas   |"
+    "gherkin": "  @CP-HU03-03 @CA-3 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU03-03 Al cambiar el rol la cuenta conserva un único rol y ve solo su menú\n    Given existe el usuario \"cajero_hu03_03\" de nombre \"Rol HU03\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When cambio el rol de la cuenta \"cajero_hu03_03\" a \"Lavador\"\n    And inicio sesión en otra ventana como \"cajero_hu03_03\" con contraseña \"Clave-QA-2026\"\n    Then veo la página \"Mi información\"\n    And el menú muestra exactamente estas opciones:\n      | Inicio       |\n      | Facturar     |\n      | Mis facturas |"
   },
   {
     "id": "CP-HU03-04",
@@ -1223,7 +1223,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU07-01 La navegación principal es un menú de hamburguesa\n    Given el área visible del navegador mide 800 × 900 píxeles con el zoom al 100 %\n    And existe el usuario \"cajero_hu07_01\" de nombre \"Menu HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_01\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then se abre el menú principal\n    When pulso la tecla Escape\n    Then el menú principal se cierra"
+    "gherkin": "  @CP-HU07-01 @CA-1 @positivo @automatizable @regression\n  Scenario: CP-HU07-01 La navegación principal es un menú de hamburguesa\n    Given el área visible del navegador mide 700 × 900 píxeles con el zoom al 100 %\n    And existe el usuario \"cajero_hu07_01\" de nombre \"Menu HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_01\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then se abre el menú principal\n    When pulso la tecla Escape\n    Then el menú principal se cierra"
   },
   {
     "id": "CP-HU07-02",
@@ -1252,7 +1252,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador\n    Given inicié sesión como administrador\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Panel de administración    |\n      | Panel del cajero           |\n      | Usuarios y roles           |\n      | Tarifas y pagos            |\n      | Caja                       |\n      | Facturar                   |\n      | Lista de facturas          |\n      | Clientes                   |\n      | Cuentas por cobrar         |\n      | Cierre de caja             |\n      | Mis solicitudes y cierres  |\n      | Bandeja de solicitudes     |\n      | Almacén                    |\n      | Pago a lavadores           |\n      | Historial de pagos         |\n      | Lavadas por lavador        |\n      | Tipos de lavado            |\n      | Tipos de vehículo          |\n      | Datos del negocio          |\n      | Bitácora de auditoría      |\n    And el menú no muestra la opción \"Mi información\""
+    "gherkin": "  @CP-HU07-02 @CA-2 @positivo @automatizable @regression\n  Scenario: CP-HU07-02 El administrador ve sus opciones y las del cajero, pero no las del lavador\n    Given inicié sesión como administrador\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Inicio                 |\n      | Bandeja de solicitudes |\n      | Facturar               |\n      | Lista de facturas      |\n      | Clientes               |\n      | Por cobrar             |\n      | Caja                   |\n      | Cierre de caja         |\n      | Mis cierres            |\n      | Panel del cajero       |\n      | Lavadas por lavador    |\n      | Pago a lavadores       |\n      | Historial de pagos     |\n      | Almacén                |\n      | Tarifas y pagos        |\n      | Tipos de lavado        |\n      | Tipos de vehículo      |\n      | Datos del negocio      |\n      | Usuarios y roles       |\n      | Bitácora de auditoría  |\n    And el menú no muestra la opción \"Mi información\""
   },
   {
     "id": "CP-HU07-03",
@@ -1280,7 +1280,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-03 @CA-3 @negativo @automatizable\n  Scenario: CP-HU07-03 El cajero no ve usuarios, pago a lavadores ni bitácora\n    Given existe el usuario \"cajero_hu07_03\" de nombre \"Caja HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_03\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Panel del cajero |\n      | Tarifas y pagos  |\n      | Caja             |\n      | Facturar         |\n      | Lista de facturas |\n      | Clientes         |\n      | Cuentas por cobrar |\n      | Cierre de caja   |\n      | Mis solicitudes y cierres |\n      | Almacén          |\n    And el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora"
+    "gherkin": "  @CP-HU07-03 @CA-3 @negativo @automatizable\n  Scenario: CP-HU07-03 El cajero no ve usuarios, pago a lavadores ni bitácora\n    Given existe el usuario \"cajero_hu07_03\" de nombre \"Caja HU07\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu07_03\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Inicio            |\n      | Facturar          |\n      | Lista de facturas |\n      | Clientes          |\n      | Por cobrar        |\n      | Caja              |\n      | Cierre de caja    |\n      | Mis cierres       |\n    And el menú no muestra ninguna opción de usuarios, pago a lavadores ni bitácora"
   },
   {
     "id": "CP-HU07-04",
@@ -1309,7 +1309,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU07-04 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU07-04 El lavador ve su información y la facturación de lavadas\n    Given existe el usuario \"lavador_hu07_04\" de nombre \"Lavi HU07\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu07_04\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Mi información |\n      | Facturar       |\n      | Mis facturas   |\n    And la página \"Mi información\" muestra el nombre \"Lavi HU07\", el usuario \"@lavador_hu07_04\" y el rol \"Lavador\""
+    "gherkin": "  @CP-HU07-04 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU07-04 El lavador ve su información y la facturación de lavadas\n    Given existe el usuario \"lavador_hu07_04\" de nombre \"Lavi HU07\" con rol \"Lavador\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"lavador_hu07_04\" con contraseña \"Clave-QA-2026\"\n    When pulso el botón \"Abrir menú\"\n    Then el menú muestra exactamente estas opciones:\n      | Inicio       |\n      | Facturar     |\n      | Mis facturas |\n    And la página \"Mi información\" muestra el nombre \"Lavi HU07\", el usuario \"@lavador_hu07_04\" y el rol \"Lavador\""
   },
   {
     "id": "CP-HU07-05",
@@ -1579,6 +1579,368 @@
     "estado": "manual",
     "antecedentes": null,
     "gherkin": "  @CP-HU08-06 @CA-1 @CA-2 @manual @lento\n  Scenario Outline: CP-HU08-06 Expiración con los tiempos reales de configuración\n    Given los parámetros de sesión tienen sus valores iniciales\n    And inicié sesión con una cuenta de rol \"<rol>\"\n    When dejo la sesión sin actividad <minutos> minutos y 1 minuto más\n    Then al recargar veo la página de inicio de sesión con el aviso de sesión expirada\n\n    Examples:\n      | rol           | minutos |\n      | Administrador | 30      |\n      | Lavador       | 15      |"
+  },
+  {
+    "id": "CP-HU116-01",
+    "titulo": "El menú del administrador agrupa las opciones por tarea",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-1",
+      "CA-4"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-01",
+      "CA-1",
+      "CA-4",
+      "positivo",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario",
+    "pasos": 3,
+    "ejemplos": 0,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-01 @CA-1 @CA-4 @positivo @automatizable @regression\n  Scenario: CP-HU116-01 El menú del administrador agrupa las opciones por tarea\n    Given inicié sesión como administrador\n    When abro todos los grupos del menú\n    Then el menú tiene estos grupos con sus opciones:\n      | grupo         | opciones                                                                                                          |\n      | (sin título)  | Inicio, Bandeja de solicitudes                                                                                    |\n      | Ventas        | Facturar, Lista de facturas, Clientes, Por cobrar                                                                 |\n      | Caja          | Caja, Cierre de caja, Mis cierres, Panel del cajero                                                               |\n      | Lavadores     | Lavadas por lavador, Pago a lavadores, Historial de pagos                                                         |\n      | Inventario    | Almacén                                                                                                           |\n      | Configuración | Tarifas y pagos, Tipos de lavado, Tipos de vehículo, Datos del negocio, Usuarios y roles, Bitácora de auditoría |"
+  },
+  {
+    "id": "CP-HU116-02",
+    "titulo": "El cajero ve tres grupos y conserva Almacén y Tarifas en su panel",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-1",
+      "CA-5",
+      "CA-10"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-02",
+      "CA-1",
+      "CA-5",
+      "CA-10",
+      "positivo",
+      "permisos",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario",
+    "pasos": 4,
+    "ejemplos": 0,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-02 @CA-1 @CA-5 @CA-10 @positivo @permisos @automatizable @regression\n  Scenario: CP-HU116-02 El cajero ve tres grupos y conserva Almacén y Tarifas en su panel\n    Given existe el usuario \"cajero_hu116_02\" de nombre \"Caja HU116\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu116_02\" con contraseña \"Clave-QA-2026\"\n    Then el menú tiene estos grupos con sus opciones:\n      | grupo        | opciones                                          |\n      | (sin título) | Inicio                                            |\n      | Ventas       | Facturar, Lista de facturas, Clientes, Por cobrar |\n      | Caja         | Caja, Cierre de caja, Mis cierres                 |\n    And desde las tarjetas de su panel abre \"Almacén\" y \"Tarifas y pagos\""
+  },
+  {
+    "id": "CP-HU116-03",
+    "titulo": "Inicio lleva al panel de cada rol",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-2"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-03",
+      "CA-2",
+      "positivo",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 6,
+    "ejemplos": 3,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-03 @CA-2 @positivo @automatizable @regression\n  Scenario Outline: CP-HU116-03 Inicio lleva al panel de cada rol\n    Given existe el usuario \"<usuario>\" de nombre \"Inicio HU116\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Facturar\" desde el menú\n    And abro \"Inicio\" desde el menú\n    Then veo la página \"<panel>\"\n    And la opción \"Inicio\" está resaltada en el menú\n\n    Examples:\n      | rol           | usuario          | panel                   |\n      | Administrador | admin_hu116_03   | Panel de administración |\n      | Cajero        | cajero_hu116_03  | Panel del cajero        |\n      | Lavador       | lavador_hu116_03 | Mi información          |"
+  },
+  {
+    "id": "CP-HU116-04",
+    "titulo": "Configuración viene cerrada y se abre con un toque o en sus pantallas",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-3"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-04",
+      "CA-3",
+      "positivo",
+      "transicion-estados",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario",
+    "pasos": 9,
+    "ejemplos": 0,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-04 @CA-3 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU116-04 Configuración viene cerrada y se abre con un toque o en sus pantallas\n    Given inicié sesión como administrador\n    Then el grupo \"Configuración\" está cerrado\n    When toco el grupo \"Configuración\"\n    Then el grupo \"Configuración\" está abierto\n    When toco el grupo \"Configuración\"\n    Then el grupo \"Configuración\" está cerrado\n    When abro la dirección \"/Catalogos/Negocio\"\n    Then el grupo \"Configuración\" está abierto\n    And la opción \"Datos del negocio\" está resaltada en el menú"
+  },
+  {
+    "id": "CP-HU116-05",
+    "titulo": "Los nombres del menú llevan a su pantalla y no cambian su título",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-6"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-05",
+      "CA-6",
+      "positivo",
+      "automatizable"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 3,
+    "ejemplos": 3,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-05 @CA-6 @positivo @automatizable\n  Scenario Outline: CP-HU116-05 Los nombres del menú llevan a su pantalla y no cambian su título\n    Given inicié sesión como administrador\n    When abro \"<opcion>\" desde el menú\n    Then veo la página \"<titulo>\"\n\n    Examples:\n      | opcion            | titulo                    |\n      | Lista de facturas | Lista de facturas         |\n      | Por cobrar        | Cuentas por cobrar        |\n      | Mis cierres       | Mis solicitudes y cierres |"
+  },
+  {
+    "id": "CP-HU116-06",
+    "titulo": "La barra del celular muestra solo las opciones del rol y resalta la pantalla actual",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-5",
+      "CA-7"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-06",
+      "CA-5",
+      "CA-7",
+      "positivo",
+      "permisos",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 7,
+    "ejemplos": 3,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-06 @CA-5 @CA-7 @positivo @permisos @automatizable @regression\n  Scenario Outline: CP-HU116-06 La barra del celular muestra solo las opciones del rol y resalta la pantalla actual\n    Given existe el usuario \"<usuario>\" de nombre \"Barra HU116\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And el área visible del navegador mide <ancho> × 800 píxeles con el zoom al 100 %\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    Then la barra inferior muestra \"<opciones>\"\n    When pulso \"<facturas>\" en la barra inferior\n    Then la barra inferior resalta solo \"<facturas>\"\n    And la página no se desplaza hacia los lados\n\n    Examples:\n      | rol           | usuario          | ancho | opciones                                | facturas          |\n      | Administrador | admin_hu116_06   | 390   | Facturar, Lista de facturas, Caja, Menú | Lista de facturas |\n      | Cajero        | cajero_hu116_06  | 320   | Facturar, Lista de facturas, Caja, Menú | Lista de facturas |\n      | Lavador       | lavador_hu116_06 | 320   | Facturar, Mis facturas, Menú            | Mis facturas      |"
+  },
+  {
+    "id": "CP-HU116-07",
+    "titulo": "Menú en la barra abre el menú completo encima y se puede cerrar",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-7"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-07",
+      "CA-7",
+      "positivo",
+      "transicion-estados",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario",
+    "pasos": 10,
+    "ejemplos": 0,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-07 @CA-7 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU116-07 Menú en la barra abre el menú completo encima y se puede cerrar\n    Given el área visible del navegador mide 390 × 800 píxeles con el zoom al 100 %\n    And inicié sesión como administrador\n    Then el menú principal se cierra\n    When pulso \"Menú\" en la barra inferior\n    Then se abre el menú principal\n    When pulso la tecla Escape\n    Then el menú principal se cierra\n    When pulso \"Menú\" en la barra inferior\n    And cierro el menú con la X\n    Then el menú principal se cierra"
+  },
+  {
+    "id": "CP-HU116-08",
+    "titulo": "La barra del celular no tapa el final de la pantalla",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-7"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-08",
+      "CA-7",
+      "negativo",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 5,
+    "ejemplos": 4,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-08 @CA-7 @negativo @automatizable @regression\n  Scenario Outline: CP-HU116-08 La barra del celular no tapa el final de la pantalla\n    Given el área visible del navegador mide 320 × 640 píxeles con el zoom al 100 %\n    And inicié sesión como administrador\n    When abro la dirección \"<direccion>\"\n    And bajo hasta el final de la página\n    Then el contenido termina por encima de la barra inferior\n\n    Examples:\n      | direccion             |\n      | /Portal/Administrador |\n      | /Catalogos/Negocio    |\n      | /Usuarios             |\n      | /Auditoria            |"
+  },
+  {
+    "id": "CP-HU116-09",
+    "titulo": "Desde 768 píxeles el menú queda fijo y desaparece la barra",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-7",
+      "CA-8"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-09",
+      "CA-7",
+      "CA-8",
+      "valores-limite",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 5,
+    "ejemplos": 3,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-09 @CA-7 @CA-8 @valores-limite @automatizable @regression\n  Scenario Outline: CP-HU116-09 Desde 768 píxeles el menú queda fijo y desaparece la barra\n    Given el área visible del navegador mide <ancho> × 900 píxeles con el zoom al 100 %\n    And inicié sesión como administrador\n    Then la barra inferior <barra>\n    And el menú lateral <menu>\n    And la página no se desplaza hacia los lados\n\n    Examples:\n      | ancho | barra      | menu                         |\n      | 767   | se ve      | está oculto                  |\n      | 768   | no aparece | está fijo a la izquierda     |\n      | 1366  | no aparece | está fijo a la izquierda     |"
+  },
+  {
+    "id": "CP-HU116-10",
+    "titulo": "En la tableta el menú se oculta con el botón del encabezado y sigue oculto en otra pantalla",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-8"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-10",
+      "CA-8",
+      "positivo",
+      "transicion-estados",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario",
+    "pasos": 8,
+    "ejemplos": 0,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-10 @CA-8 @positivo @transicion-estados @automatizable @regression\n  Scenario: CP-HU116-10 En la tableta el menú se oculta con el botón del encabezado y sigue oculto en otra pantalla\n    Given el área visible del navegador mide 768 × 1024 píxeles con el zoom al 100 %\n    And inicié sesión como administrador\n    When oculto el menú con el botón del encabezado\n    Then el menú lateral está oculto\n    When abro la dirección \"/Caja\"\n    Then el menú lateral está oculto\n    When pulso el botón \"Abrir menú\"\n    Then el menú lateral está fijo a la izquierda"
+  },
+  {
+    "id": "CP-HU116-11",
+    "titulo": "El menú y la barra usan los colores y la letra del portal en modo claro y oscuro",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-9"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-11",
+      "CA-9",
+      "positivo",
+      "automatizable"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 6,
+    "ejemplos": 2,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-11 @CA-9 @positivo @automatizable\n  Scenario Outline: CP-HU116-11 El menú y la barra usan los colores y la letra del portal en modo claro y oscuro\n    Given el área visible del navegador mide 390 × 800 píxeles con el zoom al 100 %\n    And inicié sesión como administrador\n    When uso el modo <modo>\n    Then los textos de la barra inferior tienen contraste de 4.5:1 o más\n    When pulso \"Menú\" en la barra inferior\n    Then el menú usa el fondo \"<fondo>\" del tema, la letra Inter y los íconos Material Symbols\n\n    Examples:\n      | modo   | fondo                                    |\n      | claro  | rgb(15, 58, 90) a rgb(19, 126, 152)      |\n      | oscuro | rgb(13, 28, 46) a rgb(12, 26, 43)        |"
+  },
+  {
+    "id": "CP-HU116-12",
+    "titulo": "Con el menú fijo en la tableta nada queda fuera de la pantalla",
+    "epica": "EP-01",
+    "epicaJira": "SCRUM-179",
+    "hu": "HU-116",
+    "historia": "SCRUM-983",
+    "criterios": [
+      "CA-8"
+    ],
+    "tags": [
+      "EP-01",
+      "SCRUM-179",
+      "HU-116",
+      "SCRUM-983",
+      "CP-HU116-12",
+      "CA-8",
+      "negativo",
+      "valores-limite",
+      "automatizable",
+      "regression"
+    ],
+    "archivo": "features/EP-01-usuarios-roles-y-acceso/HU-116-menu-agrupado-por-tareas.feature",
+    "tipo": "Scenario Outline",
+    "pasos": 4,
+    "ejemplos": 3,
+    "estado": "automatizable",
+    "antecedentes": null,
+    "gherkin": "  @CP-HU116-12 @CA-8 @negativo @valores-limite @automatizable @regression\n  Scenario Outline: CP-HU116-12 Con el menú fijo en la tableta nada queda fuera de la pantalla\n    Given el área visible del navegador mide <ancho> × 1024 píxeles con el zoom al 100 %\n    And la caja está abierta con fondo inicial \"1000.00\"\n    And inicié sesión como administrador\n    Then ninguna de estas pantallas se desplaza hacia los lados ni corta sus tablas:\n      | /Facturar               |\n      | /Clientes               |\n      | /Cuentas                |\n      | /Caja                   |\n      | /Portal/Cajero          |\n      | /Pagos/Historial        |\n      | /Almacen/Crear          |\n      | /Catalogos/Tipos/lavado |\n      | /Catalogos/Negocio      |\n      | /Usuarios/Crear         |\n\n    Examples:\n      | ancho |\n      | 768   |\n      | 820   |\n      | 960   |"
   },
   {
     "id": "CP-HU93-01",
@@ -2187,7 +2549,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU11-01 @CA-1 @CA-2 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU11-01 El cajero y el administrador registran la tarifa de una combinación sin tarifa\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And existe el usuario \"<usuario>\" de nombre \"Tarifa HU11\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"450.00\" en la tarifa de \"Sencillo × <vehiculo>\"\n    And pulso \"Registrar\" en esa celda\n    Then veo el mensaje \"Tarifa guardada.\"\n    And la tarifa de \"Sencillo × <vehiculo>\" muestra \"RD$450.00\"\n\n    Examples:\n      | rol           | usuario        | vehiculo         |\n      | Cajero        | cajero_hu11_01 | Minibus HU11 C   |\n      | Administrador | admin_hu11_01  | Minibus HU11 A   |"
+    "gherkin": "  @CP-HU11-01 @CA-1 @CA-2 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU11-01 El cajero y el administrador registran la tarifa de una combinación sin tarifa\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And existe el usuario \"<usuario>\" de nombre \"Tarifa HU11\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde <acceso>\n    And escribo \"450.00\" en la tarifa de \"Sencillo × <vehiculo>\"\n    And pulso \"Registrar\" en esa celda\n    Then veo el mensaje \"Tarifa guardada.\"\n    And la tarifa de \"Sencillo × <vehiculo>\" muestra \"RD$450.00\"\n\n    Examples:\n      | rol           | usuario        | vehiculo         | acceso   |\n      | Cajero        | cajero_hu11_01 | Minibus HU11 C   | el panel |\n      | Administrador | admin_hu11_01  | Minibus HU11 A   | el menú  |"
   },
   {
     "id": "CP-HU11-02",
@@ -2216,7 +2578,7 @@
     "ejemplos": 8,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU11-02 @CA-2 @valores-limite @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And existe el usuario \"cajero_hu11_02\" de nombre \"Limite HU11\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu11_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"<monto>\" en la tarifa de \"Sencillo × <vehiculo>\"\n    And pulso \"Registrar\" en esa celda\n    Then <resultado>\n\n    Examples:\n      | caso                 | vehiculo      | monto       | resultado                                                                                         |\n      | cero                 | Lim HU11 a    | 0           | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | negativo             | Lim HU11 b    | -5          | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | tres decimales       | Lim HU11 c    | 10.555      | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | texto                | Lim HU11 d    | abc         | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | por encima del máximo| Lim HU11 e    | 10000000    | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | mínimo válido        | Lim HU11 f    | 0.01        | la tarifa de \"Sencillo × Lim HU11 f\" muestra \"RD$0.01\"                                             |\n      | máximo válido        | Lim HU11 g    | 9999999.99  | la tarifa de \"Sencillo × Lim HU11 g\" muestra \"RD$9,999,999.99\"                                     |\n      | coma decimal         | Lim HU11 h    | 150,50      | la tarifa de \"Sencillo × Lim HU11 h\" muestra \"RD$150.50\"                                           |"
+    "gherkin": "  @CP-HU11-02 @CA-2 @valores-limite @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU11-02 La tarifa es un monto fijo en RD$ mayor que cero con hasta 2 decimales\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And existe el usuario \"cajero_hu11_02\" de nombre \"Limite HU11\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu11_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el panel\n    And escribo \"<monto>\" en la tarifa de \"Sencillo × <vehiculo>\"\n    And pulso \"Registrar\" en esa celda\n    Then <resultado>\n\n    Examples:\n      | caso                 | vehiculo      | monto       | resultado                                                                                         |\n      | cero                 | Lim HU11 a    | 0           | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | negativo             | Lim HU11 b    | -5          | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | tres decimales       | Lim HU11 c    | 10.555      | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | texto                | Lim HU11 d    | abc         | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | por encima del máximo| Lim HU11 e    | 10000000    | veo el error \"Escriba un monto mayor que cero, de hasta RD$9,999,999.99 y con máximo 2 decimales.\"  |\n      | mínimo válido        | Lim HU11 f    | 0.01        | la tarifa de \"Sencillo × Lim HU11 f\" muestra \"RD$0.01\"                                             |\n      | máximo válido        | Lim HU11 g    | 9999999.99  | la tarifa de \"Sencillo × Lim HU11 g\" muestra \"RD$9,999,999.99\"                                     |\n      | coma decimal         | Lim HU11 h    | 150,50      | la tarifa de \"Sencillo × Lim HU11 h\" muestra \"RD$150.50\"                                           |"
   },
   {
     "id": "CP-HU11-03",
@@ -2244,7 +2606,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU11-03 @CA-3 @negativo @automatizable\n  Scenario: CP-HU11-03 El cajero no puede registrar otra tarifa en una combinación que ya la tiene\n    Given existe el tipo de vehículo \"Doble HU11\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Doble HU11\" tiene tarifa \"300.00\"\n    And existe el usuario \"cajero_hu11_03\" de nombre \"Doble HU11\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu11_03\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    Then la tarifa de \"Sencillo × Doble HU11\" se muestra como \"RD$300.00\" sin campo editable\n    When envío directamente al servidor la tarifa \"500.00\" para \"Sencillo × Doble HU11\"\n    Then veo el error \"Esta combinación ya tiene tarifa; solo el administrador puede modificarla.\"\n    And la tarifa de \"Sencillo × Doble HU11\" sigue en \"RD$300.00\""
+    "gherkin": "  @CP-HU11-03 @CA-3 @negativo @automatizable\n  Scenario: CP-HU11-03 El cajero no puede registrar otra tarifa en una combinación que ya la tiene\n    Given existe el tipo de vehículo \"Doble HU11\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Doble HU11\" tiene tarifa \"300.00\"\n    And existe el usuario \"cajero_hu11_03\" de nombre \"Doble HU11\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu11_03\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el panel\n    Then la tarifa de \"Sencillo × Doble HU11\" se muestra como \"RD$300.00\" sin campo editable\n    When envío directamente al servidor la tarifa \"500.00\" para \"Sencillo × Doble HU11\"\n    Then veo el error \"Esta combinación ya tiene tarifa; solo el administrador puede modificarla.\"\n    And la tarifa de \"Sencillo × Doble HU11\" sigue en \"RD$300.00\""
   },
   {
     "id": "CP-HU11-04",
@@ -2421,7 +2783,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU13-01 @CA-1 @CA-2 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU13-01 El cajero y el administrador registran el valor de pago en RD$\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And existe el usuario \"<usuario>\" de nombre \"Valor HU13\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    And escribo \"120.00\" en el pago al lavador de \"Sencillo × <vehiculo>\"\n    And pulso \"Registrar\" en esa celda\n    Then veo el mensaje \"Valor de pago guardado.\"\n    And el pago al lavador de \"Sencillo × <vehiculo>\" muestra \"RD$120.00\"\n\n    Examples:\n      | rol           | usuario        | vehiculo        |\n      | Cajero        | cajero_hu13_01 | Valor HU13 C    |\n      | Administrador | admin_hu13_01  | Valor HU13 A    |"
+    "gherkin": "  @CP-HU13-01 @CA-1 @CA-2 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU13-01 El cajero y el administrador registran el valor de pago en RD$\n    Given existe el tipo de vehículo \"<vehiculo>\" sin tarifas ni valores de pago\n    And existe el usuario \"<usuario>\" de nombre \"Valor HU13\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde <acceso>\n    And escribo \"120.00\" en el pago al lavador de \"Sencillo × <vehiculo>\"\n    And pulso \"Registrar\" en esa celda\n    Then veo el mensaje \"Valor de pago guardado.\"\n    And el pago al lavador de \"Sencillo × <vehiculo>\" muestra \"RD$120.00\"\n\n    Examples:\n      | rol           | usuario        | vehiculo        | acceso   |\n      | Cajero        | cajero_hu13_01 | Valor HU13 C    | el panel |\n      | Administrador | admin_hu13_01  | Valor HU13 A    | el menú  |"
   },
   {
     "id": "CP-HU13-02",
@@ -2478,7 +2840,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU13-03 @CA-3 @negativo @automatizable\n  Scenario: CP-HU13-03 No se registra un valor de pago en una combinación que ya lo tiene\n    Given existe el tipo de vehículo \"Ya HU13\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Ya HU13\" tiene valor de pago \"100.00\"\n    And existe el usuario \"cajero_hu13_03\" de nombre \"Ya HU13\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu13_03\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    Then el pago al lavador de \"Sencillo × Ya HU13\" se muestra como \"RD$100.00\" sin campo editable\n    When envío directamente al servidor el valor de pago \"150.00\" para \"Sencillo × Ya HU13\"\n    Then veo el error \"Esta combinación ya tiene valor de pago; solo el administrador puede modificarla.\""
+    "gherkin": "  @CP-HU13-03 @CA-3 @negativo @automatizable\n  Scenario: CP-HU13-03 No se registra un valor de pago en una combinación que ya lo tiene\n    Given existe el tipo de vehículo \"Ya HU13\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Ya HU13\" tiene valor de pago \"100.00\"\n    And existe el usuario \"cajero_hu13_03\" de nombre \"Ya HU13\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu13_03\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el panel\n    Then el pago al lavador de \"Sencillo × Ya HU13\" se muestra como \"RD$100.00\" sin campo editable\n    When envío directamente al servidor el valor de pago \"150.00\" para \"Sencillo × Ya HU13\"\n    Then veo el error \"Esta combinación ya tiene valor de pago; solo el administrador puede modificarla.\""
   },
   {
     "id": "CP-HU13-04",
@@ -2566,7 +2928,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU14-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU14-02 El cajero no puede modificar un valor de pago\n    Given existe el tipo de vehículo \"Caj HU14\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Caj HU14\" tiene valor de pago \"100.00\"\n    And existe el usuario \"cajero_hu14_02\" de nombre \"Intento HU14\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu14_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el menú\n    Then el pago al lavador de \"Sencillo × Caj HU14\" se muestra como \"RD$100.00\" sin campo editable\n    When envío directamente al servidor la modificación del valor de pago a \"999.00\" para \"Sencillo × Caj HU14\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\""
+    "gherkin": "  @CP-HU14-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU14-02 El cajero no puede modificar un valor de pago\n    Given existe el tipo de vehículo \"Caj HU14\" sin tarifas ni valores de pago\n    And la combinación \"Sencillo\" × \"Caj HU14\" tiene valor de pago \"100.00\"\n    And existe el usuario \"cajero_hu14_02\" de nombre \"Intento HU14\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu14_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Tarifas y pagos\" desde el panel\n    Then el pago al lavador de \"Sencillo × Caj HU14\" se muestra como \"RD$100.00\" sin campo editable\n    When envío directamente al servidor la modificación del valor de pago a \"999.00\" para \"Sencillo × Caj HU14\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\""
   },
   {
     "id": "CP-HU14-03",
@@ -3117,7 +3479,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU17-01 @CA-1 @CA-4 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU17-01 Cajero y administrador ven nombre, precio, existencias, ITBIS y estado\n    Given existe el producto \"Cera HU17\" con precio \"250.00\", existencias \"8\" y exento \"no\"\n    And existe el producto \"Agua HU17\" con precio \"35.50\", existencias \"20\" y exento \"sí\"\n    And existe el usuario \"<usuario>\" de nombre \"Consulta HU17\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then veo estas filas de productos:\n      | producto  | precio     | existencias | itbis   | estado |\n      | Cera HU17 | RD$250.00   | 8           | Gravado | Activo |\n      | Agua HU17 | RD$35.50    | 20          | Exento  | Activo |\n\n    Examples:\n      | rol           | usuario        |\n      | Cajero        | cajero_hu17_01 |\n      | Administrador | admin_hu17_01  |"
+    "gherkin": "  @CP-HU17-01 @CA-1 @CA-4 @positivo @particion-equivalencia @automatizable @regression\n  Scenario Outline: CP-HU17-01 Cajero y administrador ven nombre, precio, existencias, ITBIS y estado\n    Given existe el producto \"Cera HU17\" con precio \"250.00\", existencias \"8\" y exento \"no\"\n    And existe el producto \"Agua HU17\" con precio \"35.50\", existencias \"20\" y exento \"sí\"\n    And existe el usuario \"<usuario>\" de nombre \"Consulta HU17\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde <acceso>\n    Then veo estas filas de productos:\n      | producto  | precio     | existencias | itbis   | estado |\n      | Cera HU17 | RD$250.00   | 8           | Gravado | Activo |\n      | Agua HU17 | RD$35.50    | 20          | Exento  | Activo |\n\n    Examples:\n      | rol           | usuario        | acceso   |\n      | Cajero        | cajero_hu17_01 | el panel |\n      | Administrador | admin_hu17_01  | el menú  |"
   },
   {
     "id": "CP-HU17-02",
@@ -3233,7 +3595,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU18-01 @CA-1 @CA-3 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU18-01 Cajero y administrador registran un producto con precio en RD$ sin impuestos\n    Given existe el usuario \"<usuario>\" de nombre \"Registro HU18\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    And pulso \"Nuevo producto\"\n    And escribo \"<producto>\" en \"Nombre\"\n    And escribo \"199.99\" en \"Precio de venta (RD$, sin impuestos)\"\n    And escribo \"5\" en \"Existencias iniciales\"\n    And pulso \"Registrar\"\n    Then veo el mensaje \"Producto «<producto>» registrado.\"\n    And la fila \"<producto>\" muestra precio \"RD$199.99\", existencias \"5\" y el estado \"Activo\"\n\n    Examples:\n      | rol           | usuario        | producto        |\n      | Cajero        | cajero_hu18_01 | Shampoo HU18 C  |\n      | Administrador | admin_hu18_01  | Shampoo HU18 A  |"
+    "gherkin": "  @CP-HU18-01 @CA-1 @CA-3 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU18-01 Cajero y administrador registran un producto con precio en RD$ sin impuestos\n    Given existe el usuario \"<usuario>\" de nombre \"Registro HU18\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde <acceso>\n    And pulso \"Nuevo producto\"\n    And escribo \"<producto>\" en \"Nombre\"\n    And escribo \"199.99\" en \"Precio de venta (RD$, sin impuestos)\"\n    And escribo \"5\" en \"Existencias iniciales\"\n    And pulso \"Registrar\"\n    Then veo el mensaje \"Producto «<producto>» registrado.\"\n    And la fila \"<producto>\" muestra precio \"RD$199.99\", existencias \"5\" y el estado \"Activo\"\n\n    Examples:\n      | rol           | usuario        | producto        | acceso   |\n      | Cajero        | cajero_hu18_01 | Shampoo HU18 C  | el panel |\n      | Administrador | admin_hu18_01  | Shampoo HU18 A  | el menú  |"
   },
   {
     "id": "CP-HU18-02",
@@ -3636,7 +3998,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU20-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU20-02 El cajero no puede modificar precio ni exención\n    Given existe el producto \"Caj HU20\" con precio \"300.00\", existencias \"5\" y exento \"no\"\n    And existe el usuario \"cajero_hu20_02\" de nombre \"Caja HU20\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu20_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Caj HU20\" no ofrece la acción \"Editar\"\n    When abro directamente la edición del producto \"Caj HU20\"\n    Then veo la página \"Acceso denegado\""
+    "gherkin": "  @CP-HU20-02 @CA-1 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU20-02 El cajero no puede modificar precio ni exención\n    Given existe el producto \"Caj HU20\" con precio \"300.00\", existencias \"5\" y exento \"no\"\n    And existe el usuario \"cajero_hu20_02\" de nombre \"Caja HU20\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu20_02\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el panel\n    Then la fila \"Caj HU20\" no ofrece la acción \"Editar\"\n    When abro directamente la edición del producto \"Caj HU20\"\n    Then veo la página \"Acceso denegado\""
   },
   {
     "id": "CP-HU20-03",
@@ -3810,7 +4172,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU21-04 @CA-4 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU21-04 El cajero no puede dar de baja ni reactivar productos\n    Given existe el producto \"Caj HU21\" con precio \"60.00\", existencias \"4\" y exento \"no\"\n    And existe el usuario \"cajero_hu21_04\" de nombre \"Caja HU21\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu21_04\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    Then la fila \"Caj HU21\" no ofrece \"Dar de baja\"\n    When envío directamente al servidor la baja del producto \"Caj HU21\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\"\n    And la fila \"Caj HU21\" sigue con el estado \"Activo\""
+    "gherkin": "  @CP-HU21-04 @CA-4 @negativo @permisos @automatizable @regression\n  Scenario: CP-HU21-04 El cajero no puede dar de baja ni reactivar productos\n    Given existe el producto \"Caj HU21\" con precio \"60.00\", existencias \"4\" y exento \"no\"\n    And existe el usuario \"cajero_hu21_04\" de nombre \"Caja HU21\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu21_04\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el panel\n    Then la fila \"Caj HU21\" no ofrece \"Dar de baja\"\n    When envío directamente al servidor la baja del producto \"Caj HU21\"\n    Then veo el error \"Solo el administrador puede realizar esta operación.\"\n    And la fila \"Caj HU21\" sigue con el estado \"Activo\""
   },
   {
     "id": "CP-HU21-05",
@@ -4127,7 +4489,7 @@
     "ejemplos": 2,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU91-01 @CA-1 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU91-01 El costo es opcional y no aparece en la factura\n    Given existe el usuario \"<usuario>\" de nombre \"Costo HU91\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde el menú\n    And pulso \"Nuevo producto\"\n    And escribo \"<producto>\" en \"Nombre\"\n    And escribo \"<costo>\" en \"Costo de compra (RD$, sin impuestos)\"\n    And escribo \"150.00\" en \"Precio de venta (RD$, sin impuestos)\"\n    And escribo \"5\" en \"Existencias iniciales\"\n    And pulso \"Registrar\"\n    Then la fila \"<producto>\" muestra costo \"<costo_mostrado>\" y precio \"RD$150.00\"\n\n    Examples:\n      | rol           | usuario        | producto        | costo | costo_mostrado |\n      | Cajero        | cajero_hu91_01 | Con costo HU91  | 90.00 | RD$90.00       |\n      | Administrador | admin_hu91_01  | Sin costo HU91  |       | Sin costo      |"
+    "gherkin": "  @CP-HU91-01 @CA-1 @positivo @particion-equivalencia @automatizable\n  Scenario Outline: CP-HU91-01 El costo es opcional y no aparece en la factura\n    Given existe el usuario \"<usuario>\" de nombre \"Costo HU91\" con rol \"<rol>\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"<usuario>\" con contraseña \"Clave-QA-2026\"\n    When abro \"Almacén\" desde <acceso>\n    And pulso \"Nuevo producto\"\n    And escribo \"<producto>\" en \"Nombre\"\n    And escribo \"<costo>\" en \"Costo de compra (RD$, sin impuestos)\"\n    And escribo \"150.00\" en \"Precio de venta (RD$, sin impuestos)\"\n    And escribo \"5\" en \"Existencias iniciales\"\n    And pulso \"Registrar\"\n    Then la fila \"<producto>\" muestra costo \"<costo_mostrado>\" y precio \"RD$150.00\"\n\n    Examples:\n      | rol           | usuario        | producto        | costo | costo_mostrado | acceso   |\n      | Cajero        | cajero_hu91_01 | Con costo HU91  | 90.00 | RD$90.00       | el panel |\n      | Administrador | admin_hu91_01  | Sin costo HU91  |       | Sin costo      | el menú  |"
   },
   {
     "id": "CP-HU91-02",
@@ -4271,7 +4633,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU91-06 @CA-6 @positivo @automatizable\n  Scenario: CP-HU91-06 El administrador ve la ganancia por unidad y el cajero no\n    Given existe el producto \"Ganancia HU91\" con costo \"90.00\", precio \"150.00\" y existencias \"10\"\n    And existe el usuario \"cajero_hu91_06\" de nombre \"Cajero Ganancia\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When inicié sesión como administrador\n    And abro \"Almacén\" desde el menú\n    Then aparece la columna \"Ganancia por unidad\"\n    And la fila \"Ganancia HU91\" muestra ganancia \"RD$60.00 (40.0%)\"\n    When inicié sesión como \"cajero_hu91_06\" con contraseña \"Clave-QA-2026\"\n    And abro \"Almacén\" desde el menú\n    Then no aparece la columna \"Ganancia por unidad\""
+    "gherkin": "  @CP-HU91-06 @CA-6 @positivo @automatizable\n  Scenario: CP-HU91-06 El administrador ve la ganancia por unidad y el cajero no\n    Given existe el producto \"Ganancia HU91\" con costo \"90.00\", precio \"150.00\" y existencias \"10\"\n    And existe el usuario \"cajero_hu91_06\" de nombre \"Cajero Ganancia\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    When inicié sesión como administrador\n    And abro \"Almacén\" desde el menú\n    Then aparece la columna \"Ganancia por unidad\"\n    And la fila \"Ganancia HU91\" muestra ganancia \"RD$60.00 (40.0%)\"\n    When inicié sesión como \"cajero_hu91_06\" con contraseña \"Clave-QA-2026\"\n    And abro \"Almacén\" desde el panel\n    Then no aparece la columna \"Ganancia por unidad\""
   },
   {
     "id": "CP-HU91-07",
@@ -12454,7 +12816,7 @@
     "ejemplos": 0,
     "estado": "pendiente-ui",
     "antecedentes": null,
-    "gherkin": "  @CP-HU76-14 @CA-9 @positivo @bd-limpia\n  Scenario: CP-HU76-14 El Panel del cajero conserva el indicador de existencias negativas\n    Given la base de datos está recién creada\n    And existe el producto \"Neg HU76\" con existencias \"-2\"\n    And existe el usuario \"cajero_hu76_14\" de nombre \"Cajero HU76\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu76_14\" con contraseña \"Clave-QA-2026\"\n    When abro \"Panel del cajero\" desde el menú\n    Then veo el indicador \"1 producto tiene existencias negativas: registre las entradas que faltan.\" en \"Panel del cajero\""
+    "gherkin": "  @CP-HU76-14 @CA-9 @positivo @bd-limpia\n  Scenario: CP-HU76-14 El Panel del cajero conserva el indicador de existencias negativas\n    Given la base de datos está recién creada\n    And existe el producto \"Neg HU76\" con existencias \"-2\"\n    And existe el usuario \"cajero_hu76_14\" de nombre \"Cajero HU76\" con rol \"Cajero\" y contraseña \"Clave-QA-2026\"\n    And inicié sesión como \"cajero_hu76_14\" con contraseña \"Clave-QA-2026\"\n    When abro \"Inicio\" desde el menú\n    Then veo el indicador \"1 producto tiene existencias negativas: registre las entradas que faltan.\" en \"Panel del cajero\""
   },
   {
     "id": "CP-HU77-01",
@@ -16045,7 +16407,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": "  Background:\n    Given la caja está abierta con fondo inicial \"1000.00\"",
-    "gherkin": "  @CP-HU108-09 @CA-1 @positivo @automatizable\n  Scenario: CP-HU108-09 Las cuentas vencidas salen marcadas\n    Given el cliente \"Vencido HU108\" debe la factura \"F-1\" de \"300.00\" que venció ayer\n    And inicié sesión como administrador\n    When abro \"Cuentas por cobrar\" desde el menú\n    Then la fila de \"Vencido HU108\" dice \"Vencido\" por \"RD$300.00\""
+    "gherkin": "  @CP-HU108-09 @CA-1 @positivo @automatizable\n  Scenario: CP-HU108-09 Las cuentas vencidas salen marcadas\n    Given el cliente \"Vencido HU108\" debe la factura \"F-1\" de \"300.00\" que venció ayer\n    And inicié sesión como administrador\n    When abro \"Por cobrar\" desde el menú\n    Then la fila de \"Vencido HU108\" dice \"Vencido\" por \"RD$300.00\""
   },
   {
     "id": "CP-HU109-01",
@@ -16407,7 +16769,7 @@
     "ejemplos": 0,
     "estado": "automatizable",
     "antecedentes": null,
-    "gherkin": "  @CP-HU112-02 @CA-1 @positivo @automatizable @bd-limpia @precondicion-bd\n  Scenario: CP-HU112-02 Los tramos suman el total por cobrar\n    Given la base de datos está recién creada\n    And la caja está abierta con fondo inicial \"1000.00\"\n    And el cliente \"Suma A HU112\" debe la factura \"F-1\" de \"300.00\"\n    And el cliente \"Suma B HU112\" debe la factura \"F-2\" de \"200.00\" que venció hace \"10\" días\n    And el cliente \"Suma A HU112\" debe la factura \"F-3\" de \"150.00\" que venció hace \"100\" días\n    And inicié sesión como administrador\n    When abro \"Cuentas por cobrar\" desde el menú\n    Then la antigüedad muestra:\n      | Sin vencer               | 1 | 1 | RD$300.00 |\n      | 1 a 30 días de atraso    | 1 | 1 | RD$200.00 |\n      | 31 a 60 días de atraso   | 0 | 0 | RD$0.00   |\n      | 61 a 90 días de atraso   | 0 | 0 | RD$0.00   |\n      | Más de 90 días de atraso | 1 | 1 | RD$150.00 |\n    And el total por cobrar es \"RD$650.00\" y lo vencido \"RD$350.00\""
+    "gherkin": "  @CP-HU112-02 @CA-1 @positivo @automatizable @bd-limpia @precondicion-bd\n  Scenario: CP-HU112-02 Los tramos suman el total por cobrar\n    Given la base de datos está recién creada\n    And la caja está abierta con fondo inicial \"1000.00\"\n    And el cliente \"Suma A HU112\" debe la factura \"F-1\" de \"300.00\"\n    And el cliente \"Suma B HU112\" debe la factura \"F-2\" de \"200.00\" que venció hace \"10\" días\n    And el cliente \"Suma A HU112\" debe la factura \"F-3\" de \"150.00\" que venció hace \"100\" días\n    And inicié sesión como administrador\n    When abro \"Por cobrar\" desde el menú\n    Then la antigüedad muestra:\n      | Sin vencer               | 1 | 1 | RD$300.00 |\n      | 1 a 30 días de atraso    | 1 | 1 | RD$200.00 |\n      | 31 a 60 días de atraso   | 0 | 0 | RD$0.00   |\n      | 61 a 90 días de atraso   | 0 | 0 | RD$0.00   |\n      | Más de 90 días de atraso | 1 | 1 | RD$150.00 |\n    And el total por cobrar es \"RD$650.00\" y lo vencido \"RD$350.00\""
   },
   {
     "id": "CP-HU112-03",

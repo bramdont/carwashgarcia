@@ -163,6 +163,39 @@ public class ProductosAgregadosTests : IDisposable
         Assert.Equal(10, Existencias());
     }
 
+    [Fact] // La lista ofrece agregar exactamente en las mismas facturas que el detalle
+    public async Task La_lista_dice_a_cuales_se_les_puede_agregar()
+    {
+        async Task<Dictionary<int, bool>> Lista(Rol rol = Rol.Cajero, string actor = "ana") =>
+            (await _fac.ListarVisiblesAsync(actor, rol)).ToDictionary(f => f.Id, f => f.AdmiteProductos);
+        async Task ComoElDetalle()
+        {
+            foreach (var (id, admite) in await Lista())
+                Assert.Equal((await _fac.ParaAgregarProductosAsync(id, Rol.Cajero)).Problema is null, admite);
+        }
+
+        var (sola, unida, pedida) = (await DelLavador(), await DelLavador(), await DelLavador());
+        var productos = await Agregada(unida.Id);
+        Ok(await _can.SolicitarAsync(pedida.Id, "ana", Rol.Cajero));
+        Assert.Equal(new() { [sola.Id] = true, [unida.Id] = true, [productos.Id] = true, [pedida.Id] = false }, await Lista());
+        await ComoElDetalle();
+        Assert.All((await Lista(Rol.Lavador, "luis")).Values, Assert.False); // el lavador no agrega productos
+
+        // Cancelada la primera, tampoco a la de los productos, aunque esa siga vigente. Se busca sola: la primera no está en la página.
+        Ok(await _can.CancelarDirectamenteAsync(unida.Id, "error", "admin1", Rol.Administrador));
+        Assert.False(Assert.Single(await _fac.ListarVisiblesAsync("ana", Rol.Cajero, productos.Numero)).AdmiteProductos);
+        await ComoElDetalle();
+
+        // Con el turno cerrado, a ninguna; las del turno siguiente, sí.
+        await Turno(sola.AperturaId, EstadoApertura.CierreEnviado);
+        Assert.All((await Lista()).Values, Assert.False);
+        _bd.Reloj.Avanzar(TimeSpan.FromDays(1));
+        Ok(await new CajaService(_bd.Db, _bd.Reloj).AbrirAsync("500", "cajero1", Rol.Cajero));
+        var nueva = await DelLavador();
+        Assert.Equal([nueva.Id], (await Lista()).Where(f => f.Value).Select(f => f.Key));
+        await ComoElDetalle();
+    }
+
     [Fact] // CL-69: el total se comprueba con el ITBIS de la primera factura
     public async Task El_total_que_vio_quien_cobra_se_comprueba_igual()
     {
